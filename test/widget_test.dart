@@ -8,7 +8,13 @@ import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
 import 'package:design_hub/core/mock/mock_session.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/account_created_screen.dart';
+import 'package:design_hub/features/designer/auth/data/mock_designer_auth_repository.dart';
+import 'package:design_hub/features/designer/auth/domain/designer_auth_repository.dart';
 import 'package:design_hub/features/designer/auth/presentation/screens/designer_login_screen.dart';
+import 'package:design_hub/features/designer/auth/presentation/screens/designer_signup_screen.dart';
+import 'package:design_hub/features/designer/auth/presentation/screens/verification_screen.dart';
+import 'package:design_hub/features/designer/store_setup/presentation/screens/store_basic_info_screen.dart';
+import 'package:design_hub/features/designer/store_setup/presentation/screens/store_services_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/login_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/reset_password_screen.dart';
@@ -44,6 +50,15 @@ void main() {
     ),
     'success': const AccountCreatedScreen(name: 'Rohan'),
     'designer login': const DesignerLoginScreen(),
+    'designer signup': const DesignerSignupScreen(),
+    'verification review': const VerificationScreen(),
+    'verification approved': const VerificationScreen(
+      repository: MockDesignerAuthRepository(
+        status: VerificationStatus.approved,
+      ),
+    ),
+    'store basic': const StoreBasicInfoScreen(),
+    'store services': const StoreServicesScreen(),
     'forgot': const ForgotPasswordScreen(),
     'otp': const VerifyOtpScreen(email: 'rohan@gmail.com'),
     'reset': const ResetPasswordScreen(

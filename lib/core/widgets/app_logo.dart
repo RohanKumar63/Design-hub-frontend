@@ -11,6 +11,7 @@ class AppLogo extends StatelessWidget {
     required this.titleStyle,
     required this.taglineStyle,
     required this.gap,
+    this.horizontal = false,
   });
 
   /// Welcome-screen version (dark photo background).
@@ -45,10 +46,27 @@ class AppLogo extends StatelessWidget {
     taglineStyle: AppText.body(size: 9, color: AppColors.mutedSage),
   );
 
+  /// Horizontal version for header bars (emblem left, words right).
+  factory AppLogo.inline() => AppLogo._(
+    emblemSize: 38,
+    gap: 6,
+    horizontal: true,
+    titleStyle: AppText.heading(
+      size: 19,
+      weight: FontWeight.w600,
+      color: AppColors.greenInk,
+      height: 22 / 19,
+    ),
+    taglineStyle: AppText.body(size: 8, color: AppColors.mutedSage),
+  );
+
   final double emblemSize;
   final TextStyle titleStyle;
   final TextStyle taglineStyle;
   final double gap;
+
+  /// Emblem left of the words instead of above them (header bars).
+  final bool horizontal;
 
   static const String emblemAsset = 'assets/images/logo_emblem.png';
   static const String name = 'DesignHub';
@@ -58,15 +76,31 @@ class AppLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: name,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Image.asset(emblemAsset, width: emblemSize, height: emblemSize),
-          SizedBox(height: gap),
-          Text(name, style: titleStyle),
-          Text(tagline.toUpperCase(), style: taglineStyle),
-        ],
-      ),
+      child: horizontal
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(emblemAsset, width: emblemSize, height: emblemSize),
+                SizedBox(width: gap),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: titleStyle),
+                    Text(tagline, style: taglineStyle),
+                  ],
+                ),
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(emblemAsset, width: emblemSize, height: emblemSize),
+                SizedBox(height: gap),
+                Text(name, style: titleStyle),
+                Text(tagline.toUpperCase(), style: taglineStyle),
+              ],
+            ),
     );
   }
 }

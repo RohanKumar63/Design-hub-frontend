@@ -19,6 +19,13 @@ abstract final class AppRoutes {
   // Designer section.
   static const String designerLogin = '/designer/login';
   static const String designerHome = '/designer/home';
+  static const String designerSignup = '/designer/signup';
+  static const String designerVerification = '/designer/verification';
+  static const String storeBasicInfo = '/designer/store-setup/basic-info';
+  static const String storeServices = '/designer/store-setup/services';
+  static const String storePortfolio = '/designer/store-setup/portfolio';
+  static const String storePreview = '/designer/store-setup/preview';
+  static const String storeLive = '/designer/store-live';
 
   // User section (inside the shared bottom-nav shell).
   static const String home = '/home';

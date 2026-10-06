@@ -15,6 +15,14 @@ import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/verify_otp_screen.dart';
 import '../../features/designer/auth/presentation/screens/designer_login_screen.dart';
+import '../../features/designer/auth/presentation/screens/designer_signup_screen.dart';
+import '../../features/designer/auth/presentation/screens/verification_screen.dart';
+import '../../features/designer/store_setup/domain/store_setup_models.dart';
+import '../../features/designer/store_setup/presentation/screens/store_basic_info_screen.dart';
+import '../../features/designer/store_setup/presentation/screens/store_services_screen.dart';
+import '../../features/designer/store_setup/presentation/screens/store_live_screen.dart';
+import '../../features/designer/store_setup/presentation/screens/store_portfolio_screen.dart';
+import '../../features/designer/store_setup/presentation/screens/store_preview_screen.dart';
 import 'app_routes.dart';
 
 // TODO(confirm): role guards and deep links come with the home screens.
@@ -64,6 +72,34 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.designerLogin,
       builder: (_, _) => const DesignerLoginScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.designerSignup,
+      builder: (_, _) => const DesignerSignupScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.designerVerification,
+      builder: (_, _) => const VerificationScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.storeBasicInfo,
+      builder: (_, _) => const StoreBasicInfoScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.storeServices,
+      builder: (_, state) => StoreServicesScreen(draft: _draftFrom(state)),
+    ),
+    GoRoute(
+      path: AppRoutes.storePortfolio,
+      builder: (_, state) => StorePortfolioScreen(draft: _draftFrom(state)),
+    ),
+    GoRoute(
+      path: AppRoutes.storePreview,
+      builder: (_, state) => StorePreviewScreen(draft: _draftFrom(state)),
+    ),
+    GoRoute(
+      path: AppRoutes.storeLive,
+      builder: (_, _) => const StoreLiveScreen(),
     ),
     // TODO(confirm): replaced by the designer shell (own bottom nav) once designed.
     GoRoute(
@@ -120,3 +156,9 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
 );
+
+/// Store-setup steps hand the draft forward through `extra`.
+StoreSetupDraft _draftFrom(GoRouterState state) =>
+    state.extra is StoreSetupDraft
+    ? state.extra! as StoreSetupDraft
+    : const StoreSetupDraft();

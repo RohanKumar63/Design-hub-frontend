@@ -1,0 +1,558 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../../app/router/app_routes.dart';
+import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/media/media_picker.dart';
+import '../../../../../core/utils/formatters.dart';
+import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/fit_scroll.dart';
+import '../../data/mock_store_setup_repository.dart';
+import '../../domain/store_setup_models.dart';
+import '../../domain/store_setup_repository.dart';
+import '../widgets/store_setup_widgets.dart';
+
+/// DESIGNER section: store setup, step 4 "Store Preview" (Figma 56:153).
+/// Everything shown comes from the [draft] built on the previous steps.
+class StorePreviewScreen extends StatefulWidget {
+  const StorePreviewScreen({
+    super.key,
+    this.draft = const StoreSetupDraft(),
+    this.repository = const MockStoreSetupRepository(),
+  });
+
+  final StoreSetupDraft draft;
+  final StoreSetupRepository repository;
+
+  @override
+  State<StorePreviewScreen> createState() => _StorePreviewScreenState();
+}
+
+class _StorePreviewScreenState extends State<StorePreviewScreen> {
+  static const _look = StoreSetupLook.preview;
+  bool _publishing = false;
+
+  /// Back to step 1 with everything still filled in.
+  void _editDetails() {
+    while (context.canPop()) {
+      context.pop();
+    }
+  }
+
+  Future<void> _publish() async {
+    setState(() => _publishing = true);
+    try {
+      await widget.repository.publish(widget.draft);
+      if (!mounted) return;
+      context.go(AppRoutes.storeLive);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not publish your store. Please try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _publishing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _look.background,
+      body: SafeArea(
+        child: FitScroll(
+          padding: const EdgeInsets.only(bottom: 32),
+          child: Column(
+            children: [
+              StoreSetupHeader(
+                look: _look,
+                subtitle: 'Review your store details before publishing.',
+                currentStep: 3,
+                onBack: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.storeBasicInfo),
+              ),
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.sandBorder),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 12,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: _PreviewCard(draft: widget.draft, onEdit: _editDetails),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: StoreSetupFooterButton(
+                        label: 'Previous',
+                        leadingIcon: AppIcons.arrowLeft,
+                        outlined: true,
+                        color: _look.ink,
+                        fontSize: 15,
+                        onTap: () => context.canPop()
+                            ? context.pop()
+                            : context.go(AppRoutes.storeBasicInfo),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: StoreSetupFooterButton(
+                        label: 'Publish Store',
+                        color: _look.ink,
+                        fontSize: 15,
+                        loading: _publishing,
+                        onTap: _publish,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'You can always edit your store details later.',
+                textAlign: TextAlign.center,
+                style: AppText.body(
+                  size: 10,
+                  weight: FontWeight.w500,
+                  color: AppColors.grey70,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PreviewCard extends StatelessWidget {
+  const _PreviewCard({required this.draft, required this.onEdit});
+
+  final StoreSetupDraft draft;
+  final VoidCallback onEdit;
+
+  static const _ink = AppColors.pineDeep;
+
+  /// "Samriddhi Designs" → "SD".
+  static String _initials(String name) {
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    final letters = words.take(2).map((w) => w[0].toUpperCase()).join();
+    return letters.isEmpty ? '?' : letters;
+  }
+
+  /// Cover: first portfolio image, otherwise the first service image.
+  PickedImage? get _cover {
+    if (draft.portfolio.isNotEmpty) return draft.portfolio.first;
+    for (final s in draft.services) {
+      if (s.images.isNotEmpty) return s.images.first;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final info = draft.basicInfo;
+    final brand = info?.brandName ?? '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Store Preview',
+                    style: AppText.heading(
+                      size: 20,
+                      weight: FontWeight.w700,
+                      color: _ink,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'This is how your store will appear to clients.',
+                    style: AppText.body(size: 12, color: AppColors.grey70),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Material(
+              color: AppColors.sandFill,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+                side: const BorderSide(color: AppColors.sandBorder),
+              ),
+              child: InkWell(
+                onTap: onEdit,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const AppIcon(AppIcons.pen, size: 12, color: _ink),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Edit Details',
+                        style: AppText.body(
+                          size: 11,
+                          weight: FontWeight.w600,
+                          color: _ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          height: 160,
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: 130,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (_cover != null)
+                        Image.memory(
+                          _cover!.bytes,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) =>
+                              const ColoredBox(color: AppColors.chipMoss),
+                        )
+                      else
+                        const ColoredBox(color: AppColors.chipMoss),
+                      ColoredBox(color: _ink.withValues(alpha: 0.35)),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 16,
+                top: 80,
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: _ink,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.goldMuted, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.08),
+                        blurRadius: 4,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Text(
+                      _initials(brand),
+                      style: AppText.heading(
+                        size: 22,
+                        weight: FontWeight.w700,
+                        color: AppColors.goldMuted,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 28),
+        Text(
+          brand.isEmpty ? 'Your store' : brand,
+          style: AppText.heading(
+            size: 22,
+            weight: FontWeight.w700,
+            color: _ink,
+          ),
+        ),
+        if (info != null && info.tagline.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(
+            info.tagline,
+            style: AppText.body(
+              size: 13,
+              weight: FontWeight.w500,
+              color: AppColors.goldMuted,
+            ),
+          ),
+        ],
+        if (info != null) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            children: [
+              if (info.studioAddress.isNotEmpty)
+                _Badge(icon: AppIcons.mapPin, text: info.studioAddress),
+              if (info.experience.isNotEmpty)
+                _Badge(
+                  icon: AppIcons.briefcase,
+                  text: '${info.experience} experience',
+                ),
+              if (info.category.isNotEmpty)
+                _Badge(icon: AppIcons.tag, text: info.category),
+            ],
+          ),
+        ],
+        const _CardDivider(),
+        _SectionHeader(
+          title: 'Our Services',
+          showViewAll: draft.services.length > 3,
+        ),
+        const SizedBox(height: 12),
+        if (draft.services.isEmpty)
+          const _EmptyText('No services added yet.')
+        else
+          SizedBox(
+            height: 180,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: draft.services.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (_, i) => _ServiceCard(service: draft.services[i]),
+            ),
+          ),
+        const _CardDivider(),
+        _SectionHeader(
+          title: 'Portfolio Highlights',
+          showViewAll: draft.portfolio.length > 4,
+        ),
+        const SizedBox(height: 12),
+        if (draft.portfolio.isEmpty)
+          const _EmptyText('No portfolio images added yet.')
+        else
+          // Four equal square slots that fit any card width.
+          Row(
+            children: [
+              for (var i = 0; i < 4; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: i < draft.portfolio.length
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.memory(
+                              draft.portfolio[i].bytes,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) =>
+                                  const ColoredBox(color: AppColors.chipMoss),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ),
+              ],
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.icon, required this.text});
+
+  final String icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppIcon(icon, size: 14, color: AppColors.grey70),
+        const SizedBox(width: 6),
+        Text(
+          text,
+          style: AppText.body(
+            size: 11,
+            weight: FontWeight.w500,
+            color: AppColors.grey70,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CardDivider extends StatelessWidget {
+  const _CardDivider();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(vertical: 20),
+    child: Divider(height: 1, thickness: 1, color: AppColors.cardLine),
+  );
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.showViewAll});
+
+  final String title;
+  final bool showViewAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: AppText.heading(
+            size: 16,
+            weight: FontWeight.w700,
+            color: AppColors.pineDeep,
+          ),
+        ),
+        // TODO(confirm): "View All" opens the public store page once designed.
+        if (showViewAll)
+          Text(
+            'View All',
+            style: AppText.body(
+              size: 12,
+              weight: FontWeight.w600,
+              color: AppColors.goldMuted,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _EmptyText extends StatelessWidget {
+  const _EmptyText(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, style: AppText.body(size: 12, color: AppColors.grey70));
+}
+
+class _ServiceCard extends StatelessWidget {
+  const _ServiceCard({required this.service});
+
+  final ServiceDraft service;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = service.images.isEmpty ? null : service.images.first;
+    return Container(
+      width: 120,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.cardLine),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 100,
+            width: double.infinity,
+            child: image == null
+                ? const ColoredBox(
+                    color: AppColors.chipMoss,
+                    child: Center(
+                      child: AppIcon(
+                        AppIcons.image,
+                        size: 24,
+                        color: AppColors.mutedMoss,
+                      ),
+                    ),
+                  )
+                : Image.memory(
+                    image.bytes,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) =>
+                        const ColoredBox(color: AppColors.chipMoss),
+                  ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  service.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.body(
+                    size: 11,
+                    weight: FontWeight.w600,
+                    color: AppColors.charcoal,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  Formatters.rupees(service.priceInr),
+                  style: AppText.body(
+                    size: 12,
+                    weight: FontWeight.w700,
+                    color: AppColors.pineDeep,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const AppIcon(
+                      AppIcons.clock,
+                      size: 10,
+                      color: AppColors.grey70,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        service.deliveryTime,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body(size: 10, color: AppColors.grey70),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

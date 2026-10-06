@@ -74,12 +74,6 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
     }
   }
 
-  void _comingSoon(String what) {
-    // TODO(confirm): wire to the designer sign-up flow once it is designed.
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$what is coming soon')));
-  }
-
   @override
   Widget build(BuildContext context) {
     return RecoveryScaffold(
@@ -180,7 +174,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
             const SizedBox(height: 12),
             Center(
               child: GestureDetector(
-                onTap: () => _comingSoon('Designer sign up'),
+                onTap: () => context.go(AppRoutes.designerSignup),
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),

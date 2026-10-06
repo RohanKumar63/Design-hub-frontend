@@ -44,8 +44,11 @@ lib/
       bookings/     user bookings tab
       profile/      user profile tab
     designer/     everything only a DESIGNER sees
-      auth/         designer login
-      (shell, dashboard, ... added here as designs arrive)
+      auth/         designer login, sign up, verification status
+      catalog/      lists the designer forms pick from (categories, experience, delivery times)
+      common/       widgets used by several designer screens (DesignerField)
+      store_setup/  store setup wizard: basic info → services → portfolio → preview → store live
+      (shell/dashboard added here as designs arrive)
 ```
 
 **Rule when you send a design:** you tell me "user screen" or "designer screen".
@@ -55,6 +58,8 @@ lib/
 Each feature keeps the same three layers: `domain/` (models + repository interface), `data/` (mock → real), `presentation/` (screens, widgets).
 
 Role flow: Welcome → Role selection (`MockSession.role` set) → `AppRoutes.loginFor(role)` = `/login` (user) or `/designer/login` (designer). Forgot-password / OTP / reset are shared and return to the correct login with `AppRoutes.loginFor(MockSession.role)`. Designer login success → `/designer/home` (placeholder `ComingSoonScreen` until the designer shell is designed).
+
+Designer journey: **Login ⇄ Sign up** → **Verification** (under review / approved) → **Store setup 1 Basic info → 2 Services → 3 Portfolio → 4 Preview → Publish** → **Store is Live** → designer dashboard (placeholder).
 
 | Path | Purpose |
 |---|---|
@@ -84,6 +89,13 @@ Flow: **Welcome → Role (step 1) → Login (step 2) ⇄ Signup (step 3) → Pro
 | `/role` | `role_selection_screen.dart` — `RoleSelectionScreen` | 62:7 |
 | `/login` | `features/user/auth/.../login_screen.dart` — `LoginScreen` (USER) | 62:170 |
 | `/designer/login` | `features/designer/auth/.../designer_login_screen.dart` — `DesignerLoginScreen` (DESIGNER) | 256:1265 |
+| `/designer/signup` | `designer_signup_screen.dart` — `DesignerSignupScreen` (DESIGNER) | 55:1241 |
+| `/designer/verification` | `verification_screen.dart` — `VerificationScreen` (DESIGNER, under review + approved) | 256:1359, 360:443 |
+| `/designer/store-setup/basic-info` | `store_basic_info_screen.dart` — `StoreBasicInfoScreen` (DESIGNER) | 55:1696 |
+| `/designer/store-setup/services` | `store_services_screen.dart` — `StoreServicesScreen` (DESIGNER) | 55:1824 |
+| `/designer/store-setup/portfolio` | `store_portfolio_screen.dart` — `StorePortfolioScreen` (DESIGNER) | 56:4 |
+| `/designer/store-setup/preview` | `store_preview_screen.dart` — `StorePreviewScreen` (DESIGNER) | 56:153 |
+| `/designer/store-live` | `store_live_screen.dart` — `StoreLiveScreen` (DESIGNER) | 256:1482 |
 | `/signup` | `signup_screen.dart` — `SignupScreen` | 62:182 |
 | `/profile-setup` | `profile_setup_screen.dart` — `ProfileSetupScreen` | 49:115 |
 | `/success` | `account_created_screen.dart` — `AccountCreatedScreen` | 537:299 |
@@ -93,6 +105,25 @@ Flow: **Welcome → Role (step 1) → Login (step 2) ⇄ Signup (step 3) → Pro
 
 ### Designer login (DESIGNER) — Figma 256:1265
 `DesignerLoginScreen` reuses the shared `RecoveryScaffold` (back link, scroll) with its own backdrop (`_DesignerBackdrop`: stationery moodboard top right, `AuthWaveFooter`) and `RecoveryField` (icon in a circle, 40 px). Validates email format + non-empty password, calls `AuthRepository.login(role: designer)` with a loading spinner, shows `AuthException` text on the form, then goes to `/designer/home`. Forgot Password → shared recovery flow. "Sign Up" is a `TODO(confirm)` snackbar until the designer sign-up is designed. Same single `AppLogo` as everywhere. Tests: `test/designer_login_test.dart`.
+
+### Designer sign up (DESIGNER) — Figma 55:1241
+`DesignerSignupScreen`: 8 fields via `DesignerField` (preset `DesignerFieldStyle.signup`), category is a picker (`showOptionPicker`, options from `DesignerCatalogRepository`). Validation (`_validate`): name, email format, password ≥ `AuthConfig.minPasswordLength`, match, brand, category, GST (`DesignerConfig.gstPattern`, **required — Figma shows no "(Optional)", marked `TODO(confirm)`**), address, terms checkbox. Submit → `DesignerAuthRepository.register(DesignerRegistration)` with spinner (`AppButton.loading`); `AuthException` text shown on the form; success → `/designer/verification`.
+
+### Verification (DESIGNER) — Figma 256:1359 (under review) + 360:443 (approved)
+One screen, two states. `VerificationScreen` loads `VerificationStatus` from `DesignerAuthRepository.loadVerificationStatus()` (loading / error+Retry / data). The three steps are derived from the status: under review → done, current (clock), locked (house); approved → all done. Button: under review "Back to Home" (→ welcome, `TODO(confirm)`), approved "Set Up Your Store" (→ store setup). The headline reads "Verification Submitted!" in both Figma frames, kept as designed. The wave scrolls with the page. Mock: `MockDesignerAuthRepository(status: …)`.
+
+### Store setup (DESIGNER) — Figma 55:1696 (basic info) + 55:1824 (services)
+- Shared pieces in `store_setup/presentation/widgets/store_setup_widgets.dart`: `StoreSetupLook` (two presets, because the two Figma frames differ in sizes/greens), `StoreSetupHeader` (back, skip, logo, title, subtitle, stepper) and `StoreStepper` (done = tick, current = filled number, later = pale; connector is dark only before the current step).
+- Data moves forward as an immutable `StoreSetupDraft` (`store_setup_models.dart`) passed with `context.push(..., extra: draft)`; Back/Previous use `pop`, so each screen keeps what was typed.
+- **Basic info**: brand (required), tagline (optional), category + experience (pickers from the catalog), studio address (optional).
+- **Services**: a list of service blocks, each with its own controllers (`_ServiceForm`). "Add Service" appends a block, "Remove Service" removes it (the last remaining one is cleared instead). Description has a live `n/300` counter and hard limit (`DesignerConfig.serviceDescriptionMaxLength`). Price is whole rupees; delivery time is a picker. Images: `MediaPicker` interface (`core/media`, real = `GalleryMediaPicker` using `image_picker`), up to `maxServiceImages`, each ≤ `maxImageBytes`, oversized ones are skipped with a message, thumbnails have a remove button, bytes are kept in memory so it works on mobile and web.
+- Next on Services → Portfolio. "Skip for now" → `/designer/home` (`TODO(confirm)`).
+- `StoreSetupLook` has four presets (`basic`, `services`, `portfolio`, `preview`). Portfolio/preview put the logo inline between Back and Skip (`AppLogo.inline()`, the same logo laid out horizontally) and use 32 px step circles; preview has no Skip. `StoreSetupFooterButton` is the shared Previous/Next button (with `loading`).
+- **Portfolio (56:4)**: dashed dropzone + "Choose Files" (same `MediaPicker`), up to `DesignerConfig.maxPortfolioImages` (10), each ≤ 5MB, oversized skipped with a message. "Uploaded Images (n/10)" is live; thumbnails have a remove badge; "Add More" slot disappears at the limit. "Reorder" (shown with ≥2 images) switches to a drag-to-reorder row (`ReorderableListView`); the first image becomes the store cover. Next needs at least one image.
+- **Preview (56:153)**: everything is built from the `StoreSetupDraft`: cover = first portfolio image (else first service image), monogram = brand initials, tagline / location / experience / category badges only when filled, service cards (first service image, `Formatters.rupees` price, delivery time), first 4 portfolio images. "View All" only shows when there are more items than fit (`TODO(confirm)` target). "Edit Details" pops back to step 1 with all fields kept. "Publish Store" → `StoreSetupRepository.publish(draft)` (mock: `MockStoreSetupRepository`, `simulateError`) with spinner → `/designer/store-live`; failure shows a snackbar. The Figma "about" paragraph is not shown because no step collects that text yet (`TODO(confirm)`).
+- **Store Live (256:1482)**: success hero (static brand photo `store_live_hero.png`), "View My Store" (`TODO(confirm)`: public store page not designed), "Go to Designer Dashboard" → `/designer/home`, three "What's Next" cards and a Pro Tip (cards are `TODO(confirm)` until those designer screens exist). Script lines ("Design Your Tomorrow", "Good Design Finds People") use Playfair italic instead of Dancing Script. Figma typo "nowr eady" fixed to "now ready".
+- Core additions: `core/config/designer_config.dart`, `core/widgets/option_picker.dart` (`showOptionPicker`), `core/widgets/dashed_border.dart`, `AppButton(loading:)`.
+- Tests: `test/designer_onboarding_test.dart`, `test/store_publish_test.dart`.
 
 ### Welcome
 Full-bleed photo + gradient overlay SVG (`welcome_overlay.svg`) + leaf + "Fashion Lives Here" label. Bottom column: `AppLogo.large()`, tagline text, gold gradient "Get Started" → `/role`.

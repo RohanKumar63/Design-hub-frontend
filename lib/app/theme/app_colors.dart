@@ -77,4 +77,43 @@ abstract final class AppColors {
   static const Color brandy = Color(0xFFC8912F);
   static const Color blobGreen = Color(0xFFDBE6DE);
   static const Color blobSand = Color(0xFFE7DCC0);
+
+  // Designer onboarding (sign up, verification, store setup)
+  static const Color fieldBorderWarm = Color(0xFFE5E1DB);
+  static const Color graySage = Color(0xFF606C66);
+  static const Color inkDeep = Color(0xFF092C1F);
+  static const Color mutedStone = Color(0xFF6E7672);
+  static const Color placeholderSage = Color(0xFF9BA4A0);
+  static const Color borderStone = Color(0xFFE2E5E1);
+  static const Color requiredRed = Color(0xFFD94A38);
+  static const Color stepIdle = Color(0xFFEBEFEA);
+  static const Color emeraldDeep = Color(0xFF043327);
+  static const Color mutedMoss = Color(0xFF637471);
+  static const Color borderMoss = Color(0xFFDCE3DF);
+  static const Color inkMoss = Color(0xFF182421);
+  static const Color chipMoss = Color(0xFFEBF1EE);
+  static const Color errorRed = Color(0xFFD34343);
+  static const Color dashedMoss = Color(0xFFA3B3AE);
+  static const Color stepLine = Color(0xFFE4ECE9);
+  static const Color citrine = Color(0xFFFBF3E2);
+  static const Color zombie = Color(0xFFE6CF9C);
+  static const Color satinLinen = Color(0xFFE3DED2);
+  static const Color grayNurse = Color(0xFFEEF2EE);
+  static const Color haze = Color(0xFFEEF0E6);
+
+  // Store setup: portfolio, preview, store live
+  static const Color pineInk = Color(0xFF0B3022);
+  static const Color pineDeep = Color(0xFF052E21);
+  static const Color stepGrey = Color(0xFFE1E6E1);
+  static const Color stepGreyText = Color(0xFF97A49E);
+  static const Color dropzoneBorder = Color(0xFFC3CEC9);
+  static const Color grey70 = Color(0xFF707070);
+  static const Color charcoal = Color(0xFF2B2B2B);
+  static const Color sandBorder = Color(0xFFDDD7CE);
+  static const Color sandFill = Color(0xFFF7F2EB);
+  static const Color cardLine = Color(0xFFEAE6DF);
+  static const Color goldMuted = Color(0xFFC59B63);
+  static const Color stormDust = Color(0xFF66665F);
+  static const Color corduroy = Color(0xFF5D635F);
+  static const Color oceanGreen = Color(0xFF4CAF7D);
 }
