@@ -1,3 +1,5 @@
+import '../../../core/session/user_role.dart';
+
 /// Thrown with a message that is safe to show to the user.
 class AuthException implements Exception {
   const AuthException(this.message);
@@ -11,6 +13,13 @@ class AuthException implements Exception {
 /// Password-recovery calls. The mock is swapped for a real data source later
 /// without touching the screens.
 abstract interface class AuthRepository {
+  /// Signs in. Throws [AuthException] when the credentials are rejected.
+  Future<void> login({
+    required String email,
+    required String password,
+    required UserRole role,
+  });
+
   /// Sends a one-time code to [email].
   Future<void> requestPasswordReset(String email);
 

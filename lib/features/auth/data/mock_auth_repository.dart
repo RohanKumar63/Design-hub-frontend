@@ -1,4 +1,5 @@
 import '../../../core/mock/fake_delay.dart';
+import '../../../core/session/user_role.dart';
 import '../domain/auth_repository.dart';
 
 /// Local stand-in with a fake delay.
@@ -15,6 +16,13 @@ class MockAuthRepository implements AuthRepository {
       throw const AuthException('Something went wrong. Please try again.');
     }
   }
+
+  @override
+  Future<void> login({
+    required String email,
+    required String password,
+    required UserRole role,
+  }) => _call();
 
   @override
   Future<void> requestPasswordReset(String email) => _call();

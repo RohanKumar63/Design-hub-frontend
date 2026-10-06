@@ -1,3 +1,5 @@
+import '../../core/session/user_role.dart';
+
 /// Route paths in one place.
 abstract final class AppRoutes {
   static const String welcome = '/';
@@ -9,6 +11,14 @@ abstract final class AppRoutes {
   static const String forgotPassword = '/forgot-password';
   static const String verifyOtp = '/verify-otp';
   static const String resetPassword = '/reset-password';
+
+  /// Login page for the given side of the app.
+  static String loginFor(UserRole role) =>
+      role == UserRole.designer ? designerLogin : login;
+
+  // Designer section.
+  static const String designerLogin = '/designer/login';
+  static const String designerHome = '/designer/home';
 
   // User section (inside the shared bottom-nav shell).
   static const String home = '/home';

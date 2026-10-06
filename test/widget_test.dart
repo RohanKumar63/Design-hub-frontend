@@ -7,14 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
 import 'package:design_hub/core/mock/mock_session.dart';
-import 'package:design_hub/features/auth/presentation/screens/account_created_screen.dart';
+import 'package:design_hub/features/user/auth/presentation/screens/account_created_screen.dart';
+import 'package:design_hub/features/designer/auth/presentation/screens/designer_login_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/forgot_password_screen.dart';
-import 'package:design_hub/features/auth/presentation/screens/login_screen.dart';
+import 'package:design_hub/features/user/auth/presentation/screens/login_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/verify_otp_screen.dart';
-import 'package:design_hub/features/auth/presentation/screens/profile_setup_screen.dart';
+import 'package:design_hub/features/user/auth/presentation/screens/profile_setup_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/role_selection_screen.dart';
-import 'package:design_hub/features/auth/presentation/screens/signup_screen.dart';
+import 'package:design_hub/features/user/auth/presentation/screens/signup_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/welcome_screen.dart';
 
 Future<void> _loadFont(String family, String path) async {
@@ -42,6 +43,7 @@ void main() {
       args: ProfileSetupArgs(name: 'Rohan Kumar', email: 'rohan@gmail.com'),
     ),
     'success': const AccountCreatedScreen(name: 'Rohan'),
+    'designer login': const DesignerLoginScreen(),
     'forgot': const ForgotPasswordScreen(),
     'otp': const VerifyOtpScreen(email: 'rohan@gmail.com'),
     'reset': const ResetPasswordScreen(

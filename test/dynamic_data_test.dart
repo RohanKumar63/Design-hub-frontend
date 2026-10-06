@@ -1,9 +1,9 @@
 import 'package:design_hub/core/utils/formatters.dart';
 import 'package:design_hub/core/widgets/app_image.dart';
-import 'package:design_hub/features/bookings/data/mock_booking_repository.dart';
-import 'package:design_hub/features/bookings/presentation/screens/bookings_screen.dart';
-import 'package:design_hub/features/profile/data/mock_profile_repository.dart';
-import 'package:design_hub/features/profile/presentation/screens/profile_screen.dart';
+import 'package:design_hub/features/user/bookings/data/mock_booking_repository.dart';
+import 'package:design_hub/features/user/bookings/presentation/screens/bookings_screen.dart';
+import 'package:design_hub/features/user/profile/data/mock_profile_repository.dart';
+import 'package:design_hub/features/user/profile/presentation/screens/profile_screen.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

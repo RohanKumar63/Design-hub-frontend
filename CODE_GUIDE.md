@@ -27,32 +27,54 @@ Fonts (bundled, variable fonts in `assets/google_fonts/`):
 
 Design uses Geist/Inter/Instrument Serif in places; per your instruction everything is mapped to the two fonts above.
 
-## 2. Folder map
+## 2. Folder map: ONE app, TWO sections (user + designer)
+
+The same app is used by users and designers; who is signed in is decided on the **role screen** (`UserRole`, stored in `MockSession.role`). The code is split so you always know where a screen lives:
+
+```
+lib/
+  app/        router (all routes), theme (colours, text styles)
+  core/       used by BOTH sections: widgets, config, constants, mock helpers, utils, session
+  features/
+    auth/         SHARED onboarding: welcome, role selection, forgot-password/OTP/reset flow, auth repository
+    user/         everything only a USER sees
+      auth/         user login, signup, profile setup, account created
+      shell/        user bottom navigation bar (UserShell, UserBottomNav)
+      discovery/    user home feed
+      bookings/     user bookings tab
+      profile/      user profile tab
+    designer/     everything only a DESIGNER sees
+      auth/         designer login
+      (shell, dashboard, ... added here as designs arrive)
+```
+
+**Rule when you send a design:** you tell me "user screen" or "designer screen".
+- User screen → `lib/features/user/<feature>/...`
+- Designer screen → `lib/features/designer/<feature>/...`
+- Used by both (e.g. a dialog, the logo, password recovery) → `lib/core/` or `lib/features/auth/`.
+Each feature keeps the same three layers: `domain/` (models + repository interface), `data/` (mock → real), `presentation/` (screens, widgets).
+
+Role flow: Welcome → Role selection (`MockSession.role` set) → `AppRoutes.loginFor(role)` = `/login` (user) or `/designer/login` (designer). Forgot-password / OTP / reset are shared and return to the correct login with `AppRoutes.loginFor(MockSession.role)`. Designer login success → `/designer/home` (placeholder `ComingSoonScreen` until the designer shell is designed).
 
 | Path | Purpose |
 |---|---|
 | `lib/main.dart` | Entry point, `MaterialApp.router` |
-| `lib/app/theme/app_colors.dart` | All colour tokens from Figma |
-| `lib/app/theme/app_text_styles.dart` | `AppText.heading` / `AppText.body` (font + variable weight) |
-| `lib/app/theme/app_theme.dart` | `buildAppTheme()` |
-| `lib/app/router/app_routes.dart` | Route path constants |
-| `lib/app/router/app_router.dart` | `GoRouter` with the 6 auth routes |
-| `lib/core/widgets/app_logo.dart` | **The one logo** (emblem + "DesignHub" + tagline) |
-| `lib/core/widgets/app_button.dart` | Reusable button (solid or gradient, optional icons) |
-| `lib/core/widgets/fit_scroll.dart` | `FitScroll`: fills the screen height; scrolls only if content is taller than the screen |
-| `lib/core/mock/` | `fake_delay.dart` (300–800 ms mock latency), `mock_session.dart` (temporary logged-in user name/city) |
-| `lib/features/user_shell/` | **User section shell + the one user nav bar** (see §6) |
-| `lib/features/discovery/` | Home feed: domain models, repository interface, mock repo, home screen + cards (see §6) |
-| `lib/features/auth/domain/user_role.dart` | `UserRole { user, designer }` |
-| `lib/features/auth/presentation/widgets/` | Auth-only widgets (see §4) |
-| `lib/features/auth/presentation/screens/` | The 6 screens (see §3) |
-| `assets/icons/lucide/` | **Icon set**: Lucide SVGs downloaded from the jsDelivr CDN (+ Google mark from Simple Icons) |
+| `lib/app/theme/` | `app_colors.dart`, `app_text_styles.dart` (`AppText.heading/body`), `app_theme.dart` |
+| `lib/app/router/` | `app_routes.dart` (path constants, `loginFor(role)`), `app_router.dart` (all routes, grouped Auth / Designer / User) |
+| `lib/core/session/user_role.dart` | `UserRole { user, designer }` |
+| `lib/core/mock/` | `fake_delay.dart`, `mock_session.dart` (temporary signed-in user + role) |
+| `lib/core/config/auth_config.dart` | OTP length, resend seconds, min password length |
+| `lib/core/constants/app_icons.dart` | `AppIcons.*` paths |
+| `lib/core/utils/formatters.dart` | Number/date/currency text from raw backend values |
+| `lib/core/widgets/` | `app_logo`, `app_button`, `app_icon`, `app_image`, `fit_scroll`, `confirm_dialog`, `notification_bell`, `coming_soon_screen` |
+| `lib/features/auth/` | Shared auth: `welcome`, `role_selection`, `forgot_password`, `verify_otp`, `reset_password`, `AuthRepository` + `MockAuthRepository`, widgets (`auth_decorations`, `auth_form_widgets`, `recovery_widgets`) |
+| `lib/features/user/…` | User section (see tree) |
+| `lib/features/designer/…` | Designer section (see tree) |
+| `assets/icons/lucide/` | Icon set: Lucide SVGs from the jsDelivr CDN (+ Google mark from Simple Icons) |
 | `assets/icons/` | Decorative Figma art only (leaves, gold lines, sparkles, welcome overlay) |
-| `lib/core/constants/app_icons.dart` | `AppIcons.*` paths to every icon |
-| `lib/core/widgets/app_icon.dart` | `AppIcon(AppIcons.x, size:, color:)`: tints a single-colour icon |
 | `assets/images/` | Photos, logo emblem, wave artwork |
 
-## 3. Screens built (auth / onboarding flow)
+## 3. Auth / onboarding screens (shared + user + designer)
 
 Flow: **Welcome → Role (step 1) → Login (step 2) ⇄ Signup (step 3) → Profile setup (step 4) → Account created**
 
@@ -60,13 +82,17 @@ Flow: **Welcome → Role (step 1) → Login (step 2) ⇄ Signup (step 3) → Pro
 |---|---|---|
 | `/` | `welcome_screen.dart` — `WelcomeScreen` | 82:243 |
 | `/role` | `role_selection_screen.dart` — `RoleSelectionScreen` | 62:7 |
-| `/login` | `login_screen.dart` — `LoginScreen` | 62:170 |
+| `/login` | `features/user/auth/.../login_screen.dart` — `LoginScreen` (USER) | 62:170 |
+| `/designer/login` | `features/designer/auth/.../designer_login_screen.dart` — `DesignerLoginScreen` (DESIGNER) | 256:1265 |
 | `/signup` | `signup_screen.dart` — `SignupScreen` | 62:182 |
 | `/profile-setup` | `profile_setup_screen.dart` — `ProfileSetupScreen` | 49:115 |
 | `/success` | `account_created_screen.dart` — `AccountCreatedScreen` | 537:299 |
 | `/forgot-password` | `forgot_password_screen.dart` — `ForgotPasswordScreen` | 261:472 |
 | `/verify-otp` | `verify_otp_screen.dart` — `VerifyOtpScreen` | 261:531 |
 | `/reset-password` | `reset_password_screen.dart` — `ResetPasswordScreen` | 261:594 |
+
+### Designer login (DESIGNER) — Figma 256:1265
+`DesignerLoginScreen` reuses the shared `RecoveryScaffold` (back link, scroll) with its own backdrop (`_DesignerBackdrop`: stationery moodboard top right, `AuthWaveFooter`) and `RecoveryField` (icon in a circle, 40 px). Validates email format + non-empty password, calls `AuthRepository.login(role: designer)` with a loading spinner, shows `AuthException` text on the form, then goes to `/designer/home`. Forgot Password → shared recovery flow. "Sign Up" is a `TODO(confirm)` snackbar until the designer sign-up is designed. Same single `AppLogo` as everywhere. Tests: `test/designer_login_test.dart`.
 
 ### Welcome
 Full-bleed photo + gradient overlay SVG (`welcome_overlay.svg`) + leaf + "Fashion Lives Here" label. Bottom column: `AppLogo.large()`, tagline text, gold gradient "Get Started" → `/role`.
@@ -75,7 +101,7 @@ Full-bleed photo + gradient overlay SVG (`welcome_overlay.svg`) + leaf + "Fashio
 `_RoleCard` ×2 in an `IntrinsicHeight` row (equal heights). `_role` state decides which card has the dark border. Continue passes the chosen `UserRole` to `/login` via `extra`.
 
 ### Login
-- `_RoleTabs` / `_Tab`: User/Designer toggle; icon is recoloured with `ColorFilter` when selected.
+- The User/Designer tab switch was removed to match the updated Figma. The role chosen on the role-selection screen is used to decide which login page opens (`/login` or `/designer/login`). `LoginScreen` is user-only now and always goes to `/home`.
 - `LabeledField` ×2 (email, password with show/hide), forgot password, Log In (placeholder snackbar — no home screen yet), `OrDivider`, `GoogleButton`, link to signup.
 - Hero illustration is `login_hero_crop.png` (cropped from the Figma image).
 
@@ -116,27 +142,27 @@ Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). 
 Log In (User tab) → `/home`. "Explore Designers" on the success screen also goes to `/home`.
 
 ### The one user navigation bar
-- `UserBottomNav` (`features/user_shell/presentation/widgets/user_bottom_nav.dart`): floating capsule with Home · Feed · raised **Reels** button · Bookings · Profile. `UserTab` enum defines the order.
+- `UserBottomNav` (`features/user/shell/presentation/widgets/user_bottom_nav.dart`): floating capsule with Home · Feed · raised **Reels** button · Bookings · Profile. `UserTab` enum defines the order.
 - `UserShell` (`.../screens/user_shell.dart`) puts the bar under every user page. It is the builder of a go_router `StatefulShellRoute.indexedStack` in `app_router.dart`; each tab is a branch (`/home`, `/feed`, `/reels`, `/bookings`, `/profile`). Switching tabs keeps each tab's scroll state.
 - **To add a new user page:** create the screen, then either add a `GoRoute` inside the matching branch (sub-page keeps the bar) or replace the `ComingSoonScreen` of that tab. The branch order must match `UserTab`.
 - Pages scroll under the bar; use `MediaQuery.paddingOf(context).bottom` as bottom padding (the shell uses `extendBody: true`, see `UserHomeScreen`).
 - Feed and Reels currently show `ComingSoonScreen`. Bookings and Profile are built (below).
 
-### Home screen (Figma 97:275) — `discovery/presentation/screens/user_home_screen.dart`
+### Home screen (Figma 97:275) — `user/discovery/presentation/screens/user_home_screen.dart`
 - Data: `UserHomeScreen` → `DiscoveryRepository.loadHomeFeed(city)` (interface in `domain/`) → `MockDiscoveryRepository` (`data/`, fake delay, `simulateError` / `simulateEmpty` flags). Renders loading skeleton, empty, error + Retry, and data via a `FutureBuilder`.
 - Sections: `_Header` (city + bell), `_Welcome` ("Hi {name},"), `_SearchRow`, then `_Sections`: Reels for You (`ReelPreviewCard`), Top Designers (`TopDesignerCard`), Nearby Designers (`NearbyDesignerCard`, with favourite toggle).
 - `DesignerSummary.isPromoted` shows `SponsoredBadge` (never hidden).
 - Name and city come from `MockSession` (set on the profile-setup screen).
 - Design shows grey placeholder bars for reel captions and nearby names; real mock text is rendered instead.
 
-### Bookings tab (Figma 55:625) — `features/bookings/`
+### Bookings tab (Figma 55:625) — `features/user/bookings/`
 - `domain/booking.dart`: `Booking` + `BookingStatus` (requested, confirmed, rescheduled, cancelled, completed; `isUpcoming`). `canReschedule == false` makes the card show **Cancel** instead of **Reschedule**.
 - `BookingRepository` (interface) → `MockBookingRepository` (fake delay, `simulateError`/`simulateEmpty`).
 - `BookingsScreen`: header + bell with dot, filter pills (All / Upcoming / Completed / Cancelled, working), promo banner (Explore Designers → `/home`), then sections. States: loading skeleton, error + Retry, per-section empty text.
 - Cancel opens `showConfirmDialog` and then flips the booking to Cancelled locally. Reschedule / View Details / Book Again are `// TODO(confirm)` placeholders (Book Again goes to Home).
 - `BookingCard` (`presentation/widgets/booking_card.dart`) is reusable for the future designer-side list.
 
-### Profile tab (Figma 55:853) — `features/profile/presentation/screens/profile_screen.dart`
+### Profile tab (Figma 55:853) — `features/user/profile/presentation/screens/profile_screen.dart`
 - Header (photo + dark green overlay, avatar with camera badge, name, Edit profile, city), Complete-profile banner, Wallet/Wishlist/Bookings tiles, menu rows (`_MenuRow`).
 - Name/city come from `MockSession`. Logout → `showConfirmDialog` → `/login`. Other rows are `// TODO(confirm)` snackbars.
 - Shared dialog: `core/widgets/confirm_dialog.dart` → `showConfirmDialog(...)` returns `true` on confirm (PRD `ConfirmDialog`).

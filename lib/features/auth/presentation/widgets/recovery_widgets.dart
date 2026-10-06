@@ -7,6 +7,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_icons.dart';
+import '../../../../core/mock/mock_session.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/fit_scroll.dart';
 
@@ -18,6 +19,9 @@ class RecoveryScaffold extends StatelessWidget {
     super.key,
     required this.child,
     this.showLeaf = true,
+    this.showIllustration = true,
+    this.showBlobs = true,
+    this.background,
     this.topBlob = false,
     this.tagline,
     this.onBack,
@@ -27,6 +31,15 @@ class RecoveryScaffold extends StatelessWidget {
 
   /// Hanging botanical leaf at the top right.
   final bool showLeaf;
+
+  /// Bottom-right girl illustration.
+  final bool showIllustration;
+
+  /// Soft green glow bottom right.
+  final bool showBlobs;
+
+  /// Replaces the default artwork (used by screens with their own backdrop).
+  final Widget? background;
 
   /// Sand-coloured glow behind the top right corner (used when no leaf).
   final bool topBlob;
@@ -53,23 +66,26 @@ class RecoveryScaffold extends StatelessWidget {
                 radius: 233,
               ),
             ),
-          const Positioned(
-            bottom: -44,
-            right: -59,
-            child: _SoftBlob(
-              width: 260,
-              height: 190,
-              color: AppColors.blobGreen,
-              center: Alignment(0.2, 0),
-              radius: 183,
+          if (background != null) Positioned.fill(child: background!),
+          if (showBlobs)
+            const Positioned(
+              bottom: -44,
+              right: -59,
+              child: _SoftBlob(
+                width: 260,
+                height: 190,
+                color: AppColors.blobGreen,
+                center: Alignment(0.2, 0),
+                radius: 183,
+              ),
             ),
-          ),
           if (showLeaf) const _HangingLeaf(),
-          const Positioned(
-            right: -14,
-            bottom: -12,
-            child: IgnorePointer(child: _Illustration()),
-          ),
+          if (showIllustration)
+            const Positioned(
+              right: -14,
+              bottom: -12,
+              child: IgnorePointer(child: _Illustration()),
+            ),
           if (tagline != null)
             Positioned(left: 24, bottom: 34, child: _Tagline(tagline!)),
           SafeArea(
@@ -364,7 +380,7 @@ class BackToLoginLink extends StatelessWidget {
     return Semantics(
       button: true,
       child: InkWell(
-        onTap: () => context.go(AppRoutes.login),
+        onTap: () => context.go(AppRoutes.loginFor(MockSession.role)),
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -404,6 +420,7 @@ class RecoveryField extends StatelessWidget {
     this.obscure = false,
     this.onToggleObscure,
     this.iconInCircle = false,
+    this.height = 54,
     this.keyboardType,
     this.errorText,
     this.onChanged,
@@ -418,6 +435,7 @@ class RecoveryField extends StatelessWidget {
   final bool obscure;
   final VoidCallback? onToggleObscure;
   final bool iconInCircle;
+  final double height;
   final TextInputType? keyboardType;
   final String? errorText;
   final ValueChanged<String>? onChanged;
@@ -437,7 +455,7 @@ class RecoveryField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          height: 54,
+          height: height,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: AppColors.paper,

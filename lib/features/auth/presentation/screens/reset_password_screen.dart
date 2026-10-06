@@ -6,6 +6,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/config/auth_config.dart';
 import '../../../../core/constants/app_icons.dart';
+import '../../../../core/mock/mock_session.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../../data/mock_auth_repository.dart';
 import '../../domain/auth_repository.dart';
@@ -70,7 +71,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Password updated. Please log in.')),
       );
-      context.go(AppRoutes.login);
+      context.go(AppRoutes.loginFor(MockSession.role));
     } on AuthException catch (e) {
       if (mounted) setState(() => _confirmError = e.message);
     } finally {
