@@ -75,12 +75,13 @@ void main() {
         MaterialApp(theme: buildAppTheme(), home: screen),
       );
       await tester.runAsync(() async {
-        for (final f in Directory(
-          'assets/images',
-        ).listSync().whereType<File>()) {
+        for (final f in [
+          ...Directory('assets/images').listSync(),
+          ...Directory('assets/mock').listSync(),
+        ].whereType<File>()) {
           final element = tester.element(find.byType(Scaffold).first);
           await precacheImage(
-            AssetImage('assets/images/${f.uri.pathSegments.last}'),
+            AssetImage(f.path.replaceAll(Platform.pathSeparator, '/')),
             element,
           );
         }
@@ -102,9 +103,12 @@ void main() {
     );
     await tester.runAsync(() async {
       final element = tester.element(find.byType(Scaffold).first);
-      for (final f in Directory('assets/images').listSync().whereType<File>()) {
+      for (final f in [
+        ...Directory('assets/images').listSync(),
+        ...Directory('assets/mock').listSync(),
+      ].whereType<File>()) {
         await precacheImage(
-          AssetImage('assets/images/${f.uri.pathSegments.last}'),
+          AssetImage(f.path.replaceAll(Platform.pathSeparator, '/')),
           element,
         );
       }

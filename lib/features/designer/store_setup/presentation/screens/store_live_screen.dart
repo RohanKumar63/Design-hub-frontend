@@ -11,6 +11,8 @@ import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
+import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/content/app_banners.dart';
 
 /// DESIGNER section: "Your Store is Live!" after publishing (Figma 256:1482).
 class StoreLiveScreen extends StatelessWidget {
@@ -273,10 +275,9 @@ class _Hero extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    'assets/images/store_live_hero.png',
-                    fit: BoxFit.cover,
-                    alignment: const Alignment(0, 0.2),
+                  const BannerImage(
+                    BannerSlot.storeLiveHero,
+                    alignment: Alignment(0, 0.2),
                   ),
                   const Positioned(left: 46, bottom: 6, child: _LiveBadge()),
                 ],

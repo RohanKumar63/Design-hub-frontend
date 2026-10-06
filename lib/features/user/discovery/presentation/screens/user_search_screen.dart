@@ -12,6 +12,7 @@ import '../../data/mock_discovery_repository.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
 import '../widgets/discovery_header.dart';
+import '../../../../../core/constants/app_images.dart';
 
 /// Search landing page, opened from the home search bar (Figma 171:593).
 class UserSearchScreen extends StatefulWidget {
@@ -123,10 +124,7 @@ class _Hero extends StatelessWidget {
           child: ExcludeSemantics(
             child: Opacity(
               opacity: 0.85,
-              child: Image.asset(
-                'assets/images/search_leaf.png',
-                fit: BoxFit.cover,
-              ),
+              child: Image.asset(AppImages.searchLeaf, fit: BoxFit.cover),
             ),
           ),
         ),

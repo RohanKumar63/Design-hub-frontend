@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
+import '../constants/app_images.dart';
 
 /// The single DesignHub logo: gold "D" emblem + wordmark + tagline.
 /// Use [AppLogo.large] on the welcome screen and [AppLogo.compact] in headers;
@@ -74,7 +75,7 @@ class AppLogo extends StatelessWidget {
   final TextStyle taglineStyle;
   final double gap;
 
-  static const String emblemAsset = 'assets/images/logo_emblem.png';
+  static const String emblemAsset = AppImages.logoEmblem;
   static const String name = 'DesignHub';
   static const String tagline = 'Discover. Connect. Design.';
 

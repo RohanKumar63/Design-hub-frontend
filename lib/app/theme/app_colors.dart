@@ -141,4 +141,7 @@ abstract final class AppColors {
   static const Color mineShaft = Color(0xFF2B2B2B);
   static const Color dove = Color(0xFF707070);
   static const Color serviceBorder = Color(0xFFEAE6DF);
+
+  /// Shown while a picture loads or when it is missing.
+  static const Color imagePlaceholder = Color(0xFFE9E2D8);
 }

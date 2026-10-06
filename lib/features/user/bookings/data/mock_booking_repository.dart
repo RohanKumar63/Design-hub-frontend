@@ -25,7 +25,7 @@ class MockBookingRepository implements BookingRepository {
       endAt: _slot(2025, 9, 28, 12),
       location: 'Dhan Mill, New Delhi',
       status: BookingStatus.confirmed,
-      thumbnailUrl: 'assets/images/booking_1.png',
+      thumbnailUrl: 'assets/mock/booking_1.png',
     ),
     Booking(
       id: 'b2',
@@ -35,7 +35,7 @@ class MockBookingRepository implements BookingRepository {
       endAt: _slot(2025, 10, 2, 16),
       location: 'Mumbai, India',
       status: BookingStatus.confirmed,
-      thumbnailUrl: 'assets/images/booking_2.png',
+      thumbnailUrl: 'assets/mock/booking_2.png',
       canReschedule: false,
     ),
     Booking(
@@ -46,7 +46,7 @@ class MockBookingRepository implements BookingRepository {
       endAt: _slot(2025, 8, 12, 15),
       location: 'Bangalore, India',
       status: BookingStatus.completed,
-      thumbnailUrl: 'assets/images/booking_3.png',
+      thumbnailUrl: 'assets/mock/booking_3.png',
     ),
   ];
 

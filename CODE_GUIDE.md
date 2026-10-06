@@ -77,7 +77,8 @@ Designer journey: **Login ⇄ Sign up** → **Verification** (under review / app
 | `lib/features/designer/…` | Designer section (see tree) |
 | `assets/icons/lucide/` | Icon set: Lucide SVGs from the jsDelivr CDN (+ Google mark from Simple Icons) |
 | `assets/icons/` | Decorative Figma art only (leaves, gold lines, sparkles, welcome overlay) |
-| `assets/images/` | Photos, logo emblem, wave artwork |
+| `assets/images/` | Brand art only (see “Images” below); listed in `AppImages` |
+| `assets/mock/` | Sample content for mock repositories only |
 
 ## 3. Auth / onboarding screens (shared + user + designer)
 
@@ -232,6 +233,22 @@ Nothing that comes from the backend is hard-coded in a widget.
 - **Layout is not fixed-height around text** (promo banner grows with content; titles ellipsize), so longer backend strings or larger text scale do not overflow.
 - Profile data now comes through `ProfileRepository` → `MockProfileRepository` (`fullyPopulated` / `simulateError` flags), like bookings and home.
 - Tests: `test/dynamic_data_test.dart` covers formatters, `AppImage` source switching, bookings counts (incl. empty/error/cancel) and profile (new vs populated account).
+
+## Images: three kinds, three rules
+
+| Kind | Examples | Where it lives | How it renders |
+|---|---|---|---|
+| **Content** (from the backend) | reel thumbnails, designer/store photos, service & portfolio images, booking thumbnails, avatars | a `String? …Url` field on the domain model | `AppImage(model.url)` |
+| **Changeable banners** (fixed, but the backend may replace them) | My Bookings promo, profile header, account-created banner, store-live hero, Reels nav button | `BannerSlot` in `core/content/app_banners.dart` (each slot has a bundled default) | `BannerImage(BannerSlot.x)` (or `bannerImageProvider(slot)` for `DecorationImage`) |
+| **Brand art** (part of the design) | logo, welcome photo, waves, leaves, auth illustrations, role cards | `AppImages` in `core/constants/app_images.dart` → `assets/images/` | `Image.asset(AppImages.x)` |
+
+- **Mock content** lives in `assets/mock/` and is referenced only by the `Mock…Repository` classes. Screens never point at it. It can be dropped from release builds.
+- **`AppImage` never fails** (`core/widgets/app_image.dart`): `https://` → disk-cached network image decoded at display size; `/uploads/x.jpg` → prefixed with `ApiConfig.mediaBaseUrl` (`--dart-define=MEDIA_BASE_URL=…`); `assets/…` → bundled; `null`, empty, `"null"`, malformed or host-less URLs → `fallbackAsset` if given, otherwise a neutral tile. Loading shows a placeholder, and a download error shows the fallback.
+- **Every content image field is nullable** (`String?`), so a backend response without a picture still renders.
+- **Banner overrides:** `main.dart` calls `AppBanners.refresh(repository)` once (fire and forget, never throws). The backend returns `{ "bookings_promo": "https://…", … }`; keys are `BannerSlot.key` (snake_case of the enum name). Missing, blank or broken URLs keep the bundled image. To add a slot, add the enum value with its default asset and use `BannerImage`. `TODO(confirm)`: swap `MockBannerRepository` for the real endpoint.
+- **To change a fixed image:** replace the file in `assets/images/` or change the `AppImages` / `BannerSlot` constant. No screen code changes.
+- Designer uploads (portfolio, service images) are local `PickedImage` bytes (`Image.memory`) until published. Editing an existing store later will need those models to also carry the uploaded URL.
+- Tests: `test/image_sources_test.dart`.
 
 ## Icons
 

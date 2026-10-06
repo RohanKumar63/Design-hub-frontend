@@ -22,7 +22,7 @@ class MockProfileRepository implements ProfileRepository {
       fullName: MockSession.fullName,
       city: MockSession.city,
       country: MockSession.country,
-      avatarUrl: 'assets/images/profile_avatar.png',
+      avatarUrl: 'assets/mock/profile_avatar.png',
       walletBalance: fullyPopulated ? 1250 : 0,
       wishlistCount: fullyPopulated ? 5 : 0,
       bookingCount: fullyPopulated ? 3 : 0,

@@ -35,8 +35,8 @@ class DesignerProfile {
   final String bio;
 
   /// Pictures from the backend (mock data may use bundled asset paths).
-  final String bannerUrl;
-  final String promoUrl;
+  final String? bannerUrl;
+  final String? promoUrl;
 
   /// Brand logo; when null a monogram is drawn from [name].
   final String? logoUrl;
@@ -76,7 +76,7 @@ class DesignerService {
   /// Raw rupees; format with `Formatters.rupees`.
   final num price;
   final int turnaroundDays;
-  final String imageUrl;
+  final String? imageUrl;
 }
 
 class PortfolioItem {
@@ -88,7 +88,7 @@ class PortfolioItem {
 
   final String id;
   final String title;
-  final String imageUrl;
+  final String? imageUrl;
 }
 
 class DesignerReel {
@@ -106,5 +106,5 @@ class DesignerReel {
   /// Filter chip this reel belongs to, e.g. "Bridal".
   final String tag;
   final int views;
-  final String thumbnailUrl;
+  final String? thumbnailUrl;
 }

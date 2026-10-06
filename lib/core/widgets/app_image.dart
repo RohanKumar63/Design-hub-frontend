@@ -2,14 +2,20 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../config/api_config.dart';
+import '../content/app_banners.dart';
 
-/// Single widget for every content picture (reel thumbnails, designer photos,
-/// avatars…). [source] is whatever the data layer provides:
-/// - `http(s)://…` → loaded from the network (backend) and cached on disk,
-/// - `assets/…`    → bundled file (used by the mock repositories only).
+/// Single widget for every picture that can come from the backend.
 ///
-/// Screens never decide which one; they just pass `model.imageUrl`.
-/// While loading it shows a soft placeholder, and a neutral icon on failure.
+/// [source] is whatever the data layer provides:
+/// - `https://…` / `http://…` → downloaded and cached on disk,
+/// - `/uploads/…` (no host)    → prefixed with `ApiConfig.mediaBaseUrl`,
+/// - `assets/…`                → bundled file (mock data, brand fallbacks),
+/// - `null` / empty / garbage  → [fallbackAsset] if given, else a neutral tile.
+///
+/// It never throws and never shows a broken image: while loading it shows a
+/// soft placeholder, and on any failure it shows the fallback. Screens just
+/// pass `model.imageUrl` and do not decide anything themselves.
 class AppImage extends StatelessWidget {
   const AppImage(
     this.source, {
@@ -17,49 +23,94 @@ class AppImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
     this.semanticLabel,
+    this.fallbackAsset,
   });
 
   final String? source;
   final double? width;
   final double? height;
   final BoxFit fit;
+  final Alignment alignment;
   final String? semanticLabel;
 
-  static bool _isNetwork(String s) =>
-      s.startsWith('http://') || s.startsWith('https://');
+  /// Bundled image shown when [source] is missing or fails to load.
+  final String? fallbackAsset;
+
+  /// Turns a backend value into something loadable, or `null` if unusable.
+  @visibleForTesting
+  static String? resolve(String? raw) {
+    final s = raw?.trim();
+    if (s == null || s.isEmpty || s == 'null') return null;
+    if (s.startsWith('assets/')) return s;
+    if (s.startsWith('http://') || s.startsWith('https://')) {
+      return (Uri.tryParse(s)?.host ?? '').isNotEmpty ? s : null;
+    }
+    if (s.startsWith('/') && ApiConfig.mediaBaseUrl.isNotEmpty) {
+      final base = ApiConfig.mediaBaseUrl.endsWith('/')
+          ? ApiConfig.mediaBaseUrl.substring(
+              0,
+              ApiConfig.mediaBaseUrl.length - 1,
+            )
+          : ApiConfig.mediaBaseUrl;
+      return '$base$s';
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final src = source;
-    if (src == null || src.isEmpty) return _fallback();
-    final image = _isNetwork(src)
-        ? CachedNetworkImage(
-            imageUrl: src,
-            width: width,
-            height: height,
-            fit: fit,
-            fadeInDuration: const Duration(milliseconds: 150),
-            placeholder: (_, _) => _placeholder(),
-            errorWidget: (_, _, _) => _fallback(),
-          )
-        : Image.asset(
-            src,
-            width: width,
-            height: height,
-            fit: fit,
-            errorBuilder: (_, _, _) => _fallback(),
-          );
+    final src = resolve(source);
+    final Widget image;
+    if (src == null) {
+      image = _fallback();
+    } else if (src.startsWith('assets/')) {
+      image = _asset(src, onError: _tile);
+    } else {
+      // Decode at display size to keep memory low for large uploads.
+      final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2;
+      final cacheW = (width != null && width!.isFinite)
+          ? (width! * dpr).round()
+          : null;
+      image = CachedNetworkImage(
+        imageUrl: src,
+        width: width,
+        height: height,
+        fit: fit,
+        alignment: alignment,
+        memCacheWidth: cacheW,
+        fadeInDuration: const Duration(milliseconds: 150),
+        placeholder: (_, _) => _placeholder(),
+        errorWidget: (_, _, _) => _fallback(),
+      );
+    }
     return Semantics(image: true, label: semanticLabel, child: image);
   }
 
-  Widget _placeholder() =>
-      Container(width: width, height: height, color: const Color(0xFFE9E2D8));
+  Widget _asset(String path, {required Widget Function() onError}) =>
+      Image.asset(
+        path,
+        width: width,
+        height: height,
+        fit: fit,
+        alignment: alignment,
+        errorBuilder: (_, _, _) => onError(),
+      );
 
-  Widget _fallback() => Container(
+  Widget _fallback() =>
+      fallbackAsset == null ? _tile() : _asset(fallbackAsset!, onError: _tile);
+
+  Widget _placeholder() => Container(
     width: width,
     height: height,
-    color: const Color(0xFFE9E2D8),
+    color: AppColors.imagePlaceholder,
+  );
+
+  Widget _tile() => Container(
+    width: width,
+    height: height,
+    color: AppColors.imagePlaceholder,
     alignment: Alignment.center,
     child: const Icon(
       Icons.image_not_supported_outlined,
@@ -67,4 +118,44 @@ class AppImage extends StatelessWidget {
       color: AppColors.taupe,
     ),
   );
+}
+
+/// A fixed banner that the backend may override (see [BannerSlot]).
+/// Shows the backend image when one is set, otherwise the bundled default.
+class BannerImage extends StatelessWidget {
+  const BannerImage(
+    this.slot, {
+    super.key,
+    this.width,
+    this.height,
+    this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
+  });
+
+  final BannerSlot slot;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) => AppImage(
+    AppBanners.urlFor(slot) ?? slot.fallbackAsset,
+    width: width,
+    height: height,
+    fit: fit,
+    alignment: alignment,
+    fallbackAsset: slot.fallbackAsset,
+  );
+}
+
+/// Image provider for a [BannerSlot], for places that need an
+/// `ImageProvider` (e.g. `DecorationImage`). Backend URL when set, otherwise
+/// the bundled default.
+ImageProvider bannerImageProvider(BannerSlot slot) {
+  final url = AppImage.resolve(AppBanners.urlFor(slot));
+  if (url != null && !url.startsWith('assets/')) {
+    return CachedNetworkImageProvider(url);
+  }
+  return AssetImage(slot.fallbackAsset);
 }

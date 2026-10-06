@@ -10,6 +10,7 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/mock/mock_session.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/fit_scroll.dart';
+import '../../../../core/constants/app_images.dart';
 
 /// Shared frame for the three password-recovery screens: back link, soft
 /// colour blobs, botanical leaf, illustration and an optional handwritten-style
@@ -197,7 +198,7 @@ class _HangingLeaf extends StatelessWidget {
           child: Transform.rotate(
             angle: 176.59 * math.pi / 180,
             child: Image.asset(
-              'assets/images/auth_leaf.png',
+              AppImages.authLeaf,
               width: 79,
               height: 250,
               fit: BoxFit.cover,
@@ -215,7 +216,7 @@ class _Illustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      'assets/images/auth_girl.png',
+      AppImages.authIllustration,
       width: 164,
       height: 235,
       fit: BoxFit.cover,

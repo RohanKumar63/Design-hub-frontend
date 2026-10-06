@@ -13,7 +13,7 @@ class ReelPreview {
   final String designerName;
 
   /// Picture URL from the backend (mock data may use a bundled asset path).
-  final String thumbnailUrl;
+  final String? thumbnailUrl;
 
   /// Raw play count; format with `Formatters.compactCount`.
   final int views;
@@ -42,7 +42,7 @@ class DesignerSummary {
   final List<String> tags;
 
   /// Picture URL from the backend (mock data may use a bundled asset path).
-  final String imageUrl;
+  final String? imageUrl;
 
   /// Must always render a "Sponsored" label when true (PRD §10).
   final bool isPromoted;
@@ -80,7 +80,7 @@ class FeaturedDesigner {
   final String category;
 
   /// Picture URL from the backend (mock data may use a bundled asset path).
-  final String imageUrl;
+  final String? imageUrl;
 }
 
 /// Everything the search screen shows before the user types.

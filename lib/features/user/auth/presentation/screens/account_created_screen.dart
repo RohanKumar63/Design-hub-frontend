@@ -12,6 +12,8 @@ import '../../../../../core/widgets/app_logo.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/content/app_banners.dart';
 
 /// Account created confirmation (Figma 537:299).
 class AccountCreatedScreen extends StatelessWidget {
@@ -98,10 +100,7 @@ class AccountCreatedScreen extends StatelessWidget {
                         child: SizedBox(
                           height: 269,
                           width: double.infinity,
-                          child: Image.asset(
-                            'assets/images/success_banner.png',
-                            fit: BoxFit.cover,
-                          ),
+                          child: const BannerImage(BannerSlot.accountCreated),
                         ),
                       ),
                       const Padding(

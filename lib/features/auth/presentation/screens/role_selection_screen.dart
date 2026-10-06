@@ -12,6 +12,7 @@ import '../widgets/auth_decorations.dart';
 import '../widgets/auth_form_widgets.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/constants/app_images.dart';
 
 /// Step 1: choose User or Designer (Figma 62:7).
 class RoleSelectionScreen extends StatefulWidget {
@@ -69,7 +70,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                 child: _RoleCard(
                                   title: 'User',
                                   description: 'Discover amazing designers and book services',
-                                  imageAsset: 'assets/images/role_user.png',
+                                  imageAsset: AppImages.roleUser,
                                   iconAsset: AppIcons.user,
                                   selected: _role == UserRole.user,
                                   onTap: () =>
@@ -81,7 +82,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                 child: _RoleCard(
                                   title: 'Designer',
                                   description: 'Showcase your work and grow your business',
-                                  imageAsset: 'assets/images/role_designer.png',
+                                  imageAsset: AppImages.roleDesigner,
                                   iconAsset: AppIcons.store,
                                   selected: _role == UserRole.designer,
                                   onTap: () =>
