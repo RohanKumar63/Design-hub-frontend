@@ -11,6 +11,7 @@ abstract final class AppIcons {
   static const String calendar = '$_dir/calendar.svg';
   static const String calendarDays = '$_dir/calendar-days.svg';
   static const String camera = '$_dir/camera.svg';
+  static const String chevronLeft = '$_dir/chevron-left.svg';
   static const String check = '$_dir/check.svg';
   static const String chevronDown = '$_dir/chevron-down.svg';
   static const String chevronRight = '$_dir/chevron-right.svg';

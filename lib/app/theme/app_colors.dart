@@ -62,4 +62,19 @@ abstract final class AppColors {
   static const Color textStrong = Color(0xFF111111);
   static const Color textMuted = Color(0xFF666666);
   static const Color danger = Color(0xFFB3261E);
+
+  // Password recovery screens
+  static const Color paper = Color(0xFFF9F7F3);
+  static const Color greenInk = Color(0xFF16352B);
+  static const Color bush = Color(0xFF123D2F);
+  static const Color como = Color(0xFF053E2F);
+  static const Color bone = Color(0xFFE7DDC8);
+  static const Color boneDark = Color(0xFFE2D8BF);
+  static const Color mist = Color(0xFFEEF4F0);
+  static const Color eyebrow = Color(0xFF8C9186);
+  static const Color flint = Color(0xFF6D6A5C);
+  static const Color lemon = Color(0xFF9A988C);
+  static const Color brandy = Color(0xFFC8912F);
+  static const Color blobGreen = Color(0xFFDBE6DE);
+  static const Color blobSand = Color(0xFFE7DCC0);
 }

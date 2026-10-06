@@ -64,6 +64,9 @@ Flow: **Welcome → Role (step 1) → Login (step 2) ⇄ Signup (step 3) → Pro
 | `/signup` | `signup_screen.dart` — `SignupScreen` | 62:182 |
 | `/profile-setup` | `profile_setup_screen.dart` — `ProfileSetupScreen` | 49:115 |
 | `/success` | `account_created_screen.dart` — `AccountCreatedScreen` | 537:299 |
+| `/forgot-password` | `forgot_password_screen.dart` — `ForgotPasswordScreen` | 261:472 |
+| `/verify-otp` | `verify_otp_screen.dart` — `VerifyOtpScreen` | 261:531 |
+| `/reset-password` | `reset_password_screen.dart` — `ResetPasswordScreen` | 261:594 |
 
 ### Welcome
 Full-bleed photo + gradient overlay SVG (`welcome_overlay.svg`) + leaf + "Fashion Lives Here" label. Bottom column: `AppLogo.large()`, tagline text, gold gradient "Get Started" → `/role`.
@@ -85,6 +88,17 @@ Full-bleed photo + gradient overlay SVG (`welcome_overlay.svg`) + leaf + "Fashio
 
 ### Account created
 `AppLogo.compact()`, `_SuccessTick` (circle + 4 sparkles), message with the user's name, banner photo, `_ActionCard` (Explore Designers button + 3 `_Feature` columns). Explore Designers is a placeholder snackbar until the home screen exists.
+
+### Password recovery (Forgot → OTP → New password)
+Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). Flow: **Forgot** (email) → **Verify OTP** → **Reset password** → snackbar + `/login`.
+- `RecoveryScaffold` (`auth/widgets/recovery_widgets.dart`) is the shared frame: Back link, soft colour blobs, hanging leaf (`showLeaf`), sand glow (`topBlob`), bottom-right illustration, optional bottom-left tagline. It also holds `Eyebrow`, `RecoveryHeading`, `RecoveryButton` (spinner while busy, dimmed when `onPressed == null`), `BackToLoginLink`, `RecoveryField` (icon, optional circle, show/hide eye, inline error).
+- Data: `AuthRepository` (domain) → `MockAuthRepository` (fake delay, `simulateError`; OTP `000000` is rejected, any other 6 digits passes). Screens catch `AuthException.message` and show it inline.
+- Limits live in `core/config/auth_config.dart` (`otpLength`, `otpResendSeconds`, `minPasswordLength`).
+- Forgot: validates email format, shows loading, passes the email to the OTP screen via `extra`.
+- OTP: six boxes are drawn from **one invisible TextField** (`_OtpBoxes`), so typing, delete, paste and SMS autofill (`oneTimeCode`) all work; it auto-submits at 6 digits. Countdown (`Timer.periodic`) shows "00:30 Resend in"; at 0 the block disappears and "Resend OTP" becomes active (re-requests and restarts the timer). The email shown is the one passed in, never hard-coded.
+- Reset: validates `minPasswordLength` and match, show/hide on both fields, calls `resetPassword`.
+- The Figma "Fashion Begins with You" tagline uses Dancing Script; to keep to the two app fonts it is Playfair italic (`_Tagline`).
+- Tests: `test/recovery_flow_test.dart`.
 
 ## 4. Shared widgets
 

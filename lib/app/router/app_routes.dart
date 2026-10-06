@@ -6,6 +6,9 @@ abstract final class AppRoutes {
   static const String signup = '/signup';
   static const String profileSetup = '/profile-setup';
   static const String success = '/success';
+  static const String forgotPassword = '/forgot-password';
+  static const String verifyOtp = '/verify-otp';
+  static const String resetPassword = '/reset-password';
 
   // User section (inside the shared bottom-nav shell).
   static const String home = '/home';

@@ -37,6 +37,14 @@ class AppLogo extends StatelessWidget {
     taglineStyle: AppText.body(size: 9, color: AppColors.mutedSage),
   );
 
+  /// Mid-size version used on the password-recovery screens.
+  factory AppLogo.medium() => AppLogo._(
+    emblemSize: 52,
+    gap: 4,
+    titleStyle: AppText.heading(size: 25, color: AppColors.forestDeep),
+    taglineStyle: AppText.body(size: 9, color: AppColors.mutedSage),
+  );
+
   final double emblemSize;
   final TextStyle titleStyle;
   final TextStyle taglineStyle;

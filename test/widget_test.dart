@@ -6,8 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
+import 'package:design_hub/core/mock/mock_session.dart';
 import 'package:design_hub/features/auth/presentation/screens/account_created_screen.dart';
+import 'package:design_hub/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/login_screen.dart';
+import 'package:design_hub/features/auth/presentation/screens/reset_password_screen.dart';
+import 'package:design_hub/features/auth/presentation/screens/verify_otp_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/profile_setup_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/role_selection_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/signup_screen.dart';
@@ -38,6 +42,11 @@ void main() {
       args: ProfileSetupArgs(name: 'Rohan Kumar', email: 'rohan@gmail.com'),
     ),
     'success': const AccountCreatedScreen(name: 'Rohan'),
+    'forgot': const ForgotPasswordScreen(),
+    'otp': const VerifyOtpScreen(email: 'rohan@gmail.com'),
+    'reset': const ResetPasswordScreen(
+      args: ResetPasswordArgs(email: 'a@b.co', otp: '123456'),
+    ),
   };
 
   screens.forEach((name, screen) {
@@ -61,6 +70,8 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      // Let timers (OTP countdown) finish so the test can end cleanly.
+      await tester.pumpWidget(const SizedBox());
     });
   });
 
@@ -96,6 +107,6 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Rohan Kumar'), findsOneWidget);
+    expect(find.text(MockSession.fullName), findsOneWidget);
   });
 }

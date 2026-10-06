@@ -12,6 +12,9 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/discovery/presentation/screens/user_home_screen.dart';
 import '../../features/user_shell/presentation/screens/coming_soon_screen.dart';
 import '../../features/user_shell/presentation/screens/user_shell.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
+import '../../features/auth/presentation/screens/verify_otp_screen.dart';
 import 'app_routes.dart';
 
 // TODO(confirm): role guards and deep links come with the home screens.
@@ -44,6 +47,24 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.success,
       builder: (_, state) => AccountCreatedScreen(
         name: state.extra is String ? state.extra! as String : 'there',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.forgotPassword,
+      builder: (_, _) => const ForgotPasswordScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.verifyOtp,
+      builder: (_, state) => VerifyOtpScreen(
+        email: state.extra is String ? state.extra! as String : 'your email',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.resetPassword,
+      builder: (_, state) => ResetPasswordScreen(
+        args: state.extra is ResetPasswordArgs
+            ? state.extra! as ResetPasswordArgs
+            : const ResetPasswordArgs(email: '', otp: ''),
       ),
     ),
     // Every user-section page lives in this shell so the bottom nav is shared.
