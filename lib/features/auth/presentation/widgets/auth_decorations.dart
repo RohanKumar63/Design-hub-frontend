@@ -1,0 +1,93 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+/// Gold/green wave artwork pinned to the bottom of auth screens.
+/// Shows the lower part of the image at full width, [height] tall.
+/// A negative [bottom] lets the artwork bleed below the screen edge.
+class AuthWaveFooter extends StatelessWidget {
+  const AuthWaveFooter({super.key, required this.height, this.bottom = 0});
+
+  final double height;
+  final double bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: bottom,
+      height: height,
+      child: IgnorePointer(
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.bottomCenter,
+            minHeight: 0,
+            maxHeight: double.infinity,
+            child: Image.asset(
+              'assets/images/auth_wave.png',
+              width: double.infinity,
+              fit: BoxFit.fitWidth,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Botanical line-art leaf, placed and rotated as in the Figma frame.
+///
+/// [cx]/[cy] are the artwork centre in the 402 px wide design frame. When
+/// [anchorRight] is true [cx] is measured from the right edge, so the leaf
+/// stays in the corner on wider screens.
+class LeafDecoration extends StatelessWidget {
+  const LeafDecoration({
+    super.key,
+    required this.asset,
+    required this.cx,
+    required this.cy,
+    required this.width,
+    required this.height,
+    required this.angleDeg,
+    this.anchorRight = true,
+  });
+
+  static const double _designWidth = 402;
+
+  final String asset;
+  final double cx;
+  final double cy;
+  final double width;
+  final double height;
+  final double angleDeg;
+  final bool anchorRight;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenW = constraints.maxWidth;
+        final x = anchorRight ? screenW - (_designWidth - cx) : cx;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: x - width / 2,
+              top: cy - height / 2,
+              width: width,
+              height: height,
+              child: IgnorePointer(
+                child: Transform.rotate(
+                  angle: angleDeg * math.pi / 180,
+                  child: SvgPicture.asset(asset, fit: BoxFit.fill),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

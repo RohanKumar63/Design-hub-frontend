@@ -1,0 +1,221 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/fit_scroll.dart';
+import '../../domain/user_role.dart';
+import '../widgets/auth_decorations.dart';
+import '../widgets/auth_form_widgets.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/widgets/app_icon.dart';
+
+/// Step 1: choose User or Designer (Figma 62:7).
+class RoleSelectionScreen extends StatefulWidget {
+  const RoleSelectionScreen({super.key});
+
+  @override
+  State<RoleSelectionScreen> createState() => _RoleSelectionScreenState();
+}
+
+class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
+  UserRole _role = UserRole.user;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.cream,
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: FitScroll(
+                    padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
+                    child: Column(
+                      children: [
+                        const StepLabel('Step 1 of 4', size: 12),
+                        const SizedBox(height: 20),
+                        Text(
+                          'Continue as a\nUser or Designer',
+                          textAlign: TextAlign.center,
+                          style: AppText.heading(
+                            size: 35,
+                            weight: FontWeight.w600,
+                            color: AppColors.forest,
+                            height: 1.05,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          'Choose how you want to be a part of DesignHub',
+                          textAlign: TextAlign.center,
+                          style: AppText.body(
+                            size: 14,
+                            color: AppColors.mutedGrey,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                child: _RoleCard(
+                                  title: 'User',
+                                  description: 'Discover amazing designers and book services',
+                                  imageAsset: 'assets/images/role_user.png',
+                                  iconAsset: AppIcons.user,
+                                  selected: _role == UserRole.user,
+                                  onTap: () =>
+                                      setState(() => _role = UserRole.user),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _RoleCard(
+                                  title: 'Designer',
+                                  description: 'Showcase your work and grow your business',
+                                  imageAsset: 'assets/images/role_designer.png',
+                                  iconAsset: AppIcons.store,
+                                  selected: _role == UserRole.designer,
+                                  onTap: () =>
+                                      setState(() => _role = UserRole.designer),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        AppButton(
+                          label: 'Continue',
+                          iconAsset: AppIcons.arrowRight,
+                          height: 52,
+                          radius: 26,
+                          labelStyle: AppText.body(
+                            size: 16,
+                            weight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                          onPressed: () =>
+                              context.go(AppRoutes.login, extra: _role),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const AuthWaveFooter(height: 181),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoleCard extends StatelessWidget {
+  const _RoleCard({
+    required this.title,
+    required this.description,
+    required this.imageAsset,
+    required this.iconAsset,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String description;
+  final String imageAsset;
+  final String iconAsset;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: title,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Opacity(
+          opacity: selected ? 1 : 0.9,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(6, 6, 6, 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: selected ? AppColors.forest : const Color(0xFFF9F5EF),
+                width: selected ? 1.5 : 1,
+              ),
+            ),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 181,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned.fill(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: Image.asset(imageAsset, fit: BoxFit.cover),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: -24,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: AppColors.forest,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2),
+                            ),
+                            child: AppIcon(
+                              iconAsset,
+                              size: 20,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Text(
+                  title,
+                  style: AppText.heading(size: 26, color: AppColors.forest),
+                ),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    description,
+                    textAlign: TextAlign.center,
+                    style: AppText.body(
+                      size: 12,
+                      color: AppColors.mutedGrey,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

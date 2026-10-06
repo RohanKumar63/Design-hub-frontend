@@ -1,28 +1,22 @@
 import 'package:flutter/material.dart';
 
-import 'widgets/status_bar.dart';
+import 'app/router/app_router.dart';
+import 'app/theme/app_theme.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const DesignHubApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class DesignHubApp extends StatelessWidget {
+  const DesignHubApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Design Hub',
+    return MaterialApp.router(
+      title: 'DesignHub',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        scaffoldBackgroundColor: const Color(0xFFFAF8F3),
-      ),
-      home: const Scaffold(
-        body: Align(
-          alignment: Alignment.topCenter,
-          child: StatusBar(),
-        ),
-      ),
+      theme: buildAppTheme(),
+      routerConfig: appRouter,
     );
   }
 }

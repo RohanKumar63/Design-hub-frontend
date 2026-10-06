@@ -1,0 +1,160 @@
+# CODE_GUIDE.md — Reference for the Design Hub code
+
+Updated every time a screen or page is built. Requirements: `PRD (1).md`.
+Figma file: `T22MiT8f6BNzsAymB8sIKO` (designer_website).
+
+---
+
+## 1. Architecture at a glance
+
+Feature-first Flutter app. Each feature has three layers:
+
+```
+features/<feature>/
+  domain/        # entities + repository interface
+  data/          # Mock…Repository (not needed yet — auth is UI only)
+  presentation/  # screens, widgets, providers
+```
+
+Data flow (when data arrives): `Screen → Provider → Repository (interface) → MockRepository`.
+Right now the auth screens are UI only: local `StatefulWidget` state, no repositories yet.
+
+Navigation: `go_router` (`lib/app/router/`). Data is passed between screens via `extra`.
+
+Fonts (bundled, variable fonts in `assets/google_fonts/`):
+- **Playfair Display** → logo + main headings → `AppText.heading(...)`
+- **Montserrat** → buttons, navigation, body text → `AppText.body(...)`
+
+Design uses Geist/Inter/Instrument Serif in places; per your instruction everything is mapped to the two fonts above.
+
+## 2. Folder map
+
+| Path | Purpose |
+|---|---|
+| `lib/main.dart` | Entry point, `MaterialApp.router` |
+| `lib/app/theme/app_colors.dart` | All colour tokens from Figma |
+| `lib/app/theme/app_text_styles.dart` | `AppText.heading` / `AppText.body` (font + variable weight) |
+| `lib/app/theme/app_theme.dart` | `buildAppTheme()` |
+| `lib/app/router/app_routes.dart` | Route path constants |
+| `lib/app/router/app_router.dart` | `GoRouter` with the 6 auth routes |
+| `lib/core/widgets/app_logo.dart` | **The one logo** (emblem + "DesignHub" + tagline) |
+| `lib/core/widgets/app_button.dart` | Reusable button (solid or gradient, optional icons) |
+| `lib/core/widgets/fit_scroll.dart` | `FitScroll`: fills the screen height; scrolls only if content is taller than the screen |
+| `lib/core/mock/` | `fake_delay.dart` (300–800 ms mock latency), `mock_session.dart` (temporary logged-in user name/city) |
+| `lib/features/user_shell/` | **User section shell + the one user nav bar** (see §6) |
+| `lib/features/discovery/` | Home feed: domain models, repository interface, mock repo, home screen + cards (see §6) |
+| `lib/features/auth/domain/user_role.dart` | `UserRole { user, designer }` |
+| `lib/features/auth/presentation/widgets/` | Auth-only widgets (see §4) |
+| `lib/features/auth/presentation/screens/` | The 6 screens (see §3) |
+| `assets/icons/lucide/` | **Icon set**: Lucide SVGs downloaded from the jsDelivr CDN (+ Google mark from Simple Icons) |
+| `assets/icons/` | Decorative Figma art only (leaves, gold lines, sparkles, welcome overlay) |
+| `lib/core/constants/app_icons.dart` | `AppIcons.*` paths to every icon |
+| `lib/core/widgets/app_icon.dart` | `AppIcon(AppIcons.x, size:, color:)`: tints a single-colour icon |
+| `assets/images/` | Photos, logo emblem, wave artwork |
+
+## 3. Screens built (auth / onboarding flow)
+
+Flow: **Welcome → Role (step 1) → Login (step 2) ⇄ Signup (step 3) → Profile setup (step 4) → Account created**
+
+| Route | Screen file | Figma node |
+|---|---|---|
+| `/` | `welcome_screen.dart` — `WelcomeScreen` | 82:243 |
+| `/role` | `role_selection_screen.dart` — `RoleSelectionScreen` | 62:7 |
+| `/login` | `login_screen.dart` — `LoginScreen` | 62:170 |
+| `/signup` | `signup_screen.dart` — `SignupScreen` | 62:182 |
+| `/profile-setup` | `profile_setup_screen.dart` — `ProfileSetupScreen` | 49:115 |
+| `/success` | `account_created_screen.dart` — `AccountCreatedScreen` | 537:299 |
+
+### Welcome
+Full-bleed photo + gradient overlay SVG (`welcome_overlay.svg`) + leaf + "Fashion Lives Here" label. Bottom column: `AppLogo.large()`, tagline text, gold gradient "Get Started" → `/role`.
+
+### Role selection
+`_RoleCard` ×2 in an `IntrinsicHeight` row (equal heights). `_role` state decides which card has the dark border. Continue passes the chosen `UserRole` to `/login` via `extra`.
+
+### Login
+- `_RoleTabs` / `_Tab`: User/Designer toggle; icon is recoloured with `ColorFilter` when selected.
+- `LabeledField` ×2 (email, password with show/hide), forgot password, Log In (placeholder snackbar — no home screen yet), `OrDivider`, `GoogleButton`, link to signup.
+- Hero illustration is `login_hero_crop.png` (cropped from the Figma image).
+
+### Signup
+`StackedField` ×4 (caption inside box), `AppCheckbox` for terms. `_signUp()` validates: terms ticked, password ≥ 8 chars, passwords match. On success passes `ProfileSetupArgs(name, email)` to `/profile-setup`.
+
+### Profile setup
+- Name (editable, prefilled from signup), email (read-only + "Verified" badge), `_GenderOption` ×3, `_InterestChip` multi-select (`_selected` set), city picker (bottom sheet from `_cities`), marketing consent checkbox.
+- Continue passes the first name to `/success`; Skip goes to `/success` with "there".
+
+### Account created
+`AppLogo.compact()`, `_SuccessTick` (circle + 4 sparkles), message with the user's name, banner photo, `_ActionCard` (Explore Designers button + 3 `_Feature` columns). Explore Designers is a placeholder snackbar until the home screen exists.
+
+## 4. Shared widgets
+
+| Widget | File | Notes |
+|---|---|---|
+| `AppLogo.large()` / `.compact()` | core/widgets/app_logo.dart | Same emblem image and wordmark everywhere; only size/colours differ. Emblem = `assets/images/logo_emblem.png`. |
+| `AppButton` | core/widgets/app_button.dart | `iconAsset` trailing, `gradient` for gold, `labelStyle`, `height`, `radius`. |
+| `FitScroll` | core/widgets/fit_scroll.dart | Replaces plain scroll views. No scrolling on normal phones; scrolls only on very small screens / large text. |
+| `AuthWaveFooter` | auth/widgets/auth_decorations.dart | Bottom wave artwork; `height` picks the visible slice, negative `bottom` bleeds off-screen. |
+| `LeafDecoration` | auth/widgets/auth_decorations.dart | Rotated leaf SVG placed by centre point in the 402 px design frame (`anchorRight` keeps it in the corner). |
+| `LabeledField`, `StackedField`, `PasswordToggle`, `AppCheckbox`, `OrDivider`, `GoogleButton`, `AuthSwitchPrompt`, `AuthBackButton`, `StepLabel` | auth/widgets/auth_form_widgets.dart | Form building blocks used by login/signup/profile/role. |
+
+## 6. User section (after login)
+
+Log In (User tab) → `/home`. "Explore Designers" on the success screen also goes to `/home`.
+
+### The one user navigation bar
+- `UserBottomNav` (`features/user_shell/presentation/widgets/user_bottom_nav.dart`): floating capsule with Home · Feed · raised **Reels** button · Bookings · Profile. `UserTab` enum defines the order.
+- `UserShell` (`.../screens/user_shell.dart`) puts the bar under every user page. It is the builder of a go_router `StatefulShellRoute.indexedStack` in `app_router.dart`; each tab is a branch (`/home`, `/feed`, `/reels`, `/bookings`, `/profile`). Switching tabs keeps each tab's scroll state.
+- **To add a new user page:** create the screen, then either add a `GoRoute` inside the matching branch (sub-page keeps the bar) or replace the `ComingSoonScreen` of that tab. The branch order must match `UserTab`.
+- Pages scroll under the bar; use `MediaQuery.paddingOf(context).bottom` as bottom padding (the shell uses `extendBody: true`, see `UserHomeScreen`).
+- Feed and Reels currently show `ComingSoonScreen`. Bookings and Profile are built (below).
+
+### Home screen (Figma 97:275) — `discovery/presentation/screens/user_home_screen.dart`
+- Data: `UserHomeScreen` → `DiscoveryRepository.loadHomeFeed(city)` (interface in `domain/`) → `MockDiscoveryRepository` (`data/`, fake delay, `simulateError` / `simulateEmpty` flags). Renders loading skeleton, empty, error + Retry, and data via a `FutureBuilder`.
+- Sections: `_Header` (city + bell), `_Welcome` ("Hi {name},"), `_SearchRow`, then `_Sections`: Reels for You (`ReelPreviewCard`), Top Designers (`TopDesignerCard`), Nearby Designers (`NearbyDesignerCard`, with favourite toggle).
+- `DesignerSummary.isPromoted` shows `SponsoredBadge` (never hidden).
+- Name and city come from `MockSession` (set on the profile-setup screen).
+- Design shows grey placeholder bars for reel captions and nearby names; real mock text is rendered instead.
+
+### Bookings tab (Figma 55:625) — `features/bookings/`
+- `domain/booking.dart`: `Booking` + `BookingStatus` (requested, confirmed, rescheduled, cancelled, completed; `isUpcoming`). `canReschedule == false` makes the card show **Cancel** instead of **Reschedule**.
+- `BookingRepository` (interface) → `MockBookingRepository` (fake delay, `simulateError`/`simulateEmpty`).
+- `BookingsScreen`: header + bell with dot, filter pills (All / Upcoming / Completed / Cancelled, working), promo banner (Explore Designers → `/home`), then sections. States: loading skeleton, error + Retry, per-section empty text.
+- Cancel opens `showConfirmDialog` and then flips the booking to Cancelled locally. Reschedule / View Details / Book Again are `// TODO(confirm)` placeholders (Book Again goes to Home).
+- `BookingCard` (`presentation/widgets/booking_card.dart`) is reusable for the future designer-side list.
+
+### Profile tab (Figma 55:853) — `features/profile/presentation/screens/profile_screen.dart`
+- Header (photo + dark green overlay, avatar with camera badge, name, Edit profile, city), Complete-profile banner, Wallet/Wishlist/Bookings tiles, menu rows (`_MenuRow`).
+- Name/city come from `MockSession`. Logout → `showConfirmDialog` → `/login`. Other rows are `// TODO(confirm)` snackbars.
+- Shared dialog: `core/widgets/confirm_dialog.dart` → `showConfirmDialog(...)` returns `true` on confirm (PRD `ConfirmDialog`).
+
+## Dynamic data rule (backend-ready)
+
+Nothing that comes from the backend is hard-coded in a widget.
+- **Pictures** (reel thumbnails, designer photos, booking thumbnails, avatar, reels-button thumbnail): every model holds a plain `…Url` string and the UI renders it through `AppImage` (`core/widgets/app_image.dart`). `http(s)://` → `CachedNetworkImage` (disk cache, placeholder, error fallback). `assets/…` → bundled file, which only the mock repositories use. Switching to the real backend therefore needs **no screen change**: the repository just returns real URLs. Static brand art (welcome photo, wave, leaves, promo banner, profile header backdrop) stays as bundled assets.
+- **Numbers and dates** are stored raw in the models (`views`, `rating`, `reviewCount`, `distanceKm`, `walletBalance`, `wishlistCount`, `bookingCount`, `startAt`/`endAt`) and turned into text only by `core/utils/formatters.dart` (`compactCount`, `reviews` with singular/plural, `distance`, `date`, `timeRange`, `rupees`, `countOrEmpty`, `titleWithCount`).
+- **Counts in titles** like "Upcoming Bookings (2)" are `items.length` of the list actually shown, so they change when data changes (e.g. after cancelling a booking, or an empty response gives "(0)").
+- **Conditional UI follows data**: "Complete your profile" banner only while `UserProfile.profileCompletion < 1`; notification dot only while unread count > 0 (`NotificationBell`); "See all" only when a section has items; empty-text per section; sections on Home hide when their list is empty.
+- **Layout is not fixed-height around text** (promo banner grows with content; titles ellipsize), so longer backend strings or larger text scale do not overflow.
+- Profile data now comes through `ProfileRepository` → `MockProfileRepository` (`fullyPopulated` / `simulateError` flags), like bookings and home.
+- Tests: `test/dynamic_data_test.dart` covers formatters, `AppImage` source switching, bookings counts (incl. empty/error/cancel) and profile (new vs populated account).
+
+## Icons
+
+All UI icons are Lucide (clean 24 px, 2 px stroke, consistent) instead of the Figma exports, which were inconsistent and sometimes broken. To add one:
+1. `curl -o assets/icons/lucide/NAME.svg https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/NAME.svg`
+2. Add `static const String name = '$_dir/NAME.svg';` to `AppIcons`.
+3. Use `AppIcon(AppIcons.name, size: 20, color: AppColors.forest)`.
+Filled variants (`star-filled`, `heart-filled`) are the same files with `fill="currentColor"`.
+Widgets that take an icon (`AppButton`, `LabeledField`, nav items…) take the `AppIcons.*` path string.
+
+## 5. Decisions & TODOs
+
+- `GoogleButton` now uses the real Google mark (Simple Icons, tinted dark). Ethnic/Indo-Western chips use Lucide `sparkles`/`gem` (Figma had placeholders).
+- Cities list, login, and "Explore Designers" are placeholders until the repositories / home screens exist.
+- Role guards and deep links are not wired yet (`app_router.dart` TODO).
+- Auth is not behind Riverpod/repositories yet — add `domain` + `data` mock repositories when real auth flow is built.
+- Skew on leaf artwork (≈2–5° in Figma) is ignored.
+- Fonts: Geist/Inter/Instrument Serif in Figma replaced by Montserrat/Playfair per instruction.
+- The mock iOS status bar (time, signal, wifi, battery) was removed from every screen; the real device status bar is used via `SafeArea`.
+- Search bar, filter button, bell, city chip, "See all" links and reel/designer taps on Home are not wired yet (`// TODO(confirm)`).
+- Smoke test: `test/widget_test.dart` pumps every screen at 402×874 and checks there are no layout exceptions.

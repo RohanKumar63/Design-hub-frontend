@@ -1,0 +1,223 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/fit_scroll.dart';
+import '../widgets/auth_decorations.dart';
+import '../widgets/auth_form_widgets.dart';
+import 'profile_setup_screen.dart';
+import '../../../../core/constants/app_icons.dart';
+
+/// Step 3: create account (Figma 62:182).
+class SignupScreen extends StatefulWidget {
+  const SignupScreen({super.key});
+
+  @override
+  State<SignupScreen> createState() => _SignupScreenState();
+}
+
+class _SignupScreenState extends State<SignupScreen> {
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _hidePassword = true;
+  bool _hideConfirm = true;
+  bool _agreed = true;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  void _signUp() {
+    if (!_agreed) {
+      _toast('Please accept the Terms of Service and Privacy Policy');
+      return;
+    }
+    if (_password.text.length < 8) {
+      _toast('Password must be at least 8 characters');
+      return;
+    }
+    if (_password.text != _confirm.text) {
+      _toast('Passwords do not match');
+      return;
+    }
+    context.go(
+      AppRoutes.profileSetup,
+      extra: ProfileSetupArgs(
+        name: _name.text.trim(),
+        email: _email.text.trim(),
+      ),
+    );
+  }
+
+  void _toast(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+
+  @override
+  Widget build(BuildContext context) {
+    final linkStyle = AppText.body(
+      size: 11,
+      weight: FontWeight.w600,
+      color: AppColors.gold,
+    );
+    final bodyStyle = AppText.body(
+      size: 11,
+      color: AppColors.mutedWarm,
+      height: 1.4,
+    );
+
+    return Scaffold(
+      backgroundColor: AppColors.cream,
+      body: Stack(
+        children: [
+          const AuthWaveFooter(height: 204),
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: FitScroll(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 20, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AuthBackButton(
+                          onPressed: () => context.go(AppRoutes.login),
+                        ),
+                        const SizedBox(height: 6),
+                        const StepLabel('Step 3 of 4'),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Create Your Account',
+                          style: AppText.heading(
+                            size: 34,
+                            color: AppColors.forest,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Join DesignHub and discover amazing designers.',
+                          style: AppText.body(
+                            size: 13,
+                            color: AppColors.mutedWarm,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        StackedField(
+                          label: 'Full Name',
+                          hint: 'e.g. Rohan Kumar',
+                          iconAsset: AppIcons.user,
+                          controller: _name,
+                        ),
+                        const SizedBox(height: 12),
+                        StackedField(
+                          label: 'Email Address',
+                          hint: 'e.g. rohan@example.com',
+                          iconAsset: AppIcons.mail,
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+                        const SizedBox(height: 12),
+                        StackedField(
+                          label: 'Password',
+                          hint: 'Min. 8 characters',
+                          iconAsset: AppIcons.lock,
+                          controller: _password,
+                          obscure: _hidePassword,
+                          onToggleObscure: () =>
+                              setState(() => _hidePassword = !_hidePassword),
+                        ),
+                        const SizedBox(height: 12),
+                        StackedField(
+                          label: 'Confirm Password',
+                          hint: 'Re-enter your password',
+                          iconAsset: AppIcons.lock,
+                          controller: _confirm,
+                          obscure: _hideConfirm,
+                          onToggleObscure: () =>
+                              setState(() => _hideConfirm = !_hideConfirm),
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            AppCheckbox(
+                              value: _agreed,
+                              onChanged: (v) => setState(() => _agreed = v),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text.rich(
+                                TextSpan(
+                                  text: 'I agree to the ',
+                                  style: bodyStyle,
+                                  children: [
+                                    TextSpan(
+                                      text: 'Terms of Service',
+                                      style: linkStyle,
+                                    ),
+                                    TextSpan(text: ' and ', style: bodyStyle),
+                                    TextSpan(
+                                      text: 'Privacy Policy',
+                                      style: linkStyle,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        AppButton(
+                          label: 'Sign Up',
+                          iconAsset: AppIcons.arrowRight,
+                          onPressed: _signUp,
+                        ),
+                        const SizedBox(height: 14),
+                        OrDivider(
+                          textStyle: AppText.body(
+                            size: 11,
+                            weight: FontWeight.w500,
+                            color: AppColors.mutedWarm,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        GoogleButton(onPressed: () {}),
+                        const SizedBox(height: 6),
+                        Center(
+                          child: AuthSwitchPrompt(
+                            prompt: 'Already have an account?',
+                            action: 'Log In',
+                            onTap: () => context.go(AppRoutes.login),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const LeafDecoration(
+            asset: 'assets/icons/leaf_signup.svg',
+            cx: 376,
+            cy: 110,
+            width: 146.2,
+            height: 109.4,
+            angleDeg: 20.04,
+          ),
+        ],
+      ),
+    );
+  }
+}

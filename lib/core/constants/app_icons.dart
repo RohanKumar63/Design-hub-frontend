@@ -1,0 +1,45 @@
+/// Icon set: Lucide (https://lucide.dev), downloaded from the jsDelivr CDN
+/// (`cdn.jsdelivr.net/npm/lucide-static`), plus the Google mark from
+/// Simple Icons. All are single-colour and tinted at runtime via `AppIcon`.
+abstract final class AppIcons {
+  static const String _dir = 'assets/icons/lucide';
+
+  static const String arrowLeft = '$_dir/arrow-left.svg';
+  static const String arrowRight = '$_dir/arrow-right.svg';
+  static const String bell = '$_dir/bell.svg';
+  static const String bellRing = '$_dir/bell-ring.svg';
+  static const String calendar = '$_dir/calendar.svg';
+  static const String calendarDays = '$_dir/calendar-days.svg';
+  static const String camera = '$_dir/camera.svg';
+  static const String check = '$_dir/check.svg';
+  static const String chevronDown = '$_dir/chevron-down.svg';
+  static const String chevronRight = '$_dir/chevron-right.svg';
+  static const String circlePlay = '$_dir/circle-play.svg';
+  static const String eye = '$_dir/eye.svg';
+  static const String eyeOff = '$_dir/eye-off.svg';
+  static const String gem = '$_dir/gem.svg';
+  static const String google = '$_dir/google.svg';
+  static const String heart = '$_dir/heart.svg';
+  static const String heartFilled = '$_dir/heart-filled.svg';
+  static const String house = '$_dir/house.svg';
+  static const String lock = '$_dir/lock.svg';
+  static const String mail = '$_dir/mail.svg';
+  static const String mapPin = '$_dir/map-pin.svg';
+  static const String newspaper = '$_dir/newspaper.svg';
+  static const String play = '$_dir/play.svg';
+  static const String scissors = '$_dir/scissors.svg';
+  static const String search = '$_dir/search.svg';
+  static const String shirt = '$_dir/shirt.svg';
+  static const String slidersHorizontal = '$_dir/sliders-horizontal.svg';
+  static const String sparkles = '$_dir/sparkles.svg';
+  static const String star = '$_dir/star.svg';
+  static const String starFilled = '$_dir/star-filled.svg';
+  static const String store = '$_dir/store.svg';
+  static const String user = '$_dir/user.svg';
+  static const String circleHelp = '$_dir/circle-help.svg';
+  static const String clock = '$_dir/clock.svg';
+  static const String creditCard = '$_dir/credit-card.svg';
+  static const String gift = '$_dir/gift.svg';
+  static const String logOut = '$_dir/log-out.svg';
+  static const String settings = '$_dir/settings.svg';
+}

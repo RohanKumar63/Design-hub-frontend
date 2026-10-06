@@ -1,0 +1,65 @@
+/// Short vertical-video preview shown on the home screen.
+class ReelPreview {
+  const ReelPreview({
+    required this.id,
+    required this.title,
+    required this.designerName,
+    required this.thumbnailUrl,
+    required this.views,
+  });
+
+  final String id;
+  final String title;
+  final String designerName;
+
+  /// Picture URL from the backend (mock data may use a bundled asset path).
+  final String thumbnailUrl;
+
+  /// Raw play count; format with `Formatters.compactCount`.
+  final int views;
+}
+
+/// Designer summary used by the home cards.
+class DesignerSummary {
+  const DesignerSummary({
+    required this.id,
+    required this.name,
+    required this.city,
+    required this.rating,
+    required this.reviewCount,
+    required this.distanceKm,
+    required this.tags,
+    required this.imageUrl,
+    this.isPromoted = false,
+  });
+
+  final String id;
+  final String name;
+  final String city;
+  final double rating;
+  final int reviewCount;
+  final double distanceKm;
+  final List<String> tags;
+
+  /// Picture URL from the backend (mock data may use a bundled asset path).
+  final String imageUrl;
+
+  /// Must always render a "Sponsored" label when true (PRD §10).
+  final bool isPromoted;
+}
+
+/// Everything the user home screen renders.
+class HomeFeed {
+  const HomeFeed({
+    required this.reels,
+    required this.topDesigners,
+    required this.nearbyDesigners,
+  });
+
+  final List<ReelPreview> reels;
+  final List<DesignerSummary> topDesigners;
+  final List<DesignerSummary> nearbyDesigners;
+
+  bool get isEmpty =>
+      reels.isEmpty && topDesigners.isEmpty && nearbyDesigners.isEmpty;
+}

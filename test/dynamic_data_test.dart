@@ -1,0 +1,149 @@
+import 'package:design_hub/core/utils/formatters.dart';
+import 'package:design_hub/core/widgets/app_image.dart';
+import 'package:design_hub/features/bookings/data/mock_booking_repository.dart';
+import 'package:design_hub/features/bookings/presentation/screens/bookings_screen.dart';
+import 'package:design_hub/features/profile/data/mock_profile_repository.dart';
+import 'package:design_hub/features/profile/presentation/screens/profile_screen.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
+
+void main() {
+  group('Formatters', () {
+    test('compact counts', () {
+      expect(Formatters.compactCount(950), '950');
+      expect(Formatters.compactCount(12400), '12.4K');
+    });
+    test('pluralised review text', () {
+      expect(Formatters.reviews(1), '1 review');
+      expect(Formatters.reviews(128), '128 reviews');
+    });
+    test('section title carries the live count', () {
+      expect(
+        Formatters.titleWithCount('Upcoming Bookings', 0),
+        'Upcoming Bookings (0)',
+      );
+      expect(
+        Formatters.titleWithCount('Upcoming Bookings', 7),
+        'Upcoming Bookings (7)',
+      );
+    });
+    test('rupees and empty-count text', () {
+      expect(Formatters.rupees(0), '₹0');
+      expect(Formatters.rupees(1250), '₹1,250');
+      expect(
+        Formatters.countOrEmpty(
+          1,
+          empty: 'No items',
+          singular: 'item',
+          plural: 'items',
+        ),
+        '1 item',
+      );
+    });
+    test('booking slot formatting', () {
+      final start = DateTime(2025, 9, 28, 11);
+      expect(Formatters.date(start), 'Sun, 28 Sep 2025');
+      expect(
+        Formatters.timeRange(start, DateTime(2025, 9, 28, 12)),
+        '11:00 AM - 12:00 PM',
+      );
+    });
+  });
+
+  group('AppImage', () {
+    testWidgets('http(s) source is loaded from the network', (tester) async {
+      await tester.pumpWidget(
+        _host(const AppImage('https://example.com/a.jpg')),
+      );
+      expect(find.byType(CachedNetworkImage), findsOneWidget);
+    });
+    testWidgets('asset path source uses the bundle', (tester) async {
+      await tester.pumpWidget(
+        _host(const AppImage('assets/images/reel_1.png')),
+      );
+      expect(find.byType(CachedNetworkImage), findsNothing);
+      expect(find.byType(Image), findsOneWidget);
+    });
+    testWidgets('null source shows the fallback', (tester) async {
+      await tester.pumpWidget(_host(const AppImage(null)));
+      expect(find.byIcon(Icons.image_not_supported_outlined), findsOneWidget);
+    });
+  });
+
+  group('Bookings', () {
+    testWidgets('section counts follow the data and update on cancel', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(402, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_host(const BookingsScreen()));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Upcoming Bookings (2)'), findsOneWidget);
+      expect(find.text('Past Bookings (1)'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel')); // 2nd card has no reschedule
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel booking'));
+      await tester.pumpAndSettle();
+      expect(find.text('Upcoming Bookings (1)'), findsOneWidget);
+    });
+
+    testWidgets('empty data shows zero counts, not a hard-coded number', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          const BookingsScreen(
+            repository: MockBookingRepository(simulateEmpty: true),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Upcoming Bookings (0)'), findsOneWidget);
+      expect(find.text('No upcoming bookings'), findsOneWidget);
+    });
+
+    testWidgets('error shows retry', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const BookingsScreen(
+            repository: MockBookingRepository(simulateError: true),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Retry'), findsOneWidget);
+    });
+  });
+
+  group('Profile', () {
+    testWidgets('new account: zeros and the complete-profile banner', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(const ProfileScreen()));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('₹0'), findsOneWidget);
+      expect(find.text('No saved items'), findsOneWidget);
+      expect(find.text('Complete your profile'), findsOneWidget);
+    });
+
+    testWidgets('populated account: real values, no banner', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const ProfileScreen(
+            repository: MockProfileRepository(fullyPopulated: true),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('₹1,250'), findsOneWidget);
+      expect(find.text('5 saved items'), findsOneWidget);
+      expect(find.text('3 bookings'), findsOneWidget);
+      expect(find.text('Complete your profile'), findsNothing);
+    });
+  });
+}

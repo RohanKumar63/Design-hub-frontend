@@ -1,0 +1,97 @@
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/domain/user_role.dart';
+import '../../features/auth/presentation/screens/account_created_screen.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/profile_setup_screen.dart';
+import '../../features/auth/presentation/screens/role_selection_screen.dart';
+import '../../features/auth/presentation/screens/signup_screen.dart';
+import '../../features/auth/presentation/screens/welcome_screen.dart';
+import '../../features/bookings/presentation/screens/bookings_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/discovery/presentation/screens/user_home_screen.dart';
+import '../../features/user_shell/presentation/screens/coming_soon_screen.dart';
+import '../../features/user_shell/presentation/screens/user_shell.dart';
+import 'app_routes.dart';
+
+// TODO(confirm): role guards and deep links come with the home screens.
+final GoRouter appRouter = GoRouter(
+  initialLocation: AppRoutes.welcome,
+  routes: [
+    GoRoute(path: AppRoutes.welcome, builder: (_, _) => const WelcomeScreen()),
+    GoRoute(
+      path: AppRoutes.role,
+      builder: (_, _) => const RoleSelectionScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.login,
+      builder: (_, state) => LoginScreen(
+        initialRole: state.extra is UserRole
+            ? state.extra! as UserRole
+            : UserRole.user,
+      ),
+    ),
+    GoRoute(path: AppRoutes.signup, builder: (_, _) => const SignupScreen()),
+    GoRoute(
+      path: AppRoutes.profileSetup,
+      builder: (_, state) => ProfileSetupScreen(
+        args: state.extra is ProfileSetupArgs
+            ? state.extra! as ProfileSetupArgs
+            : const ProfileSetupArgs(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.success,
+      builder: (_, state) => AccountCreatedScreen(
+        name: state.extra is String ? state.extra! as String : 'there',
+      ),
+    ),
+    // Every user-section page lives in this shell so the bottom nav is shared.
+    // Branch order must match the UserTab enum.
+    StatefulShellRoute.indexedStack(
+      builder: (_, _, shell) => UserShell(navigationShell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.home,
+              builder: (_, _) => const UserHomeScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.feed,
+              builder: (_, _) => const ComingSoonScreen(title: 'Feed'),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.reels,
+              builder: (_, _) => const ComingSoonScreen(title: 'Reels'),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.bookings,
+              builder: (_, _) => const BookingsScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.profile,
+              builder: (_, _) => const ProfileScreen(),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);

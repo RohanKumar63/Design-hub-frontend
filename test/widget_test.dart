@@ -1,11 +1,101 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/main.dart';
+import 'package:design_hub/app/router/app_router.dart';
+import 'package:design_hub/app/theme/app_theme.dart';
+import 'package:design_hub/features/auth/presentation/screens/account_created_screen.dart';
+import 'package:design_hub/features/auth/presentation/screens/login_screen.dart';
+import 'package:design_hub/features/auth/presentation/screens/profile_setup_screen.dart';
+import 'package:design_hub/features/auth/presentation/screens/role_selection_screen.dart';
+import 'package:design_hub/features/auth/presentation/screens/signup_screen.dart';
+import 'package:design_hub/features/auth/presentation/screens/welcome_screen.dart';
+
+Future<void> _loadFont(String family, String path) async {
+  final bytes = File(path).readAsBytesSync();
+  final loader = FontLoader(family)
+    ..addFont(Future.value(ByteData.view(bytes.buffer)));
+  await loader.load();
+}
 
 void main() {
-  testWidgets('renders status bar', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+  setUpAll(() async {
+    await _loadFont('Montserrat', 'assets/google_fonts/Montserrat.ttf');
+    await _loadFont(
+      'PlayfairDisplay',
+      'assets/google_fonts/PlayfairDisplay.ttf',
+    );
+  });
 
-    expect(find.text('9:41'), findsOneWidget);
+  final screens = <String, Widget>{
+    'welcome': const WelcomeScreen(),
+    'role': const RoleSelectionScreen(),
+    'login': const LoginScreen(),
+    'signup': const SignupScreen(),
+    'profile': const ProfileSetupScreen(
+      args: ProfileSetupArgs(name: 'Rohan Kumar', email: 'rohan@gmail.com'),
+    ),
+    'success': const AccountCreatedScreen(name: 'Rohan'),
+  };
+
+  screens.forEach((name, screen) {
+    testWidgets('$name screen renders', (tester) async {
+      tester.view.physicalSize = const Size(402, 874);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(theme: buildAppTheme(), home: screen),
+      );
+      await tester.runAsync(() async {
+        for (final f in Directory(
+          'assets/images',
+        ).listSync().whereType<File>()) {
+          final element = tester.element(find.byType(Scaffold).first);
+          await precacheImage(
+            AssetImage('assets/images/${f.uri.pathSegments.last}'),
+            element,
+          );
+        }
+      });
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('user home renders inside the shared bottom nav', (tester) async {
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    appRouter.go('/home');
+    await tester.pumpWidget(
+      MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
+    );
+    await tester.runAsync(() async {
+      final element = tester.element(find.byType(Scaffold).first);
+      for (final f in Directory('assets/images').listSync().whereType<File>()) {
+        await precacheImage(
+          AssetImage('assets/images/${f.uri.pathSegments.last}'),
+          element,
+        );
+      }
+    });
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Hi Rohan,'), findsOneWidget);
+    expect(find.text('Bookings'), findsOneWidget);
+    await tester.tap(find.text('Bookings'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('My Bookings'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget); // nav still visible
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Rohan Kumar'), findsOneWidget);
   });
 }

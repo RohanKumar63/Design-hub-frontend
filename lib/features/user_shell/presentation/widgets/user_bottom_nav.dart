@@ -1,0 +1,223 @@
+import 'package:flutter/material.dart';
+
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_image.dart';
+
+/// Tabs of the user section, in display order. [reels] is the raised centre
+/// button and has no label.
+enum UserTab { home, feed, reels, bookings, profile }
+
+/// The one navigation bar used by every user-section page.
+/// Floating capsule with a protruding Reels button (Figma 569:53).
+class UserBottomNav extends StatelessWidget {
+  const UserBottomNav({
+    super.key,
+    required this.currentTab,
+    required this.onSelected,
+    this.reelsThumbnailUrl = defaultReelsThumbnail,
+  });
+
+  /// Placeholder used until the backend supplies the latest reel picture.
+  static const String defaultReelsThumbnail =
+      'assets/images/nav_reels_media.png';
+
+  /// Picture shown on the raised Reels button (latest reel thumbnail).
+  final String? reelsThumbnailUrl;
+
+  final UserTab currentTab;
+  final ValueChanged<UserTab> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 11),
+      child: SizedBox(
+        height: 96,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 24,
+              height: 72,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(32),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.tealDeep.withValues(alpha: 0.1),
+                      blurRadius: 24,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _NavItem(
+                      label: 'Home',
+                      iconAsset: AppIcons.house,
+                      selected: currentTab == UserTab.home,
+                      onTap: () => onSelected(UserTab.home),
+                    ),
+                    _NavItem(
+                      label: 'Feed',
+                      iconAsset: AppIcons.newspaper,
+                      selected: currentTab == UserTab.feed,
+                      onTap: () => onSelected(UserTab.feed),
+                    ),
+                    const SizedBox(width: 64),
+                    _NavItem(
+                      label: 'Bookings',
+                      iconAsset: AppIcons.calendarDays,
+                      selected: currentTab == UserTab.bookings,
+                      onTap: () => onSelected(UserTab.bookings),
+                    ),
+                    _NavItem(
+                      label: 'Profile',
+                      iconAsset: AppIcons.user,
+                      selected: currentTab == UserTab.profile,
+                      onTap: () => onSelected(UserTab.profile),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              top: 6,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: _ReelsButton(
+                  thumbnailUrl: reelsThumbnailUrl,
+                  selected: currentTab == UserTab.reels,
+                  onTap: () => onSelected(UserTab.reels),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.label,
+    required this.iconAsset,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final String iconAsset;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 64,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.navActive : Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: AppIcon(iconAsset, size: 20, color: AppColors.tealDeep),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: AppText.body(
+                  size: 10,
+                  weight: FontWeight.w600,
+                  color: AppColors.tealDeep,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReelsButton extends StatelessWidget {
+  const _ReelsButton({
+    required this.thumbnailUrl,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String? thumbnailUrl;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'Reels',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 64,
+          height: 72,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white, width: 4),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x26000000),
+                blurRadius: 12,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AppImage(thumbnailUrl),
+                const ColoredBox(color: Color(0x33000000)),
+                Center(
+                  child: AppIcon(
+                    AppIcons.circlePlay,
+                    size: 24,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

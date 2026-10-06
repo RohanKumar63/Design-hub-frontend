@@ -35,6 +35,9 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   flutter_svg: ^2.3.0
+  go_router: ^14.8.1
+  cached_network_image: ^3.4.1
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +63,16 @@ flutter:
 
   assets:
     - assets/icons/
+    - assets/icons/lucide/
+    - assets/images/
+
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/google_fonts/Montserrat.ttf
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/google_fonts/PlayfairDisplay.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:
