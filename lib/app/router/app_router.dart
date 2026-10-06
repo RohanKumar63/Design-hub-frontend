@@ -9,6 +9,9 @@ import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/user/bookings/presentation/screens/bookings_screen.dart';
 import '../../features/user/profile/presentation/screens/profile_screen.dart';
 import '../../features/user/discovery/presentation/screens/user_home_screen.dart';
+import '../../features/user/discovery/presentation/screens/user_search_screen.dart';
+import '../../features/user/discovery/presentation/screens/search_results_screen.dart';
+import '../../features/user/designer_profile/presentation/screens/designer_profile_screen.dart';
 import '../../core/widgets/coming_soon_screen.dart';
 import '../../features/user/shell/presentation/screens/user_shell.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
@@ -81,6 +84,29 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.home,
               builder: (_, _) => const UserHomeScreen(),
+              routes: [
+                // Pushed from the home search bar; keeps the bottom nav.
+                GoRoute(
+                  path: 'search',
+                  builder: (_, _) => const UserSearchScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'results',
+                      builder: (_, state) => SearchResultsScreen(
+                        query: state.extra is String
+                            ? state.extra! as String
+                            : '',
+                      ),
+                    ),
+                  ],
+                ),
+                GoRoute(
+                  path: 'designer/:id',
+                  builder: (_, state) => DesignerProfileScreen(
+                    designerId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

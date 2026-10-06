@@ -64,6 +64,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/icons/lucide/
+    - assets/icons/categories/
     - assets/images/
 
   fonts:

@@ -5,6 +5,7 @@ import '../constants/app_icons.dart';
 import 'app_icon.dart';
 
 /// Round bell button with a dot while [unreadCount] > 0.
+/// [outlined] = false drops the white circle (search screen header).
 class NotificationBell extends StatelessWidget {
   const NotificationBell({
     super.key,
@@ -13,6 +14,10 @@ class NotificationBell extends StatelessWidget {
     this.iconSize = 20,
     this.borderColor = AppColors.borderBell,
     this.iconColor = AppColors.tealDeep,
+    this.outlined = true,
+    this.dotColor = AppColors.goldBright,
+    this.dotSize = 8,
+    this.dotBorderColor,
     this.onTap,
   });
 
@@ -21,6 +26,10 @@ class NotificationBell extends StatelessWidget {
   final double iconSize;
   final Color borderColor;
   final Color iconColor;
+  final bool outlined;
+  final Color dotColor;
+  final double dotSize;
+  final Color? dotBorderColor;
   final VoidCallback? onTap;
 
   @override
@@ -35,11 +44,13 @@ class NotificationBell extends StatelessWidget {
         child: Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            border: Border.all(color: borderColor),
-          ),
+          decoration: outlined
+              ? BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: borderColor),
+                )
+              : null,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -49,11 +60,14 @@ class NotificationBell extends StatelessWidget {
                   right: size * 0.25,
                   top: size * 0.2,
                   child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: AppColors.goldBright,
+                    width: dotSize,
+                    height: dotSize,
+                    decoration: BoxDecoration(
+                      color: dotColor,
                       shape: BoxShape.circle,
+                      border: dotBorderColor == null
+                          ? null
+                          : Border.all(color: dotBorderColor!),
                     ),
                   ),
                 ),

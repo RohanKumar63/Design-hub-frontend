@@ -43,4 +43,21 @@ abstract final class AppIcons {
   static const String gift = '$_dir/gift.svg';
   static const String logOut = '$_dir/log-out.svg';
   static const String settings = '$_dir/settings.svg';
+  static const String car = '$_dir/car.svg';
+  static const String indianRupee = '$_dir/indian-rupee.svg';
+  static const String map = '$_dir/map.svg';
+  static const String navigation = '$_dir/navigation.svg';
+  static const String share = '$_dir/share.svg';
+  static const String tag = '$_dir/tag.svg';
+  static const String x = '$_dir/x.svg';
+
+  // Designer category icons (from Figma; no Lucide equivalent).
+  static const String _cat = 'assets/icons/categories';
+  static const String categoryDress = '$_cat/dress.svg';
+  static const String categoryHanger = '$_cat/hanger.svg';
+  static const String categoryCrown = '$_cat/crown.svg';
+  static const String categoryDiamond = '$_cat/diamond.svg';
+
+  /// Two-colour badge; render with `SvgPicture.asset`, not `AppIcon`.
+  static const String verified = 'assets/icons/verified.svg';
 }

@@ -22,6 +22,11 @@ abstract final class AppRoutes {
 
   // User section (inside the shared bottom-nav shell).
   static const String home = '/home';
+  static const String search = '/home/search';
+  static const String searchResults = '/home/search/results';
+
+  /// Designer store page; pushed inside the Home tab.
+  static String designerProfile(String id) => '/home/designer/$id';
   static const String feed = '/feed';
   static const String reels = '/reels';
   static const String bookings = '/bookings';
