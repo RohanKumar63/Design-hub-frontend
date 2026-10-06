@@ -17,6 +17,25 @@ abstract final class Formatters {
   /// 2.4 → "2.4 km away".
   static String distance(double km) => '${km.toStringAsFixed(1)} km away';
 
+  /// 1.2 → "1.2 km".
+  static String distanceShort(double km) => '${km.toStringAsFixed(1)} km';
+
+  /// 4.8, 120 → "4.8 (120 reviews)".
+  static String ratingWithReviews(double value, int count) =>
+      '${rating(value)} (${reviews(count)})';
+
+  /// 5 → "~ 5 min drive".
+  static String driveTime(int minutes) => '~ $minutes min drive';
+
+  /// 1 → "1 Day", 7 → "7 Days".
+  static String days(int count) => '$count ${count == 1 ? 'Day' : 'Days'}';
+
+  /// "10:00 AM – 8:00 PM" (opening hours).
+  static String hoursRange(DateTime open, DateTime close) {
+    final f = DateFormat('h:mm a');
+    return '${f.format(open)} – ${f.format(close)}';
+  }
+
   /// "Sat, 28 Sep 2025"
   static String date(DateTime value) =>
       DateFormat('EEE, dd MMM yyyy').format(value);

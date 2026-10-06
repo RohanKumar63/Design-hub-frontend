@@ -4,7 +4,8 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 
 /// The single DesignHub logo: gold "D" emblem + wordmark + tagline.
-/// Use [AppLogo.large] on the welcome screen and [AppLogo.compact] in headers.
+/// Use [AppLogo.large] on the welcome screen and [AppLogo.compact] in headers;
+/// [AppLogo.inline] is the one-row version (emblem left of the wordmark).
 class AppLogo extends StatelessWidget {
   const AppLogo._({
     required this.emblemSize,
@@ -12,6 +13,7 @@ class AppLogo extends StatelessWidget {
     required this.taglineStyle,
     required this.gap,
     this.horizontal = false,
+    this.emblemWidth,
   });
 
   /// Welcome-screen version (dark photo background).
@@ -46,9 +48,10 @@ class AppLogo extends StatelessWidget {
     taglineStyle: AppText.body(size: 9, color: AppColors.mutedSage),
   );
 
-  /// Horizontal version for header bars (emblem left, words right).
+  /// One-row header version (user search screen).
   factory AppLogo.inline() => AppLogo._(
-    emblemSize: 38,
+    emblemSize: 34,
+    emblemWidth: 38,
     gap: 6,
     horizontal: true,
     titleStyle: AppText.heading(
@@ -57,16 +60,19 @@ class AppLogo extends StatelessWidget {
       color: AppColors.greenInk,
       height: 22 / 19,
     ),
-    taglineStyle: AppText.body(size: 8, color: AppColors.mutedSage),
+    taglineStyle: AppText.body(
+      size: 8,
+      color: AppColors.ironside,
+      height: 10 / 8,
+    ),
   );
 
   final double emblemSize;
+  final double? emblemWidth;
+  final bool horizontal;
   final TextStyle titleStyle;
   final TextStyle taglineStyle;
   final double gap;
-
-  /// Emblem left of the words instead of above them (header bars).
-  final bool horizontal;
 
   static const String emblemAsset = 'assets/images/logo_emblem.png';
   static const String name = 'DesignHub';
@@ -74,33 +80,42 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: name,
-      child: horizontal
-          ? Row(
+    if (horizontal) {
+      return Semantics(
+        label: name,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              emblemAsset,
+              width: emblemWidth ?? emblemSize,
+              height: emblemSize,
+            ),
+            SizedBox(width: gap),
+            Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.asset(emblemAsset, width: emblemSize, height: emblemSize),
-                SizedBox(width: gap),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(name, style: titleStyle),
-                    Text(tagline, style: taglineStyle),
-                  ],
-                ),
-              ],
-            )
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(emblemAsset, width: emblemSize, height: emblemSize),
-                SizedBox(height: gap),
                 Text(name, style: titleStyle),
-                Text(tagline.toUpperCase(), style: taglineStyle),
+                const SizedBox(height: 1),
+                Text(tagline, style: taglineStyle),
               ],
             ),
+          ],
+        ),
+      );
+    }
+    return Semantics(
+      label: name,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset(emblemAsset, width: emblemSize, height: emblemSize),
+          SizedBox(height: gap),
+          Text(name, style: titleStyle),
+          Text(tagline.toUpperCase(), style: taglineStyle),
+        ],
+      ),
     );
   }
 }

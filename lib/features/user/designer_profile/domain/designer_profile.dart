@@ -1,0 +1,110 @@
+/// Everything the designer (store) profile page shows (Figma 179:1417, 182:2225).
+class DesignerProfile {
+  const DesignerProfile({
+    required this.id,
+    required this.name,
+    required this.isVerified,
+    required this.rating,
+    required this.reviewCount,
+    required this.distanceKm,
+    required this.area,
+    required this.bio,
+    required this.bannerUrl,
+    required this.categories,
+    required this.opensAt,
+    required this.closesAt,
+    required this.address,
+    required this.driveMinutes,
+    required this.promoUrl,
+    required this.services,
+    required this.portfolio,
+    required this.reels,
+    this.logoUrl,
+    this.featuredCollections = const [],
+  });
+
+  final String id;
+  final String name;
+  final bool isVerified;
+  final double rating;
+  final int reviewCount;
+  final double distanceKm;
+
+  /// Locality shown under the name, e.g. "Indiranagar, Bangalore".
+  final String area;
+  final String bio;
+
+  /// Pictures from the backend (mock data may use bundled asset paths).
+  final String bannerUrl;
+  final String promoUrl;
+
+  /// Brand logo; when null a monogram is drawn from [name].
+  final String? logoUrl;
+
+  /// Speciality labels, e.g. "Bridal Wear". Icons are picked by the UI.
+  final List<String> categories;
+
+  /// Today's opening hours; null [opensAt] means closed today.
+  final DateTime? opensAt;
+  final DateTime? closesAt;
+  final String address;
+  final int driveMinutes;
+
+  final List<PortfolioItem> featuredCollections;
+  final List<DesignerService> services;
+  final List<PortfolioItem> portfolio;
+  final List<DesignerReel> reels;
+
+  bool get isOpenToday => opensAt != null && closesAt != null;
+
+  /// Reel filter chips: every distinct tag, in first-seen order.
+  List<String> get reelTags => {for (final r in reels) r.tag}.toList();
+}
+
+class DesignerService {
+  const DesignerService({
+    required this.id,
+    required this.title,
+    required this.price,
+    required this.turnaroundDays,
+    required this.imageUrl,
+  });
+
+  final String id;
+  final String title;
+
+  /// Raw rupees; format with `Formatters.rupees`.
+  final num price;
+  final int turnaroundDays;
+  final String imageUrl;
+}
+
+class PortfolioItem {
+  const PortfolioItem({
+    required this.id,
+    required this.title,
+    required this.imageUrl,
+  });
+
+  final String id;
+  final String title;
+  final String imageUrl;
+}
+
+class DesignerReel {
+  const DesignerReel({
+    required this.id,
+    required this.title,
+    required this.tag,
+    required this.views,
+    required this.thumbnailUrl,
+  });
+
+  final String id;
+  final String title;
+
+  /// Filter chip this reel belongs to, e.g. "Bridal".
+  final String tag;
+  final int views;
+  final String thumbnailUrl;
+}

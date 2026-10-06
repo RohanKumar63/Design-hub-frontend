@@ -565,7 +565,7 @@ class _StepColumn extends StatelessWidget {
         width: 52,
         height: 52,
         decoration: const BoxDecoration(
-          color: AppColors.grayNurse,
+          color: AppColors.stepLocked,
           shape: BoxShape.circle,
         ),
         child: const Center(

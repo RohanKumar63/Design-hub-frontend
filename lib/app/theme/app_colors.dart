@@ -98,7 +98,9 @@ abstract final class AppColors {
   static const Color citrine = Color(0xFFFBF3E2);
   static const Color zombie = Color(0xFFE6CF9C);
   static const Color satinLinen = Color(0xFFE3DED2);
-  static const Color grayNurse = Color(0xFFEEF2EE);
+
+  /// Locked step circle on the verification screen.
+  static const Color stepLocked = Color(0xFFEEF2EE);
   static const Color haze = Color(0xFFEEF0E6);
 
   // Store setup: portfolio, preview, store live
@@ -116,4 +118,27 @@ abstract final class AppColors {
   static const Color stormDust = Color(0xFF66665F);
   static const Color corduroy = Color(0xFF5D635F);
   static const Color oceanGreen = Color(0xFF4CAF7D);
+
+  // User search screen
+  static const Color springWood = Color(0xFFF8F6F1);
+  static const Color ironside = Color(0xFF6F6F6A);
+  static const Color boulder = Color(0xFF757575);
+  static const Color heavyMetal = Color(0xFF1B1B1A);
+  static const Color fuscous = Color(0xFF4A4A48);
+  static const Color cararra = Color(0xFFECEBE8);
+  static const Color rope = Color(0xFF94651C);
+  static const Color cinnabar = Color(0xFFE0352B);
+
+  // Search results + designer profile
+  static const Color foggyGray = Color(0xFFCFC9BB);
+  static const Color merino = Color(0xFFF3ECE1);
+  static const Color pearlBush = Color(0xFFF0ECE3);
+  static const Color cardBg = Color(0xFFFBFAF7);
+  static const Color grayNurse = Color(0xFFE9EFE9);
+  static const Color diSerria = Color(0xFFD9A94F);
+  static const Color deepFir = Color(0xFF052E21);
+  static const Color twine = Color(0xFFC59B63);
+  static const Color mineShaft = Color(0xFF2B2B2B);
+  static const Color dove = Color(0xFF707070);
+  static const Color serviceBorder = Color(0xFFEAE6DF);
 }

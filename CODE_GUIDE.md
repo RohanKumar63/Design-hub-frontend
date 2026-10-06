@@ -161,7 +161,8 @@ Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). 
 
 | Widget | File | Notes |
 |---|---|---|
-| `AppLogo.large()` / `.compact()` | core/widgets/app_logo.dart | Same emblem image and wordmark everywhere; only size/colours differ. Emblem = `assets/images/logo_emblem.png`. |
+| `AppLogo.large()` / `.compact()` / `.medium()` / `.inline()` | core/widgets/app_logo.dart | Same emblem image and wordmark everywhere; only size/colours differ. `.inline()` puts the emblem to the left of the wordmark (search header). Emblem = `assets/images/logo_emblem.png`. |
+| `NotificationBell` | core/widgets/notification_bell.dart | `outlined: false` removes the white circle; `dotColor` / `dotSize` / `dotBorderColor` style the unread dot. |
 | `AppButton` | core/widgets/app_button.dart | `iconAsset` trailing, `gradient` for gold, `labelStyle`, `height`, `radius`. |
 | `FitScroll` | core/widgets/fit_scroll.dart | Replaces plain scroll views. No scrolling on normal phones; scrolls only on very small screens / large text. |
 | `AuthWaveFooter` | auth/widgets/auth_decorations.dart | Bottom wave artwork; `height` picks the visible slice, negative `bottom` bleeds off-screen. |
@@ -185,6 +186,29 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 - `DesignerSummary.isPromoted` shows `SponsoredBadge` (never hidden).
 - Name and city come from `MockSession` (set on the profile-setup screen).
 - Design shows grey placeholder bars for reel captions and nearby names; real mock text is rendered instead.
+
+### Search screen (Figma 171:593) — `user/discovery/presentation/screens/user_search_screen.dart`
+- Opened by tapping the Home search bar: `context.push(AppRoutes.search)` → `/home/search`, a sub-route of the Home branch, so the bottom nav stays visible with Home active. Back pops to Home.
+- Data: `DiscoveryRepository.loadSearchSuggestions(city)` → `SearchSuggestions(popularSearches, featuredDesigners)` (`FeaturedDesigner`: name, category, `imageUrl`). Mock photos are `assets/images/featured_1..3.png`. States: loading skeleton, error + Retry, empty text. Each section hides when its list is empty.
+- Header: back arrow, `AppLogo.inline()` (new one-row logo), city chip, `NotificationBell(outlined: false, dotColor: cinnabar)`. Below: city button, "Find Your Perfect Designer", search `TextField`, Popular Searches chips (`Wrap`), Featured Designers (horizontal row of 114×132 cards).
+- The leaf artwork (`search_leaf.png`) sits behind the search field and is anchored to its bottom, so the bottom of the image stays hidden however tall the heading gets.
+- Submit or chip tap → `context.push(AppRoutes.searchResults, extra: query)`. Featured designer tap → designer profile. `TODO(confirm)` snackbars: See All, city chip.
+- The header city and the city button both show `MockSession.city` (Figma shows "Noida" and "Bangalore"; `TODO(confirm)`).
+
+### Search results (Figma 173:788) — `user/discovery/presentation/screens/search_results_screen.dart`
+- Route `/home/search/results` (query in `extra`). Header is the shared `DiscoveryHeader` (`widgets/discovery_header.dart`, also used by the search screen).
+- Data: `DiscoveryRepository.searchDesigners(query, city, sort)` → `List<DesignerSummary>`; `DesignerSort { nearby, rating }`. The mock ignores the query text (so every popular search shows results) and sorts by distance or rating. States: loading skeleton, error + Retry, empty text.
+- Search field (clear button only while it has text; submit re-runs the search), filter button, chips (Nearby / Rating really sort; Category / Price / Filters / Map View are `TODO(confirm)` snackbars), then `SearchResultCard` rows. A card opens the designer profile; the heart toggles locally; `SponsoredBadge` shows when `isPromoted`.
+
+### Designer profile — `features/user/designer_profile/`
+- Route `/home/designer/:id` (`AppRoutes.designerProfile(id)`), a sub-route of the Home branch so the bottom nav stays. One screen, `DesignerProfileScreen`, with three tabs (`DesignerTab { store, post, reels }`).
+- Data: `DesignerRepository.loadProfile(id)` → `DesignerProfile` (services, portfolio, reels, opening hours, address…) → `MockDesignerRepository` (one fixture; ids from the mock search results reuse it with their own name, rating and distance). States: loading skeleton, error + Retry.
+- **Store tab** (Figma 179:1417): banner, header (logo, name + verified badge, Follow, rating, area • distance, bio), four category circles, `StoreTab` (Store Information, promo image, Our Services cards, Portfolio strip). Footer: Get Directions + Book Appointment.
+- **Reels tab** (Figma 182:2225): no banner or categories; chips are "All" plus the distinct reel tags and really filter the 3-column grid. Footer: one wide Book Appointment button.
+- **Post tab:** not designed, shows "Posts coming soon" (`TODO(confirm)`).
+- Category icons come from `profile_header.dart` `ProfileCategories.iconFor` (matches the label text). They are Figma SVGs in `assets/icons/categories/` (dress, hanger, crown, diamond) because Lucide has no equivalent; the verified badge is `assets/icons/verified.svg` (two colours, so it is drawn with `SvgPicture`, not `AppIcon`). The logo falls back to a gold monogram built from the name when `logoUrl` is null.
+- Follow / wishlist toggles are local state, and Share, Get Directions, Book Appointment, View All, service/portfolio/reel taps are `TODO(confirm)` snackbars.
+- New formatters: `distanceShort`, `ratingWithReviews`, `driveTime`, `days`, `hoursRange`.
 
 ### Bookings tab (Figma 55:625) — `features/user/bookings/`
 - `domain/booking.dart`: `Booking` + `BookingStatus` (requested, confirmed, rescheduled, cancelled, completed; `isUpcoming`). `canReschedule == false` makes the card show **Cancel** instead of **Reschedule**.
@@ -227,5 +251,5 @@ Widgets that take an icon (`AppButton`, `LabeledField`, nav items…) take the `
 - Skew on leaf artwork (≈2–5° in Figma) is ignored.
 - Fonts: Geist/Inter/Instrument Serif in Figma replaced by Montserrat/Playfair per instruction.
 - The mock iOS status bar (time, signal, wifi, battery) was removed from every screen; the real device status bar is used via `SafeArea`.
-- Search bar, filter button, bell, city chip, "See all" links and reel/designer taps on Home are not wired yet (`// TODO(confirm)`).
+- Home search bar opens `/home/search` → results → designer profile. Filter button, bell, city chip, "See all" links and reel/designer taps on Home are not wired yet (`// TODO(confirm)`).
 - Smoke test: `test/widget_test.dart` pumps every screen at 402×874 and checks there are no layout exceptions.

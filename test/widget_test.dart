@@ -126,4 +126,83 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text(MockSession.fullName), findsOneWidget);
   });
+
+  testWidgets('home search bar opens the search screen', (tester) async {
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    appRouter.go('/home');
+    await tester.pumpWidget(
+      MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Search'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Find Your\nPerfect Designer'), findsOneWidget);
+    expect(find.text('Popular Searches'), findsOneWidget);
+    expect(find.text('Aarohi Couture'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget); // nav still visible
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hi Rohan,'), findsOneWidget);
+  });
+
+  testWidgets('search → results → designer profile → reels', (tester) async {
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    appRouter.go('/home/search');
+    await tester.pumpWidget(
+      MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    // Popular-search chip opens the results with that query.
+    await tester.tap(find.text('Bridal'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Designers near you'), findsOneWidget);
+    expect(find.text('Meera Couture'), findsOneWidget);
+
+    // "Rating" re-sorts: The Silk Room (4.6) moves below Riya (4.7).
+    await tester.tap(find.text('Rating'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Riya Fashion Studio')).dy,
+      lessThan(tester.getTopLeft(find.text('The Silk Room')).dy),
+    );
+
+    // Card opens the designer page with that designer's name.
+    await tester.tap(find.text('Meera Couture'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Meera Couture'), findsOneWidget);
+    expect(find.text('Store Information'), findsOneWidget);
+    expect(find.text('Get Directions'), findsOneWidget);
+
+    await tester.tap(find.text('Follow'));
+    await tester.pump();
+    expect(find.text('Following'), findsOneWidget);
+
+    // Reels tab: chips filter the grid; footer becomes one wide button.
+    await tester.tap(find.text('Reels'));
+    await tester.pumpAndSettle();
+    expect(find.text('Store Information'), findsNothing);
+    expect(find.text('Get Directions'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r' views$')), findsNWidgets(9));
+    await tester.tap(find.widgetWithText(GestureDetector, 'Bridal').last);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp(r' views$')), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+  });
 }
