@@ -270,3 +270,4 @@ Widgets that take an icon (`AppButton`, `LabeledField`, nav items…) take the `
 - The mock iOS status bar (time, signal, wifi, battery) was removed from every screen; the real device status bar is used via `SafeArea`.
 - Home search bar opens `/home/search` → results → designer profile. Filter button, bell, city chip, "See all" links and reel/designer taps on Home are not wired yet (`// TODO(confirm)`).
 - Smoke test: `test/widget_test.dart` pumps every screen at 402×874 and checks there are no layout exceptions.
+adada
