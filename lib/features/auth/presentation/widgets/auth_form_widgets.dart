@@ -252,9 +252,17 @@ class AppCheckbox extends StatelessWidget {
     this.size = 18,
     this.tickAsset = AppIcons.check,
     this.tickSize = 10,
+    this.color = AppColors.forest,
+    this.fillColor = Colors.transparent,
   });
 
   final bool value;
+
+  /// Border and checked fill.
+  final Color color;
+
+  /// Box fill while unchecked.
+  final Color fillColor;
   final ValueChanged<bool> onChanged;
   final double size;
   final String tickAsset;
@@ -272,9 +280,9 @@ class AppCheckbox extends StatelessWidget {
           height: size,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: value ? AppColors.forest : Colors.transparent,
+            color: value ? color : fillColor,
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: AppColors.forest, width: 1.2),
+            border: Border.all(color: color, width: 1.2),
           ),
           child: value
               ? AppIcon(tickAsset, size: tickSize, color: Colors.white)

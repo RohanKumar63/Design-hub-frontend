@@ -53,6 +53,8 @@ lib/
       bookings/     booking history tab + booking details
       services/     manage services tab
       profile/      profile tab (My Profile) + edit profile
+      account/      account settings: notifications, change password, delete account, account deleted
+      support/      help & support: contact support, FAQ list, article pop-up
 ```
 
 **Rule when you send a design:** you tell me "user screen" or "designer screen".
@@ -173,6 +175,13 @@ Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). 
 | `/designer/services` | `services/.../manage_services_screen.dart` — `ManageServicesScreen` | 125:481 |
 | `/designer/profile` | `profile/.../my_profile_screen.dart` — `MyProfileScreen` | 104:4 |
 | `/designer/profile/edit` | `profile/.../edit_profile_screen.dart` — `EditProfileScreen` (sub-route of the Profile tab, nav bar stays) | 124:5 |
+| `/designer/profile/notifications` | `account/.../notification_settings_screen.dart` — `NotificationSettingsScreen` | 124:640 |
+| `/designer/profile/password` | `account/.../change_password_screen.dart` — `ChangePasswordScreen` | 124:891 |
+| `/designer/profile/delete` | `account/.../delete_account_screen.dart` — `DeleteAccountScreen` | 124:1070 |
+| `/designer/account-deleted` | `account/.../account_deleted_screen.dart` — `AccountDeletedScreen` (outside the shell, no nav) | 124:1250 |
+| `/designer/profile/support` | `support/.../contact_support_screen.dart` — `ContactSupportScreen` | 125:1524 |
+| `/designer/profile/support/faqs[?topic=id]` | `support/.../faq_list_screen.dart` — `FaqListScreen` (not in Figma, `TODO(confirm)`) | — |
+| (dialog) | `support/.../article_sheet.dart` — `showArticle(context, id)` → `ArticleDialog` | 125:1324 |
 | `/designer/portfolio` | `ComingSoonScreen` until designed | — |
 
 **Shell.** `DesignerShell` (`shell/presentation/screens/`) is the builder of a second `StatefulShellRoute.indexedStack` in `app_router.dart`; branch order = `DesignerTab` enum (Home, Bookings, Services, Portfolio, Profile). It loads the signed-in `DesignerAccount` (name, avatar URL, unread count) once from `DesignerAccountRepository` → `MockDesignerAccountRepository` and hands it down with `DesignerAccountScope`, so every page header (`DesignerTopBar`: logo or Back link + bell + avatar) shows the same backend values without loading them again. Pages pad their bottom with `designerNavClearance(context)`. Loading / error / empty use `DesignerLoading` and `DesignerMessage` (`designer/common/.../designer_load_states.dart`); unbuilt actions use `showDesignerComingSoon` (`TODO(confirm)`).
@@ -197,6 +206,23 @@ Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). 
 - Edit form: `DesignerField` with the new `DesignerFieldStyle.editProfile`. Required: full name, display name, profession (picker; list from `DesignerCatalogRepository.loadProfessions()`), location, phone (≥10 digits), email (format), bio (live `n/500`, `DesignerConfig.profileBioMaxLength`). Website and the four social links are optional and must look like a link (https:// is added if missing). Errors clear as you type. Photos come from `MediaPicker` (one image, ≤5 MB else a message); the picked photo shows at once. The social tiles are editable inputs (the design shows them as text). Figma's 52 px tile height clips two lines, so it is a minimum height. The counter shows the real length (Figma's "137/500" does not match its own text).
 - Social icons: Instagram/Facebook/Pinterest/Website marks are Figma SVGs in `assets/icons/social/` (Lucide no longer ships brand icons), drawn with `SvgPicture` via `SocialBadge`. The Pinterest mark in the design is a circled ✕; kept as designed.
 - Fonts: Figma uses Lora and Inter on the profile page; mapped to Playfair Display and Montserrat like everywhere else.
+
+**Account settings (124:640, 124:891, 124:1070, 124:1250).** Opened from the My Profile rows (`_MenuItem.route`); all are sub-routes of the Profile tab so the nav bar stays. Data: `AccountSettingsRepository` → `MockAccountSettingsRepository` (`loadNotificationSettings`, `saveNotificationSettings`, `changePassword`, `deleteAccount`; `AccountException(message)` for user-safe errors; `reset()` for tests). Shared pieces in `account/presentation/widgets/settings_widgets.dart`: `SettingsHeader` (Back + optional centred `AppLogo.inline()`), `SettingsTitle`, `IconDot`, `SettingsSwitch` (44×24), `SettingsButton` (spinner; dimmed when `onPressed` is null), `popOr`.
+- **Notifications:** `NotificationSettings` holds the three channels, three types and quiet hours (`quietFromMinutes`/`quietToMinutes` = minutes after midnight, shown with `Formatters.minutesOfDay`). Rows toggle on tap; the time boxes open `showTimePicker` and are dimmed and inactive while quiet hours are off. Save Settings saves everything at once (start = end is refused). Figma's own header logo (circle-x mark) is replaced by the single `AppLogo`.
+- **Change password:** current required, new ≥ `AuthConfig.minPasswordLength` and different from current, confirm must match; show/hide on each field; "Sign me out from all other devices" is sent to the backend. Mock: current password `wrongpassword` is rejected (`MockAccountSettingsRepository.wrongPassword`), shown under that field. Success → snackbar + back. Contact Support is `TODO(confirm)`.
+- **Delete account:** the "What will be deleted?" list is fixed product copy. The red button stays dimmed until the box is ticked **and** `DELETE` is typed (`DeleteAccountScreen.confirmWord`). Deactivate / Download Your Data are `TODO(confirm)`. Success → `context.go('/designer/account-deleted')` (`TODO(confirm)`: clear the real session there).
+- **Account deleted:** not in the shell (the account is gone, so no designer nav) and back navigation is blocked; Figma has no way out, so a **Back to Welcome** button was added (`TODO(confirm)`). The illustration is built from shapes (circle, two clouds, Lucide user, check badge). The Parisienne script line uses Playfair italic.
+- Core additions: `AppCheckbox(color:, fillColor:)`, `DesignerFieldStyle.password`, `Formatters.minutesOfDay`, Lucide `moon`, `megaphone`, `shield-user`, `shield-alert`, `headset`, `circle-pause`, `download`.
+- Tests: `test/designer_account_settings_test.dart`.
+
+**Help & Support (125:1524 + 125:1324).** All content is **managed by the admin panel**: phone number + label, support hours + note, support email, the "Helpful Information" checklist, the support topics (title, subtitle, icon key) and the articles (title, summary, last-updated date, steps, "Good to Know" tip). It comes from `SupportRepository` → `MockSupportRepository` (`loadSupportContent`, `loadArticles(topicId:)`, `loadArticle(id)` → `null` when removed, `sendArticleFeedback`). Nothing is written in the screens.
+- Every section hides when the admin leaves it empty (no phone → no call card, empty checklist → no red card, no email → no "Still need help?", no featured articles → no "Related Articles").
+- Topic icons: the admin picks a key (`calendar`, `store`, `grid`, `image`, `user`, `lock`, `bell`, `payment`, `star`); `supportTopicIcon()` maps it, and unknown keys show the help icon, so a new key never breaks the app.
+- The number opens the phone dialer and **Contact Support** opens the mail app with the admin email (`ContactLauncher` in `core/utils/contact_launcher.dart`, real = `UrlContactLauncher` using `url_launcher`). With no dialer/mail app, the number/email is copied and a snackbar says so. Android `<queries>` for `tel`/`mailto` were added to the manifest.
+- A topic row opens the FAQ list for that topic; "View All FAQs" opens all of them. The FAQ list (not designed) has a local search box. Tapping any article opens the pop-up card; Yes/No sends feedback once ("Thanks for your feedback!"); a failed send lets them answer again. Before an answer "Yes" is shown highlighted, as in the design.
+- Entry points: My Profile → Help & Support, and Change Password → Contact Support.
+- Figma's list row says "How do I Manage a booking?" while the article card says "manage"; the mock uses one title ("manage") for both.
+- Tests: `test/designer_support_test.dart`.
 
 **Assets.** Mock photos in `assets/mock/`: `designer_owner_avatar.jpg`, `designer_store_banner.jpg`, `client_avatar_1.jpg`, `client_booking_1..10.jpg`, `designer_profile_avatar.jpg`, `designer_profile_avatar_alt.jpg` (unused spare), `designer_profile_banner.jpg`, `designer_service_1..4.jpg` (from the Figma frames; the dashboard ones are crops of the Figma render). New Lucide icons: `users`, `phone`, `message-square`, `layers`, `ellipsis`, `circle-check`, `chart-no-axes-column`. New formatters: `dateMedium`, `dateWithWeekday`, `time`, `timeRangeShort`, `duration`, `timeRangeWithDuration`.
 

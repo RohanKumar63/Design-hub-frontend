@@ -33,6 +33,12 @@ import '../../features/designer/services/presentation/screens/manage_services_sc
 import '../../features/designer/shell/presentation/screens/designer_shell.dart';
 import '../../features/designer/profile/presentation/screens/my_profile_screen.dart';
 import '../../features/designer/profile/presentation/screens/edit_profile_screen.dart';
+import '../../features/designer/account/presentation/screens/account_deleted_screen.dart';
+import '../../features/designer/account/presentation/screens/change_password_screen.dart';
+import '../../features/designer/account/presentation/screens/delete_account_screen.dart';
+import '../../features/designer/account/presentation/screens/notification_settings_screen.dart';
+import '../../features/designer/support/presentation/screens/contact_support_screen.dart';
+import '../../features/designer/support/presentation/screens/faq_list_screen.dart';
 import 'app_routes.dart';
 
 // TODO(confirm): role guards and deep links come with the home screens.
@@ -111,6 +117,11 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.storeLive,
       builder: (_, _) => const StoreLiveScreen(),
     ),
+    // After deletion there is no account, so this page has no designer nav.
+    GoRoute(
+      path: AppRoutes.designerAccountDeleted,
+      builder: (_, _) => const AccountDeletedScreen(),
+    ),
     // Every designer page after setup lives in this shell so the bottom nav
     // is shared. Branch order must match the DesignerTab enum.
     StatefulShellRoute.indexedStack(
@@ -173,6 +184,30 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'edit',
                   builder: (_, _) => const EditProfileScreen(),
+                ),
+                GoRoute(
+                  path: 'notifications',
+                  builder: (_, _) => const NotificationSettingsScreen(),
+                ),
+                GoRoute(
+                  path: 'password',
+                  builder: (_, _) => const ChangePasswordScreen(),
+                ),
+                GoRoute(
+                  path: 'delete',
+                  builder: (_, _) => const DeleteAccountScreen(),
+                ),
+                GoRoute(
+                  path: 'support',
+                  builder: (_, _) => const ContactSupportScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'faqs',
+                      builder: (_, state) => FaqListScreen(
+                        topicId: state.uri.queryParameters['topic'],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

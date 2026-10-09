@@ -75,6 +75,16 @@ abstract final class AppIcons {
   static const String globe = '$_dir/globe.svg';
   static const String toolbox = '$_dir/toolbox.svg';
   static const String lifeBuoy = '$_dir/life-buoy.svg';
+  static const String moon = '$_dir/moon.svg';
+  static const String megaphone = '$_dir/megaphone.svg';
+  static const String shieldUser = '$_dir/shield-user.svg';
+  static const String shieldAlert = '$_dir/shield-alert.svg';
+  static const String headset = '$_dir/headset.svg';
+  static const String phoneCall = '$_dir/phone-call.svg';
+  static const String thumbsUp = '$_dir/thumbs-up.svg';
+  static const String thumbsDown = '$_dir/thumbs-down.svg';
+  static const String circlePause = '$_dir/circle-pause.svg';
+  static const String download = '$_dir/download.svg';
 
   // Social brand marks (Figma exports; Lucide no longer ships brand icons).
   // Coloured, so draw them with `SvgPicture.asset`, not `AppIcon`.

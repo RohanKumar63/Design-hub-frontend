@@ -234,6 +234,63 @@ abstract final class AppColors {
   static const Color editChip = Color(0xFFEFECE5);
   static const Color requiredStar = Color(0xFFD32F2F);
 
+  // Designer account settings: notifications (124:640), change password
+  // (124:891), delete account (124:1070), account deleted (124:1250)
+  static const Color settingsGreen = Color(0xFF073E31);
+  static const Color settingsInk = Color(0xFF0A251C);
+  static const Color settingsMuted = Color(0xFF64748B);
+  static const Color settingsLine = Color(0xFFE8E6E0);
+  static const Color settingsTint = Color(0xFFEDF5F2);
+  static const Color switchOff = Color(0xFFCBD5E1);
+  static const Color passwordGreen = Color(0xFF004633);
+  static const Color passwordInk = Color(0xFF15201C);
+  static const Color passwordMuted = Color(0xFF566560);
+  static const Color passwordLine = Color(0xFFD3DFDC);
+  static const Color passwordPanel = Color(0xFFF2F6F4);
+  static const Color passwordIconBg = Color(0xFFE0ECE8);
+  static const Color passwordCheckBg = Color(0xFFF4F7F5);
+  static const Color deleteInk = Color(0xFF0E3025);
+  static const Color deleteMuted = Color(0xFF52665E);
+  static const Color deleteCardLine = Color(0xFFE9E5DE);
+  static const Color warnBg = Color(0xFFFDF2F2);
+  static const Color warnLine = Color(0xFFFDE8E8);
+  static const Color warnIconBg = Color(0xFFFDE2E2);
+  static const Color warnTitle = Color(0xFF990000);
+  static const Color deleteRed = Color(0xFFD25450);
+  static const Color altPanel = Color(0xFFF4F1EA);
+  static const Color altIconBg = Color(0xFFE8F1EC);
+  static const Color deletedGreen = Color(0xFF044238);
+  static const Color deletedMuted = Color(0xFF5E706A);
+  static const Color deletedSoft = Color(0xFF8D9E98);
+  static const Color deletedCircle = Color(0xFFE1EFEA);
+  static const Color deletedCloud = Color(0xFFE2ECE9);
+  static const Color deletedBadge = Color(0xFF097969);
+  static const Color mailCardBg = Color(0xFFF0F7F4);
+  static const Color mailIconBg = Color(0xFFE5F2F0);
+  static const Color byeCardBg = Color(0xFFFAF0F2);
+  static const Color byeIconBg = Color(0xFFFCDCE2);
+  static const Color byeHeart = Color(0xFFE11D48);
+
+  // Designer help & support (125:1524) + article card (125:1324)
+  static const Color supportInk = Color(0xFF0F3730);
+  static const Color supportDark = Color(0xFF1A202C);
+  static const Color supportBody = Color(0xFF4A5568);
+  static const Color supportMuted = Color(0xFF718096);
+  static const Color supportLine = Color(0xFFE2E8F0);
+  static const Color supportCallCard = Color(0xFFF1F1F1);
+  static const Color supportPhoneBg = Color(0xFFD1F5EC);
+  static const Color supportNumberLine = Color(0xFFD1EAE0);
+  static const Color supportInfoBg = Color(0xFFFFF2F2);
+  static const Color supportInfoIconBg = Color(0xFFFEE2E2);
+  static const Color supportInfoRed = Color(0xFFC93B3B);
+  static const Color articleInk = Color(0xFF0F2D20);
+  static const Color articleGreen = Color(0xFF0F5234);
+  static const Color articleBody = Color(0xFF4A5D54);
+  static const Color articleMuted = Color(0xFF869990);
+  static const Color articleLine = Color(0xFFE5EBE5);
+  static const Color articleTint = Color(0xFFE8F5EE);
+  static const Color articleTintStrong = Color(0xFFD1F2E5);
+
   /// Shown while a picture loads or when it is missing.
   static const Color imagePlaceholder = Color(0xFFE9E2D8);
 }

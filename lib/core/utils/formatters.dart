@@ -57,6 +57,10 @@ abstract final class Formatters {
   /// "11:00 AM", "01:30 PM"
   static String time(DateTime value) => DateFormat('hh:mm a').format(value);
 
+  /// Minutes after midnight → "10:00 PM" (quiet hours, opening times).
+  static String minutesOfDay(int minutes) =>
+      time(DateTime(2000, 1, 1, minutes ~/ 60 % 24, minutes % 60));
+
   /// "2:00 PM - 3:00 PM" (no leading zero).
   static String timeRangeShort(DateTime start, DateTime end) {
     final f = DateFormat('h:mm a');

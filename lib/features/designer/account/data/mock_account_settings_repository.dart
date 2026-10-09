@@ -1,0 +1,67 @@
+import '../../../../core/mock/fake_delay.dart';
+import '../domain/account_settings.dart';
+
+/// In-memory settings with a fake delay.
+/// - [simulateError]: every call fails.
+/// - [wrongPassword]: typing this as the current password is rejected, so the
+///   error message can be tried without a backend.
+class MockAccountSettingsRepository implements AccountSettingsRepository {
+  const MockAccountSettingsRepository({this.simulateError = false});
+
+  final bool simulateError;
+
+  static const wrongPassword = 'wrongpassword';
+
+  static const _initial = NotificationSettings(
+    push: true,
+    email: true,
+    sms: false,
+    bookingConfirmations: true,
+    reviews: true,
+    promotions: false,
+    quietHoursEnabled: false,
+    quietFromMinutes: 22 * 60,
+    quietToMinutes: 7 * 60,
+  );
+
+  static NotificationSettings _settings = _initial;
+
+  /// Puts the starting settings back (tests).
+  static void reset() => _settings = _initial;
+
+  Future<void> _guard([int ms = 500]) async {
+    await fakeDelay(ms);
+    if (simulateError) {
+      throw const AccountException('Something went wrong. Please try again.');
+    }
+  }
+
+  @override
+  Future<NotificationSettings> loadNotificationSettings() async {
+    await _guard();
+    return _settings;
+  }
+
+  @override
+  Future<NotificationSettings> saveNotificationSettings(
+    NotificationSettings settings,
+  ) async {
+    await _guard(600);
+    return _settings = settings;
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+    required bool signOutOtherDevices,
+  }) async {
+    await _guard(700);
+    if (currentPassword == wrongPassword) {
+      throw const AccountException('Your current password is incorrect.');
+    }
+  }
+
+  @override
+  Future<void> deleteAccount() => _guard(900);
+}

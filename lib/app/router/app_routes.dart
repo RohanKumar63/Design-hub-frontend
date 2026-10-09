@@ -33,6 +33,19 @@ abstract final class AppRoutes {
   static const String designerPortfolio = '/designer/portfolio';
   static const String designerAccount = '/designer/profile';
   static const String designerProfileEdit = '/designer/profile/edit';
+  static const String designerNotificationSettings =
+      '/designer/profile/notifications';
+  static const String designerChangePassword = '/designer/profile/password';
+  static const String designerDeleteAccount = '/designer/profile/delete';
+  static const String designerSupport = '/designer/profile/support';
+
+  /// All help articles; [topicId] narrows them to one support topic.
+  static String designerFaqs({String? topicId}) => topicId == null
+      ? '/designer/profile/support/faqs'
+      : '/designer/profile/support/faqs?topic=$topicId';
+
+  /// Shown after the account is deleted (outside the designer shell).
+  static const String designerAccountDeleted = '/designer/account-deleted';
 
   /// Booking details opened from the Bookings tab (Back → history).
   static String designerBookingDetails(String id) => '/designer/bookings/$id';

@@ -21,12 +21,16 @@ class _MenuItem {
     this.title,
     this.subtitle, {
     this.destructive = false,
+    this.route,
   });
 
   final String icon;
   final String title;
   final String subtitle;
   final bool destructive;
+
+  /// Page this row opens; `null` = not built yet.
+  final String? route;
 }
 
 // Fixed navigation entries of the app, not backend data.
@@ -51,22 +55,30 @@ const _menu = [
     'Booking Calendar',
     'See your appointments and free slots',
   ),
-  _MenuItem(AppIcons.lock, 'Change Password', 'Update your account password'),
+  _MenuItem(
+    AppIcons.lock,
+    'Change Password',
+    'Update your account password',
+    route: AppRoutes.designerChangePassword,
+  ),
   _MenuItem(
     AppIcons.bell,
     'Notification Settings',
     'Manage your notification preferences',
+    route: AppRoutes.designerNotificationSettings,
   ),
   _MenuItem(
     AppIcons.lifeBuoy,
     'Help & Support',
     'Get answers or reach out to our team',
+    route: AppRoutes.designerSupport,
   ),
   _MenuItem(
     AppIcons.trash2,
     'Delete Account',
     'Permanently delete your account',
     destructive: true,
+    route: AppRoutes.designerDeleteAccount,
   ),
 ];
 
@@ -166,7 +178,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       _ProfileCard(profile: _profile!, onEdit: _edit),
                       const SizedBox(height: 10),
                       for (final item in _menu) ...[
-                        _MenuRow(item: item, onTap: () => _soon(item.title)),
+                        _MenuRow(
+                          item: item,
+                          onTap: () => item.route == null
+                              ? _soon(item.title)
+                              : context.push(item.route!),
+                        ),
                         const SizedBox(height: 10),
                       ],
                     ],

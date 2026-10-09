@@ -91,6 +91,26 @@ class DesignerFieldStyle {
     ),
   );
 
+  /// Designer change password (Figma 124:891).
+  static final DesignerFieldStyle password = DesignerFieldStyle(
+    height: 48,
+    radius: 10,
+    borderColor: AppColors.passwordLine,
+    iconSize: 18,
+    iconColor: AppColors.passwordMuted,
+    horizontalPadding: 16,
+    iconGap: 12,
+    labelGap: 8,
+    asteriskColor: AppColors.requiredStar,
+    labelStyle: AppText.body(
+      size: 14,
+      weight: FontWeight.w600,
+      color: AppColors.passwordInk,
+    ),
+    textStyle: AppText.body(size: 14, color: AppColors.passwordInk),
+    hintStyle: AppText.body(size: 14, color: AppColors.passwordMuted),
+  );
+
   /// Store setup, step 1 (Figma 55:1696).
   static final DesignerFieldStyle storeBasic = DesignerFieldStyle(
     height: 48,
