@@ -1,0 +1,340 @@
+import 'package:flutter/material.dart';
+
+import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/utils/formatters.dart';
+import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/app_image.dart';
+import '../../domain/feed_models.dart';
+
+/// One post in the feed: author row, photo carousel, likes / save, caption
+/// and hashtags (Figma 515:1139).
+class FeedPostCard extends StatefulWidget {
+  const FeedPostCard({
+    super.key,
+    required this.post,
+    required this.onAuthor,
+    required this.onMore,
+  });
+
+  final FeedPost post;
+  final VoidCallback onAuthor;
+  final VoidCallback onMore;
+
+  @override
+  State<FeedPostCard> createState() => _FeedPostCardState();
+}
+
+class _FeedPostCardState extends State<FeedPostCard> {
+  // TODO(confirm): persist likes / saves through the feed repository.
+  late bool _liked = widget.post.liked;
+  late bool _saved = widget.post.saved;
+  int _page = 0;
+
+  int get _likeCount =>
+      widget.post.likeCount + (_liked ? 1 : 0) - (widget.post.liked ? 1 : 0);
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.post;
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF18332C).withValues(alpha: 0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Header(post: p, onAuthor: widget.onAuthor, onMore: widget.onMore),
+          _Media(
+            post: p,
+            page: _page,
+            onPage: (i) => setState(() => _page = i),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 19,
+                  child: Row(
+                    children: [
+                      _ToggleIcon(
+                        label: _liked ? 'Unlike' : 'Like',
+                        selected: _liked,
+                        asset: _liked ? AppIcons.heartFilled : AppIcons.heart,
+                        color: AppColors.likeRed,
+                        onTap: () => setState(() => _liked = !_liked),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        Formatters.compactCount(_likeCount),
+                        style: AppText.body(
+                          size: 8,
+                          color: AppColors.feedInk,
+                          height: 10 / 8,
+                        ),
+                      ),
+                      const Spacer(),
+                      _ToggleIcon(
+                        label: _saved ? 'Remove from saved' : 'Save',
+                        selected: _saved,
+                        asset: _saved
+                            ? AppIcons.bookmarkFilled
+                            : AppIcons.bookmark,
+                        color: AppColors.tagTeal,
+                        onTap: () => setState(() => _saved = !_saved),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  p.title,
+                  style: AppText.heading(
+                    size: 16,
+                    weight: FontWeight.w600,
+                    color: AppColors.feedInk,
+                    height: 20 / 16,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  p.caption,
+                  style: AppText.body(
+                    size: 8,
+                    color: AppColors.feedInk,
+                    height: 10 / 8,
+                  ),
+                ),
+                if (p.tags.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 7,
+                    runSpacing: 6,
+                    children: [for (final t in p.tags) _Tag(t)],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.post,
+    required this.onAuthor,
+    required this.onMore,
+  });
+
+  final FeedPost post;
+  final VoidCallback onAuthor;
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 48,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                button: true,
+                label: 'Open ${post.handle}',
+                child: GestureDetector(
+                  onTap: onAuthor,
+                  behavior: HitTestBehavior.opaque,
+                  child: Row(
+                    children: [
+                      ClipOval(
+                        child: AppImage(
+                          post.avatarUrl,
+                          width: 34,
+                          height: 34,
+                          semanticLabel: post.handle,
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              post.handle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.body(
+                                size: 10,
+                                weight: FontWeight.w500,
+                                color: AppColors.feedInk,
+                                height: 14 / 10,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              Formatters.timeAgo(post.createdAt),
+                              maxLines: 1,
+                              style: AppText.body(
+                                size: 8,
+                                color: AppColors.feedMuted,
+                                height: 10 / 8,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Semantics(
+              button: true,
+              label: 'More options',
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: onMore,
+                behavior: HitTestBehavior.opaque,
+                child: SizedBox(
+                  width: 32,
+                  height: 44,
+                  child: Center(
+                    child: AppIcon(
+                      AppIcons.ellipsisVertical,
+                      size: 18,
+                      color: AppColors.feedHint,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Media extends StatelessWidget {
+  const _Media({required this.post, required this.page, required this.onPage});
+
+  final FeedPost post;
+  final int page;
+  final ValueChanged<int> onPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final urls = post.mediaUrls;
+    return AspectRatio(
+      aspectRatio: post.mediaAspectRatio,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(11),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              itemCount: urls.isEmpty ? 1 : urls.length,
+              onPageChanged: onPage,
+              itemBuilder: (_, i) => AppImage(
+                urls.isEmpty ? null : urls[i],
+                semanticLabel: '${post.title} by ${post.handle}',
+              ),
+            ),
+            if (urls.length > 1)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  height: 28,
+                  constraints: const BoxConstraints(minWidth: 33),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF111111).withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    '${page + 1}/${urls.length}',
+                    style: AppText.body(
+                      size: 10,
+                      weight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ToggleIcon extends StatelessWidget {
+  const _ToggleIcon({
+    required this.label,
+    required this.selected,
+    required this.asset,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final String asset;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      toggled: selected,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AppIcon(asset, size: 18, color: color),
+      ),
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.tagMint,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        '#$text',
+        style: AppText.body(size: 8, color: AppColors.tagTeal, height: 10 / 8),
+      ),
+    );
+  }
+}

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/user/auth/presentation/screens/account_created_screen.dart';
@@ -6,7 +7,13 @@ import '../../features/user/auth/presentation/screens/profile_setup_screen.dart'
 import '../../features/auth/presentation/screens/role_selection_screen.dart';
 import '../../features/user/auth/presentation/screens/signup_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
+import '../../features/user/booking_flow/domain/booking_request.dart';
+import '../../features/user/booking_flow/presentation/screens/book_appointment_screen.dart';
+import '../../features/user/booking_flow/presentation/screens/booking_confirmed_screen.dart';
 import '../../features/user/bookings/presentation/screens/bookings_screen.dart';
+import '../../features/user/portfolio/presentation/screens/collection_gallery_screen.dart';
+import '../../features/user/portfolio/presentation/screens/portfolio_screen.dart';
+import '../../features/user/feed/presentation/screens/user_feed_screen.dart';
 import '../../features/user/profile/presentation/screens/profile_screen.dart';
 import '../../features/user/discovery/presentation/screens/user_home_screen.dart';
 import '../../features/user/discovery/presentation/screens/user_search_screen.dart';
@@ -215,6 +222,54 @@ final GoRouter appRouter = GoRouter(
         ),
       ],
     ),
+    // ---- Booking flow (full screen, no bottom nav) ----
+    GoRoute(
+      path: AppRoutes.bookAppointmentPattern,
+      builder: (_, state) =>
+          BookAppointmentScreen(designerId: state.pathParameters['id']!),
+      routes: [
+        GoRoute(
+          path: 'confirmed',
+          // The confirmation needs the picked slot; without it (e.g. a
+          // reload) send the user back to the designer page.
+          redirect: (_, state) => state.extra is BookingRequest
+              ? null
+              : AppRoutes.designerProfile(state.pathParameters['id']!),
+          builder: (_, state) =>
+              BookingConfirmedScreen(request: state.extra! as BookingRequest),
+        ),
+      ],
+    ),
+    // ---- Portfolio (full screen, no bottom nav) ----
+    GoRoute(
+      path: AppRoutes.portfolioPattern,
+      builder: (_, state) =>
+          PortfolioScreen(designerId: state.pathParameters['id']!),
+      routes: [
+        // Slides up as a sheet over the dimmed portfolio page.
+        GoRoute(
+          path: ':collectionId',
+          pageBuilder: (_, state) => CustomTransitionPage<void>(
+            key: state.pageKey,
+            opaque: false,
+            barrierColor: Colors.black.withValues(alpha: 0.45),
+            transitionDuration: const Duration(milliseconds: 280),
+            reverseTransitionDuration: const Duration(milliseconds: 220),
+            child: CollectionGalleryScreen(
+              designerId: state.pathParameters['id']!,
+              collectionId: state.pathParameters['collectionId']!,
+            ),
+            transitionsBuilder: (_, animation, _, child) => SlideTransition(
+              position:
+                  Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
+                      .chain(CurveTween(curve: Curves.easeOutCubic))
+                      .animate(animation),
+              child: child,
+            ),
+          ),
+        ),
+      ],
+    ),
     // ---- User section ----
     // Every user-section page lives in this shell so the bottom nav is shared.
     // Branch order must match the UserTab enum.
@@ -256,7 +311,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.feed,
-              builder: (_, _) => const ComingSoonScreen(title: 'Feed'),
+              builder: (_, _) => const UserFeedScreen(),
             ),
           ],
         ),

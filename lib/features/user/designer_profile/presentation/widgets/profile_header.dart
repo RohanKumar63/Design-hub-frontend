@@ -97,7 +97,7 @@ class ProfileHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Logo(name: p.name, logoUrl: p.logoUrl),
+        DesignerLogo(name: p.name, logoUrl: p.logoUrl),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -192,12 +192,19 @@ class ProfileHeader extends StatelessWidget {
   }
 }
 
-/// Round brand logo, or a gold monogram built from the name.
-class _Logo extends StatelessWidget {
-  const _Logo({required this.name, this.logoUrl});
+/// Round brand logo, or a gold monogram built from the name. Designed at 64;
+/// other [size]s scale the monogram text with it.
+class DesignerLogo extends StatelessWidget {
+  const DesignerLogo({
+    super.key,
+    required this.name,
+    this.logoUrl,
+    this.size = 64,
+  });
 
   final String name;
   final String? logoUrl;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -206,8 +213,8 @@ class _Logo extends StatelessWidget {
       return ClipOval(
         child: AppImage(
           url,
-          width: 64,
-          height: 64,
+          width: size,
+          height: size,
           semanticLabel: '$name logo',
         ),
       );
@@ -215,19 +222,20 @@ class _Logo extends StatelessWidget {
     final words = name.trim().split(RegExp(r'\s+'));
     final first = words.first.toUpperCase();
     final rest = words.skip(1).join(' ').toUpperCase();
-    TextStyle gold(double size, double height, [double spacing = 0]) =>
+    final k = size / 64;
+    TextStyle gold(double fontSize, double height, [double spacing = 0]) =>
         AppText.heading(
-          size: size,
+          size: fontSize * k,
           color: AppColors.diSerria,
-          height: height / size,
-        ).copyWith(letterSpacing: spacing);
+          height: height / fontSize,
+        ).copyWith(letterSpacing: spacing * k);
     return Semantics(
       image: true,
       label: '$name logo',
       excludeSemantics: true,
       child: Container(
-        width: 64,
-        height: 64,
+        width: size,
+        height: size,
         decoration: const BoxDecoration(
           color: AppColors.bush,
           shape: BoxShape.circle,

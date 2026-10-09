@@ -92,8 +92,8 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
               withDirections: _tab == DesignerTab.store,
               // TODO(confirm): open maps with the store address.
               onDirections: () => _comingSoon('Directions'),
-              // TODO(confirm): booking flow is not designed yet.
-              onBook: () => _comingSoon('Booking'),
+              onBook: () =>
+                  context.push(AppRoutes.bookAppointment(widget.designerId)),
             ),
           ],
         ),
@@ -166,9 +166,17 @@ class _Body extends StatelessWidget {
           switch (tab) {
             DesignerTab.store => StoreTab(
               profile: p,
-              onViewAll: onComingSoon,
+              onViewAll: (section) => section == 'Portfolio'
+                  ? context.push(AppRoutes.portfolio(p.id))
+                  : onComingSoon(section),
               onService: (s) => onComingSoon(s.title),
-              onPortfolio: (item) => onComingSoon(item.title),
+              onPortfolio: (item) {
+                final collection = item.collectionId;
+                if (collection == null) return onComingSoon(item.title);
+                // Portfolio page first, so closing the gallery lands on it.
+                context.push(AppRoutes.portfolio(p.id));
+                context.push(AppRoutes.portfolioCollection(p.id, collection));
+              },
             ),
             // TODO(confirm): Post tab is not designed yet.
             DesignerTab.post => Padding(

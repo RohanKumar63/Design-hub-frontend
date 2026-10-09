@@ -135,21 +135,25 @@ class MockDesignerRepository implements DesignerRepository {
       portfolio: const [
         PortfolioItem(
           id: 'p1',
+          collectionId: 'bridal',
           title: 'Bridal Collection',
           imageUrl: 'assets/mock/portfolio_1.png',
         ),
         PortfolioItem(
           id: 'p2',
+          collectionId: 'bridal',
           title: 'Lehenga Sets',
           imageUrl: 'assets/mock/portfolio_2.png',
         ),
         PortfolioItem(
           id: 'p3',
+          collectionId: 'saree',
           title: 'Sarees',
           imageUrl: 'assets/mock/portfolio_3.png',
         ),
         PortfolioItem(
           id: 'p4',
+          collectionId: 'custom',
           title: 'Menswear',
           imageUrl: 'assets/mock/portfolio_4.png',
         ),

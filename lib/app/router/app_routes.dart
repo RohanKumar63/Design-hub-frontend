@@ -60,6 +60,18 @@ abstract final class AppRoutes {
 
   /// Designer store page; pushed inside the Home tab.
   static String designerProfile(String id) => '/home/designer/$id';
+
+  // Booking flow: full-screen pages, outside the bottom-nav shell.
+  static const String bookAppointmentPattern = '/book/:id';
+  static String bookAppointment(String designerId) => '/book/$designerId';
+  static String bookingConfirmed(String designerId) =>
+      '/book/$designerId/confirmed';
+
+  // Portfolio: full-screen pages, outside the bottom-nav shell.
+  static const String portfolioPattern = '/portfolio/:id';
+  static String portfolio(String designerId) => '/portfolio/$designerId';
+  static String portfolioCollection(String designerId, String collectionId) =>
+      '/portfolio/$designerId/$collectionId';
   static const String feed = '/feed';
   static const String reels = '/reels';
   static const String bookings = '/bookings';
