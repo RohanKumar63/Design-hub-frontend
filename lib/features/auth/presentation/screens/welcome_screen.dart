@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../widgets/auth_decorations.dart';
 import '../../../../core/constants/app_icons.dart';
+import '../../../../core/constants/app_images.dart';
 
 /// Welcome / splash screen (Figma 82:243).
 class WelcomeScreen extends StatelessWidget {
@@ -27,7 +28,7 @@ class WelcomeScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/welcome_bg.png', fit: BoxFit.cover),
+          Image.asset(AppImages.welcomeBackground, fit: BoxFit.cover),
           SvgPicture.asset(
             'assets/icons/welcome_overlay.svg',
             fit: BoxFit.fill,

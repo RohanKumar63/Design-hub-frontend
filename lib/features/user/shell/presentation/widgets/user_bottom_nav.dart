@@ -5,6 +5,7 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/content/app_banners.dart';
 
 /// Tabs of the user section, in display order. [reels] is the raised centre
 /// button and has no label.
@@ -17,14 +18,11 @@ class UserBottomNav extends StatelessWidget {
     super.key,
     required this.currentTab,
     required this.onSelected,
-    this.reelsThumbnailUrl = defaultReelsThumbnail,
+    this.reelsThumbnailUrl,
   });
 
-  /// Placeholder used until the backend supplies the latest reel picture.
-  static const String defaultReelsThumbnail =
-      'assets/images/nav_reels_media.png';
-
-  /// Picture shown on the raised Reels button (latest reel thumbnail).
+  /// Latest reel picture from the backend. `null` shows the bundled artwork
+  /// (or a backend override of [BannerSlot.navReels]).
   final String? reelsThumbnailUrl;
 
   final UserTab currentTab;
@@ -204,7 +202,12 @@ class _ReelsButton extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                AppImage(thumbnailUrl),
+                thumbnailUrl == null
+                    ? const BannerImage(BannerSlot.navReels)
+                    : AppImage(
+                        thumbnailUrl,
+                        fallbackAsset: BannerSlot.navReels.fallbackAsset,
+                      ),
                 const ColoredBox(color: Color(0x33000000)),
                 Center(
                   child: AppIcon(

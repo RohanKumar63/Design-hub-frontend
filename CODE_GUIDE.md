@@ -44,8 +44,14 @@ lib/
       bookings/     user bookings tab
       profile/      user profile tab
     designer/     everything only a DESIGNER sees
-      auth/         designer login
-      (shell, dashboard, ... added here as designs arrive)
+      auth/         designer login, sign up, verification status
+      catalog/      lists the designer forms pick from (categories, experience, delivery times)
+      common/       widgets used by several designer screens (DesignerField)
+      store_setup/  store setup wizard: basic info → services → portfolio → preview → store live
+      shell/        designer bottom nav (DesignerShell, DesignerBottomNav), header (DesignerTopBar), signed-in DesignerAccount
+      dashboard/    designer home tab
+      bookings/     booking history tab + booking details
+      services/     manage services tab
 ```
 
 **Rule when you send a design:** you tell me "user screen" or "designer screen".
@@ -54,7 +60,9 @@ lib/
 - Used by both (e.g. a dialog, the logo, password recovery) → `lib/core/` or `lib/features/auth/`.
 Each feature keeps the same three layers: `domain/` (models + repository interface), `data/` (mock → real), `presentation/` (screens, widgets).
 
-Role flow: Welcome → Role selection (`MockSession.role` set) → `AppRoutes.loginFor(role)` = `/login` (user) or `/designer/login` (designer). Forgot-password / OTP / reset are shared and return to the correct login with `AppRoutes.loginFor(MockSession.role)`. Designer login success → `/designer/home` (placeholder `ComingSoonScreen` until the designer shell is designed).
+Role flow: Welcome → Role selection (`MockSession.role` set) → `AppRoutes.loginFor(role)` = `/login` (user) or `/designer/login` (designer). Forgot-password / OTP / reset are shared and return to the correct login with `AppRoutes.loginFor(MockSession.role)`. Designer login success → `/designer/home` (designer dashboard, inside the designer shell).
+
+Designer journey: **Login ⇄ Sign up** → **Verification** (under review / approved) → **Store setup 1 Basic info → 2 Services → 3 Portfolio → 4 Preview → Publish** → **Store is Live** → **designer panel** (Home · Bookings · Services · Portfolio · Profile).
 
 | Path | Purpose |
 |---|---|
@@ -72,7 +80,8 @@ Role flow: Welcome → Role selection (`MockSession.role` set) → `AppRoutes.lo
 | `lib/features/designer/…` | Designer section (see tree) |
 | `assets/icons/lucide/` | Icon set: Lucide SVGs from the jsDelivr CDN (+ Google mark from Simple Icons) |
 | `assets/icons/` | Decorative Figma art only (leaves, gold lines, sparkles, welcome overlay) |
-| `assets/images/` | Photos, logo emblem, wave artwork |
+| `assets/images/` | Brand art only (see “Images” below); listed in `AppImages` |
+| `assets/mock/` | Sample content for mock repositories only |
 
 ## 3. Auth / onboarding screens (shared + user + designer)
 
@@ -84,6 +93,13 @@ Flow: **Welcome → Role (step 1) → Login (step 2) ⇄ Signup (step 3) → Pro
 | `/role` | `role_selection_screen.dart` — `RoleSelectionScreen` | 62:7 |
 | `/login` | `features/user/auth/.../login_screen.dart` — `LoginScreen` (USER) | 62:170 |
 | `/designer/login` | `features/designer/auth/.../designer_login_screen.dart` — `DesignerLoginScreen` (DESIGNER) | 256:1265 |
+| `/designer/signup` | `designer_signup_screen.dart` — `DesignerSignupScreen` (DESIGNER) | 55:1241 |
+| `/designer/verification` | `verification_screen.dart` — `VerificationScreen` (DESIGNER, under review + approved) | 256:1359, 360:443 |
+| `/designer/store-setup/basic-info` | `store_basic_info_screen.dart` — `StoreBasicInfoScreen` (DESIGNER) | 55:1696 |
+| `/designer/store-setup/services` | `store_services_screen.dart` — `StoreServicesScreen` (DESIGNER) | 55:1824 |
+| `/designer/store-setup/portfolio` | `store_portfolio_screen.dart` — `StorePortfolioScreen` (DESIGNER) | 56:4 |
+| `/designer/store-setup/preview` | `store_preview_screen.dart` — `StorePreviewScreen` (DESIGNER) | 56:153 |
+| `/designer/store-live` | `store_live_screen.dart` — `StoreLiveScreen` (DESIGNER) | 256:1482 |
 | `/signup` | `signup_screen.dart` — `SignupScreen` | 62:182 |
 | `/profile-setup` | `profile_setup_screen.dart` — `ProfileSetupScreen` | 49:115 |
 | `/success` | `account_created_screen.dart` — `AccountCreatedScreen` | 537:299 |
@@ -93,6 +109,25 @@ Flow: **Welcome → Role (step 1) → Login (step 2) ⇄ Signup (step 3) → Pro
 
 ### Designer login (DESIGNER) — Figma 256:1265
 `DesignerLoginScreen` reuses the shared `RecoveryScaffold` (back link, scroll) with its own backdrop (`_DesignerBackdrop`: stationery moodboard top right, `AuthWaveFooter`) and `RecoveryField` (icon in a circle, 40 px). Validates email format + non-empty password, calls `AuthRepository.login(role: designer)` with a loading spinner, shows `AuthException` text on the form, then goes to `/designer/home`. Forgot Password → shared recovery flow. "Sign Up" is a `TODO(confirm)` snackbar until the designer sign-up is designed. Same single `AppLogo` as everywhere. Tests: `test/designer_login_test.dart`.
+
+### Designer sign up (DESIGNER) — Figma 55:1241
+`DesignerSignupScreen`: 8 fields via `DesignerField` (preset `DesignerFieldStyle.signup`), category is a picker (`showOptionPicker`, options from `DesignerCatalogRepository`). Validation (`_validate`): name, email format, password ≥ `AuthConfig.minPasswordLength`, match, brand, category, GST (`DesignerConfig.gstPattern`, **required — Figma shows no "(Optional)", marked `TODO(confirm)`**), address, terms checkbox. Submit → `DesignerAuthRepository.register(DesignerRegistration)` with spinner (`AppButton.loading`); `AuthException` text shown on the form; success → `/designer/verification`.
+
+### Verification (DESIGNER) — Figma 256:1359 (under review) + 360:443 (approved)
+One screen, two states. `VerificationScreen` loads `VerificationStatus` from `DesignerAuthRepository.loadVerificationStatus()` (loading / error+Retry / data). The three steps are derived from the status: under review → done, current (clock), locked (house); approved → all done. Button: under review "Check Status" (no arrow) → `_checkStatus()` re-calls `loadVerificationStatus()` with the button spinner; approved → the page switches in place to the approved state, still under review → snackbar, error → snackbar. Approved "Set Up Your Store" (→ store setup). The headline reads "Verification Submitted!" in both Figma frames, kept as designed. The wave scrolls with the page. Mock: `MockDesignerAuthRepository(status: …, approveOnRecheck: true)` — first call returns `status`, every later call returns approved so the flow can be tried.
+
+### Store setup (DESIGNER) — Figma 55:1696 (basic info) + 55:1824 (services)
+- Shared pieces in `store_setup/presentation/widgets/store_setup_widgets.dart`: `StoreSetupLook` (two presets, because the two Figma frames differ in sizes/greens), `StoreSetupHeader` (back, skip, logo, title, subtitle, stepper) and `StoreStepper` (done = tick, current = filled number, later = pale; connector is dark only before the current step).
+- Data moves forward as an immutable `StoreSetupDraft` (`store_setup_models.dart`) passed with `context.push(..., extra: draft)`; Back/Previous use `pop`, so each screen keeps what was typed.
+- **Basic info**: brand (required), tagline (optional), category + experience (pickers from the catalog), studio address (optional).
+- **Services**: a list of service blocks, each with its own controllers (`_ServiceForm`). "Add Service" appends a block, "Remove Service" removes it (the last remaining one is cleared instead). Description has a live `n/300` counter and hard limit (`DesignerConfig.serviceDescriptionMaxLength`). Price is whole rupees; delivery time is a picker. Images: `MediaPicker` interface (`core/media`, real = `GalleryMediaPicker` using `image_picker`), up to `maxServiceImages`, each ≤ `maxImageBytes`, oversized ones are skipped with a message, thumbnails have a remove button, bytes are kept in memory so it works on mobile and web.
+- Next on Services → Portfolio. "Skip for now" → `/designer/home` (`TODO(confirm)`).
+- `StoreSetupLook` has four presets (`basic`, `services`, `portfolio`, `preview`). Portfolio/preview put the logo inline between Back and Skip (`AppLogo.inline()`, the same logo laid out horizontally) and use 32 px step circles; preview has no Skip. `StoreSetupFooterButton` is the shared Previous/Next button (with `loading`).
+- **Portfolio (56:4)**: dashed dropzone + "Choose Files" (same `MediaPicker`), up to `DesignerConfig.maxPortfolioImages` (10), each ≤ 5MB, oversized skipped with a message. "Uploaded Images (n/10)" is live; thumbnails have a remove badge; "Add More" slot disappears at the limit. "Reorder" (shown with ≥2 images) switches to a drag-to-reorder row (`ReorderableListView`); the first image becomes the store cover. Next needs at least one image.
+- **Preview (56:153)**: everything is built from the `StoreSetupDraft`: cover = first portfolio image (else first service image), monogram = brand initials, tagline / location / experience / category badges only when filled, service cards (first service image, `Formatters.rupees` price, delivery time), first 4 portfolio images. "View All" only shows when there are more items than fit (`TODO(confirm)` target). "Edit Details" pops back to step 1 with all fields kept. "Publish Store" → `StoreSetupRepository.publish(draft)` (mock: `MockStoreSetupRepository`, `simulateError`) with spinner → `/designer/store-live`; failure shows a snackbar. The Figma "about" paragraph is not shown because no step collects that text yet (`TODO(confirm)`).
+- **Store Live (256:1482)**: success hero (static brand photo `store_live_hero.png`), "View My Store" (`TODO(confirm)`: public store page not designed), "Go to Designer Dashboard" → `/designer/home`, three "What's Next" cards and a Pro Tip (cards are `TODO(confirm)` until those designer screens exist). Script lines ("Design Your Tomorrow", "Good Design Finds People") use Playfair italic instead of Dancing Script. Figma typo "nowr eady" fixed to "now ready".
+- Core additions: `core/config/designer_config.dart`, `core/widgets/option_picker.dart` (`showOptionPicker`), `core/widgets/dashed_border.dart`, `AppButton(loading:)`.
+- Tests: `test/designer_onboarding_test.dart`, `test/store_publish_test.dart`.
 
 ### Welcome
 Full-bleed photo + gradient overlay SVG (`welcome_overlay.svg`) + leaf + "Fashion Lives Here" label. Bottom column: `AppLogo.large()`, tagline text, gold gradient "Get Started" → `/role`.
@@ -126,11 +161,44 @@ Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). 
 - The Figma "Fashion Begins with You" tagline uses Dancing Script; to keep to the two app fonts it is Playfair italic (`_Tagline`).
 - Tests: `test/recovery_flow_test.dart`.
 
+## 3b. Designer panel (after setup) — DESIGNER
+
+| Route | Screen | Figma |
+|---|---|---|
+| `/designer/home` | `dashboard/.../designer_dashboard_screen.dart` — `DesignerDashboardScreen` | 680:54 |
+| `/designer/home/booking/:id` | `BookingDetailsScreen` opened from the dashboard (Back → dashboard) | 125:5 |
+| `/designer/bookings` | `bookings/.../booking_history_screen.dart` — `BookingHistoryScreen` | 124:2032 |
+| `/designer/bookings/:id` | `bookings/.../booking_details_screen.dart` — `BookingDetailsScreen` | 125:5 |
+| `/designer/services` | `services/.../manage_services_screen.dart` — `ManageServicesScreen` | 125:481 |
+| `/designer/portfolio`, `/designer/profile` | `ComingSoonScreen` until designed | — |
+
+**Shell.** `DesignerShell` (`shell/presentation/screens/`) is the builder of a second `StatefulShellRoute.indexedStack` in `app_router.dart`; branch order = `DesignerTab` enum (Home, Bookings, Services, Portfolio, Profile). It loads the signed-in `DesignerAccount` (name, avatar URL, unread count) once from `DesignerAccountRepository` → `MockDesignerAccountRepository` and hands it down with `DesignerAccountScope`, so every page header (`DesignerTopBar`: logo or Back link + bell + avatar) shows the same backend values without loading them again. Pages pad their bottom with `designerNavClearance(context)`. Loading / error / empty use `DesignerLoading` and `DesignerMessage` (`designer/common/.../designer_load_states.dart`); unbuilt actions use `showDesignerComingSoon` (`TODO(confirm)`).
+- **Nav decision (`TODO(confirm)`):** the dashboard frame (680:54) shows 4 tabs (Home, Bookings, Analytics, Store); the other three frames show 5 (Home, Bookings, Services, Portfolio, Profile). The 5-tab bar is used everywhere because Services needs a tab. To change it, edit `DesignerTab` and the branches together. Figma also highlights "Portfolio" on the Services and Booking details frames; the real current tab is highlighted instead.
+- Booking details is registered under both the Home and Bookings branches, so Back returns to wherever it was opened from.
+
+**Data (all mock repositories, swap for the backend without touching screens):**
+- `DesignerDashboardRepository.loadDashboard()` → `DesignerDashboard { StoreOverview(name, tagline, bannerUrl), StoreStats(posts, reels, totalViews, followers), upcomingBookings }`. Stats are raw ints shown with `Formatters.compactCount` (128000 → "128K"). The mock takes the next 5 upcoming bookings from the shared booking fixtures.
+- `DesignerBookingRepository`: `loadBookings()` (newest first), `loadStats()` (`BookingStats` totals come from the backend separately because the list may be paged; the mock counts its fixtures), `loadBooking(id)` (`null` → "no longer exists"). `DesignerBooking` holds raw `startAt`/`endAt`/`bookedAt`, `BookingMode` (studio visit / online), `DesignerBookingStatus` (confirmed = "Upcoming" in the list, "Confirmed" on details; completed; cancelled), and nullable client avatar/email/phone, address, special requests, people count, occasion. Rows on the details page hide when their value is missing.
+- `DesignerServiceRepository`: `loadServices()`, `setActive(id, active:)`, `deleteService(id)`. `DesignerService` has raw `price` (→ `Formatters.rupees`), `deliveryDays` (→ `Formatters.days`), `category`, `ServiceStatus` (active / inactive / draft), nullable `imageUrl`.
+
+**Dashboard (680:54).** Store banner (backend photo on the right, brown shading on the left, "View Store" `TODO(confirm)`), four stat tiles, Quick Actions (Manage Store → Services tab; Create Post / Create Reel / View Analytics `TODO(confirm)`), Upcoming Bookings (tap → details; "View All" → Bookings tab, hidden when empty). Pull to refresh. Header logo uses `AppLogo.inline(subtitle: 'Designer Panel')` and the bell shows a dot (other pages show a number).
+
+**Booking history (124:2032).** Filter chips (All / Upcoming / Completed / Cancelled) and the search box both work locally (search matches service or client name, `TODO(confirm)`: move to the backend when paged). Card → details. "Total Bookings" panel from `loadStats()`; the sentence uses the completed count. The panel scrolls at the end of the list instead of floating over it, and its fourth box says "Cancelled" (Figma: "Alerts"). The design shows completed badges in both green and grey; one style per status is used (completed = green). "View Calendar" is `TODO(confirm)`.
+
+**Booking details (125:5).** Status badge + "Booked on …", subtitle follows the status, Client Information card ("Returning Client" tag only when true; email/phone rows only when present), Booking Details rows (service, date with weekday, time + duration, mode + address, special requests box, number of people, occasion). View Profile / Edit Notes are `TODO(confirm)`.
+
+**Manage services (125:481).** Filter chip counts are counted from the loaded list. The switch is optimistic: it flips at once, calls `setActive`, and rolls back with a snackbar if that fails; drafts cannot be switched on. "…" opens a sheet (Edit `TODO(confirm)`, Delete → `showConfirmDialog` → `deleteService`). Add New Service / Edit / View are `TODO(confirm)`.
+
+**Assets.** Mock photos in `assets/mock/`: `designer_owner_avatar.jpg`, `designer_store_banner.jpg`, `client_avatar_1.jpg`, `client_booking_1..10.jpg`, `designer_service_1..4.jpg` (from the Figma frames; the dashboard ones are crops of the Figma render). New Lucide icons: `users`, `phone`, `message-square`, `layers`, `ellipsis`, `circle-check`, `chart-no-axes-column`. New formatters: `dateMedium`, `dateWithWeekday`, `time`, `timeRangeShort`, `duration`, `timeRangeWithDuration`.
+
+**Tests:** `test/designer_panel_test.dart` (every designer route renders at 402×874, dashboard → details → back, error + Retry, history filter/search/totals, services counts, toggle, failed-toggle rollback, delete).
+
 ## 4. Shared widgets
 
 | Widget | File | Notes |
 |---|---|---|
-| `AppLogo.large()` / `.compact()` | core/widgets/app_logo.dart | Same emblem image and wordmark everywhere; only size/colours differ. Emblem = `assets/images/logo_emblem.png`. |
+| `AppLogo.large()` / `.compact()` / `.medium()` / `.inline()` | core/widgets/app_logo.dart | Same emblem image and wordmark everywhere; only size/colours differ. `.inline()` puts the emblem to the left of the wordmark (search header, designer pages); `.inline(subtitle: …)` replaces the tagline line (dashboard: "Designer Panel"). Emblem = `assets/images/logo_emblem.png`. |
+| `NotificationBell` | core/widgets/notification_bell.dart | `outlined: false` removes the white circle; `dotColor` / `dotSize` / `dotBorderColor` style the unread dot; `showCount: true` shows a number badge instead ("9+" above 9). |
 | `AppButton` | core/widgets/app_button.dart | `iconAsset` trailing, `gradient` for gold, `labelStyle`, `height`, `radius`. |
 | `FitScroll` | core/widgets/fit_scroll.dart | Replaces plain scroll views. No scrolling on normal phones; scrolls only on very small screens / large text. |
 | `AuthWaveFooter` | auth/widgets/auth_decorations.dart | Bottom wave artwork; `height` picks the visible slice, negative `bottom` bleeds off-screen. |
@@ -155,6 +223,29 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 - Name and city come from `MockSession` (set on the profile-setup screen).
 - Design shows grey placeholder bars for reel captions and nearby names; real mock text is rendered instead.
 
+### Search screen (Figma 171:593) — `user/discovery/presentation/screens/user_search_screen.dart`
+- Opened by tapping the Home search bar: `context.push(AppRoutes.search)` → `/home/search`, a sub-route of the Home branch, so the bottom nav stays visible with Home active. Back pops to Home.
+- Data: `DiscoveryRepository.loadSearchSuggestions(city)` → `SearchSuggestions(popularSearches, featuredDesigners)` (`FeaturedDesigner`: name, category, `imageUrl`). Mock photos are `assets/images/featured_1..3.png`. States: loading skeleton, error + Retry, empty text. Each section hides when its list is empty.
+- Header: back arrow, `AppLogo.inline()` (new one-row logo), city chip, `NotificationBell(outlined: false, dotColor: cinnabar)`. Below: city button, "Find Your Perfect Designer", search `TextField`, Popular Searches chips (`Wrap`), Featured Designers (horizontal row of 114×132 cards).
+- The leaf artwork (`search_leaf.png`) sits behind the search field and is anchored to its bottom, so the bottom of the image stays hidden however tall the heading gets.
+- Submit or chip tap → `context.push(AppRoutes.searchResults, extra: query)`. Featured designer tap → designer profile. `TODO(confirm)` snackbars: See All, city chip.
+- The header city and the city button both show `MockSession.city` (Figma shows "Noida" and "Bangalore"; `TODO(confirm)`).
+
+### Search results (Figma 173:788) — `user/discovery/presentation/screens/search_results_screen.dart`
+- Route `/home/search/results` (query in `extra`). Header is the shared `DiscoveryHeader` (`widgets/discovery_header.dart`, also used by the search screen).
+- Data: `DiscoveryRepository.searchDesigners(query, city, sort)` → `List<DesignerSummary>`; `DesignerSort { nearby, rating }`. The mock ignores the query text (so every popular search shows results) and sorts by distance or rating. States: loading skeleton, error + Retry, empty text.
+- Search field (clear button only while it has text; submit re-runs the search), filter button, chips (Nearby / Rating really sort; Category / Price / Filters / Map View are `TODO(confirm)` snackbars), then `SearchResultCard` rows. A card opens the designer profile; the heart toggles locally; `SponsoredBadge` shows when `isPromoted`.
+
+### Designer profile — `features/user/designer_profile/`
+- Route `/home/designer/:id` (`AppRoutes.designerProfile(id)`), a sub-route of the Home branch so the bottom nav stays. One screen, `DesignerProfileScreen`, with three tabs (`DesignerTab { store, post, reels }`).
+- Data: `DesignerRepository.loadProfile(id)` → `DesignerProfile` (services, portfolio, reels, opening hours, address…) → `MockDesignerRepository` (one fixture; ids from the mock search results reuse it with their own name, rating and distance). States: loading skeleton, error + Retry.
+- **Store tab** (Figma 179:1417): banner, header (logo, name + verified badge, Follow, rating, area • distance, bio), four category circles, `StoreTab` (Store Information, promo image, Our Services cards, Portfolio strip). Footer: Get Directions + Book Appointment.
+- **Reels tab** (Figma 182:2225): no banner or categories; chips are "All" plus the distinct reel tags and really filter the 3-column grid. Footer: one wide Book Appointment button.
+- **Post tab:** not designed, shows "Posts coming soon" (`TODO(confirm)`).
+- Category icons come from `profile_header.dart` `ProfileCategories.iconFor` (matches the label text). They are Figma SVGs in `assets/icons/categories/` (dress, hanger, crown, diamond) because Lucide has no equivalent; the verified badge is `assets/icons/verified.svg` (two colours, so it is drawn with `SvgPicture`, not `AppIcon`). The logo falls back to a gold monogram built from the name when `logoUrl` is null.
+- Follow / wishlist toggles are local state, and Share, Get Directions, Book Appointment, View All, service/portfolio/reel taps are `TODO(confirm)` snackbars.
+- New formatters: `distanceShort`, `ratingWithReviews`, `driveTime`, `days`, `hoursRange`.
+
 ### Bookings tab (Figma 55:625) — `features/user/bookings/`
 - `domain/booking.dart`: `Booking` + `BookingStatus` (requested, confirmed, rescheduled, cancelled, completed; `isUpcoming`). `canReschedule == false` makes the card show **Cancel** instead of **Reschedule**.
 - `BookingRepository` (interface) → `MockBookingRepository` (fake delay, `simulateError`/`simulateEmpty`).
@@ -178,6 +269,22 @@ Nothing that comes from the backend is hard-coded in a widget.
 - Profile data now comes through `ProfileRepository` → `MockProfileRepository` (`fullyPopulated` / `simulateError` flags), like bookings and home.
 - Tests: `test/dynamic_data_test.dart` covers formatters, `AppImage` source switching, bookings counts (incl. empty/error/cancel) and profile (new vs populated account).
 
+## Images: three kinds, three rules
+
+| Kind | Examples | Where it lives | How it renders |
+|---|---|---|---|
+| **Content** (from the backend) | reel thumbnails, designer/store photos, service & portfolio images, booking thumbnails, avatars | a `String? …Url` field on the domain model | `AppImage(model.url)` |
+| **Changeable banners** (fixed, but the backend may replace them) | My Bookings promo, profile header, account-created banner, store-live hero, Reels nav button | `BannerSlot` in `core/content/app_banners.dart` (each slot has a bundled default) | `BannerImage(BannerSlot.x)` (or `bannerImageProvider(slot)` for `DecorationImage`) |
+| **Brand art** (part of the design) | logo, welcome photo, waves, leaves, auth illustrations, role cards | `AppImages` in `core/constants/app_images.dart` → `assets/images/` | `Image.asset(AppImages.x)` |
+
+- **Mock content** lives in `assets/mock/` and is referenced only by the `Mock…Repository` classes. Screens never point at it. It can be dropped from release builds.
+- **`AppImage` never fails** (`core/widgets/app_image.dart`): `https://` → disk-cached network image decoded at display size; `/uploads/x.jpg` → prefixed with `ApiConfig.mediaBaseUrl` (`--dart-define=MEDIA_BASE_URL=…`); `assets/…` → bundled; `null`, empty, `"null"`, malformed or host-less URLs → `fallbackAsset` if given, otherwise a neutral tile. Loading shows a placeholder, and a download error shows the fallback.
+- **Every content image field is nullable** (`String?`), so a backend response without a picture still renders.
+- **Banner overrides:** `main.dart` calls `AppBanners.refresh(repository)` once (fire and forget, never throws). The backend returns `{ "bookings_promo": "https://…", … }`; keys are `BannerSlot.key` (snake_case of the enum name). Missing, blank or broken URLs keep the bundled image. To add a slot, add the enum value with its default asset and use `BannerImage`. `TODO(confirm)`: swap `MockBannerRepository` for the real endpoint.
+- **To change a fixed image:** replace the file in `assets/images/` or change the `AppImages` / `BannerSlot` constant. No screen code changes.
+- Designer uploads (portfolio, service images) are local `PickedImage` bytes (`Image.memory`) until published. Editing an existing store later will need those models to also carry the uploaded URL.
+- Tests: `test/image_sources_test.dart`.
+
 ## Icons
 
 All UI icons are Lucide (clean 24 px, 2 px stroke, consistent) instead of the Figma exports, which were inconsistent and sometimes broken. To add one:
@@ -196,5 +303,5 @@ Widgets that take an icon (`AppButton`, `LabeledField`, nav items…) take the `
 - Skew on leaf artwork (≈2–5° in Figma) is ignored.
 - Fonts: Geist/Inter/Instrument Serif in Figma replaced by Montserrat/Playfair per instruction.
 - The mock iOS status bar (time, signal, wifi, battery) was removed from every screen; the real device status bar is used via `SafeArea`.
-- Search bar, filter button, bell, city chip, "See all" links and reel/designer taps on Home are not wired yet (`// TODO(confirm)`).
+- Home search bar opens `/home/search` → results → designer profile. Filter button, bell, city chip, "See all" links and reel/designer taps on Home are not wired yet (`// TODO(confirm)`).
 - Smoke test: `test/widget_test.dart` pumps every screen at 402×874 and checks there are no layout exceptions.

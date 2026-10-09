@@ -1,0 +1,251 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../../app/router/app_routes.dart';
+import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/fit_scroll.dart';
+import '../../../../../core/widgets/option_picker.dart';
+import '../../../catalog/data/mock_designer_catalog_repository.dart';
+import '../../../catalog/domain/designer_catalog_repository.dart';
+import '../../../common/presentation/widgets/designer_field.dart';
+import '../../domain/store_setup_models.dart';
+import '../widgets/store_setup_widgets.dart';
+
+/// DESIGNER section: store setup, step 1 "Basic Info" (Figma 55:1696).
+class StoreBasicInfoScreen extends StatefulWidget {
+  const StoreBasicInfoScreen({
+    super.key,
+    this.catalog = const MockDesignerCatalogRepository(),
+  });
+
+  final DesignerCatalogRepository catalog;
+
+  @override
+  State<StoreBasicInfoScreen> createState() => _StoreBasicInfoScreenState();
+}
+
+class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
+  final _brand = TextEditingController();
+  final _tagline = TextEditingController();
+  final _category = TextEditingController();
+  final _experience = TextEditingController();
+  final _address = TextEditingController();
+  final Map<String, String> _errors = {};
+
+  @override
+  void dispose() {
+    for (final c in [_brand, _tagline, _category, _experience, _address]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _clearError(String key) {
+    if (_errors.containsKey(key)) setState(() => _errors.remove(key));
+  }
+
+  Future<void> _pick({
+    required String key,
+    required String title,
+    required TextEditingController controller,
+    required Future<List<String>> Function() load,
+  }) async {
+    try {
+      final options = await load();
+      if (!mounted) return;
+      final picked = await showOptionPicker(
+        context,
+        title: title,
+        options: options,
+        selected: controller.text.isEmpty ? null : controller.text,
+      );
+      if (picked != null) {
+        setState(() {
+          controller.text = picked;
+          _errors.remove(key);
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not load options. Try again.')),
+      );
+    }
+  }
+
+  void _next() {
+    final errors = <String, String>{
+      if (_brand.text.trim().isEmpty)
+        'brand': 'Enter your brand or studio name',
+      if (_category.text.isEmpty) 'category': 'Select your design category',
+      if (_experience.text.isEmpty)
+        'experience': 'Select your years of experience',
+    };
+    setState(() {
+      _errors
+        ..clear()
+        ..addAll(errors);
+    });
+    if (errors.isNotEmpty) return;
+    context.push(
+      AppRoutes.storeServices,
+      extra: StoreSetupDraft(
+        basicInfo: StoreBasicInfo(
+          brandName: _brand.text.trim(),
+          tagline: _tagline.text.trim(),
+          category: _category.text,
+          experience: _experience.text,
+          studioAddress: _address.text.trim(),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const look = StoreSetupLook.basic;
+    final style = DesignerFieldStyle.storeBasic;
+    return Scaffold(
+      backgroundColor: look.background,
+      body: SafeArea(
+        child: FitScroll(
+          padding: const EdgeInsets.only(bottom: 40),
+          child: Column(
+            children: [
+              StoreSetupHeader(
+                look: look,
+                subtitle: 'Create your designer store and start showcasing your talent to the world.',
+                currentStep: 0,
+                onBack: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.designerVerification),
+                // TODO(confirm): where skipping store setup should lead.
+                onSkip: () => context.go(AppRoutes.designerHome),
+              ),
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Basic Information',
+                      style: AppText.heading(
+                        size: 22,
+                        weight: FontWeight.w700,
+                        color: AppColors.inkDeep,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Tell us about your brand and expertise.',
+                      style: AppText.body(
+                        size: 13,
+                        color: AppColors.mutedStone,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    DesignerField(
+                      label: 'Business / Brand Name',
+                      isRequired: true,
+                      hint: 'Enter your brand or studio name',
+                      iconAsset: AppIcons.shoppingBag,
+                      controller: _brand,
+                      style: style,
+                      textInputAction: TextInputAction.next,
+                      errorText: _errors['brand'],
+                      onChanged: (_) => _clearError('brand'),
+                    ),
+                    const SizedBox(height: 16),
+                    DesignerField(
+                      label: 'Tagline',
+                      isOptional: true,
+                      hint: 'E.g. Fashion for a better you',
+                      iconAsset: AppIcons.squarePen,
+                      controller: _tagline,
+                      style: style,
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: 16),
+                    DesignerField(
+                      label: 'Category',
+                      isRequired: true,
+                      hint: 'Select your design category',
+                      iconAsset: AppIcons.layoutGrid,
+                      controller: _category,
+                      style: style,
+                      showChevron: true,
+                      errorText: _errors['category'],
+                      onTap: () => _pick(
+                        key: 'category',
+                        title: 'Select your design category',
+                        controller: _category,
+                        load: widget.catalog.loadCategories,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    DesignerField(
+                      label: 'Years of Experience',
+                      isRequired: true,
+                      hint: 'Select years of experience',
+                      iconAsset: AppIcons.briefcase,
+                      controller: _experience,
+                      style: style,
+                      showChevron: true,
+                      errorText: _errors['experience'],
+                      onTap: () => _pick(
+                        key: 'experience',
+                        title: 'Years of experience',
+                        controller: _experience,
+                        load: widget.catalog.loadExperienceRanges,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    DesignerField(
+                      label: 'Studio Address',
+                      isOptional: true,
+                      hint: 'Enter your studio or location',
+                      iconAsset: AppIcons.pin,
+                      controller: _address,
+                      style: style,
+                      textInputAction: TextInputAction.done,
+                    ),
+                    const SizedBox(height: 20),
+                    AppButton(
+                      label: 'Next: Add Services',
+                      iconAsset: AppIcons.arrowRight,
+                      height: 48,
+                      radius: 24,
+                      background: AppColors.inkDeep,
+                      labelStyle: AppText.body(
+                        size: 14,
+                        weight: FontWeight.w600,
+                        color: AppColors.chipBg,
+                      ),
+                      onPressed: _next,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

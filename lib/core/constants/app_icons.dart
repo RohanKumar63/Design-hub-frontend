@@ -43,4 +43,46 @@ abstract final class AppIcons {
   static const String gift = '$_dir/gift.svg';
   static const String logOut = '$_dir/log-out.svg';
   static const String settings = '$_dir/settings.svg';
+  static const String briefcase = '$_dir/briefcase.svg';
+  static const String layoutGrid = '$_dir/layout-grid.svg';
+  static const String shoppingBag = '$_dir/shopping-bag.svg';
+  static const String squarePen = '$_dir/square-pen.svg';
+  static const String pin = '$_dir/pin.svg';
+  static const String plus = '$_dir/plus.svg';
+  static const String image = '$_dir/image.svg';
+  static const String trash2 = '$_dir/trash-2.svg';
+  static const String fileText = '$_dir/file-text.svg';
+  static const String shieldCheck = '$_dir/shield-check.svg';
+  static const String x = '$_dir/x.svg';
+  static const String imagePlus = '$_dir/image-plus.svg';
+  static const String menu = '$_dir/menu.svg';
+  static const String circleX = '$_dir/circle-x.svg';
+  static const String lightbulb = '$_dir/lightbulb.svg';
+  static const String tag = '$_dir/tag.svg';
+  static const String pen = '$_dir/pen.svg';
+  static const String trendingUp = '$_dir/trending-up.svg';
+  static const String pencil = '$_dir/pencil.svg';
+  static const String users = '$_dir/users.svg';
+  static const String phone = '$_dir/phone.svg';
+  static const String messageSquare = '$_dir/message-square.svg';
+  static const String layers = '$_dir/layers.svg';
+  static const String ellipsis = '$_dir/ellipsis.svg';
+  static const String circleCheck = '$_dir/circle-check.svg';
+  static const String chartColumn = '$_dir/chart-no-axes-column.svg';
+
+  static const String car = '$_dir/car.svg';
+  static const String indianRupee = '$_dir/indian-rupee.svg';
+  static const String map = '$_dir/map.svg';
+  static const String navigation = '$_dir/navigation.svg';
+  static const String share = '$_dir/share.svg';
+
+  // Designer category icons (from Figma; no Lucide equivalent).
+  static const String _cat = 'assets/icons/categories';
+  static const String categoryDress = '$_cat/dress.svg';
+  static const String categoryHanger = '$_cat/hanger.svg';
+  static const String categoryCrown = '$_cat/crown.svg';
+  static const String categoryDiamond = '$_cat/diamond.svg';
+
+  /// Two-colour badge; render with `SvgPicture.asset`, not `AppIcon`.
+  static const String verified = 'assets/icons/verified.svg';
 }

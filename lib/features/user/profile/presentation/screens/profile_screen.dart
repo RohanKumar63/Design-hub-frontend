@@ -12,6 +12,7 @@ import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../data/mock_profile_repository.dart';
 import '../../domain/profile_repository.dart';
 import '../../domain/user_profile.dart';
+import '../../../../../core/content/app_banners.dart';
 
 /// Profile tab (Figma 55:853).
 class ProfileScreen extends StatefulWidget {
@@ -192,7 +193,8 @@ class _Header extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
         color: AppColors.profileHeader,
         image: DecorationImage(
-          image: const AssetImage('assets/images/profile_header_bg.png'),
+          image: bannerImageProvider(BannerSlot.profileHeader),
+          onError: (_, _) {}, // keep the solid green on failure
           fit: BoxFit.cover,
           colorFilter: ColorFilter.mode(
             AppColors.profileHeader.withValues(alpha: 0.95),

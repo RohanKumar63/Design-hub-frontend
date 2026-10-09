@@ -20,6 +20,7 @@ class AppButton extends StatelessWidget {
     this.border,
     this.labelStyle,
     this.gap = 8,
+    this.loading = false,
   });
 
   final String label;
@@ -33,6 +34,9 @@ class AppButton extends StatelessWidget {
   final BoxBorder? border;
   final TextStyle? labelStyle;
   final double gap;
+
+  /// Shows a spinner and ignores taps while true.
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -51,30 +55,41 @@ class AppButton extends StatelessWidget {
           border: border,
         ),
         child: InkWell(
-          onTap: onPressed,
+          onTap: loading ? null : onPressed,
           borderRadius: shape,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (leadingIconAsset != null) ...[
-                AppIcon(
-                  leadingIconAsset!,
-                  size: 16,
-                  color: style.color ?? Colors.white,
+          child: loading
+              ? Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: style.color ?? Colors.white,
+                    ),
+                  ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (leadingIconAsset != null) ...[
+                      AppIcon(
+                        leadingIconAsset!,
+                        size: 16,
+                        color: style.color ?? Colors.white,
+                      ),
+                      SizedBox(width: gap),
+                    ],
+                    Text(label, style: style),
+                    if (iconAsset != null) ...[
+                      SizedBox(width: gap),
+                      AppIcon(
+                        iconAsset!,
+                        size: 16,
+                        color: style.color ?? Colors.white,
+                      ),
+                    ],
+                  ],
                 ),
-                SizedBox(width: gap),
-              ],
-              Text(label, style: style),
-              if (iconAsset != null) ...[
-                SizedBox(width: gap),
-                AppIcon(
-                  iconAsset!,
-                  size: 16,
-                  color: style.color ?? Colors.white,
-                ),
-              ],
-            ],
-          ),
         ),
       ),
     );

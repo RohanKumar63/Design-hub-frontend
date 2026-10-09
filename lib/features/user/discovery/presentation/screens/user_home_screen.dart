@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
@@ -31,7 +33,9 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
   Future<HomeFeed> _load() =>
       widget.repository.loadHomeFeed(city: MockSession.city);
 
-  void _retry() => setState(() => _feed = _load());
+  void _retry() => setState(() {
+    _feed = _load();
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -162,28 +166,42 @@ class _SearchRow extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
       child: Row(
         children: [
-          // TODO(confirm): open the Search screen (PRD 6.4).
           Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.borderWarm),
-              ),
-              child: Row(
-                children: [
-                  AppIcon(AppIcons.search, size: 18, color: AppColors.taupe),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Search designers, outfits, styles...',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.body(size: 14, color: AppColors.taupe),
-                    ),
+            child: Semantics(
+              button: true,
+              label: 'Search',
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: () => context.push(AppRoutes.search),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
                   ),
-                ],
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.borderWarm),
+                  ),
+                  child: Row(
+                    children: [
+                      AppIcon(
+                        AppIcons.search,
+                        size: 18,
+                        color: AppColors.taupe,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Search designers, outfits, styles...',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.body(size: 14, color: AppColors.taupe),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

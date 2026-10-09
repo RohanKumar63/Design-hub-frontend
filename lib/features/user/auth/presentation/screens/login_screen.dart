@@ -9,6 +9,7 @@ import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/constants/app_images.dart';
 
 /// Step 2: log in (Figma 62:170).
 class LoginScreen extends StatefulWidget {
@@ -80,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: SizedBox(
                             height: 161,
                             child: Image.asset(
-                              'assets/images/login_hero_crop.png',
+                              AppImages.loginHero,
                               fit: BoxFit.contain,
                             ),
                           ),

@@ -8,7 +8,13 @@ import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
 import 'package:design_hub/core/mock/mock_session.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/account_created_screen.dart';
+import 'package:design_hub/features/designer/auth/data/mock_designer_auth_repository.dart';
+import 'package:design_hub/features/designer/auth/domain/designer_auth_repository.dart';
 import 'package:design_hub/features/designer/auth/presentation/screens/designer_login_screen.dart';
+import 'package:design_hub/features/designer/auth/presentation/screens/designer_signup_screen.dart';
+import 'package:design_hub/features/designer/auth/presentation/screens/verification_screen.dart';
+import 'package:design_hub/features/designer/store_setup/presentation/screens/store_basic_info_screen.dart';
+import 'package:design_hub/features/designer/store_setup/presentation/screens/store_services_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/login_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/reset_password_screen.dart';
@@ -44,6 +50,15 @@ void main() {
     ),
     'success': const AccountCreatedScreen(name: 'Rohan'),
     'designer login': const DesignerLoginScreen(),
+    'designer signup': const DesignerSignupScreen(),
+    'verification review': const VerificationScreen(),
+    'verification approved': const VerificationScreen(
+      repository: MockDesignerAuthRepository(
+        status: VerificationStatus.approved,
+      ),
+    ),
+    'store basic': const StoreBasicInfoScreen(),
+    'store services': const StoreServicesScreen(),
     'forgot': const ForgotPasswordScreen(),
     'otp': const VerifyOtpScreen(email: 'rohan@gmail.com'),
     'reset': const ResetPasswordScreen(
@@ -60,12 +75,13 @@ void main() {
         MaterialApp(theme: buildAppTheme(), home: screen),
       );
       await tester.runAsync(() async {
-        for (final f in Directory(
-          'assets/images',
-        ).listSync().whereType<File>()) {
+        for (final f in [
+          ...Directory('assets/images').listSync(),
+          ...Directory('assets/mock').listSync(),
+        ].whereType<File>()) {
           final element = tester.element(find.byType(Scaffold).first);
           await precacheImage(
-            AssetImage('assets/images/${f.uri.pathSegments.last}'),
+            AssetImage(f.path.replaceAll(Platform.pathSeparator, '/')),
             element,
           );
         }
@@ -87,9 +103,12 @@ void main() {
     );
     await tester.runAsync(() async {
       final element = tester.element(find.byType(Scaffold).first);
-      for (final f in Directory('assets/images').listSync().whereType<File>()) {
+      for (final f in [
+        ...Directory('assets/images').listSync(),
+        ...Directory('assets/mock').listSync(),
+      ].whereType<File>()) {
         await precacheImage(
-          AssetImage('assets/images/${f.uri.pathSegments.last}'),
+          AssetImage(f.path.replaceAll(Platform.pathSeparator, '/')),
           element,
         );
       }
@@ -110,5 +129,84 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text(MockSession.fullName), findsOneWidget);
+  });
+
+  testWidgets('home search bar opens the search screen', (tester) async {
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    appRouter.go('/home');
+    await tester.pumpWidget(
+      MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Search'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Find Your\nPerfect Designer'), findsOneWidget);
+    expect(find.text('Popular Searches'), findsOneWidget);
+    expect(find.text('Aarohi Couture'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget); // nav still visible
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hi Rohan,'), findsOneWidget);
+  });
+
+  testWidgets('search → results → designer profile → reels', (tester) async {
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    appRouter.go('/home/search');
+    await tester.pumpWidget(
+      MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    // Popular-search chip opens the results with that query.
+    await tester.tap(find.text('Bridal'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Designers near you'), findsOneWidget);
+    expect(find.text('Meera Couture'), findsOneWidget);
+
+    // "Rating" re-sorts: The Silk Room (4.6) moves below Riya (4.7).
+    await tester.tap(find.text('Rating'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Riya Fashion Studio')).dy,
+      lessThan(tester.getTopLeft(find.text('The Silk Room')).dy),
+    );
+
+    // Card opens the designer page with that designer's name.
+    await tester.tap(find.text('Meera Couture'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Meera Couture'), findsOneWidget);
+    expect(find.text('Store Information'), findsOneWidget);
+    expect(find.text('Get Directions'), findsOneWidget);
+
+    await tester.tap(find.text('Follow'));
+    await tester.pump();
+    expect(find.text('Following'), findsOneWidget);
+
+    // Reels tab: chips filter the grid; footer becomes one wide button.
+    await tester.tap(find.text('Reels'));
+    await tester.pumpAndSettle();
+    expect(find.text('Store Information'), findsNothing);
+    expect(find.text('Get Directions'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r' views$')), findsNWidgets(9));
+    await tester.tap(find.widgetWithText(GestureDetector, 'Bridal').last);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp(r' views$')), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
   });
 }

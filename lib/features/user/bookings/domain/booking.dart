@@ -40,7 +40,7 @@ class Booking {
   final BookingStatus status;
 
   /// Picture URL from the backend (mock data may use a bundled asset path).
-  final String thumbnailUrl;
+  final String? thumbnailUrl;
 
   /// When false the card offers "Cancel" instead of "Reschedule".
   final bool canReschedule;

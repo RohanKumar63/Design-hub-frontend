@@ -12,6 +12,7 @@ import '../../../../auth/data/mock_auth_repository.dart';
 import '../../../../auth/domain/auth_repository.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/recovery_widgets.dart';
+import '../../../../../core/constants/app_images.dart';
 
 /// DESIGNER section: designer login (Figma 256:1265).
 class DesignerLoginScreen extends StatefulWidget {
@@ -72,12 +73,6 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  void _comingSoon(String what) {
-    // TODO(confirm): wire to the designer sign-up flow once it is designed.
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$what is coming soon')));
   }
 
   @override
@@ -180,7 +175,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
             const SizedBox(height: 12),
             Center(
               child: GestureDetector(
-                onTap: () => _comingSoon('Designer sign up'),
+                onTap: () => context.go(AppRoutes.designerSignup),
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
@@ -266,7 +261,7 @@ class _DesignerBackdrop extends StatelessWidget {
                 minWidth: 0,
                 maxWidth: 407,
                 child: Image.asset(
-                  'assets/images/designer_login_hero.png',
+                  AppImages.designerLoginHero,
                   width: 407,
                   height: 305,
                   fit: BoxFit.fill,

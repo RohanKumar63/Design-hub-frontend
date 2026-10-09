@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../core/constants/app_images.dart';
+
 /// Gold/green wave artwork pinned to the bottom of auth screens.
 /// Shows the lower part of the image at full width, [height] tall.
 /// A negative [bottom] lets the artwork bleed below the screen edge.
@@ -26,7 +28,7 @@ class AuthWaveFooter extends StatelessWidget {
             minHeight: 0,
             maxHeight: double.infinity,
             child: Image.asset(
-              'assets/images/auth_wave.png',
+              AppImages.authWave,
               width: double.infinity,
               fit: BoxFit.fitWidth,
             ),

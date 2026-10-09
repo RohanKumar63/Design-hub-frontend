@@ -15,6 +15,8 @@ import '../../data/mock_booking_repository.dart';
 import '../../domain/booking.dart';
 import '../../domain/booking_repository.dart';
 import '../widgets/booking_card.dart';
+import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/content/app_banners.dart';
 
 enum _Filter {
   all('All'),
@@ -360,10 +362,7 @@ class _PromoBanner extends StatelessWidget {
                   topLeft: Radius.circular(180),
                   bottomLeft: Radius.circular(100),
                 ),
-                child: Image.asset(
-                  'assets/images/bookings_promo.png',
-                  fit: BoxFit.cover,
-                ),
+                child: const BannerImage(BannerSlot.bookingsPromo),
               ),
             ),
           ],
