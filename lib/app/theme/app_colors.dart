@@ -142,6 +142,78 @@ abstract final class AppColors {
   static const Color dove = Color(0xFF707070);
   static const Color serviceBorder = Color(0xFFEAE6DF);
 
+  // Designer panel: shell, dashboard (680:54)
+  static const Color panelBg = Color(0xFFFAF9F6);
+  static const Color panelTeal = Color(0xFF004F48);
+  static const Color panelNavy = Color(0xFF111C30);
+  static const Color panelMuted = Color(0xFF617780);
+  static const Color panelBanner = Color(0xFF7B4B2E);
+  static const Color panelCardLine = Color(0xFFF0EEEA);
+  static const Color tileMint = Color(0xFFF0F6F3);
+  static const Color tilePeach = Color(0xFFFCF3EB);
+  static const Color tileLavender = Color(0xFFF4F0FF);
+  static const Color tileBlush = Color(0xFFFFF0F2);
+  static const Color iconOrange = Color(0xFFFF7900);
+  static const Color iconViolet = Color(0xFFA05CFF);
+  static const Color iconRose = Color(0xFFFF4D6B);
+  static const Color navLabel = Color(0xFF5A6B63);
+  static const Color navLabelActive = Color(0xFF043B2E);
+  static const Color navActiveMint = Color(0xFFE5F6EE);
+  static const Color badgeRed = Color(0xFFE53E3E);
+
+  // Designer booking history (124:2032)
+  static const Color historyGreen = Color(0xFF0A3B2A);
+  static const Color historyMuted = Color(0xFF636E66);
+  static const Color historyInk = Color(0xFF1D2B22);
+  static const Color historyLine = Color(0xFFE1E6E2);
+  static const Color calendarBtn = Color(0xFFE6EDE9);
+  static const Color completedBg = Color(0xFFE9F5ED);
+  static const Color completedText = Color(0xFF1F7843);
+  static const Color upcomingBg = Color(0xFFEAF2FC);
+  static const Color upcomingText = Color(0xFF2B6CB0);
+  static const Color cancelledBg = Color(0xFFFCEBEC);
+  static const Color cancelledText = Color(0xFFC53030);
+  static const Color summaryBg = Color(0xFFF4F8F6);
+  static const Color summaryLine = Color(0xFFD5E5DF);
+
+  // Designer booking details (125:5)
+  static const Color detailsGreen = Color(0xFF0B4A36);
+  static const Color confirmedBg = Color(0xFFE8F5E9);
+  static const Color confirmedText = Color(0xFF1B5E20);
+  static const Color gray100 = Color(0xFFF3F4F6);
+  static const Color gray200 = Color(0xFFE5E7EB);
+  static const Color returningBg = Color(0xFFE2F0EC);
+  static const Color returningText = Color(0xFF0F5F49);
+  static const Color roseBg = Color(0xFFFDF2F2);
+  static const Color rose = Color(0xFFEF4444);
+  static const Color emeraldBg = Color(0xFFECFDF5);
+  static const Color emerald = Color(0xFF10B981);
+  static const Color blueBg = Color(0xFFEFF6FF);
+  static const Color blue = Color(0xFF3B82F6);
+  static const Color indigoBg = Color(0xFFEEF2F6);
+  static const Color indigo = Color(0xFF4F46E5);
+  static const Color purpleBg = Color(0xFFFAF5FF);
+  static const Color purple = Color(0xFF8B5CF6);
+  static const Color requestBg = Color(0xFFF9F5FF);
+  static const Color requestText = Color(0xFF5826AE);
+  static const Color tealBg = Color(0xFFF0FDFA);
+  static const Color teal = Color(0xFF14B8A6);
+
+  // Designer manage services (125:481)
+  static const Color servicesGreen = Color(0xFF003E2D);
+  static const Color servicesInk = Color(0xFF1C2421);
+  static const Color servicesMuted = Color(0xFF616B66);
+  static const Color servicesLine = Color(0xFFE8E7E3);
+  static const Color chipStone = Color(0xFFF1EFEB);
+  static const Color chipStoneText = Color(0xFF555E59);
+  static const Color activeBg = Color(0xFFE1F2ED);
+  static const Color activeText = Color(0xFF006B4D);
+  static const Color inactiveBg = Color(0xFFFCECE7);
+  static const Color inactiveText = Color(0xFFC84B31);
+  static const Color draftBg = Color(0xFFEAEAE8);
+  static const Color viewBtnBg = Color(0xFFEBF5F0);
+  static const Color toggleOff = Color(0xFFB2B9B5);
+
   /// Shown while a picture loads or when it is missing.
   static const Color imagePlaceholder = Color(0xFFE9E2D8);
 }

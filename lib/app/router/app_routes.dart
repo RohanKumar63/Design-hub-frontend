@@ -27,6 +27,18 @@ abstract final class AppRoutes {
   static const String storePreview = '/designer/store-setup/preview';
   static const String storeLive = '/designer/store-live';
 
+  // Designer section after setup (inside the designer bottom-nav shell).
+  static const String designerBookings = '/designer/bookings';
+  static const String designerServices = '/designer/services';
+  static const String designerPortfolio = '/designer/portfolio';
+  static const String designerAccount = '/designer/profile';
+
+  /// Booking details opened from the Bookings tab (Back → history).
+  static String designerBookingDetails(String id) => '/designer/bookings/$id';
+
+  /// Booking details opened from the dashboard (Back → dashboard).
+  static String designerHomeBooking(String id) => '/designer/home/booking/$id';
+
   // User section (inside the shared bottom-nav shell).
   static const String home = '/home';
   static const String search = '/home/search';

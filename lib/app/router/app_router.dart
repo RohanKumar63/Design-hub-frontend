@@ -26,6 +26,11 @@ import '../../features/designer/store_setup/presentation/screens/store_services_
 import '../../features/designer/store_setup/presentation/screens/store_live_screen.dart';
 import '../../features/designer/store_setup/presentation/screens/store_portfolio_screen.dart';
 import '../../features/designer/store_setup/presentation/screens/store_preview_screen.dart';
+import '../../features/designer/bookings/presentation/screens/booking_details_screen.dart';
+import '../../features/designer/bookings/presentation/screens/booking_history_screen.dart';
+import '../../features/designer/dashboard/presentation/screens/designer_dashboard_screen.dart';
+import '../../features/designer/services/presentation/screens/manage_services_screen.dart';
+import '../../features/designer/shell/presentation/screens/designer_shell.dart';
 import 'app_routes.dart';
 
 // TODO(confirm): role guards and deep links come with the home screens.
@@ -104,10 +109,68 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.storeLive,
       builder: (_, _) => const StoreLiveScreen(),
     ),
-    // TODO(confirm): replaced by the designer shell (own bottom nav) once designed.
-    GoRoute(
-      path: AppRoutes.designerHome,
-      builder: (_, _) => const ComingSoonScreen(title: 'Designer Dashboard'),
+    // Every designer page after setup lives in this shell so the bottom nav
+    // is shared. Branch order must match the DesignerTab enum.
+    StatefulShellRoute.indexedStack(
+      builder: (_, _, shell) => DesignerShell(navigationShell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.designerHome,
+              builder: (_, _) => const DesignerDashboardScreen(),
+              routes: [
+                GoRoute(
+                  path: 'booking/:id',
+                  builder: (_, state) => BookingDetailsScreen(
+                    bookingId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.designerBookings,
+              builder: (_, _) => const BookingHistoryScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) => BookingDetailsScreen(
+                    bookingId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.designerServices,
+              builder: (_, _) => const ManageServicesScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.designerPortfolio,
+              builder: (_, _) => const ComingSoonScreen(title: 'Portfolio'),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.designerAccount,
+              builder: (_, _) => const ComingSoonScreen(title: 'Profile'),
+            ),
+          ],
+        ),
+      ],
     ),
     // ---- User section ----
     // Every user-section page lives in this shell so the bottom nav is shared.

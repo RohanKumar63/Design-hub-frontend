@@ -117,12 +117,42 @@ void main() {
   });
 
   group('Verification', () {
-    testWidgets('under review: Back to Home', (tester) async {
+    setUp(MockDesignerAuthRepository.resetStatusCalls);
+
+    testWidgets('under review: Check Status', (tester) async {
       _phone(tester);
       await tester.pumpWidget(const MaterialApp(home: VerificationScreen()));
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('Back to Home'), findsOneWidget);
+      expect(find.text('Check Status'), findsOneWidget);
       expect(find.text('Set Up Your Store'), findsNothing);
+    });
+
+    testWidgets('Check Status switches to approved', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(const MaterialApp(home: VerificationScreen()));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Check Status'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('Set Up Your Store'), findsOneWidget);
+    });
+
+    testWidgets('still under review shows a message', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: VerificationScreen(
+              repository: MockDesignerAuthRepository(approveOnRecheck: false),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Check Status'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Your profile is still under review'), findsOneWidget);
+      expect(find.text('Check Status'), findsOneWidget);
     });
 
     testWidgets('approved: Set Up Your Store', (tester) async {
@@ -138,7 +168,7 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Set Up Your Store'), findsOneWidget);
-      expect(find.text('Back to Home'), findsNothing);
+      expect(find.text('Check Status'), findsNothing);
     });
 
     testWidgets('error shows retry', (tester) async {

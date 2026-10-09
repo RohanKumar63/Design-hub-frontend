@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_text_styles.dart';
 import '../constants/app_icons.dart';
 import 'app_icon.dart';
 
 /// Round bell button with a dot while [unreadCount] > 0.
 /// [outlined] = false drops the white circle (search screen header).
+/// [showCount] = true draws a red number badge instead of the dot
+/// (designer pages); counts above 9 show "9+".
 class NotificationBell extends StatelessWidget {
   const NotificationBell({
     super.key,
@@ -18,6 +21,7 @@ class NotificationBell extends StatelessWidget {
     this.dotColor = AppColors.goldBright,
     this.dotSize = 8,
     this.dotBorderColor,
+    this.showCount = false,
     this.onTap,
   });
 
@@ -30,6 +34,7 @@ class NotificationBell extends StatelessWidget {
   final Color dotColor;
   final double dotSize;
   final Color? dotBorderColor;
+  final bool showCount;
   final VoidCallback? onTap;
 
   @override
@@ -53,9 +58,34 @@ class NotificationBell extends StatelessWidget {
               : null,
           child: Stack(
             alignment: Alignment.center,
+            clipBehavior: Clip.none,
             children: [
               AppIcon(AppIcons.bell, size: iconSize, color: iconColor),
-              if (unreadCount > 0)
+              if (unreadCount > 0 && showCount)
+                Positioned(
+                  right: -3,
+                  top: -3,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 15),
+                    height: 15,
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: dotColor,
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    child: Text(
+                      unreadCount > 9 ? '9+' : '$unreadCount',
+                      style: AppText.body(
+                        size: 8,
+                        weight: FontWeight.w700,
+                        color: Colors.white,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                )
+              else if (unreadCount > 0)
                 Positioned(
                   right: size * 0.25,
                   top: size * 0.2,

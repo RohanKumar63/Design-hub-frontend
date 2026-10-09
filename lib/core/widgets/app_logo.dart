@@ -15,6 +15,7 @@ class AppLogo extends StatelessWidget {
     required this.gap,
     this.horizontal = false,
     this.emblemWidth,
+    this.taglineText = tagline,
   });
 
   /// Welcome-screen version (dark photo background).
@@ -49,8 +50,10 @@ class AppLogo extends StatelessWidget {
     taglineStyle: AppText.body(size: 9, color: AppColors.mutedSage),
   );
 
-  /// One-row header version (user search screen).
-  factory AppLogo.inline() => AppLogo._(
+  /// One-row header version (user search screen, designer pages).
+  /// [subtitle] replaces the tagline (designer dashboard: "Designer Panel").
+  factory AppLogo.inline({String subtitle = tagline}) => AppLogo._(
+    taglineText: subtitle,
     emblemSize: 34,
     emblemWidth: 38,
     gap: 6,
@@ -74,6 +77,9 @@ class AppLogo extends StatelessWidget {
   final TextStyle titleStyle;
   final TextStyle taglineStyle;
   final double gap;
+
+  /// Line under the wordmark in the one-row layout.
+  final String taglineText;
 
   static const String emblemAsset = AppImages.logoEmblem;
   static const String name = 'DesignHub';
@@ -99,7 +105,7 @@ class AppLogo extends StatelessWidget {
               children: [
                 Text(name, style: titleStyle),
                 const SizedBox(height: 1),
-                Text(tagline, style: taglineStyle),
+                Text(taglineText, style: taglineStyle),
               ],
             ),
           ],

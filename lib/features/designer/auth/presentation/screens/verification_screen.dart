@@ -63,16 +63,41 @@ class _VerificationScreenState extends State<VerificationScreen> {
         ],
       };
 
+  bool _checking = false;
+
   void _retry() =>
       setState(() => _status = widget.repository.loadVerificationStatus());
 
   void _onPrimary(VerificationStatus status) {
     switch (status) {
-      // TODO(confirm): where "Back to Home" should land for a designer under review.
       case VerificationStatus.underReview:
-        context.go(AppRoutes.welcome);
+        _checkStatus();
       case VerificationStatus.approved:
         context.go(AppRoutes.storeBasicInfo);
+    }
+  }
+
+  /// "Check Status": asks again; once approved the page switches to the
+  /// verified state (Figma 360:443) in place.
+  Future<void> _checkStatus() async {
+    setState(() => _checking = true);
+    try {
+      final status = await widget.repository.loadVerificationStatus();
+      if (!mounted) return;
+      if (status == VerificationStatus.approved) {
+        setState(() => _status = Future.value(status));
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Your profile is still under review')),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not check status. Try again.')),
+      );
+    } finally {
+      if (mounted) setState(() => _checking = false);
     }
   }
 
@@ -142,6 +167,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                   status: snapshot.requireData,
                   steps: _steps,
                   states: _statesFor(snapshot.requireData),
+                  checking: _checking,
                   onBack: () => context.go(AppRoutes.designerLogin),
                   onPrimary: () => _onPrimary(snapshot.requireData),
                   onContactSupport: _contactSupport,
@@ -160,6 +186,7 @@ class _Content extends StatelessWidget {
     required this.status,
     required this.steps,
     required this.states,
+    required this.checking,
     required this.onBack,
     required this.onPrimary,
     required this.onContactSupport,
@@ -168,16 +195,15 @@ class _Content extends StatelessWidget {
   final VerificationStatus status;
   final List<_Step> steps;
   final List<_StepState> states;
+  final bool checking;
   final VoidCallback onBack;
   final VoidCallback onPrimary;
   final VoidCallback onContactSupport;
 
   @override
   Widget build(BuildContext context) {
-    final primaryLabel = switch (status) {
-      VerificationStatus.underReview => 'Back to Home',
-      VerificationStatus.approved => 'Set Up Your Store',
-    };
+    final approved = status == VerificationStatus.approved;
+    final primaryLabel = approved ? 'Set Up Your Store' : 'Check Status';
     // The wave artwork scrolls with the page and sits under the button.
     return FitScroll(
       child: Stack(
@@ -296,7 +322,9 @@ class _Content extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(30, 0, 30, 0),
                   child: AppButton(
                     label: primaryLabel,
-                    iconAsset: AppIcons.arrowRight,
+                    // Only the approved button carries an arrow.
+                    iconAsset: approved ? AppIcons.arrowRight : null,
+                    loading: checking,
                     height: 45,
                     radius: 28,
                     gap: 10,

@@ -46,6 +46,36 @@ abstract final class Formatters {
     return '${f.format(start)} - ${f.format(end)}';
   }
 
+  /// "22 Sep 2025"
+  static String dateMedium(DateTime value) =>
+      DateFormat('d MMM yyyy').format(value);
+
+  /// "22 Sep 2025 (Mon)"; [longWeekday] gives "22 Sep 2025 (Monday)".
+  static String dateWithWeekday(DateTime value, {bool longWeekday = false}) =>
+      '${dateMedium(value)} (${DateFormat(longWeekday ? 'EEEE' : 'EEE').format(value)})';
+
+  /// "11:00 AM", "01:30 PM"
+  static String time(DateTime value) => DateFormat('hh:mm a').format(value);
+
+  /// "2:00 PM - 3:00 PM" (no leading zero).
+  static String timeRangeShort(DateTime start, DateTime end) {
+    final f = DateFormat('h:mm a');
+    return '${f.format(start)} - ${f.format(end)}';
+  }
+
+  /// 60 min → "1 hour", 90 → "1 hr 30 min", 45 → "45 min", 120 → "2 hours".
+  static String duration(Duration value) {
+    final h = value.inHours;
+    final m = value.inMinutes % 60;
+    if (h == 0) return '$m min';
+    if (m == 0) return '$h ${h == 1 ? 'hour' : 'hours'}';
+    return '$h hr $m min';
+  }
+
+  /// "11:00 AM - 12:00 PM (1 hour)"
+  static String timeRangeWithDuration(DateTime start, DateTime end) =>
+      '${timeRange(start, end)} (${duration(end.difference(start))})';
+
   /// ₹1,250 (no decimals when the amount is whole).
   static String rupees(num amount) => NumberFormat.currency(
     locale: 'en_IN',
