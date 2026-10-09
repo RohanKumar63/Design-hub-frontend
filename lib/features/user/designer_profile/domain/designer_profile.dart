@@ -84,11 +84,16 @@ class PortfolioItem {
     required this.id,
     required this.title,
     required this.imageUrl,
+    this.collectionId,
   });
 
   final String id;
   final String title;
   final String? imageUrl;
+
+  /// Portfolio collection this picture belongs to; tapping it opens that
+  /// collection. Null when it has no collection page.
+  final String? collectionId;
 }
 
 class DesignerReel {

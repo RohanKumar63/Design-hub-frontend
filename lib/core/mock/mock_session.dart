@@ -9,6 +9,7 @@ abstract final class MockSession {
   static String fullName = 'Rohan';
   static String firstName = 'Rohan';
   static String city = 'Bangalore';
+  static String? avatarUrl = 'assets/mock/feed_user_avatar.png';
   static String country = 'India';
   static int unreadNotifications =
       1; // TODO(confirm): from a notifications repository

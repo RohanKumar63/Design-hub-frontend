@@ -142,6 +142,38 @@ abstract final class AppColors {
   static const Color dove = Color(0xFF707070);
   static const Color serviceBorder = Color(0xFFEAE6DF);
 
+  // Book appointment + confirmation
+  static const Color vistaWhite = Color(0xFFFDFCFA);
+  static const Color sandCard = Color(0xFFF3EFE6);
+  static const Color borderSand = Color(0xFFEBE6DB);
+  static const Color dividerSand = Color(0xFFE9E4D9);
+  static const Color borderIvory = Color(0xFFECE7DC);
+  static const Color mintCircle = Color(0xFFE6EDE8);
+  static const Color mintHalo = Color(0xFFE3EBE5);
+
+  // Feed
+  static const Color feedInk = Color(0xFF101816);
+  static const Color feedMuted = Color(0xFF768187);
+  static const Color feedHint = Color(0xFFA4ADB2);
+  static const Color feedBorder = Color(0xFFE8E6E2);
+  static const Color feedDivider = Color(0xFFEDEDEB);
+  static const Color copper = Color(0xFFB46A17);
+  static const Color chipTeal = Color(0xFF0A493F);
+  static const Color tagMint = Color(0xFFF1F4F1);
+  static const Color tagTeal = Color(0xFF063E35);
+  static const Color likeRed = Color(0xFFFF3347);
+
+  // Portfolio + collection gallery
+  static const Color ivory = Color(0xFFFCFBF8);
+  static const Color portfolioInk = Color(0xFF082D30);
+  static const Color galleryInk = Color(0xFF103438);
+  static const Color portfolioSubtitle = Color(0xFF43475A);
+  static const Color photoCount = Color(0xFF8A8B97);
+  static const Color galleryCount = Color(0xFF85858F);
+  static const Color openButton = Color(0xFFF6F1E8);
+  static const Color copperChevron = Color(0xFFA86A10);
+  static const Color sheetBackdrop = Color(0xFF7C7D7A);
+
   /// Shown while a picture loads or when it is missing.
   static const Color imagePlaceholder = Color(0xFFE9E2D8);
 }

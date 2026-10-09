@@ -1,0 +1,488 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../../app/router/app_routes.dart';
+import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/constants/app_images.dart';
+import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/notification_bell.dart';
+import '../../data/mock_feed_repository.dart';
+import '../../domain/feed_models.dart';
+import '../../domain/feed_repository.dart';
+import '../widgets/feed_post_card.dart';
+
+/// Feed tab (Figma 515:1047): search, filter chips, followed designers and
+/// designer posts.
+class UserFeedScreen extends StatefulWidget {
+  const UserFeedScreen({
+    super.key,
+    this.repository = const MockFeedRepository(),
+  });
+
+  final FeedRepository repository;
+
+  @override
+  State<UserFeedScreen> createState() => _UserFeedScreenState();
+}
+
+class _UserFeedScreenState extends State<UserFeedScreen> {
+  FeedFilter _filter = FeedFilter.forYou;
+  late Future<FeedPage> _feed = _load();
+
+  Future<FeedPage> _load() => widget.repository.loadFeed(_filter);
+
+  void _reload() => setState(() {
+    _feed = _load();
+  });
+
+  void _pickFilter(FeedFilter f) {
+    if (f == _filter) return;
+    setState(() {
+      _filter = f;
+      _feed = _load();
+    });
+  }
+
+  void _comingSoon(String what) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('$what coming soon')));
+  }
+
+  void _openDesigner(String id) => context.push(AppRoutes.designerProfile(id));
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return ColoredBox(
+      color: AppColors.paper,
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const _Header(),
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.bush,
+                onRefresh: () async {
+                  _reload();
+                  await _feed.catchError(
+                    (_) => const FeedPage(followed: [], posts: []),
+                  );
+                },
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  // Room for the floating bottom nav.
+                  padding: EdgeInsets.only(bottom: bottomInset + 120),
+                  children: [
+                    const SizedBox(height: 4),
+                    _SearchBar(onTap: () => context.push(AppRoutes.search)),
+                    const SizedBox(height: 10),
+                    _FilterChips(selected: _filter, onSelected: _pickFilter),
+                    FutureBuilder<FeedPage>(
+                      future: _feed,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const _LoadingState();
+                        }
+                        if (snapshot.hasError) {
+                          return _ErrorState(onRetry: _reload);
+                        }
+                        final page = snapshot.requireData;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (page.followed.isNotEmpty) ...[
+                              _FollowedHeader(
+                                // TODO(confirm): full followed-designers list.
+                                onSeeAll: () => _comingSoon('Following'),
+                              ),
+                              _FollowedRow(
+                                designers: page.followed,
+                                onTap: _openDesigner,
+                              ),
+                            ],
+                            if (page.isEmpty)
+                              const _EmptyState()
+                            else
+                              for (final post in page.posts)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    8,
+                                    10,
+                                    8,
+                                    0,
+                                  ),
+                                  child: FeedPostCard(
+                                    key: ValueKey(post.id),
+                                    post: post,
+                                    onAuthor: () =>
+                                        _openDesigner(post.designerId),
+                                    // TODO(confirm): report / hide menu.
+                                    onMore: () => _comingSoon('Post options'),
+                                  ),
+                                ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Logo, notification bell and the user's avatar.
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+      child: SizedBox(
+        height: 42,
+        child: Row(
+          children: [
+            Image.asset(
+              AppImages.logoEmblem,
+              width: 31,
+              height: 31,
+              semanticLabel: 'DesignHub',
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'DesignHub',
+              style: AppText.heading(
+                size: 19,
+                weight: FontWeight.w600,
+                color: AppColors.tagTeal,
+                height: 22 / 19,
+              ),
+            ),
+            const Spacer(),
+            // TODO(confirm): open notifications once that screen is designed.
+            NotificationBell(
+              unreadCount: MockSession.unreadNotifications,
+              outlined: false,
+              size: 32,
+              iconSize: 24,
+              iconColor: AppColors.tagTeal,
+              dotColor: AppColors.likeRed,
+              dotSize: 8,
+              dotBorderColor: AppColors.paper,
+            ),
+            const SizedBox(width: 15),
+            Semantics(
+              button: true,
+              label: 'Profile',
+              child: GestureDetector(
+                onTap: () => context.go(AppRoutes.profile),
+                child: ClipOval(
+                  child: AppImage(
+                    MockSession.avatarUrl,
+                    width: 32,
+                    height: 32,
+                    semanticLabel: 'Your profile picture',
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SearchBar extends StatelessWidget {
+  const _SearchBar({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Semantics(
+        button: true,
+        label: 'Search designers, styles, or inspiration',
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.feedBorder),
+            ),
+            child: Row(
+              children: [
+                AppIcon(AppIcons.search, size: 17, color: AppColors.tagTeal),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Search designers, styles, or inspiration...',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body(
+                      size: 8,
+                      color: AppColors.feedHint,
+                      height: 10 / 8,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(width: 1, height: 18, color: AppColors.feedDivider),
+                const SizedBox(width: 10),
+                AppIcon(
+                  AppIcons.slidersHorizontal,
+                  size: 17,
+                  color: AppColors.tagTeal,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterChips extends StatelessWidget {
+  const _FilterChips({required this.selected, required this.onSelected});
+
+  final FeedFilter selected;
+  final ValueChanged<FeedFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 26,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        itemCount: FeedFilter.values.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 6),
+        itemBuilder: (_, i) {
+          final f = FeedFilter.values[i];
+          final on = f == selected;
+          return Semantics(
+            button: true,
+            selected: on,
+            child: GestureDetector(
+              onTap: () => onSelected(f),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: on ? AppColors.chipTeal : Colors.white,
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: on ? AppColors.chipTeal : AppColors.feedBorder,
+                  ),
+                ),
+                child: Text(
+                  f.label,
+                  style: AppText.body(
+                    size: 10,
+                    weight: on ? FontWeight.w600 : FontWeight.w500,
+                    color: on ? Colors.white : AppColors.feedInk,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FollowedHeader extends StatelessWidget {
+  const _FollowedHeader({required this.onSeeAll});
+
+  final VoidCallback onSeeAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 13, 14, 6),
+      child: SizedBox(
+        height: 22,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Designers You Follow',
+                style: AppText.heading(
+                  size: 16,
+                  weight: FontWeight.w600,
+                  color: AppColors.feedInk,
+                  height: 20 / 16,
+                ),
+              ),
+            ),
+            Semantics(
+              button: true,
+              child: GestureDetector(
+                onTap: onSeeAll,
+                behavior: HitTestBehavior.opaque,
+                child: Row(
+                  children: [
+                    Text(
+                      'See All',
+                      style: AppText.body(
+                        size: 12,
+                        weight: FontWeight.w500,
+                        color: AppColors.copper,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    AppIcon(
+                      AppIcons.arrowRight,
+                      size: 12,
+                      color: AppColors.copper,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FollowedRow extends StatelessWidget {
+  const _FollowedRow({required this.designers, required this.onTap});
+
+  final List<FollowedDesigner> designers;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 72,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        itemCount: designers.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 25),
+        itemBuilder: (_, i) {
+          final d = designers[i];
+          return Semantics(
+            button: true,
+            label: d.handle,
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: () => onTap(d.id),
+              child: SizedBox(
+                width: 76,
+                child: Column(
+                  children: [
+                    Container(
+                      width: 54,
+                      height: 54,
+                      padding: const EdgeInsets.all(1.6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.copper, width: 1.4),
+                      ),
+                      child: ClipOval(
+                        child: AppImage(d.avatarUrl, width: 48, height: 48),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      d.handle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: AppText.body(
+                        size: 8,
+                        color: AppColors.feedInk,
+                        height: 10 / 8,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _LoadingState extends StatelessWidget {
+  const _LoadingState();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(vertical: 48),
+    child: Center(child: CircularProgressIndicator(color: AppColors.bush)),
+  );
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(32),
+    child: Center(
+      child: Text(
+        'No posts here yet.',
+        style: AppText.body(size: 14, color: AppColors.taupe),
+      ),
+    ),
+  );
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        children: [
+          Text(
+            'Something went wrong.',
+            style: AppText.body(size: 14, color: AppColors.taupe),
+          ),
+          const SizedBox(height: 12),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(
+              'Retry',
+              style: AppText.body(
+                size: 14,
+                weight: FontWeight.w600,
+                color: AppColors.goldBright,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
