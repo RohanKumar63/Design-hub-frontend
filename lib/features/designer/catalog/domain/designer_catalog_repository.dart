@@ -7,4 +7,7 @@ abstract interface class DesignerCatalogRepository {
   Future<List<String>> loadExperienceRanges();
 
   Future<List<String>> loadDeliveryTimes();
+
+  /// Job titles for the profile "Profession" picker.
+  Future<List<String>> loadProfessions();
 }

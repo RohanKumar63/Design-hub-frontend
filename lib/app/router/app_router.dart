@@ -31,6 +31,8 @@ import '../../features/designer/bookings/presentation/screens/booking_history_sc
 import '../../features/designer/dashboard/presentation/screens/designer_dashboard_screen.dart';
 import '../../features/designer/services/presentation/screens/manage_services_screen.dart';
 import '../../features/designer/shell/presentation/screens/designer_shell.dart';
+import '../../features/designer/profile/presentation/screens/my_profile_screen.dart';
+import '../../features/designer/profile/presentation/screens/edit_profile_screen.dart';
 import 'app_routes.dart';
 
 // TODO(confirm): role guards and deep links come with the home screens.
@@ -166,7 +168,13 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.designerAccount,
-              builder: (_, _) => const ComingSoonScreen(title: 'Profile'),
+              builder: (_, _) => const MyProfileScreen(),
+              routes: [
+                GoRoute(
+                  path: 'edit',
+                  builder: (_, _) => const EditProfileScreen(),
+                ),
+              ],
             ),
           ],
         ),

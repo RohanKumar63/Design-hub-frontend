@@ -52,6 +52,7 @@ lib/
       dashboard/    designer home tab
       bookings/     booking history tab + booking details
       services/     manage services tab
+      profile/      profile tab (My Profile) + edit profile
 ```
 
 **Rule when you send a design:** you tell me "user screen" or "designer screen".
@@ -170,7 +171,9 @@ Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). 
 | `/designer/bookings` | `bookings/.../booking_history_screen.dart` — `BookingHistoryScreen` | 124:2032 |
 | `/designer/bookings/:id` | `bookings/.../booking_details_screen.dart` — `BookingDetailsScreen` | 125:5 |
 | `/designer/services` | `services/.../manage_services_screen.dart` — `ManageServicesScreen` | 125:481 |
-| `/designer/portfolio`, `/designer/profile` | `ComingSoonScreen` until designed | — |
+| `/designer/profile` | `profile/.../my_profile_screen.dart` — `MyProfileScreen` | 104:4 |
+| `/designer/profile/edit` | `profile/.../edit_profile_screen.dart` — `EditProfileScreen` (sub-route of the Profile tab, nav bar stays) | 124:5 |
+| `/designer/portfolio` | `ComingSoonScreen` until designed | — |
 
 **Shell.** `DesignerShell` (`shell/presentation/screens/`) is the builder of a second `StatefulShellRoute.indexedStack` in `app_router.dart`; branch order = `DesignerTab` enum (Home, Bookings, Services, Portfolio, Profile). It loads the signed-in `DesignerAccount` (name, avatar URL, unread count) once from `DesignerAccountRepository` → `MockDesignerAccountRepository` and hands it down with `DesignerAccountScope`, so every page header (`DesignerTopBar`: logo or Back link + bell + avatar) shows the same backend values without loading them again. Pages pad their bottom with `designerNavClearance(context)`. Loading / error / empty use `DesignerLoading` and `DesignerMessage` (`designer/common/.../designer_load_states.dart`); unbuilt actions use `showDesignerComingSoon` (`TODO(confirm)`).
 - **Nav decision (`TODO(confirm)`):** the dashboard frame (680:54) shows 4 tabs (Home, Bookings, Analytics, Store); the other three frames show 5 (Home, Bookings, Services, Portfolio, Profile). The 5-tab bar is used everywhere because Services needs a tab. To change it, edit `DesignerTab` and the branches together. Figma also highlights "Portfolio" on the Services and Booking details frames; the real current tab is highlighted instead.
@@ -189,9 +192,15 @@ Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). 
 
 **Manage services (125:481).** Filter chip counts are counted from the loaded list. The switch is optimistic: it flips at once, calls `setActive`, and rolls back with a snackbar if that fails; drafts cannot be switched on. "…" opens a sheet (Edit `TODO(confirm)`, Delete → `showConfirmDialog` → `deleteService`). Add New Service / Edit / View are `TODO(confirm)`.
 
-**Assets.** Mock photos in `assets/mock/`: `designer_owner_avatar.jpg`, `designer_store_banner.jpg`, `client_avatar_1.jpg`, `client_booking_1..10.jpg`, `designer_service_1..4.jpg` (from the Figma frames; the dashboard ones are crops of the Figma render). New Lucide icons: `users`, `phone`, `message-square`, `layers`, `ellipsis`, `circle-check`, `chart-no-axes-column`. New formatters: `dateMedium`, `dateWithWeekday`, `time`, `timeRangeShort`, `duration`, `timeRangeWithDuration`.
+**Profile (104:4) + Edit profile (124:5).** `DesignerProfileRepository` → `MockDesignerProfileRepository`: `loadProfile()` and `saveProfile(profile, newAvatar:, newBanner:)` (the mock keeps changes in memory until restart; `reset()` for tests; the real one uploads the picked photos and returns their URLs; `ProfileException(message)` is shown on the form). `DesignerProfile` holds raw strings, `socialLinks` by `SocialNetwork` (only linked ones show as pills), picture URLs and banner text, `isVerified` (the VERIFIED badge only shows when true).
+- Profile page: card (avatar, name, badge, profession, contact lines, bio, social pills), then the settings list. Rows are fixed app navigation (`_menu`), all `TODO(confirm)` snackbars; Edit Profile, Edit Links and the camera badge open the edit form, and the page reloads when you come back. Figma has two "Change Password" rows (one with the notification text); I kept one Change Password, one Notification Settings, and gave Help & Support its own subtitle (`TODO(confirm)`). Back goes to the dashboard (it is a tab).
+- Edit form: `DesignerField` with the new `DesignerFieldStyle.editProfile`. Required: full name, display name, profession (picker; list from `DesignerCatalogRepository.loadProfessions()`), location, phone (≥10 digits), email (format), bio (live `n/500`, `DesignerConfig.profileBioMaxLength`). Website and the four social links are optional and must look like a link (https:// is added if missing). Errors clear as you type. Photos come from `MediaPicker` (one image, ≤5 MB else a message); the picked photo shows at once. The social tiles are editable inputs (the design shows them as text). Figma's 52 px tile height clips two lines, so it is a minimum height. The counter shows the real length (Figma's "137/500" does not match its own text).
+- Social icons: Instagram/Facebook/Pinterest/Website marks are Figma SVGs in `assets/icons/social/` (Lucide no longer ships brand icons), drawn with `SvgPicture` via `SocialBadge`. The Pinterest mark in the design is a circled ✕; kept as designed.
+- Fonts: Figma uses Lora and Inter on the profile page; mapped to Playfair Display and Montserrat like everywhere else.
 
-**Tests:** `test/designer_panel_test.dart` (every designer route renders at 402×874, dashboard → details → back, error + Retry, history filter/search/totals, services counts, toggle, failed-toggle rollback, delete).
+**Assets.** Mock photos in `assets/mock/`: `designer_owner_avatar.jpg`, `designer_store_banner.jpg`, `client_avatar_1.jpg`, `client_booking_1..10.jpg`, `designer_profile_avatar.jpg`, `designer_profile_avatar_alt.jpg` (unused spare), `designer_profile_banner.jpg`, `designer_service_1..4.jpg` (from the Figma frames; the dashboard ones are crops of the Figma render). New Lucide icons: `users`, `phone`, `message-square`, `layers`, `ellipsis`, `circle-check`, `chart-no-axes-column`. New formatters: `dateMedium`, `dateWithWeekday`, `time`, `timeRangeShort`, `duration`, `timeRangeWithDuration`.
+
+**Tests:** `test/designer_profile_test.dart` (profile page, edit → save → shows on the profile page, validation, failed save, oversize photo), `test/designer_panel_test.dart` (every designer route renders at 402×874, dashboard → details → back, error + Retry, history filter/search/totals, services counts, toggle, failed-toggle rollback, delete).
 
 ## 4. Shared widgets
 

@@ -32,6 +32,7 @@ abstract final class AppRoutes {
   static const String designerServices = '/designer/services';
   static const String designerPortfolio = '/designer/portfolio';
   static const String designerAccount = '/designer/profile';
+  static const String designerProfileEdit = '/designer/profile/edit';
 
   /// Booking details opened from the Bookings tab (Back → history).
   static String designerBookingDetails(String id) => '/designer/bookings/$id';

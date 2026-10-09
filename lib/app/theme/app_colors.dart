@@ -214,6 +214,26 @@ abstract final class AppColors {
   static const Color viewBtnBg = Color(0xFFEBF5F0);
   static const Color toggleOff = Color(0xFFB2B9B5);
 
+  // Designer profile (104:4) + edit profile (124:5)
+  static const Color profileInk = Color(0xFF0B3724);
+  static const Color profileText = Color(0xFF55685B);
+  static const Color profileLine = Color(0xFFE1EAE5);
+  static const Color profileRowIcon = Color(0xFFEBF2EE);
+  static const Color profileRowInk = Color(0xFF0F1A13);
+  static const Color verifiedBg = Color(0xFFE8F5E9);
+  static const Color verifiedText = Color(0xFF2E7D32);
+  static const Color deleteBg = Color(0xFFFCECEB);
+  static const Color deleteLine = Color(0xFFF9D6D5);
+  static const Color deleteIconBg = Color(0xFFFFF1F0);
+  static const Color deleteText = Color(0xFFC0392B);
+  static const Color editBg = Color(0xFFFAF8F5);
+  static const Color editGreen = Color(0xFF063D32);
+  static const Color editInk = Color(0xFF1E2D27);
+  static const Color editMuted = Color(0xFF6E7A75);
+  static const Color editLine = Color(0xFFE2DDD5);
+  static const Color editChip = Color(0xFFEFECE5);
+  static const Color requiredStar = Color(0xFFD32F2F);
+
   /// Shown while a picture loads or when it is missing.
   static const Color imagePlaceholder = Color(0xFFE9E2D8);
 }

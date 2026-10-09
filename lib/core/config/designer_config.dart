@@ -6,6 +6,7 @@ abstract final class DesignerConfig {
   );
 
   static const int serviceDescriptionMaxLength = 300;
+  static const int profileBioMaxLength = 500;
   static const int maxServiceImages = 5;
   static const int maxPortfolioImages = 10;
   static const int maxImageBytes = 5 * 1024 * 1024;

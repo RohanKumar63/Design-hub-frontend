@@ -66,6 +66,7 @@ flutter:
     - assets/icons/
     - assets/icons/lucide/
     - assets/icons/categories/
+    - assets/icons/social/
     - assets/images/
     # Sample content for the mock repositories only. Real content comes from
     # the backend as URLs; this folder can be removed from release builds.

@@ -69,6 +69,20 @@ abstract final class AppIcons {
   static const String ellipsis = '$_dir/ellipsis.svg';
   static const String circleCheck = '$_dir/circle-check.svg';
   static const String chartColumn = '$_dir/chart-no-axes-column.svg';
+  static const String upload = '$_dir/upload.svg';
+  static const String externalLink = '$_dir/external-link.svg';
+  static const String link = '$_dir/link.svg';
+  static const String globe = '$_dir/globe.svg';
+  static const String toolbox = '$_dir/toolbox.svg';
+  static const String lifeBuoy = '$_dir/life-buoy.svg';
+
+  // Social brand marks (Figma exports; Lucide no longer ships brand icons).
+  // Coloured, so draw them with `SvgPicture.asset`, not `AppIcon`.
+  static const String _social = 'assets/icons/social';
+  static const String socialInstagram = '$_social/instagram.svg';
+  static const String socialFacebook = '$_social/facebook.svg';
+  static const String socialPinterest = '$_social/pinterest.svg';
+  static const String socialWebsite = '$_social/website.svg';
 
   static const String car = '$_dir/car.svg';
   static const String indianRupee = '$_dir/indian-rupee.svg';

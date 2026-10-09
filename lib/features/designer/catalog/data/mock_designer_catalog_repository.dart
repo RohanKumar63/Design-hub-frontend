@@ -34,6 +34,16 @@ class MockDesignerCatalogRepository implements DesignerCatalogRepository {
   ]);
 
   @override
+  Future<List<String>> loadProfessions() => _list(const [
+    'Fashion Designer',
+    'Fashion Stylist',
+    'Costume Designer',
+    'Tailor / Couturier',
+    'Textile Designer',
+    'Jewellery Designer',
+  ]);
+
+  @override
   Future<List<String>> loadDeliveryTimes() => _list(const [
     '1–3 days',
     '4–7 days',

@@ -64,6 +64,33 @@ class DesignerFieldStyle {
     ),
   );
 
+  /// Designer edit profile (Figma 124:5).
+  static final DesignerFieldStyle editProfile = DesignerFieldStyle(
+    height: 46,
+    radius: 8,
+    borderColor: AppColors.editLine,
+    iconSize: 18,
+    iconColor: AppColors.editInk,
+    horizontalPadding: 16,
+    iconGap: 10,
+    asteriskColor: AppColors.requiredStar,
+    labelStyle: AppText.body(
+      size: 13,
+      weight: FontWeight.w600,
+      color: AppColors.editInk,
+    ),
+    textStyle: AppText.body(
+      size: 14,
+      weight: FontWeight.w500,
+      color: AppColors.editInk,
+    ),
+    hintStyle: AppText.body(
+      size: 14,
+      weight: FontWeight.w500,
+      color: AppColors.editMuted,
+    ),
+  );
+
   /// Store setup, step 1 (Figma 55:1696).
   static final DesignerFieldStyle storeBasic = DesignerFieldStyle(
     height: 48,
