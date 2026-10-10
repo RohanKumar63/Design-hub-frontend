@@ -193,7 +193,7 @@ Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). 
 - `DesignerBookingRepository`: `loadBookings()` (newest first), `loadStats()` (`BookingStats` totals come from the backend separately because the list may be paged; the mock counts its fixtures), `loadBooking(id)` (`null` → "no longer exists"). `DesignerBooking` holds raw `startAt`/`endAt`/`bookedAt`, `BookingMode` (studio visit / online), `DesignerBookingStatus` (confirmed = "Upcoming" in the list, "Confirmed" on details; completed; cancelled), and nullable client avatar/email/phone, address, special requests, people count, occasion. Rows on the details page hide when their value is missing.
 - `DesignerServiceRepository`: `loadServices()`, `setActive(id, active:)`, `deleteService(id)`. `DesignerService` has raw `price` (→ `Formatters.rupees`), `deliveryDays` (→ `Formatters.days`), `category`, `ServiceStatus` (active / inactive / draft), nullable `imageUrl`.
 
-**Dashboard (680:54).** Store banner (backend photo on the right, brown shading on the left, "View Store" `TODO(confirm)`), four stat tiles, Quick Actions (Manage Store → Services tab; Create Post / Create Reel / View Analytics `TODO(confirm)`), Upcoming Bookings (tap → details; "View All" → Bookings tab, hidden when empty). Pull to refresh. Header logo uses `AppLogo.inline(subtitle: 'Designer Panel')` and the bell shows a dot (other pages show a number).
+**Dashboard (680:54).** Store banner (backend photo on the right, brown shading on the left, "View Store" `TODO(confirm)`), four stat tiles, the Reels stat tile opens the designer's own reels (`AppRoutes.myReels()`), Quick Actions (Manage Store → Services tab; Create Post / Create Reel / View Analytics `TODO(confirm)`), Upcoming Bookings (tap → details; "View All" → Bookings tab, hidden when empty). Pull to refresh. Header logo uses `AppLogo.inline(subtitle: 'Designer Panel')` and the bell shows a dot (other pages show a number).
 
 **Booking history (124:2032).** Filter chips (All / Upcoming / Completed / Cancelled) and the search box both work locally (search matches service or client name, `TODO(confirm)`: move to the backend when paged). Card → details. "Total Bookings" panel from `loadStats()`; the sentence uses the completed count. The panel scrolls at the end of the list instead of floating over it, and its fourth box says "Cancelled" (Figma: "Alerts"). The design shows completed badges in both green and grey; one style per status is used (completed = green). "View Calendar" is `TODO(confirm)`.
 
@@ -249,7 +249,7 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 - `UserShell` (`.../screens/user_shell.dart`) puts the bar under every user page. It is the builder of a go_router `StatefulShellRoute.indexedStack` in `app_router.dart`; each tab is a branch (`/home`, `/feed`, `/reels`, `/bookings`, `/profile`). Switching tabs keeps each tab's scroll state.
 - **To add a new user page:** create the screen, then either add a `GoRoute` inside the matching branch (sub-page keeps the bar) or replace the `ComingSoonScreen` of that tab. The branch order must match `UserTab`.
 - Pages scroll under the bar; use `MediaQuery.paddingOf(context).bottom` as bottom padding (the shell uses `extendBody: true`, see `UserHomeScreen`).
-- Feed and Reels currently show `ComingSoonScreen`. Bookings and Profile are built (below).
+- Feed, Reels, Bookings and Profile are built (below).
 
 ### Home screen (Figma 97:275) — `user/discovery/presentation/screens/user_home_screen.dart`
 - Data: `UserHomeScreen` → `DiscoveryRepository.loadHomeFeed(city)` (interface in `domain/`) → `MockDiscoveryRepository` (`data/`, fake delay, `simulateError` / `simulateEmpty` flags). Renders loading skeleton, empty, error + Retry, and data via a `FutureBuilder`.
@@ -275,11 +275,27 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 - Route `/home/designer/:id` (`AppRoutes.designerProfile(id)`), a sub-route of the Home branch so the bottom nav stays. One screen, `DesignerProfileScreen`, with three tabs (`DesignerTab { store, post, reels }`).
 - Data: `DesignerRepository.loadProfile(id)` → `DesignerProfile` (services, portfolio, reels, opening hours, address…). The mock builds it from that designer's own `MockBackend` row, so every designer has their own store; an unknown id throws `DesignerNotFoundException` and the page shows "This designer is no longer available." States: loading skeleton, error + Retry, not found.
 - **Store tab** (Figma 179:1417): banner, header (logo, name + verified badge, Follow, rating, area • distance, bio), four category circles, `StoreTab` (Store Information, promo image, Our Services cards, Portfolio strip). Footer: Get Directions + Book Appointment.
+- **Post tab**: that designer's feed posts (`FeedRepository.loadDesignerPosts(id)`, `GET /designers/{id}/posts`), drawn with the Feed's `FeedPostCard` (`widgets/posts_tab.dart`), so like/save go through the same repository and match the Feed. States: loading, error + Retry, "No posts yet."
 - **Reels tab** (Figma 182:2225): no banner or categories; chips are "All" plus the distinct reel tags and really filter the 3-column grid. Footer: one wide Book Appointment button.
 - **Post tab:** not designed, shows "Posts coming soon" (`TODO(confirm)`).
 - Category icons come from `profile_header.dart` `ProfileCategories.iconFor` (matches the label text). They are Figma SVGs in `assets/icons/categories/` (dress, hanger, crown, diamond) because Lucide has no equivalent; the verified badge is `assets/icons/verified.svg` (two colours, so it is drawn with `SvgPicture`, not `AppIcon`). The logo falls back to a gold monogram built from the name when `logoUrl` is null.
-- **Follow** goes through the app-wide `FollowStore` (optimistic, rolled back with a snackbar if the server refuses), so it is remembered and the Feed's "Designers You Follow" updates at once. The wishlist (heart) is still local (`TODO(confirm)`: favourites repository). Share, Get Directions, View All, service/portfolio/reel taps are `TODO(confirm)` snackbars. `?tab=reels` opens the Reels tab (used by the home reel cards).
+- **Follow** goes through the app-wide `FollowStore` (optimistic, rolled back with a snackbar if the server refuses), so it is remembered and the Feed's "Designers You Follow" updates at once. The wishlist (heart) is still local (`TODO(confirm)`: favourites repository). Share, Get Directions, View All and service/portfolio taps are `TODO(confirm)` snackbars. `?tab=reels` / `?tab=post` open that tab. A reel tile opens the store reel player (only this designer's reels, starting at the tapped one); its Posts tab comes back here on the Post tab.
 - New formatters: `distanceShort`, `ratingWithReviews`, `driveTime`, `days`, `hoursRange`.
+
+### Reel player (USER + DESIGNER, shared) — `features/reels/`
+- One screen, `ReelsScreen(scope:, startReelId:)`: vertical full-screen pages (poster/video, like + count, designer avatar/name/verified/@handle, caption + hashtags, "Original Audio" pill, View Store), top bar Back · Reels/Posts · more (…). Widgets in `presentation/widgets/reel_view.dart`.
+- **Only the scope differs** (`ReelScope` in `domain/reel.dart`, one backend endpoint each):
+
+| Scope | Opened from | Shows | Differences |
+|---|---|---|---|
+| `AllReels` | User Reels tab `/reels` (`?start=` from a home card) | every designer's reels | View Store → `/reels/designer/:id` (stays in the tab); Posts → Feed; more → View store / Report |
+| `DesignerReels(id)` | A store's Reels tab → `/store/:id/reels?start=` | that designer only | View Store / Back → back to the store; Posts → store's Post tab |
+| `MyReels` | Designer dashboard Reels tile → `/designer/reels` | the signed-in designer's own reels (server decides from the session) | no View Store, like count read-only, more → Delete reel (with confirm) |
+
+- Data: `ReelRepository.loadReels(scope, startReelId:, cursor:)` → `ReelPage(reels, nextCursor)`; the next page loads 2 reels before the end. `setLiked` (optimistic, rolled back with a snackbar), `report`, `delete`. App-wide instance: `Services.instance.reels`. Mock: `MockReelRepository` built from `MockBackend` (`mediaUrl`, `caption`, `hashtags`, `likes` on `MockReel`; `MockBackend.signedInDesignerId` = the designer-side store).
+- `Reel.videoUrl` is in the model; the mock has pictures only, so the player shows `posterUrl`. `TODO(backend)`: add `video_player` and play `videoUrl` over the poster when the API returns videos.
+- Designer side has no store page yet, so its entry point is the dashboard Reels tile; a future designer store Reels section should push `AppRoutes.myReels(startReelId:)`.
+- Tests: `test/reels_test.dart` (scopes, start reel, paging, like, own-only delete, store → only that designer, designer view).
 
 ### Bookings tab (Figma 55:625) — `features/user/bookings/`
 - `domain/booking.dart`: `Booking` + `BookingStatus` (requested, confirmed, rescheduled, cancelled, completed; `isUpcoming`). `canReschedule == false` makes the card show **Cancel** instead of **Reschedule**.
@@ -310,7 +326,7 @@ Screen ──asks──▶ Repository interface (domain/)
 - **Following:** `features/user/following/` — `FollowRepository` (load / set), `MockFollowRepository` (in memory, starts from `MockBackend.initialFollowing`), `FollowStore`. The feed reads the same follow data, so "Designers You Follow" and the Following filter match the Follow buttons; the feed refreshes quietly when follows change.
 - **Feed:** posts of all designers, newest first; Following = only followed designers; Trending = most liked; Bridal/Festive/Casual = tag match. Likes and saves go through `FeedRepository.setLiked/setSaved` (optimistic, rolled back on failure).
 - **Search:** the mock really matches the query against names, tags and categories; when nothing matches it shows the default list.
-- **Home:** reel cards open the reel's designer on the Reels tab; Top/Nearby cards open that designer's store.
+- **Home:** reel cards open the Reels tab at that reel (`AppRoutes.reelsAt(id)`), "See all" opens the Reels tab; Top/Nearby cards open that designer's store.
 - Tests: `test/user_data_consistency_test.dart` (every card/post opens its own designer, two designers differ, unknown id is reported, follow on a store shows in the feed, refused follow rolls back, Following filter). Older tests now read their expectations from `MockBackend` instead of typed-in names.
 - Still session stand-ins (not backend data yet): `MockSession` (name, city, unread count, avatar), wishlist hearts.
 
@@ -359,5 +375,5 @@ Widgets that take an icon (`AppButton`, `LabeledField`, nav items…) take the `
 - Skew on leaf artwork (≈2–5° in Figma) is ignored.
 - Fonts: Geist/Inter/Instrument Serif in Figma replaced by Montserrat/Playfair per instruction.
 - The mock iOS status bar (time, signal, wifi, battery) was removed from every screen; the real device status bar is used via `SafeArea`.
-- Home search bar opens `/home/search` → results → designer profile. Filter button, bell, city chip, "See all" links and reel/designer taps on Home are not wired yet (`// TODO(confirm)`).
+- Home search bar opens `/home/search` → results → designer profile. Filter button, bell, city chip and the designer "See all" links on Home are not wired yet (`// TODO(confirm)`); reel and designer cards are.
 - Smoke test: `test/widget_test.dart` pumps every screen at 402×874 and checks there are no layout exceptions.

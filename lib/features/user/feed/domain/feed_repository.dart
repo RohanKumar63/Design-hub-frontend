@@ -6,6 +6,10 @@ abstract interface class FeedRepository {
   /// Posts for [filter] plus the designers the user follows.
   Future<FeedPage> loadFeed(FeedFilter filter);
 
+  /// One designer's posts, newest first: the Post tab of their store
+  /// (`GET /designers/{id}/posts`). Same posts and like/save state as the feed.
+  Future<List<FeedPost>> loadDesignerPosts(String designerId);
+
   /// Likes or unlikes a post; throws when the server refuses.
   Future<void> setLiked(String postId, {required bool liked});
 

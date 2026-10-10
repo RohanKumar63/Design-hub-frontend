@@ -92,13 +92,34 @@ class MockCollection {
 }
 
 class MockReel {
-  const MockReel(this.id, this.title, this.tag, this.views, this.thumbnailUrl);
+  const MockReel(
+    this.id,
+    this.title,
+    this.tag,
+    this.views,
+    this.thumbnailUrl, {
+    this.mediaUrl = '',
+    this.caption = '',
+    this.hashtags = const [],
+    this.likes = 0,
+    this.daysAgo = 0,
+  });
 
   final String id;
   final String title;
   final String tag;
   final int views;
+
+  /// Grid tile (may have the title baked in).
   final String thumbnailUrl;
+
+  /// Full-screen poster for the reel player. A real reel also has a video
+  /// URL; the mock only has pictures.
+  final String mediaUrl;
+  final String caption;
+  final List<String> hashtags;
+  final int likes;
+  final int daysAgo;
 }
 
 class MockPost {
@@ -177,6 +198,11 @@ abstract final class MockBackend {
       'Bridal',
       12400,
       '$_m/designer_reel_1.png',
+      mediaUrl: '$_m/reel_1.png',
+      caption: 'Timeless bridal elegance ❤️',
+      hashtags: ['BridalWear', 'Lehenga', 'IndianWear'],
+      likes: 2400,
+      daysAgo: 1,
     ),
     MockReel(
       'r-b',
@@ -184,6 +210,11 @@ abstract final class MockBackend {
       'Behind the Scenes',
       8700,
       '$_m/designer_reel_2.png',
+      mediaUrl: '$_m/designer_2.png',
+      caption: 'Every stitch, crafted with care ✨',
+      hashtags: ['Handcrafted', 'BehindTheScenes'],
+      likes: 1300,
+      daysAgo: 2,
     ),
     MockReel(
       'r-c',
@@ -191,6 +222,11 @@ abstract final class MockBackend {
       'Client Stories',
       24100,
       '$_m/designer_reel_3.png',
+      mediaUrl: '$_m/reel_3.png',
+      caption: 'Real brides, real stories 💍',
+      hashtags: ['RealBride', 'ClientStories', 'BridalWear'],
+      likes: 5200,
+      daysAgo: 3,
     ),
     MockReel(
       'r-d',
@@ -198,6 +234,11 @@ abstract final class MockBackend {
       'Behind the Scenes',
       6300,
       '$_m/designer_reel_4.png',
+      mediaUrl: '$_m/designer_1.png',
+      caption: 'A day inside our atelier',
+      hashtags: ['Atelier', 'BehindTheScenes'],
+      likes: 890,
+      daysAgo: 4,
     ),
     MockReel(
       'r-e',
@@ -205,6 +246,11 @@ abstract final class MockBackend {
       'Bridal',
       18900,
       '$_m/designer_reel_5.png',
+      mediaUrl: '$_m/reel_2.png',
+      caption: 'Our new bridal collection is here 🌸',
+      hashtags: ['NewCollection', 'BridalWear', 'Couture'],
+      likes: 3600,
+      daysAgo: 5,
     ),
     MockReel(
       'r-f',
@@ -212,6 +258,11 @@ abstract final class MockBackend {
       'Saree',
       11200,
       '$_m/designer_reel_6.png',
+      mediaUrl: '$_m/booking_1.png',
+      caption: 'Saree elegance never fades',
+      hashtags: ['Saree', 'Handloom', 'IndianWear'],
+      likes: 1900,
+      daysAgo: 6,
     ),
     MockReel(
       'r-g',
@@ -219,6 +270,11 @@ abstract final class MockBackend {
       'Bridal',
       9100,
       '$_m/designer_reel_7.png',
+      mediaUrl: '$_m/reel_4.png',
+      caption: 'Rooted in tradition, made for you',
+      hashtags: ['Traditional', 'BridalWear'],
+      likes: 1500,
+      daysAgo: 7,
     ),
     MockReel(
       'r-h',
@@ -226,6 +282,11 @@ abstract final class MockBackend {
       'Behind the Scenes',
       7400,
       '$_m/designer_reel_8.png',
+      mediaUrl: '$_m/designer_3.png',
+      caption: 'From sketch to reality ✏️',
+      hashtags: ['DesignProcess', 'CustomDesign'],
+      likes: 1100,
+      daysAgo: 8,
     ),
     MockReel(
       'r-i',
@@ -233,10 +294,48 @@ abstract final class MockBackend {
       'Saree',
       5600,
       '$_m/designer_reel_9.png',
+      mediaUrl: '$_m/booking_2.png',
+      caption: 'Where traditional meets modern',
+      hashtags: ['Saree', 'ModernIndian'],
+      likes: 760,
+      daysAgo: 9,
     ),
-    MockReel('r-j', 'Ivory gown', 'Gown', 8700, '$_m/reel_2.png'),
-    MockReel('r-k', 'Emerald saree', 'Saree', 15200, '$_m/reel_3.png'),
-    MockReel('r-l', 'Festive edit', 'Festive', 9300, '$_m/reel_4.png'),
+    MockReel(
+      'r-j',
+      'Ivory gown',
+      'Gown',
+      8700,
+      '$_m/reel_2.png',
+      mediaUrl: '$_m/reel_2.png',
+      caption: 'An ivory gown for the reception',
+      hashtags: ['Gown', 'Reception'],
+      likes: 1400,
+      daysAgo: 10,
+    ),
+    MockReel(
+      'r-k',
+      'Emerald saree',
+      'Saree',
+      15200,
+      '$_m/reel_3.png',
+      mediaUrl: '$_m/booking_3.png',
+      caption: 'Emerald silk for the festive season',
+      hashtags: ['Saree', 'Festive'],
+      likes: 2800,
+      daysAgo: 11,
+    ),
+    MockReel(
+      'r-l',
+      'Festive edit',
+      'Festive',
+      9300,
+      '$_m/reel_4.png',
+      mediaUrl: '$_m/reel_4.png',
+      caption: 'Our festive edit is live 🪔',
+      hashtags: ['FestiveWear', 'Celebration'],
+      likes: 1700,
+      daysAgo: 12,
+    ),
   ];
 
   /// [count] reels starting at [from], with ids unique to [designerId].
@@ -250,6 +349,11 @@ abstract final class MockBackend {
           r.tag,
           r.views,
           r.thumbnailUrl,
+          mediaUrl: r.mediaUrl,
+          caption: r.caption,
+          hashtags: r.hashtags,
+          likes: r.likes,
+          daysAgo: r.daysAgo + i,
         );
       }(),
   ];
@@ -805,6 +909,10 @@ abstract final class MockBackend {
     'aayra-designs',
     'house-of-sana',
   ];
+
+  /// The designer signed in on the designer side (their dashboard shows
+  /// this store). Stand-in for the session until login is connected.
+  static const signedInDesignerId = 'aarna-couture';
 
   /// Who the signed-in user follows when the app starts.
   static const initialFollowing = {

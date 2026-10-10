@@ -14,6 +14,8 @@ import '../../features/user/following/domain/follow_repository.dart';
 import '../../features/user/following/presentation/follow_store.dart';
 import '../../features/user/portfolio/data/mock_portfolio_repository.dart';
 import '../../features/user/portfolio/domain/portfolio_repository.dart';
+import '../../features/reels/data/mock_reel_repository.dart';
+import '../../features/reels/domain/reel.dart';
 
 /// Composition root: the ONE place that decides which data source the app
 /// uses. Screens ask for an interface (`Services.instance.designers`) and
@@ -31,6 +33,7 @@ class Services {
     required this.feed,
     required this.portfolio,
     required this.availability,
+    required this.reels,
     required FollowRepository follows,
   }) : followStore = FollowStore(follows);
 
@@ -44,6 +47,7 @@ class Services {
       feed: MockFeedRepository(follows: follows),
       portfolio: const MockPortfolioRepository(),
       availability: const MockAvailabilityRepository(),
+      reels: MockReelRepository(),
       follows: follows,
     );
   }
@@ -75,6 +79,9 @@ class Services {
   final FeedRepository feed;
   final PortfolioRepository portfolio;
   final AvailabilityRepository availability;
+
+  /// Reels for both sides (user: all / one store; designer: own).
+  final ReelRepository reels;
 
   /// App-wide follow state (shared by store page, feed, …).
   final FollowStore followStore;

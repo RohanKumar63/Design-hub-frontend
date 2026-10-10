@@ -323,6 +323,13 @@ abstract final class AppColors {
   static const Color copperChevron = Color(0xFFA86A10);
   static const Color sheetBackdrop = Color(0xFF7C7D7A);
 
+  // Reel player (drawn over photos/video)
+  static const Color reelBackground = Color(0xFF0B0F0D);
+  static const Color reelScrim = Color(0xB3000000);
+  static const Color reelPill = Color(0x59000000);
+  static const Color reelPillBorder = Color(0x40FFFFFF);
+  static const Color reelMuted = Color(0xCCFFFFFF);
+
   /// Shown while a picture loads or when it is missing.
   static const Color imagePlaceholder = Color(0xFFE9E2D8);
 }

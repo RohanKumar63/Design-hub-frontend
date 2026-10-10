@@ -39,26 +39,7 @@ class MockFeedRepository implements FeedRepository {
     ];
     if (simulateEmpty) return FeedPage(followed: followed, posts: const []);
 
-    final now = DateTime.now();
-    final all = [
-      for (final d in MockBackend.designers)
-        for (final p in d.posts)
-          FeedPost(
-            id: p.id,
-            designerId: d.id,
-            handle: d.handle,
-            avatarUrl: d.avatarUrl,
-            createdAt: now.subtract(Duration(hours: p.hoursAgo)),
-            mediaUrls: p.mediaUrls,
-            mediaAspectRatio: p.aspectRatio,
-            likeCount: p.likeCount + (_liked.contains(p.id) ? 1 : 0),
-            title: p.title,
-            caption: p.caption,
-            tags: p.tags,
-            liked: _liked.contains(p.id),
-            saved: _saved.contains(p.id),
-          ),
-    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final all = _posts(MockBackend.designers);
 
     final posts = switch (filter) {
       FeedFilter.forYou => all,
@@ -77,6 +58,37 @@ class MockFeedRepository implements FeedRepository {
             .toList(),
     };
     return FeedPage(followed: followed, posts: posts);
+  }
+
+  @override
+  Future<List<FeedPost>> loadDesignerPosts(String designerId) async {
+    await _guard();
+    if (simulateEmpty) return const [];
+    return _posts([?MockBackend.designer(designerId)]);
+  }
+
+  /// Posts of [designers], newest first, with this session's likes/saves.
+  List<FeedPost> _posts(List<MockDesigner> designers) {
+    final now = DateTime.now();
+    return [
+      for (final d in designers)
+        for (final p in d.posts)
+          FeedPost(
+            id: p.id,
+            designerId: d.id,
+            handle: d.handle,
+            avatarUrl: d.avatarUrl,
+            createdAt: now.subtract(Duration(hours: p.hoursAgo)),
+            mediaUrls: p.mediaUrls,
+            mediaAspectRatio: p.aspectRatio,
+            likeCount: p.likeCount + (_liked.contains(p.id) ? 1 : 0),
+            title: p.title,
+            caption: p.caption,
+            tags: p.tags,
+            liked: _liked.contains(p.id),
+            saved: _saved.contains(p.id),
+          ),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
   @override

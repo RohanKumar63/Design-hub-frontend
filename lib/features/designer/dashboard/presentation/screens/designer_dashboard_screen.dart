@@ -84,6 +84,7 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
                           ),
                           _ => _soon(a.label),
                         },
+                        onReels: () => context.push(AppRoutes.myReels()),
                         onViewAll: () => context.go(AppRoutes.designerBookings),
                         onBooking: (b) =>
                             context.push(AppRoutes.designerHomeBooking(b.id)),
@@ -128,6 +129,7 @@ class _Content extends StatelessWidget {
     required this.data,
     required this.onViewStore,
     required this.onAction,
+    required this.onReels,
     required this.onViewAll,
     required this.onBooking,
   });
@@ -135,6 +137,9 @@ class _Content extends StatelessWidget {
   final DesignerDashboard data;
   final VoidCallback onViewStore;
   final ValueChanged<_QuickAction> onAction;
+
+  /// Opens the designer's own reels.
+  final VoidCallback onReels;
   final VoidCallback onViewAll;
   final ValueChanged<DesignerBooking> onBooking;
 
@@ -147,7 +152,7 @@ class _Content extends StatelessWidget {
         const SizedBox(height: 4),
         _StoreBanner(store: data.store, onViewStore: onViewStore),
         const SizedBox(height: 10),
-        _StatsRow(stats: data.stats),
+        _StatsRow(stats: data.stats, onReels: onReels),
         const SizedBox(height: 20),
         const _SectionTitle('Quick Actions'),
         const SizedBox(height: 8),
@@ -358,9 +363,10 @@ class _StoreBanner extends StatelessWidget {
 }
 
 class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.stats});
+  const _StatsRow({required this.stats, required this.onReels});
 
   final StoreStats stats;
+  final VoidCallback onReels;
 
   @override
   Widget build(BuildContext context) {
@@ -401,35 +407,48 @@ class _StatsRow extends StatelessWidget {
           for (var i = 0; i < tiles.length; i++) ...[
             if (i > 0) const SizedBox(width: 6),
             Expanded(
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 83),
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-                decoration: BoxDecoration(
-                  color: tiles[i].$3,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    AppIcon(tiles[i].$1, size: 21, color: tiles[i].$2),
-                    const SizedBox(height: 3),
-                    Text(
-                      Formatters.compactCount(tiles[i].$4),
-                      maxLines: 1,
-                      style: AppText.heading(
-                        size: 17,
-                        weight: FontWeight.w600,
-                        color: AppColors.panelNavy,
-                      ),
+              child: Semantics(
+                button: i == 1,
+                child: GestureDetector(
+                  // Only the Reels tile has a page so far.
+                  onTap: i == 1 ? onReels : null,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 83),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 2,
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      tiles[i].$5,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.body(size: 9, color: AppColors.panelMuted),
+                    decoration: BoxDecoration(
+                      color: tiles[i].$3,
+                      borderRadius: BorderRadius.circular(9),
                     ),
-                  ],
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AppIcon(tiles[i].$1, size: 21, color: tiles[i].$2),
+                        const SizedBox(height: 3),
+                        Text(
+                          Formatters.compactCount(tiles[i].$4),
+                          maxLines: 1,
+                          style: AppText.heading(
+                            size: 17,
+                            weight: FontWeight.w600,
+                            color: AppColors.panelNavy,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          tiles[i].$5,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.body(
+                            size: 9,
+                            color: AppColors.panelMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

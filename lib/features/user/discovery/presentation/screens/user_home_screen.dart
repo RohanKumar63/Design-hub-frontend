@@ -232,10 +232,11 @@ class _SearchRow extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, required this.action});
+  const _SectionHeader({required this.title, required this.action, this.onTap});
 
   final String title;
   final String action;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -252,23 +253,27 @@ class _SectionHeader extends StatelessWidget {
               color: AppColors.tealDeep,
             ),
           ),
-          Row(
-            children: [
-              Text(
-                action,
-                style: AppText.body(
-                  size: 13,
-                  weight: FontWeight.w600,
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Row(
+              children: [
+                Text(
+                  action,
+                  style: AppText.body(
+                    size: 13,
+                    weight: FontWeight.w600,
+                    color: AppColors.goldBright,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                AppIcon(
+                  AppIcons.chevronRight,
+                  size: 14,
                   color: AppColors.goldBright,
                 ),
-              ),
-              const SizedBox(width: 4),
-              AppIcon(
-                AppIcons.chevronRight,
-                size: 14,
-                color: AppColors.goldBright,
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -281,8 +286,8 @@ class _Sections extends StatelessWidget {
 
   final HomeFeed feed;
 
-  void _open(BuildContext context, String designerId, {String? tab}) =>
-      context.push(AppRoutes.designerProfile(designerId, tab: tab));
+  void _open(BuildContext context, String designerId) =>
+      context.push(AppRoutes.designerProfile(designerId));
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +295,11 @@ class _Sections extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (feed.reels.isNotEmpty) ...[
-          const _SectionHeader(title: 'Reels for You', action: 'See all'),
+          _SectionHeader(
+            title: 'Reels for You',
+            action: 'See all',
+            onTap: () => context.go(AppRoutes.reels),
+          ),
           SizedBox(
             height: 190,
             child: ListView.separated(
@@ -300,9 +309,8 @@ class _Sections extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (_, i) => ReelPreviewCard(
                 reel: feed.reels[i],
-                // TODO(confirm): open the reel player once it is designed.
-                onTap: () =>
-                    _open(context, feed.reels[i].designerId, tab: 'reels'),
+                // Reels tab, starting at this reel.
+                onTap: () => context.go(AppRoutes.reelsAt(feed.reels[i].id)),
               ),
             ),
           ),

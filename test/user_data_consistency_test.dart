@@ -171,6 +171,43 @@ void main() {
     expect(find.text('Store Information'), findsOneWidget);
   });
 
+  group("store Post tab = that designer's feed posts", () {
+    test('each store gets exactly its own posts', () async {
+      final feed = MockFeedRepository(follows: MockFollowRepository());
+      for (final d in MockBackend.designers) {
+        final posts = await feed.loadDesignerPosts(d.id);
+        expect(
+          posts.map((p) => p.id),
+          unorderedEquals(d.posts.map((p) => p.id)),
+        );
+        expect(posts.every((p) => p.designerId == d.id), isTrue);
+      }
+      expect(await feed.loadDesignerPosts('nope'), isEmpty);
+    });
+
+    test('a like on the store shows in the feed', () async {
+      final feed = MockFeedRepository(follows: MockFollowRepository());
+      final post = (await feed.loadDesignerPosts('aarna-couture')).first;
+      await feed.setLiked(post.id, liked: true);
+      final page = await feed.loadFeed(FeedFilter.forYou);
+      expect(page.posts.firstWhere((p) => p.id == post.id).liked, isTrue);
+    });
+
+    testWidgets("Post tab shows the designer's post", (tester) async {
+      final d = MockBackend.designers.firstWhere((d) => d.posts.isNotEmpty);
+      await _openRoute(tester, AppRoutes.designerProfile(d.id, tab: 'post'));
+      expect(tester.takeException(), isNull);
+      expect(find.text(d.posts.first.title), findsOneWidget);
+      expect(find.text('Posts coming soon'), findsNothing);
+    });
+
+    testWidgets('designer without posts says so', (tester) async {
+      final d = MockBackend.designers.firstWhere((d) => d.posts.isEmpty);
+      await _openRoute(tester, AppRoutes.designerProfile(d.id, tab: 'post'));
+      expect(find.text('No posts yet.'), findsOneWidget);
+    });
+  });
+
   testWidgets('a removed designer shows a clear message', (tester) async {
     await _openRoute(tester, AppRoutes.designerProfile('removed-designer'));
     expect(find.text('This designer is no longer available.'), findsOneWidget);

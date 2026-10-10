@@ -88,6 +88,8 @@ abstract final class AppIcons {
   static const String thumbsDown = '$_dir/thumbs-down.svg';
   static const String circlePause = '$_dir/circle-pause.svg';
   static const String download = '$_dir/download.svg';
+  static const String music = '$_dir/music.svg';
+  static const String audioLines = '$_dir/audio-lines.svg';
 
   // Social brand marks (Figma exports; Lucide no longer ships brand icons).
   // Coloured, so draw them with `SvgPicture.asset`, not `AppIcon`.

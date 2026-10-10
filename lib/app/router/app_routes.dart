@@ -39,6 +39,11 @@ abstract final class AppRoutes {
   static const String designerDeleteAccount = '/designer/profile/delete';
   static const String designerSupport = '/designer/profile/support';
 
+  /// The signed-in designer's own reels (full screen, no designer nav).
+  static String myReels({String? startReelId}) => startReelId == null
+      ? '/designer/reels'
+      : '/designer/reels?start=$startReelId';
+
   /// All help articles; [topicId] narrows them to one support topic.
   static String designerFaqs({String? topicId}) => topicId == null
       ? '/designer/profile/support/faqs'
@@ -75,6 +80,19 @@ abstract final class AppRoutes {
       '/portfolio/$designerId/$collectionId';
   static const String feed = '/feed';
   static const String reels = '/reels';
+
+  /// Reels tab starting at [reelId] (e.g. a home reel card).
+  static String reelsAt(String reelId) => '/reels?start=$reelId';
+
+  /// A designer's store opened from the Reels tab (stays in that tab).
+  static String reelsDesigner(String id) => '/reels/designer/$id';
+
+  // Store reel player: full screen, only that designer's reels.
+  static const String designerReelsPattern = '/store/:id/reels';
+  static String designerReels(String designerId, {String? startReelId}) =>
+      startReelId == null
+      ? '/store/$designerId/reels'
+      : '/store/$designerId/reels?start=$startReelId';
   static const String bookings = '/bookings';
   static const String profile = '/profile';
 }

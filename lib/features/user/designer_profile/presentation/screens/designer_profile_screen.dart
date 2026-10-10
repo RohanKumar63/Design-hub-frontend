@@ -11,6 +11,7 @@ import '../../domain/designer_profile.dart';
 import '../../domain/designer_repository.dart';
 import '../../../following/presentation/follow_store.dart';
 import '../widgets/profile_header.dart';
+import '../widgets/posts_tab.dart';
 import '../widgets/reels_tab.dart';
 import '../widgets/store_tab.dart';
 
@@ -79,6 +80,15 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     }
   }
 
+  /// Player with only this designer's reels, starting at [reel]. It comes
+  /// back with 'post' when the user picks its Posts tab.
+  Future<void> _openReel(DesignerReel reel) async {
+    final result = await context.push<String>(
+      AppRoutes.designerReels(widget.designerId, startReelId: reel.id),
+    );
+    if (result == 'post' && mounted) setState(() => _tab = DesignerTab.post);
+  }
+
   Future<DesignerProfile> _load() => _repository.loadProfile(widget.designerId);
 
   void _retry() => setState(() {
@@ -131,6 +141,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                       onTab: (t) => setState(() => _tab = t),
                       onReelFilter: (f) => setState(() => _reelFilter = f),
                       onFollow: _toggleFollow,
+                      onReel: _openReel,
                       onComingSoon: _comingSoon,
                     ),
                   );
@@ -160,6 +171,7 @@ class _Body extends StatelessWidget {
     required this.onTab,
     required this.onReelFilter,
     required this.onFollow,
+    required this.onReel,
     required this.onComingSoon,
   });
 
@@ -170,6 +182,7 @@ class _Body extends StatelessWidget {
   final ValueChanged<DesignerTab> onTab;
   final ValueChanged<String?> onReelFilter;
   final VoidCallback onFollow;
+  final ValueChanged<DesignerReel> onReel;
   final ValueChanged<String> onComingSoon;
 
   @override
@@ -227,22 +240,16 @@ class _Body extends StatelessWidget {
                 context.push(AppRoutes.portfolioCollection(p.id, collection));
               },
             ),
-            // TODO(confirm): Post tab is not designed yet.
-            DesignerTab.post => Padding(
-              padding: const EdgeInsets.all(32),
-              child: Center(
-                child: Text(
-                  'Posts coming soon',
-                  style: AppText.body(size: 14, color: AppColors.taupe),
-                ),
-              ),
+            // The designer's feed posts.
+            DesignerTab.post => PostsTab(
+              designerId: p.id,
+              onComingSoon: onComingSoon,
             ),
             DesignerTab.reels => ReelsTab(
               profile: p,
               filter: reelFilter,
               onFilter: onReelFilter,
-              // TODO(confirm): open the reel player once designed.
-              onReel: (r) => onComingSoon(r.title),
+              onReel: onReel,
             ),
           },
         ],

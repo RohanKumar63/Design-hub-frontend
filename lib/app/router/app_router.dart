@@ -47,6 +47,8 @@ import '../../features/designer/account/presentation/screens/notification_settin
 import '../../features/designer/support/presentation/screens/contact_support_screen.dart';
 import '../../features/designer/support/presentation/screens/faq_list_screen.dart';
 import '../../features/user/designer_profile/presentation/widgets/profile_header.dart';
+import '../../features/reels/domain/reel.dart';
+import '../../features/reels/presentation/screens/reels_screen.dart';
 import 'app_routes.dart';
 
 // TODO(confirm): role guards and deep links come with the home screens.
@@ -124,6 +126,14 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.storeLive,
       builder: (_, _) => const StoreLiveScreen(),
+    ),
+    // Designer's own reels: full screen over the designer shell.
+    GoRoute(
+      path: '/designer/reels',
+      builder: (_, state) => ReelsScreen(
+        scope: const MyReels(),
+        startReelId: state.uri.queryParameters['start'],
+      ),
     ),
     // After deletion there is no account, so this page has no designer nav.
     GoRoute(
@@ -241,6 +251,14 @@ final GoRouter appRouter = GoRouter(
         ),
       ],
     ),
+    // ---- Store reel player (full screen, that designer's reels only) ----
+    GoRoute(
+      path: AppRoutes.designerReelsPattern,
+      builder: (_, state) => ReelsScreen(
+        scope: DesignerReels(state.pathParameters['id']!),
+        startReelId: state.uri.queryParameters['start'],
+      ),
+    ),
     // ---- Portfolio (full screen, no bottom nav) ----
     GoRoute(
       path: AppRoutes.portfolioPattern,
@@ -324,7 +342,19 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.reels,
-              builder: (_, _) => const ComingSoonScreen(title: 'Reels'),
+              builder: (_, state) => ReelsScreen(
+                scope: const AllReels(),
+                startReelId: state.uri.queryParameters['start'],
+              ),
+              routes: [
+                // "View Store" from a reel; Back returns to the reel.
+                GoRoute(
+                  path: 'designer/:id',
+                  builder: (_, state) => DesignerProfileScreen(
+                    designerId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
