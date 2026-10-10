@@ -12,6 +12,10 @@ import '../../domain/designer_profile.dart';
 /// Tabs under the profile header. Order = display order.
 enum DesignerTab { store, post, reels }
 
+/// Who is looking at a store page. The page is shared; only the tools
+/// differ: a customer can follow and book, the owner edits their content.
+enum StoreViewer { customer, owner }
+
 /// Back · wishlist · share row at the top of the designer page.
 class ProfileTopBar extends StatelessWidget {
   const ProfileTopBar({
@@ -24,7 +28,9 @@ class ProfileTopBar extends StatelessWidget {
 
   final bool saved;
   final VoidCallback onBack;
-  final VoidCallback onSave;
+
+  /// `null` hides the wishlist heart (the owner's own store).
+  final VoidCallback? onSave;
   final VoidCallback onShare;
 
   @override
@@ -35,11 +41,12 @@ class ProfileTopBar extends StatelessWidget {
         children: [
           _IconButton(icon: AppIcons.chevronLeft, label: 'Back', onTap: onBack),
           const Spacer(),
-          _IconButton(
-            icon: saved ? AppIcons.heartFilled : AppIcons.heart,
-            label: saved ? 'Remove from wishlist' : 'Save to wishlist',
-            onTap: onSave,
-          ),
+          if (onSave != null)
+            _IconButton(
+              icon: saved ? AppIcons.heartFilled : AppIcons.heart,
+              label: saved ? 'Remove from wishlist' : 'Save to wishlist',
+              onTap: onSave!,
+            ),
           _IconButton(icon: AppIcons.share, label: 'Share', onTap: onShare),
         ],
       ),
@@ -84,11 +91,16 @@ class ProfileHeader extends StatelessWidget {
     required this.profile,
     required this.following,
     required this.onFollow,
+    this.onEditProfile,
   });
 
   final DesignerProfile profile;
   final bool following;
   final VoidCallback onFollow;
+
+  /// Set for the owner: "Edit Profile" replaces Follow and the Posts /
+  /// Followers counts are shown.
+  final VoidCallback? onEditProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +146,10 @@ class ProfileHeader extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  _FollowButton(following: following, onTap: onFollow),
+                  if (onEditProfile != null)
+                    _EditProfileButton(onTap: onEditProfile!)
+                  else
+                    _FollowButton(following: following, onTap: onFollow),
                 ],
               ),
               const SizedBox(height: 5),
@@ -184,6 +199,10 @@ class ProfileHeader extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               Text(p.bio, style: muted.copyWith(height: 18 / 12)),
+              if (onEditProfile != null) ...[
+                const SizedBox(height: 10),
+                _OwnerStats(profile: p),
+              ],
             ],
           ),
         ),
@@ -253,6 +272,87 @@ class DesignerLogo extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Owner's "Edit Profile" (in place of Follow).
+class _EditProfileButton extends StatelessWidget {
+  const _EditProfileButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Edit Profile',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.paper,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.bush),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AppIcon(AppIcons.pencil, size: 14, color: AppColors.bush),
+              const SizedBox(width: 6),
+              Text(
+                'Edit Profile',
+                style: AppText.body(
+                  size: 12,
+                  weight: FontWeight.w500,
+                  color: AppColors.bush,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "24 Posts · 12.5K Followers" for the owner.
+class _OwnerStats extends StatelessWidget {
+  const _OwnerStats({required this.profile});
+
+  final DesignerProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget stat(int value, String label) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          Formatters.compactCount(value),
+          style: AppText.heading(
+            size: 17,
+            weight: FontWeight.w600,
+            color: AppColors.greenInk,
+          ),
+        ),
+        Text(label, style: AppText.body(size: 11, color: AppColors.stormDust)),
+      ],
+    );
+    return Row(
+      children: [
+        stat(profile.postCount, profile.postCount == 1 ? 'Post' : 'Posts'),
+        Container(
+          width: 1,
+          height: 28,
+          margin: const EdgeInsets.symmetric(horizontal: 18),
+          color: AppColors.satinLinen,
+        ),
+        stat(profile.followerCount, 'Followers'),
+      ],
     );
   }
 }

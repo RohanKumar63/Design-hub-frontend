@@ -341,6 +341,61 @@ abstract final class AppColors {
   static const Color photoButton = Color(0x8C153027); // 55%
   static const Color photoCounter = Color(0x99153027); // 60%
 
+  // Designer content: Create / Edit Post & Reel, action sheets
+  static const Color editorBg = Color(0xFFFCFBF8);
+  static const Color editorField = Color(0xFFFFFDFC);
+  static const Color editorBorder = Color(0xFFE6E8E8);
+  static const Color editorInk = Color(0xFF12384A);
+  static const Color editorMuted = Color(0xFF8393AC);
+  static const Color editorChip = Color(0xFFF2F5F7);
+  static const Color editorDanger = Color(0xFFFF3044);
+  static const Color sheetInk = Color(0xFF11252A);
+  static const Color sheetMuted = Color(0xFF66706E);
+  static const Color sheetBorder = Color(0xFFE8ECEA);
+  static const Color sheetClose = Color(0xFFF0F3F2);
+  static const Color sheetHandle = Color(0xFFB7BCBA);
+  static const Color sheetDangerBg = Color(0xFFFDE5E7);
+  static const Color sheetDanger = Color(0xFFF01624);
+  static const Color toolSelected = Color(0xFFE6F0EF);
+
+  // Designer: Add / Edit Service (Figma 125:811)
+  static const Color serviceFormBg = Color(0xFFFAF9F5);
+  static const Color serviceFormLine = Color(0xFFE2E8F0);
+  static const Color serviceFormInk = Color(0xFF091E1A);
+  static const Color serviceFormMuted = Color(0xFF627A75);
+  static const Color serviceFormStar = Color(0xFFE11D48);
+  static const Color serviceFormTitle = Color(0xFF053E32);
+  static const Color uploadZone = Color(0xFFF7FAFC);
+  static const Color uploadDash = Color(0xFFCBD5E0);
+  static const Color publishTint = Color(0xFFE6F2ED);
+
+  // Designer: My Portfolio + Edit Portfolio Image (Figma 125:994, 108:4)
+  static const Color portfolioPageBg = Color(0xFFFAF9F6);
+  static const Color portfolioFormInk = Color(0xFF1A1A1A);
+  static const Color portfolioFormMuted = Color(0xFF666666);
+  static const Color portfolioFormLine = Color(0xFFCDDDD5);
+  static const Color portfolioFormStar = Color(0xFFD93838);
+  static const Color portfolioTeal = Color(0xFF00423A);
+  static const Color portfolioTint = Color(0xFFEBF5F2);
+  static const Color portfolioToggleSub = Color(0xFF1E544D);
+
+  // Designer: Notifications (Figma 128:6)
+  static const Color notifInk = Color(0xFF16352B);
+  static const Color notifMuted = Color(0xFF5F6B66);
+  static const Color notifTime = Color(0xFF7C8682);
+  static const Color notifDivider = Color(0xFFEFEDE7);
+  static const Color notifChip = Color(0xFFEDEBE5);
+  static const Color notifGreen = Color(0xFF2E8B57);
+  static const Color notifGreenBg = Color(0xFFE7F4EC);
+  static const Color notifBlue = Color(0xFF2F6FDB);
+  static const Color notifBlueBg = Color(0xFFE7EFFD);
+  static const Color notifOrange = Color(0xFFE07A1F);
+  static const Color notifOrangeBg = Color(0xFFFDF0E3);
+  static const Color notifRed = Color(0xFFD9443A);
+  static const Color notifRedBg = Color(0xFFFCE9E7);
+  static const Color notifViolet = Color(0xFF7B55D9);
+  static const Color notifVioletBg = Color(0xFFF0EBFC);
+
   /// Shown while a picture loads or when it is missing.
   static const Color imagePlaceholder = Color(0xFFE9E2D8);
 }

@@ -1,3 +1,5 @@
+import '../../content/domain/content_models.dart';
+
 /// Whether clients can see and book a service.
 enum ServiceStatus {
   active('Active'),
@@ -20,6 +22,7 @@ class DesignerService {
     required this.category,
     required this.status,
     this.imageUrl,
+    this.photoUrls = const [],
   });
 
   final String id;
@@ -35,6 +38,9 @@ class DesignerService {
   /// Cover picture URL from the backend (mock uses an asset path).
   final String? imageUrl;
 
+  /// All service pictures (cover first); empty = [imageUrl] only.
+  final List<String> photoUrls;
+
   DesignerService copyWith({ServiceStatus? status}) => DesignerService(
     id: id,
     title: title,
@@ -44,7 +50,45 @@ class DesignerService {
     category: category,
     status: status ?? this.status,
     imageUrl: imageUrl,
+    photoUrls: photoUrls,
   );
+}
+
+/// What the Add / Edit Service form sends (Figma 125:811).
+class ServiceDraft {
+  const ServiceDraft({
+    required this.title,
+    required this.category,
+    required this.description,
+    required this.price,
+    required this.deliveryDays,
+    this.images = const [],
+    this.publish = true,
+  });
+
+  final String title;
+  final String category;
+  final String description;
+  final num price;
+  final int deliveryDays;
+
+  /// Up to [maxServiceImages]; the first is the cover.
+  final List<DraftMedia> images;
+
+  /// true = visible to clients now (active); false = saved as a draft.
+  final bool publish;
+}
+
+/// Field limits shared by the form and the (mock) server.
+const maxServiceTitle = 100;
+const maxServiceDescription = 500;
+const maxServiceImages = 5;
+
+/// The service is gone (deleted elsewhere) or not this designer's.
+class ServiceNotFoundException implements Exception {
+  const ServiceNotFoundException(this.id);
+
+  final String id;
 }
 
 /// The designer's own services. Mock now, backend later.
@@ -55,4 +99,14 @@ abstract interface class DesignerServiceRepository {
   Future<DesignerService> setActive(String id, {required bool active});
 
   Future<void> deleteService(String id);
+
+  /// Categories the designer can pick for a service.
+  Future<List<String>> loadCategories();
+
+  Future<DesignerService> loadService(String id);
+
+  /// Creates a service; returns it (status from [ServiceDraft.publish]).
+  Future<DesignerService> createService(ServiceDraft draft);
+
+  Future<DesignerService> updateService(String id, ServiceDraft draft);
 }

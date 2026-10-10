@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/confirm_dialog.dart';
+import '../../../../../core/session/session.dart';
+
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -22,6 +25,7 @@ class _MenuItem {
     this.subtitle, {
     this.destructive = false,
     this.route,
+    this.isLogout = false,
   });
 
   final String icon;
@@ -31,6 +35,9 @@ class _MenuItem {
 
   /// Page this row opens; `null` = not built yet.
   final String? route;
+
+  /// Signs out instead of opening a page.
+  final bool isLogout;
 }
 
 // Fixed navigation entries of the app, not backend data.
@@ -79,6 +86,12 @@ const _menu = [
     'Permanently delete your account',
     destructive: true,
     route: AppRoutes.designerDeleteAccount,
+  ),
+  _MenuItem(
+    AppIcons.logOut,
+    'Log Out',
+    'Sign out of your designer account',
+    isLogout: true,
   ),
 ];
 
@@ -134,6 +147,31 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
   void _soon(String what) => showDesignerComingSoon(context, what);
 
+  Future<void> _logout() async {
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Log out?',
+      message: 'You can log back in any time.',
+      confirmLabel: 'Log out',
+      cancelLabel: 'Stay',
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    // TODO(backend): also revoke the token on the server.
+    Session.signOut();
+    context.go(AppRoutes.designerLogin);
+  }
+
+  void _open(_MenuItem item) {
+    if (item.isLogout) {
+      _logout();
+    } else if (item.route == null) {
+      _soon(item.title);
+    } else {
+      context.push(item.route!);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -163,7 +201,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                     designerNavClearance(context),
                   ),
                   children: [
-                    _Hero(onViewStore: () => _soon('Store page')),
+                    _Hero(
+                      onViewStore: () => context.push(AppRoutes.designerStore),
+                    ),
                     const SizedBox(height: 8),
                     if (_loading && _profile == null)
                       const DesignerLoading(color: AppColors.profileInk)
@@ -178,12 +218,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       _ProfileCard(profile: _profile!, onEdit: _edit),
                       const SizedBox(height: 10),
                       for (final item in _menu) ...[
-                        _MenuRow(
-                          item: item,
-                          onTap: () => item.route == null
-                              ? _soon(item.title)
-                              : context.push(item.route!),
-                        ),
+                        _MenuRow(item: item, onTap: () => _open(item)),
                         const SizedBox(height: 10),
                       ],
                     ],

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/session/session.dart';
+
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -89,7 +91,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     try {
       await widget.repository.deleteAccount();
       // TODO(confirm): clear the real session/token once auth is wired.
-      if (mounted) context.go(AppRoutes.designerAccountDeleted);
+      if (!mounted) return;
+      Session.signOut();
+      context.go(AppRoutes.designerAccountDeleted);
     } catch (e) {
       if (!mounted) return;
       setState(() {

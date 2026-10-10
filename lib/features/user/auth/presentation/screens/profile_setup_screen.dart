@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
@@ -75,11 +75,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   void _continue() {
     final name = _name.text.trim();
-    if (name.isNotEmpty) {
-      MockSession.fullName = name;
-      MockSession.firstName = name.split(' ').first;
-    }
-    MockSession.city = _city;
+    // TODO(backend): save the profile (gender, interests) to the API.
+    Session.update(fullName: name.isEmpty ? null : name, city: _city);
     context.go(
       AppRoutes.success,
       extra: name.isEmpty ? 'there' : name.split(' ').first,

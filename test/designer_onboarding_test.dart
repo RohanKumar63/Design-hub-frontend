@@ -27,6 +27,9 @@ final Uint8List _png = base64Decode(
 
 class _FakePicker implements MediaPicker {
   @override
+  Future<PickedVideo?> pickVideo() async => null;
+
+  @override
   Future<List<PickedImage>> pickImages({required int limit}) async => [
     PickedImage(name: 'ok.png', bytes: _png),
     PickedImage(

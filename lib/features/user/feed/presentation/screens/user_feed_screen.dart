@@ -9,7 +9,7 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/constants/app_images.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/notification_bell.dart';
@@ -241,7 +241,7 @@ class _Header extends StatelessWidget {
             const Spacer(),
             // TODO(confirm): open notifications once that screen is designed.
             NotificationBell(
-              unreadCount: MockSession.unreadNotifications,
+              unreadCount: Session.unreadNotifications,
               outlined: false,
               size: 32,
               iconSize: 24,
@@ -258,7 +258,7 @@ class _Header extends StatelessWidget {
                 onTap: () => context.go(AppRoutes.profile),
                 child: ClipOval(
                   child: AppImage(
-                    MockSession.avatarUrl,
+                    Session.avatarUrl,
                     width: 32,
                     height: 32,
                     semanticLabel: 'Your profile picture',

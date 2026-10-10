@@ -1,5 +1,8 @@
 import '../../../../core/media/media_picker.dart';
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/mock/mock_accounts.dart';
+import '../../../../core/mock/mock_backend.dart';
+import '../../../../core/session/session.dart';
 import '../domain/designer_profile.dart';
 import '../domain/designer_profile_repository.dart';
 
@@ -10,35 +13,43 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
 
   final bool simulateError;
 
-  static DesignerProfile _current = _initial;
+  static DesignerProfile? _saved;
 
   /// Puts the starting profile back (tests).
-  static void reset() => _current = _initial;
+  static void reset() => _saved = null;
 
-  static const _initial = DesignerProfile(
-    fullName: 'Riya Sharma',
-    displayName: 'Riya Designs',
-    profession: 'Fashion Designer',
-    location: 'Lucknow, Uttar Pradesh',
-    email: 'riya.sharma@gmail.com',
-    phone: '+91 98765 43210',
-    bio:
-        'Passionate fashion designer creating unique and elegant outfits for '
-        'every special occasion. Specialized in bridal wear, ethnic wear and '
-        'custom designs.',
-    website: 'https://riyadesigns.com',
-    socialLinks: {
-      SocialNetwork.instagram: 'https://instagram.com/riyadesigns',
-      SocialNetwork.facebook: 'https://facebook.com/riyadesigns',
-      SocialNetwork.pinterest: 'https://pinterest.com/riyadesigns',
-      SocialNetwork.other: 'https://behance.net/riyadesigns',
-    },
-    avatarUrl: 'assets/mock/designer_profile_avatar.jpg',
-    bannerUrl: 'assets/mock/designer_profile_banner.jpg',
-    bannerTitle: 'Designing Stories',
-    bannerSubtitle: 'with Fabric',
-    isVerified: true,
-  );
+  /// The signed-in designer: owner details from their account, brand
+  /// details from their store, so My Profile, the dashboard and the store
+  /// page all show the same designer.
+  static DesignerProfile get _current => _saved ?? _fromAccount();
+
+  static DesignerProfile _fromAccount() {
+    final user = Session.user?.designerId != null
+        ? Session.user!
+        : MockAccounts.designer.user;
+    final store = MockBackend.designer(user.designerId!)!;
+    final handle = store.handle.replaceAll('.', '');
+    return DesignerProfile(
+      fullName: user.fullName,
+      displayName: store.name,
+      profession: 'Fashion Designer',
+      location: store.city,
+      email: user.email,
+      phone: user.phone ?? '',
+      bio: store.bio,
+      website: 'https://$handle.in',
+      socialLinks: {
+        SocialNetwork.instagram: 'https://instagram.com/$handle',
+        SocialNetwork.facebook: 'https://facebook.com/$handle',
+        SocialNetwork.pinterest: 'https://pinterest.com/$handle',
+      },
+      avatarUrl: user.avatarUrl,
+      bannerUrl: 'assets/mock/designer_profile_banner.jpg',
+      bannerTitle: 'Designing Stories',
+      bannerSubtitle: 'with Fabric',
+      isVerified: store.isVerified,
+    );
+  }
 
   @override
   Future<DesignerProfile> loadProfile() async {
@@ -59,6 +70,16 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
     }
     // The real backend uploads the picked photos and returns their URLs;
     // the mock keeps the current ones.
-    return _current = profile;
+    // The "server" keeps the account and the store in step.
+    final storeId =
+        Session.user?.designerId ?? MockAccounts.designer.user.designerId!;
+    MockBackend.updateDesigner(
+      storeId,
+      name: profile.displayName,
+      bio: profile.bio,
+      city: profile.location,
+    );
+    Session.update(fullName: profile.fullName);
+    return _saved = profile;
   }
 }

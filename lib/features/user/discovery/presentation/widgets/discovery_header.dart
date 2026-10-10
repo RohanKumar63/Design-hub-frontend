@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/widgets/notification_bell.dart';
@@ -59,7 +59,7 @@ class DiscoveryHeader extends StatelessWidget {
           // on the page ("Bangalore"); both use the session city for now.
           Semantics(
             button: true,
-            label: 'Change city, ${MockSession.city}',
+            label: 'Change city, ${Session.city}',
             child: GestureDetector(
               onTap: onCity,
               behavior: HitTestBehavior.opaque,
@@ -76,7 +76,7 @@ class DiscoveryHeader extends StatelessWidget {
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 66),
                       child: Text(
-                        MockSession.city,
+                        Session.city,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.body(
@@ -100,7 +100,7 @@ class DiscoveryHeader extends StatelessWidget {
           const SizedBox(width: 4),
           // TODO(confirm): open notifications once that screen is designed.
           NotificationBell(
-            unreadCount: MockSession.unreadNotifications,
+            unreadCount: Session.unreadNotifications,
             outlined: false,
             size: 44,
             iconSize: 24,

@@ -12,7 +12,6 @@ class MockReelRepository implements ReelRepository {
   final bool simulateError;
 
   final Map<String, bool> _liked = {};
-  final Set<String> _deleted = {};
 
   /// Reels reported in this session (read by tests / a future admin mock).
   final Set<String> reported = {};
@@ -21,12 +20,11 @@ class MockReelRepository implements ReelRepository {
     final designers = switch (scope) {
       AllReels() => MockBackend.designers,
       DesignerReels(:final designerId) => [?MockBackend.designer(designerId)],
-      MyReels() => [?MockBackend.designer(MockBackend.signedInDesignerId)],
+      MyReels() => [?MockBackend.designer(MockBackend.currentDesignerId)],
     };
     final rows = [
       for (final d in designers)
-        for (final r in d.reels)
-          if (!_deleted.contains(r.id)) (d, r),
+        for (final r in d.reels) (d, r),
     ];
     // Newest first; equal ages keep designer order (sort is not stable).
     final order = {for (var i = 0; i < rows.length; i++) rows[i].$2.id: i};
@@ -95,11 +93,10 @@ class MockReelRepository implements ReelRepository {
   Future<void> delete(String reelId) async {
     await fakeDelay(300);
     if (simulateError) throw Exception('Mock error');
-    final mine = MockBackend.designer(MockBackend.signedInDesignerId);
     // The server only lets designers delete their own reels.
-    if (mine == null || !mine.reels.any((r) => r.id == reelId)) {
+    if (MockBackend.reelOwner(reelId) != MockBackend.currentDesignerId) {
       throw StateError('Not your reel');
     }
-    _deleted.add(reelId);
+    MockBackend.removeReel(reelId);
   }
 }

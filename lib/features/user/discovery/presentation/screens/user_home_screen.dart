@@ -12,7 +12,7 @@ import '../../domain/discovery_repository.dart';
 import '../widgets/home_cards.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/notification_bell.dart';
 
 /// User landing page shown after login (Figma 97:275).
@@ -32,7 +32,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
 
   late Future<HomeFeed> _feed = _load();
 
-  Future<HomeFeed> _load() => _repository.loadHomeFeed(city: MockSession.city);
+  Future<HomeFeed> _load() => _repository.loadHomeFeed(city: Session.city);
 
   void _retry() => setState(() {
     _feed = _load();
@@ -76,7 +76,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                       }
                       final feed = snapshot.requireData;
                       if (feed.isEmpty) {
-                        return _EmptyState(city: MockSession.city);
+                        return _EmptyState(city: Session.city);
                       }
                       return _Sections(feed: feed);
                     },
@@ -107,7 +107,7 @@ class _Header extends StatelessWidget {
               AppIcon(AppIcons.mapPin, size: 20, color: AppColors.tealDeep),
               const SizedBox(width: 6),
               Text(
-                MockSession.city,
+                Session.city,
                 style: AppText.body(
                   size: 15,
                   weight: FontWeight.w600,
@@ -122,7 +122,7 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
-          NotificationBell(unreadCount: MockSession.unreadNotifications),
+          NotificationBell(unreadCount: Session.unreadNotifications),
         ],
       ),
     );
@@ -140,7 +140,7 @@ class _Welcome extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Hi ${MockSession.firstName},',
+            'Hi ${Session.firstName},',
             style: AppText.heading(
               size: 32,
               weight: FontWeight.w700,

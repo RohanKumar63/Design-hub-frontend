@@ -64,7 +64,12 @@ class MockFeedRepository implements FeedRepository {
   Future<List<FeedPost>> loadDesignerPosts(String designerId) async {
     await _guard();
     if (simulateEmpty) return const [];
-    return _posts([?MockBackend.designer(designerId)]);
+    // Pinned posts first, then newest first.
+    final posts = _posts([?MockBackend.designer(designerId)]);
+    return [
+      ...posts.where((p) => p.isPinned),
+      ...posts.where((p) => !p.isPinned),
+    ];
   }
 
   /// Posts of [designers], newest first, with this session's likes/saves.
@@ -87,6 +92,7 @@ class MockFeedRepository implements FeedRepository {
             tags: p.tags,
             liked: _liked.contains(p.id),
             saved: _saved.contains(p.id),
+            isPinned: MockBackend.pinnedPostIds.contains(p.id),
           ),
     ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }

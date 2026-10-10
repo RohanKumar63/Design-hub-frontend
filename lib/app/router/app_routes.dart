@@ -32,12 +32,37 @@ abstract final class AppRoutes {
   static const String designerServices = '/designer/services';
   static const String designerPortfolio = '/designer/portfolio';
   static const String designerAccount = '/designer/profile';
+
+  /// Add / edit a service (full screen form).
+  static const String designerServiceNew = '/designer/service/new';
+  static String designerServiceEdit(String id) => '/designer/service/$id';
+
+  /// Notifications (Home tab, keeps the designer nav).
+  static const String designerNotifications = '/designer/home/notifications';
+
+  /// Add / edit a portfolio image (full screen form).
+  static const String designerPortfolioNew = '/designer/portfolio-image/new';
+  static String designerPortfolioEdit(String id) =>
+      '/designer/portfolio-image/$id';
   static const String designerProfileEdit = '/designer/profile/edit';
   static const String designerNotificationSettings =
       '/designer/profile/notifications';
   static const String designerChangePassword = '/designer/profile/password';
   static const String designerDeleteAccount = '/designer/profile/delete';
   static const String designerSupport = '/designer/profile/support';
+
+  /// The designer's own store, as customers see it plus owner tools
+  /// (full screen over the designer shell).
+  static const String designerStore = '/designer/store';
+
+  /// The designer's reels to manage (grid with "…" menus).
+  static const String designerReelsManage = '/designer/my-reels';
+
+  // Create / edit the designer's own posts and reels (full screen).
+  static const String designerPostNew = '/designer/content/post/new';
+  static String designerPostEdit(String id) => '/designer/content/post/$id';
+  static const String designerReelNew = '/designer/content/reel/new';
+  static String designerReelEdit(String id) => '/designer/content/reel/$id';
 
   /// The signed-in designer's own reels (full screen, no designer nav).
   static String myReels({String? startReelId}) => startReelId == null

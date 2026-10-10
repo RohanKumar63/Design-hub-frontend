@@ -6,7 +6,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/fit_scroll.dart';
-import '../../../../core/mock/mock_session.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/session/user_role.dart';
 import '../widgets/auth_decorations.dart';
 import '../widgets/auth_form_widgets.dart';
@@ -104,7 +104,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                             color: Colors.white,
                           ),
                           onPressed: () {
-                            MockSession.role = _role;
+                            Session.role = _role;
                             context.go(AppRoutes.loginFor(_role));
                           },
                         ),

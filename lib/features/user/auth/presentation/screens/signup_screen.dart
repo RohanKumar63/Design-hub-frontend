@@ -9,11 +9,17 @@ import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import 'profile_setup_screen.dart';
+import '../../../../../app/di/services.dart';
+import '../../../../../core/session/session.dart';
+import '../../../../auth/domain/auth_repository.dart';
 import '../../../../../core/constants/app_icons.dart';
 
 /// Step 3: create account (Figma 62:182).
 class SignupScreen extends StatefulWidget {
-  const SignupScreen({super.key});
+  const SignupScreen({super.key, this.repository});
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AuthRepository? repository;
 
   @override
   State<SignupScreen> createState() => _SignupScreenState();
@@ -27,6 +33,9 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _hidePassword = true;
   bool _hideConfirm = true;
   bool _agreed = true;
+  bool _busy = false;
+
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   @override
   void dispose() {
@@ -37,7 +46,17 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  void _signUp() {
+  Future<void> _signUp() async {
+    final name = _name.text.trim();
+    final email = _email.text.trim();
+    if (name.isEmpty) {
+      _toast('Enter your full name');
+      return;
+    }
+    if (!_emailPattern.hasMatch(email)) {
+      _toast('Enter a valid email address');
+      return;
+    }
     if (!_agreed) {
       _toast('Please accept the Terms of Service and Privacy Policy');
       return;
@@ -50,13 +69,24 @@ class _SignupScreenState extends State<SignupScreen> {
       _toast('Passwords do not match');
       return;
     }
-    context.go(
-      AppRoutes.profileSetup,
-      extra: ProfileSetupArgs(
-        name: _name.text.trim(),
-        email: _email.text.trim(),
-      ),
-    );
+    setState(() => _busy = true);
+    try {
+      final user = await (widget.repository ?? Services.instance.auth)
+          .registerUser(fullName: name, email: email, password: _password.text);
+      if (!mounted) return;
+      // Signed in straight away; profile setup fills in the rest.
+      Session.signIn(user);
+      context.go(
+        AppRoutes.profileSetup,
+        extra: ProfileSetupArgs(name: name, email: email),
+      );
+    } on AuthException catch (e) {
+      if (mounted) _toast(e.message);
+    } catch (_) {
+      if (mounted) _toast('Could not create your account. Try again.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   void _toast(String message) =>
@@ -181,7 +211,8 @@ class _SignupScreenState extends State<SignupScreen> {
                         AppButton(
                           label: 'Sign Up',
                           iconAsset: AppIcons.arrowRight,
-                          onPressed: _signUp,
+                          loading: _busy,
+                          onPressed: _busy ? null : _signUp,
                         ),
                         const SizedBox(height: 14),
                         OrDivider(

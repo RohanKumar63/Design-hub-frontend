@@ -7,7 +7,7 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
@@ -38,7 +38,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
 
   Future<List<DesignerSummary>> _load() => _repository.searchDesigners(
     query: _query.text.trim(),
-    city: MockSession.city,
+    city: Session.city,
     sort: _sort,
   );
 
@@ -467,7 +467,7 @@ class _EmptyState extends StatelessWidget {
       padding: const EdgeInsets.all(32),
       child: Center(
         child: Text(
-          'No $what in ${MockSession.city}.\nTry another search.',
+          'No $what in ${Session.city}.\nTry another search.',
           textAlign: TextAlign.center,
           style: AppText.body(size: 14, color: AppColors.taupe, height: 1.4),
         ),

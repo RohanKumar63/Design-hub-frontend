@@ -21,7 +21,6 @@ import '../../features/user/discovery/presentation/screens/search_results_screen
 import '../../features/user/designer_profile/presentation/screens/designer_posts_screen.dart';
 import '../../features/user/designer_profile/presentation/screens/designer_profile_screen.dart';
 import '../../features/user/designer_profile/presentation/screens/services_screen.dart';
-import '../../core/widgets/coming_soon_screen.dart';
 import '../../features/user/shell/presentation/screens/user_shell.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/reset_password_screen.dart';
@@ -51,11 +50,21 @@ import '../../features/designer/support/presentation/screens/faq_list_screen.dar
 import '../../features/user/designer_profile/presentation/widgets/profile_header.dart';
 import '../../features/reels/domain/reel.dart';
 import '../../features/reels/presentation/screens/reels_screen.dart';
+import '../../features/designer/content/presentation/screens/my_reels_screen.dart';
+import '../../features/designer/content/presentation/screens/my_store_screen.dart';
+import '../../features/designer/content/presentation/screens/post_editor_screen.dart';
+import '../../features/designer/content/presentation/screens/reel_editor_screen.dart';
+import '../../features/designer/notifications/presentation/screens/designer_notifications_screen.dart';
+import '../../features/designer/portfolio/presentation/screens/my_portfolio_screen.dart';
+import '../../features/designer/portfolio/presentation/screens/portfolio_image_editor_screen.dart';
+import '../../features/designer/services/presentation/screens/service_form_screen.dart';
 import 'app_routes.dart';
+import 'auth_guard.dart';
 
-// TODO(confirm): role guards and deep links come with the home screens.
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.welcome,
+  // Login required, and each role stays on its own side (auth_guard.dart).
+  redirect: (_, state) => authRedirect(state.uri.path),
   routes: [
     GoRoute(path: AppRoutes.welcome, builder: (_, _) => const WelcomeScreen()),
     GoRoute(
@@ -129,6 +138,57 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.storeLive,
       builder: (_, _) => const StoreLiveScreen(),
     ),
+    // Designer forms: full screen over the shell.
+    GoRoute(
+      path: AppRoutes.designerServiceNew,
+      builder: (_, _) => const ServiceFormScreen(),
+    ),
+    GoRoute(
+      path: '/designer/service/:id',
+      builder: (_, state) =>
+          ServiceFormScreen(serviceId: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: AppRoutes.designerPortfolioNew,
+      builder: (_, _) => const PortfolioImageEditorScreen(),
+    ),
+    GoRoute(
+      path: '/designer/portfolio-image/:id',
+      builder: (_, state) =>
+          PortfolioImageEditorScreen(imageId: state.pathParameters['id']),
+    ),
+    // Designer's own store + content tools: full screen over the shell.
+    GoRoute(
+      path: AppRoutes.designerStore,
+      builder: (_, state) => MyStoreScreen(
+        initialTab: DesignerTab.values.firstWhere(
+          (t) => t.name == state.uri.queryParameters['tab'],
+          orElse: () => DesignerTab.store,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.designerReelsManage,
+      builder: (_, _) => const MyReelsScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.designerPostNew,
+      builder: (_, _) => const PostEditorScreen(),
+    ),
+    GoRoute(
+      path: '/designer/content/post/:id',
+      builder: (_, state) =>
+          PostEditorScreen(postId: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: AppRoutes.designerReelNew,
+      builder: (_, _) => const ReelEditorScreen(),
+    ),
+    GoRoute(
+      path: '/designer/content/reel/:id',
+      builder: (_, state) =>
+          ReelEditorScreen(reelId: state.pathParameters['id']),
+    ),
     // Designer's own reels: full screen over the designer shell.
     GoRoute(
       path: '/designer/reels',
@@ -153,6 +213,10 @@ final GoRouter appRouter = GoRouter(
               path: AppRoutes.designerHome,
               builder: (_, _) => const DesignerDashboardScreen(),
               routes: [
+                GoRoute(
+                  path: 'notifications',
+                  builder: (_, _) => const DesignerNotificationsScreen(),
+                ),
                 GoRoute(
                   path: 'booking/:id',
                   builder: (_, state) => BookingDetailsScreen(
@@ -191,7 +255,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.designerPortfolio,
-              builder: (_, _) => const ComingSoonScreen(title: 'Portfolio'),
+              builder: (_, _) => const MyPortfolioScreen(),
             ),
           ],
         ),

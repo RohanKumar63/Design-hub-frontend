@@ -7,7 +7,10 @@ import '../../../feed/domain/feed_models.dart';
 import '../../../feed/domain/feed_repository.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../designer/content/presentation/screens/my_reels_screen.dart'
+    show MoreButton;
 
 /// Post tab of a designer's store, Instagram style: a 3-column grid of the
 /// designer's feed posts. Tapping one calls [onPost], which opens them as a
@@ -17,11 +20,15 @@ class PostsTab extends StatefulWidget {
     super.key,
     required this.designerId,
     required this.onPost,
+    this.onMore,
     this.repository,
   });
 
   final String designerId;
   final ValueChanged<FeedPost> onPost;
+
+  /// Owner only: each tile gets a "…" menu (and shows likes and pins).
+  final ValueChanged<FeedPost>? onMore;
 
   /// `null` = the app-wide feed repository from [Services].
   final FeedRepository? repository;
@@ -76,8 +83,13 @@ class _PostsTabState extends State<PostsTab> {
             crossAxisSpacing: 4,
           ),
           itemCount: posts.length,
-          itemBuilder: (_, i) =>
-              _PostTile(post: posts[i], onTap: () => widget.onPost(posts[i])),
+          itemBuilder: (_, i) => _PostTile(
+            post: posts[i],
+            onTap: () => widget.onPost(posts[i]),
+            onMore: widget.onMore == null
+                ? null
+                : () => widget.onMore!(posts[i]),
+          ),
         );
       },
     );
@@ -85,15 +97,16 @@ class _PostsTabState extends State<PostsTab> {
 }
 
 class _PostTile extends StatelessWidget {
-  const _PostTile({required this.post, required this.onTap});
+  const _PostTile({required this.post, required this.onTap, this.onMore});
 
   final FeedPost post;
   final VoidCallback onTap;
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
     final photos = post.mediaUrls.length;
-    return Semantics(
+    final tile = Semantics(
       button: true,
       label: '${post.title}, $photos ${photos == 1 ? 'photo' : 'photos'}',
       excludeSemantics: true,
@@ -106,7 +119,7 @@ class _PostTile extends StatelessWidget {
             children: [
               AppImage(post.mediaUrls.isEmpty ? null : post.mediaUrls.first),
               // More than one photo: carousel mark, like Instagram.
-              if (photos > 1)
+              if (photos > 1 && onMore == null)
                 const Positioned(
                   top: 6,
                   right: 6,
@@ -116,10 +129,53 @@ class _PostTile extends StatelessWidget {
                     color: Colors.white,
                   ),
                 ),
+              if (onMore != null) ...[
+                if (post.isPinned)
+                  const Positioned(
+                    top: 6,
+                    left: 6,
+                    child: AppIcon(AppIcons.pin, size: 14, color: Colors.white),
+                  ),
+                Positioned(
+                  left: 6,
+                  bottom: 5,
+                  child: Row(
+                    children: [
+                      const AppIcon(
+                        AppIcons.heart,
+                        size: 13,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        Formatters.compactCount(post.likeCount),
+                        style: AppText.body(
+                          size: 10,
+                          weight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),
       ),
+    );
+    if (onMore == null) return tile;
+    // Outside the tile's label so screen readers reach the menu.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        tile,
+        Positioned(
+          top: 5,
+          right: 5,
+          child: MoreButton(onTap: onMore!, label: post.title),
+        ),
+      ],
     );
   }
 }

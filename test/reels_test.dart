@@ -13,6 +13,8 @@ import 'package:design_hub/core/utils/formatters.dart';
 import 'package:design_hub/features/reels/data/mock_reel_repository.dart';
 import 'package:design_hub/features/reels/domain/reel.dart';
 
+import 'support/test_session.dart';
+
 Future<void> _loadFont(String family, String path) async {
   final bytes = File(path).readAsBytesSync();
   final loader = FontLoader(family)
@@ -29,6 +31,7 @@ Future<void> _openRoute(WidgetTester tester, String location) async {
   tester.view.physicalSize = const Size(402, 874);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  signInFor(location);
   appRouter.go(location);
   await tester.pumpWidget(
     MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
@@ -61,7 +64,10 @@ void main() {
       'assets/google_fonts/PlayfairDisplay.ttf',
     );
   });
-  setUp(() => Services.instance = Services.mock());
+  setUp(() {
+    MockBackend.resetContent();
+    Services.instance = Services.mock();
+  });
 
   group('scopes', () {
     test('user sees every designer\'s reels, each exactly once', () async {

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../../app/router/app_routes.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -153,13 +156,32 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
     if (!mounted) return;
     switch (action) {
       case 'edit':
-        _soon('Editing services');
+        _openForm(s.id);
       case 'delete':
         _delete(s);
     }
   }
 
   void _soon(String what) => showDesignerComingSoon(context, what);
+
+  /// Add ([id] null) or edit a service; reloads and confirms when saved.
+  Future<void> _openForm([String? id]) async {
+    final saved = await context.push<Object?>(
+      id == null
+          ? AppRoutes.designerServiceNew
+          : AppRoutes.designerServiceEdit(id),
+    );
+    if (saved == null || !mounted) return;
+    await _load();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(id == null ? 'Service added' : 'Service updated'),
+        ),
+      );
+  }
 
   int _count(ServiceStatus status) =>
       _services.where((s) => s.status == status).length;
@@ -189,7 +211,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: _Title(onAdd: () => _soon('Adding a service')),
+                      child: _Title(onAdd: _openForm),
                     ),
                     const SizedBox(height: 24),
                     _Filters(
@@ -228,7 +250,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
                                     busy: _busy.contains(s.id),
                                     onToggle: (v) => _toggle(s, v),
                                     onMore: () => _showMore(s),
-                                    onEdit: () => _soon('Editing services'),
+                                    onEdit: () => _openForm(s.id),
                                     onView: () => _soon('Service preview'),
                                   ),
                                   const SizedBox(height: 16),

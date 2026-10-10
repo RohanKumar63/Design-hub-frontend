@@ -10,10 +10,18 @@ import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/constants/app_images.dart';
+import '../../../../../app/di/services.dart';
+import '../../../../../core/session/session.dart';
+import '../../../../../core/session/user_role.dart';
+import '../../../../auth/domain/auth_repository.dart';
+import '../../../../auth/presentation/widgets/demo_login_hint.dart';
 
 /// Step 2: log in (Figma 62:170).
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.repository});
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AuthRepository? repository;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -24,6 +32,10 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
 
   bool _obscure = true;
+  bool _busy = false;
+  String? _error;
+
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   @override
   void dispose() {
@@ -32,9 +44,33 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _logIn() {
-    // TODO(confirm): validate credentials via the auth repository.
-    context.go(AppRoutes.home);
+  Future<void> _logIn() async {
+    final email = _email.text.trim();
+    final error = !_emailPattern.hasMatch(email)
+        ? 'Enter a valid email address'
+        : _password.text.isEmpty
+        ? 'Enter your password'
+        : null;
+    setState(() => _error = error);
+    if (error != null) return;
+
+    setState(() => _busy = true);
+    try {
+      final user = await (widget.repository ?? Services.instance.auth).login(
+        email: email,
+        password: _password.text,
+        role: UserRole.user,
+      );
+      if (!mounted) return;
+      Session.signIn(user);
+      context.go(AppRoutes.home);
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Could not log in. Try again.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -123,13 +159,34 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ),
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              _error!,
+                              style: AppText.body(
+                                size: 12,
+                                color: AppColors.danger,
+                              ),
+                            ),
+                          ),
                         const SizedBox(height: 4),
                         AppButton(
                           label: 'Log In',
                           iconAsset: AppIcons.arrowRight,
                           height: 46,
                           radius: 12,
-                          onPressed: _logIn,
+                          loading: _busy,
+                          onPressed: _busy ? null : _logIn,
+                        ),
+                        const SizedBox(height: 10),
+                        DemoLoginHint(
+                          role: UserRole.user,
+                          onFill: (email, password) => setState(() {
+                            _email.text = email;
+                            _password.text = password;
+                            _error = null;
+                          }),
                         ),
                         const SizedBox(height: 10),
                         OrDivider(

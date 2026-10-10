@@ -13,6 +13,8 @@ import 'package:design_hub/features/designer/support/domain/support_content.dart
 import 'package:design_hub/features/designer/support/presentation/screens/contact_support_screen.dart';
 import 'package:design_hub/features/designer/support/presentation/widgets/support_widgets.dart';
 
+import 'support/test_session.dart';
+
 Future<void> _loadFont(String family, String path) async {
   final bytes = File(path).readAsBytesSync();
   final loader = FontLoader(family)
@@ -28,6 +30,7 @@ void _phone(WidgetTester tester) {
 
 Future<void> _openRoute(WidgetTester tester, String location) async {
   _phone(tester);
+  signInFor(location);
   appRouter.go(location);
   await tester.pumpWidget(
     MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),

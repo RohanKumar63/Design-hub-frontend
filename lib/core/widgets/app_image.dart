@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../config/api_config.dart';
+import '../media/memory_images.dart';
 import '../content/app_banners.dart';
 
 /// Single widget for every picture that can come from the backend.
@@ -44,6 +45,9 @@ class AppImage extends StatelessWidget {
     final s = raw?.trim();
     if (s == null || s.isEmpty || s == 'null') return null;
     if (s.startsWith('assets/')) return s;
+    if (s.startsWith(MemoryImages.scheme)) {
+      return MemoryImages.get(s) == null ? null : s;
+    }
     if (s.startsWith('http://') || s.startsWith('https://')) {
       return (Uri.tryParse(s)?.host ?? '').isNotEmpty ? s : null;
     }
@@ -67,6 +71,15 @@ class AppImage extends StatelessWidget {
       image = _fallback();
     } else if (src.startsWith('assets/')) {
       image = _asset(src, onError: _tile);
+    } else if (src.startsWith(MemoryImages.scheme)) {
+      image = Image.memory(
+        MemoryImages.get(src)!,
+        width: width,
+        height: height,
+        fit: fit,
+        alignment: alignment,
+        errorBuilder: (_, _, _) => _fallback(),
+      );
     } else {
       // Decode at display size to keep memory low for large uploads.
       final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2;

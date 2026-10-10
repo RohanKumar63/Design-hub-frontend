@@ -8,10 +8,13 @@ import 'package:design_hub/core/mock/mock_backend.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/test_session.dart';
+
 Future<void> _open(WidgetTester tester, String location) async {
   tester.view.physicalSize = const Size(402 * 3, 874 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  signInFor(location);
   appRouter.go(location);
   await tester.pumpWidget(
     MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
@@ -43,9 +46,12 @@ void main() {
 
     expect(find.text('Portfolio'), findsOneWidget);
     expect(find.text(_designer.name), findsOneWidget);
-    expect(find.text('Bridal'), findsOneWidget);
+    expect(find.text(_bridal.title), findsOneWidget);
     expect(find.text(_photos), findsOneWidget);
-    expect(find.text('Saree'), findsOneWidget);
+    expect(
+      find.text(MockBackend.portfolioCategories['saree']!),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -54,15 +60,15 @@ void main() {
   ) async {
     await _open(tester, AppRoutes.portfolio(_designer.id));
 
-    await tester.tap(find.text('Bridal'));
+    await tester.tap(find.text(_bridal.title));
     await tester.pumpAndSettle(const Duration(seconds: 1));
-    expect(find.text('Bridal Collection'), findsOneWidget);
+    expect(find.text('${_bridal.title} Collection'), findsOneWidget);
     expect(find.text(_photos), findsWidgets);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle(const Duration(seconds: 1));
-    expect(find.text('Bridal Collection'), findsNothing);
+    expect(find.text('${_bridal.title} Collection'), findsNothing);
     expect(find.text('Portfolio'), findsOneWidget);
   });
 
@@ -71,7 +77,9 @@ void main() {
   ) async {
     await _open(tester, AppRoutes.designerProfile(_designer.id));
 
-    final tile = find.bySemanticsLabel(_bridal.title);
+    // The specialities row also says "Bridal Wear": the portfolio tile is
+    // the last one.
+    final tile = find.bySemanticsLabel(_bridal.title).last;
     await tester.scrollUntilVisible(
       tile,
       200,
@@ -79,7 +87,7 @@ void main() {
     );
     await tester.tap(tile);
     await tester.pumpAndSettle(const Duration(seconds: 1));
-    expect(find.text('Bridal Collection'), findsOneWidget);
+    expect(find.text('${_bridal.title} Collection'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle(const Duration(seconds: 1));

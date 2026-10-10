@@ -47,6 +47,9 @@ final _draft = StoreSetupDraft(
 );
 
 class _Picker implements MediaPicker {
+  @override
+  Future<PickedVideo?> pickVideo() async => null;
+
   _Picker(this.images);
 
   final List<PickedImage> images;

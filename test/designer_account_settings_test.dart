@@ -16,6 +16,8 @@ import 'package:design_hub/features/designer/account/presentation/screens/change
 import 'package:design_hub/features/designer/account/presentation/screens/delete_account_screen.dart';
 import 'package:design_hub/features/designer/account/presentation/screens/notification_settings_screen.dart';
 
+import 'support/test_session.dart';
+
 Future<void> _loadFont(String family, String path) async {
   final bytes = File(path).readAsBytesSync();
   final loader = FontLoader(family)
@@ -43,6 +45,7 @@ Future<void> _pumpScreen(WidgetTester tester, Widget screen) async {
 
 Future<void> _openRoute(WidgetTester tester, String location) async {
   _phone(tester);
+  signInFor(location);
   appRouter.go(location);
   await tester.pumpWidget(
     MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),

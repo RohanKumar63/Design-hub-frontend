@@ -4,9 +4,13 @@ class DesignerAccount {
     required this.name,
     required this.avatarUrl,
     required this.unreadNotifications,
+    required this.storeId,
   });
 
   final String name;
+
+  /// The designer's store (= their designer id on the user side).
+  final String storeId;
 
   /// Profile photo URL from the backend (mock uses an asset path).
   final String? avatarUrl;

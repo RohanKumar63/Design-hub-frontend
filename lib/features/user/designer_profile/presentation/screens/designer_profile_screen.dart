@@ -7,6 +7,13 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../designer/content/domain/content_models.dart';
+import '../../../../designer/content/presentation/screens/my_reels_screen.dart'
+    show CreateContentButton;
+import '../../../../designer/content/presentation/screens/post_editor_screen.dart'
+    show EditorResult;
+import '../../../../designer/content/presentation/widgets/content_actions.dart';
+import '../../../feed/domain/feed_models.dart';
 import '../../domain/designer_profile.dart';
 import '../../domain/designer_repository.dart';
 import '../../../following/presentation/follow_store.dart';
@@ -17,18 +24,24 @@ import '../widgets/service_detail_dialog.dart';
 import '../widgets/store_tab.dart';
 
 /// Designer store page with Store / Post / Reels tabs
-/// (Figma 179:1417 Store, 182:2225 Reels). Pushed inside the Home tab.
+/// (Figma 179:1417 Store, 182:2225 Reels, 496:628 owner Post tab).
+///
+/// One page for both roles ([viewer]): customers follow, book and open
+/// services; the owner (designer side, `MyStoreScreen`) instead gets
+/// Edit Profile, "…" menus on posts and reels, and Create buttons.
 class DesignerProfileScreen extends StatefulWidget {
   const DesignerProfileScreen({
     super.key,
     required this.designerId,
     this.initialTab = DesignerTab.store,
+    this.viewer = StoreViewer.customer,
     this.repository,
     this.followStore,
   });
 
   final String designerId;
   final DesignerTab initialTab;
+  final StoreViewer viewer;
 
   /// `null` = the app-wide one from [Services] (mock or API).
   final DesignerRepository? repository;
@@ -50,6 +63,11 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   late Future<DesignerProfile> _profile = _load();
   late DesignerTab _tab = widget.initialTab;
   String? _reelFilter;
+
+  /// Bumped after the owner changes posts, so the Post tab reloads.
+  int _postsRevision = 0;
+
+  bool get _isOwner => widget.viewer == StoreViewer.owner;
   // TODO(confirm): persist the wishlist via a favourites repository.
   bool _saved = false;
 
@@ -82,12 +100,67 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   }
 
   /// Player with only this designer's reels, starting at [reel]. It comes
-  /// back with 'post' when the user picks its Posts tab.
+  /// back with 'post' when the user picks its Posts tab. The owner gets
+  /// their own player (it can delete), so the page reloads afterwards.
   Future<void> _openReel(DesignerReel reel) async {
     final result = await context.push<String>(
-      AppRoutes.designerReels(widget.designerId, startReelId: reel.id),
+      _isOwner
+          ? AppRoutes.myReels(startReelId: reel.id)
+          : AppRoutes.designerReels(widget.designerId, startReelId: reel.id),
     );
-    if (result == 'post' && mounted) setState(() => _tab = DesignerTab.post);
+    if (!mounted) return;
+    if (_isOwner) _refresh();
+    if (result == 'post') setState(() => _tab = DesignerTab.post);
+  }
+
+  // ---- Owner tools ----
+
+  /// Reloads the header counts, reels and the Post tab.
+  void _refresh() => setState(() {
+    _profile = _load();
+    _postsRevision++;
+  });
+
+  Future<void> _managePost(FeedPost post) async {
+    final changed = await manageContent(
+      context,
+      kind: ContentKind.post,
+      item: ContentSummary(
+        id: post.id,
+        title: post.title,
+        coverUrl: post.mediaUrls.firstOrNull,
+        createdAt: post.createdAt,
+        isPinned: post.isPinned,
+      ),
+    );
+    if (changed && mounted) _refresh();
+  }
+
+  Future<void> _manageReel(DesignerReel reel) async {
+    final changed = await manageContent(
+      context,
+      kind: ContentKind.reel,
+      item: ContentSummary(
+        id: reel.id,
+        title: reel.title,
+        coverUrl: reel.posterUrl ?? reel.thumbnailUrl,
+        createdAt: reel.postedAt ?? DateTime.now(),
+        duration: reel.duration,
+        isPinned: reel.isPinned,
+      ),
+    );
+    if (changed && mounted) _refresh();
+  }
+
+  Future<void> _create(ContentKind kind) async {
+    final result = await context.push<EditorResult>(
+      kind == ContentKind.post
+          ? AppRoutes.designerPostNew
+          : AppRoutes.designerReelNew,
+    );
+    if (result == null || !mounted) return;
+    _refresh();
+    _toast(kind == ContentKind.post ? 'Post published' : 'Reel posted');
   }
 
   Future<DesignerProfile> _load() => _repository.loadProfile(widget.designerId);
@@ -96,10 +169,40 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     _profile = _load();
   });
 
-  void _comingSoon(String what) {
+  void _comingSoon(String what) => _toast('$what coming soon');
+
+  void _toast(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$what coming soon')));
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Widget _footer() {
+    if (!_isOwner) {
+      return ProfileFooter(
+        withDirections: _tab == DesignerTab.store,
+        // TODO(confirm): open maps with the store address.
+        onDirections: () => _comingSoon('Directions'),
+        onBook: () =>
+            context.push(AppRoutes.bookAppointment(widget.designerId)),
+      );
+    }
+    // The owner does not book themselves; Post / Reels get Create.
+    final (label, kind) = switch (_tab) {
+      DesignerTab.store => (null, null),
+      DesignerTab.post => ('Create Post', ContentKind.post),
+      DesignerTab.reels => ('Create Reel', ContentKind.reel),
+    };
+    if (label == null || kind == null) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        10,
+        16,
+        MediaQuery.paddingOf(context).bottom + 10,
+      ),
+      child: CreateContentButton(label: label, onTap: () => _create(kind)),
+    );
   }
 
   @override
@@ -112,9 +215,12 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
           children: [
             ProfileTopBar(
               saved: _saved,
-              onBack: () =>
-                  context.canPop() ? context.pop() : context.go(AppRoutes.home),
-              onSave: () => setState(() => _saved = !_saved),
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(
+                      _isOwner ? AppRoutes.designerHome : AppRoutes.home,
+                    ),
+              onSave: _isOwner ? null : () => setState(() => _saved = !_saved),
               // TODO(confirm): share sheet / deep link.
               onShare: () => _comingSoon('Sharing'),
             ),
@@ -144,23 +250,41 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                       onFollow: _toggleFollow,
                       onReel: _openReel,
                       onComingSoon: _comingSoon,
+                      owner: _isOwner
+                          ? _OwnerTools(
+                              postsRevision: _postsRevision,
+                              onEditProfile: () =>
+                                  context.push(AppRoutes.designerProfileEdit),
+                              onManagePost: _managePost,
+                              onManageReel: _manageReel,
+                            )
+                          : null,
                     ),
                   );
                 },
               ),
             ),
-            ProfileFooter(
-              withDirections: _tab == DesignerTab.store,
-              // TODO(confirm): open maps with the store address.
-              onDirections: () => _comingSoon('Directions'),
-              onBook: () =>
-                  context.push(AppRoutes.bookAppointment(widget.designerId)),
-            ),
+            _footer(),
           ],
         ),
       ),
     );
   }
+}
+
+/// What only the owner gets on their own store page.
+class _OwnerTools {
+  const _OwnerTools({
+    required this.postsRevision,
+    required this.onEditProfile,
+    required this.onManagePost,
+    required this.onManageReel,
+  });
+
+  final int postsRevision;
+  final VoidCallback onEditProfile;
+  final ValueChanged<FeedPost> onManagePost;
+  final ValueChanged<DesignerReel> onManageReel;
 }
 
 class _Body extends StatelessWidget {
@@ -174,6 +298,7 @@ class _Body extends StatelessWidget {
     required this.onFollow,
     required this.onReel,
     required this.onComingSoon,
+    this.owner,
   });
 
   final DesignerProfile profile;
@@ -186,9 +311,13 @@ class _Body extends StatelessWidget {
   final ValueChanged<DesignerReel> onReel;
   final ValueChanged<String> onComingSoon;
 
+  /// `null` for customers.
+  final _OwnerTools? owner;
+
   @override
   Widget build(BuildContext context) {
     final p = profile;
+    final owner = this.owner;
     final isStore = tab == DesignerTab.store;
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: 16),
@@ -215,6 +344,7 @@ class _Body extends StatelessWidget {
               profile: p,
               following: following,
               onFollow: onFollow,
+              onEditProfile: owner?.onEditProfile,
             ),
           ),
           if (isStore && p.categories.isNotEmpty)
@@ -231,6 +361,10 @@ class _Body extends StatelessWidget {
               profile: p,
               onViewAll: (section) => switch (section) {
                 'Portfolio' => context.push(AppRoutes.portfolio(p.id)),
+                // The owner manages services on their Services tab.
+                'Our Services' when owner != null => context.go(
+                  AppRoutes.designerServices,
+                ),
                 'Our Services' => context.push(
                   AppRoutes.storeServiceList(
                     GoRouterState.of(context).uri.path,
@@ -241,9 +375,11 @@ class _Body extends StatelessWidget {
               onService: (s) => showServiceDetail(
                 context,
                 service: s,
-                onBook: () => context.push(
-                  AppRoutes.bookAppointment(p.id, serviceId: s.id),
-                ),
+                onBook: owner != null
+                    ? null
+                    : () => context.push(
+                        AppRoutes.bookAppointment(p.id, serviceId: s.id),
+                      ),
               ),
               onPortfolio: (item) {
                 final collection = item.collectionId;
@@ -255,7 +391,9 @@ class _Body extends StatelessWidget {
             ),
             // The designer's feed posts.
             DesignerTab.post => PostsTab(
+              key: ValueKey('posts-${owner?.postsRevision}'),
               designerId: p.id,
+              onMore: owner?.onManagePost,
               onPost: (post) => context.push(
                 AppRoutes.designerPosts(p.id, startPostId: post.id),
               ),
@@ -265,6 +403,7 @@ class _Body extends StatelessWidget {
               filter: reelFilter,
               onFilter: onReelFilter,
               onReel: onReel,
+              onMore: owner?.onManageReel,
             ),
           },
         ],

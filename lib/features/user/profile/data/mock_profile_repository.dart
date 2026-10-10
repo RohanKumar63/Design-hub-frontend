@@ -1,5 +1,5 @@
 import '../../../../core/mock/fake_delay.dart';
-import '../../../../core/mock/mock_session.dart';
+import '../../../../core/session/session.dart';
 import '../domain/profile_repository.dart';
 import '../domain/user_profile.dart';
 
@@ -19,9 +19,9 @@ class MockProfileRepository implements ProfileRepository {
     await fakeDelay(300);
     if (simulateError) throw Exception('Mock error');
     return UserProfile(
-      fullName: MockSession.fullName,
-      city: MockSession.city,
-      country: MockSession.country,
+      fullName: Session.fullName,
+      city: Session.city,
+      country: Session.country,
       avatarUrl: 'assets/mock/profile_avatar.png',
       walletBalance: fullyPopulated ? 1250 : 0,
       wishlistCount: fullyPopulated ? 5 : 0,

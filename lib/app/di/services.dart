@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/config/api_config.dart';
+import '../../features/auth/data/mock_auth_repository.dart';
+import '../../features/auth/domain/auth_repository.dart';
 import '../../features/user/booking_flow/data/mock_availability_repository.dart';
 import '../../features/user/booking_flow/domain/availability_repository.dart';
 import '../../features/user/designer_profile/data/mock_designer_repository.dart';
@@ -14,6 +16,13 @@ import '../../features/user/following/domain/follow_repository.dart';
 import '../../features/user/following/presentation/follow_store.dart';
 import '../../features/user/portfolio/data/mock_portfolio_repository.dart';
 import '../../features/user/portfolio/domain/portfolio_repository.dart';
+import '../../features/designer/content/data/mock_content_repository.dart';
+import '../../features/designer/notifications/data/mock_designer_notification_repository.dart';
+import '../../features/designer/notifications/domain/designer_notification.dart';
+import '../../features/designer/notifications/presentation/notification_center.dart';
+import '../../features/designer/portfolio/data/mock_designer_portfolio_repository.dart';
+import '../../features/designer/portfolio/domain/designer_portfolio.dart';
+import '../../features/designer/content/domain/content_models.dart';
 import '../../features/reels/data/mock_reel_repository.dart';
 import '../../features/reels/domain/reel.dart';
 
@@ -34,8 +43,14 @@ class Services {
     required this.portfolio,
     required this.availability,
     required this.reels,
+    this.content = const MockContentRepository(),
+    this.auth = const MockAuthRepository(),
+    this.designerPortfolio = const MockDesignerPortfolioRepository(),
+    DesignerNotificationRepository notifications =
+        const MockDesignerNotificationRepository(),
     required FollowRepository follows,
-  }) : followStore = FollowStore(follows);
+  }) : followStore = FollowStore(follows),
+       designerNotifications = NotificationCenter(notifications);
 
   /// Mock repositories, all reading the same `MockBackend` data so one
   /// designer id means the same designer on every screen.
@@ -82,6 +97,18 @@ class Services {
 
   /// Reels for both sides (user: all / one store; designer: own).
   final ReelRepository reels;
+
+  /// Designer side: the signed-in designer's own posts and reels.
+  final ContentRepository content;
+
+  /// Login / sign-up / password recovery for both sides.
+  final AuthRepository auth;
+
+  /// Designer side: their portfolio pictures (My Portfolio).
+  final DesignerPortfolioRepository designerPortfolio;
+
+  /// Designer side: app-wide notifications (bell badge + page).
+  final NotificationCenter designerNotifications;
 
   /// App-wide follow state (shared by store page, feed, …).
   final FollowStore followStore;

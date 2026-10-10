@@ -46,6 +46,16 @@ abstract final class Formatters {
     return '${f.format(start)} - ${f.format(end)}';
   }
 
+  /// "Sep 22, 2025" (post / reel dates).
+  static String dateShortUs(DateTime value) =>
+      DateFormat('MMM dd, yyyy').format(value);
+
+  /// Video length: 28 s → "0:28", 75 s → "1:15".
+  static String clock(Duration value) {
+    final s = value.inSeconds;
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
   /// "22 Sep 2025"
   static String dateMedium(DateTime value) =>
       DateFormat('d MMM yyyy').format(value);
@@ -107,6 +117,24 @@ abstract final class Formatters {
     final day = DateTime(2000);
     final f = DateFormat('hh:mm a');
     return '${f.format(day.add(start))} – ${f.format(day.add(end))}';
+  }
+
+  /// Notification time: "2 min ago" / "1 hour ago" today,
+  /// "Yesterday, 6:30 PM", then "20 Sep 2025". [now] for tests.
+  static String notificationTime(DateTime time, {DateTime? now}) {
+    final n = now ?? DateTime.now();
+    final today = DateTime(n.year, n.month, n.day);
+    final day = DateTime(time.year, time.month, time.day);
+    final days = today.difference(day).inDays;
+    if (days == 0) {
+      final diff = n.difference(time);
+      if (diff.inMinutes < 1) return 'just now';
+      if (diff.inHours < 1) return '${diff.inMinutes} min ago';
+      final h = diff.inHours;
+      return '$h ${h == 1 ? 'hour' : 'hours'} ago';
+    }
+    if (days == 1) return 'Yesterday, ${DateFormat('h:mm a').format(time)}';
+    return dateMedium(time);
   }
 
   /// "just now", "5 minutes ago", "2 hours ago", "3 days ago"; older posts

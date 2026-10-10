@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
 import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/core/mock/mock_session.dart';
+import 'package:design_hub/core/session/session.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/account_created_screen.dart';
 import 'package:design_hub/features/designer/auth/data/mock_designer_auth_repository.dart';
 import 'package:design_hub/features/designer/auth/domain/designer_auth_repository.dart';
@@ -24,6 +24,8 @@ import 'package:design_hub/features/user/auth/presentation/screens/profile_setup
 import 'package:design_hub/features/auth/presentation/screens/role_selection_screen.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/signup_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/welcome_screen.dart';
+
+import 'support/test_session.dart';
 
 Future<void> _loadFont(String family, String path) async {
   final bytes = File(path).readAsBytesSync();
@@ -98,6 +100,7 @@ void main() {
     tester.view.physicalSize = const Size(402, 874);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    signInFor('/home');
     appRouter.go('/home');
     await tester.pumpWidget(
       MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
@@ -129,13 +132,14 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text(MockSession.fullName), findsOneWidget);
+    expect(find.text(Session.fullName), findsOneWidget);
   });
 
   testWidgets('home search bar opens the search screen', (tester) async {
     tester.view.physicalSize = const Size(402, 874);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    signInFor('/home');
     appRouter.go('/home');
     await tester.pumpWidget(
       MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
@@ -163,6 +167,7 @@ void main() {
     tester.view.physicalSize = const Size(402, 874);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    signInFor('/home/search');
     appRouter.go('/home/search');
     await tester.pumpWidget(
       MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),

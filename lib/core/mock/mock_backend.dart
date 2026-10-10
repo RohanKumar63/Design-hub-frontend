@@ -8,9 +8,12 @@
 /// `lib/app/di/services.dart`) and this file is no longer used.
 library;
 
+import '../session/session.dart';
+
 /// One designer row, as the backend would store it. Raw values only.
 class MockDesigner {
-  const MockDesigner({
+  // Not const: [portfolio] is a list the designer edits.
+  MockDesigner({
     required this.id,
     required this.name,
     required this.handle,
@@ -31,13 +34,18 @@ class MockDesigner {
     required this.opensHour,
     required this.closesHour,
     required this.services,
-    required this.collections,
+    required List<MockCollection> collections,
+    List<MockPortfolioImage>? portfolio,
     required this.reels,
     required this.posts,
     this.isVerified = true,
     this.isPromoted = false,
     this.followerCount = 0,
-  });
+    this.tagline = '',
+  }) // A private field cannot be a named parameter.
+    // ignore: prefer_initializing_formals
+    : _collections = collections,
+       portfolio = portfolio ?? [];
 
   final String id;
   final String name;
@@ -65,12 +73,68 @@ class MockDesigner {
   final int? opensHour;
   final int? closesHour;
   final List<MockService> services;
-  final List<MockCollection> collections;
+  final List<MockCollection> _collections;
+
+  /// The designer's own portfolio images (designer side: My Portfolio).
+  /// Edited in place; customers see the visible ones as [collections].
+  final List<MockPortfolioImage> portfolio;
+
+  /// Portfolio collections customers browse. With [portfolio] images they are
+  /// grouped from the visible ones by category (in portfolio order), so a
+  /// designer's edits show on the store at once; otherwise the fixed list.
+  List<MockCollection> get collections {
+    if (portfolio.isEmpty) return _collections;
+    final groups = <String, List<String>>{};
+    for (final p in portfolio) {
+      if (p.visible) (groups[p.categoryId] ??= []).add(p.imageUrl);
+    }
+    return [
+      for (final MapEntry(key: id, value: urls) in groups.entries)
+        MockCollection(id, MockBackend.portfolioCategories[id] ?? id, urls),
+    ];
+  }
+
   final List<MockReel> reels;
   final List<MockPost> posts;
   final bool isVerified;
   final bool isPromoted;
   final int followerCount;
+
+  /// One-line pitch on the designer dashboard banner.
+  final String tagline;
+
+  /// Same designer with the fields a designer can edit on My Profile.
+  MockDesigner copyWith({String? name, String? bio, String? city}) =>
+      MockDesigner(
+        id: id,
+        name: name ?? this.name,
+        handle: handle,
+        city: city ?? this.city,
+        area: area,
+        address: address,
+        rating: rating,
+        reviewCount: reviewCount,
+        distanceKm: distanceKm,
+        driveMinutes: driveMinutes,
+        tags: tags,
+        categories: categories,
+        bio: bio ?? this.bio,
+        avatarUrl: avatarUrl,
+        coverUrl: coverUrl,
+        bannerUrl: bannerUrl,
+        promoUrl: promoUrl,
+        opensHour: opensHour,
+        closesHour: closesHour,
+        services: services,
+        collections: _collections,
+        portfolio: portfolio,
+        reels: reels,
+        posts: posts,
+        isVerified: isVerified,
+        isPromoted: isPromoted,
+        followerCount: followerCount,
+        tagline: tagline,
+      );
 }
 
 class MockService {
@@ -84,6 +148,8 @@ class MockService {
     this.about = '',
     this.iconKey = '',
     this.photoUrls = const [],
+    this.category = '',
+    this.status = 'active',
   });
 
   final String id;
@@ -99,6 +165,37 @@ class MockService {
   final String about;
   final String iconKey;
   final List<String> photoUrls;
+
+  /// Designer-chosen category, e.g. "Bridal Wear" (empty = from the title).
+  final String category;
+
+  /// "active" (customers can book), "inactive" or "draft".
+  final String status;
+}
+
+/// One picture in a designer's portfolio (designer side).
+class MockPortfolioImage {
+  const MockPortfolioImage({
+    required this.id,
+    required this.title,
+    required this.categoryId,
+    required this.imageUrl,
+    this.description = '',
+    this.tags = const [],
+    this.visible = true,
+  });
+
+  final String id;
+  final String title;
+
+  /// Key of [MockBackend.portfolioCategories].
+  final String categoryId;
+  final String imageUrl;
+  final String description;
+  final List<String> tags;
+
+  /// Shown to customers ("Show in Portfolio").
+  final bool visible;
 }
 
 class MockCollection {
@@ -121,6 +218,9 @@ class MockReel {
     this.hashtags = const [],
     this.likes = 0,
     this.daysAgo = 0,
+    this.seconds = 30,
+    this.location,
+    this.audience = 'public',
   });
 
   final String id;
@@ -138,6 +238,13 @@ class MockReel {
   final List<String> hashtags;
   final int likes;
   final int daysAgo;
+
+  /// Video length.
+  final int seconds;
+  final String? location;
+
+  /// "public" or "followers".
+  final String audience;
 }
 
 class MockPost {
@@ -150,6 +257,9 @@ class MockPost {
     required this.title,
     required this.caption,
     required this.tags,
+    this.location,
+    this.audience = 'public',
+    this.productIds = const [],
   });
 
   final String id;
@@ -160,7 +270,22 @@ class MockPost {
   final String title;
   final String caption;
   final List<String> tags;
+  final String? location;
+
+  /// "public" or "followers".
+  final String audience;
+
+  /// Services tagged on the post ("Tag Products").
+  final List<String> productIds;
 }
+
+typedef _Snapshot = ({
+  MockDesigner designer,
+  List<MockPost> posts,
+  List<MockReel> reels,
+  List<MockService> services,
+  List<MockPortfolioImage> portfolio,
+});
 
 abstract final class MockBackend {
   static const _m = 'assets/mock';
@@ -373,6 +498,7 @@ abstract final class MockBackend {
           hashtags: r.hashtags,
           likes: r.likes,
           daysAgo: r.daysAgo + i,
+          seconds: 26 + (r.views + i * 7) % 23,
         );
       }(),
   ];
@@ -571,8 +697,9 @@ abstract final class MockBackend {
       opensHour: 10,
       closesHour: 20,
       followerCount: 12500,
+      tagline: 'Premium Bridal & Festive Wear',
       isPromoted: true,
-      services: const [
+      services: [
         MockService(
           'aarna-s1',
           'Bridal Lehenga',
@@ -616,13 +743,74 @@ abstract final class MockBackend {
           '$_s/fabric_selection.jpg',
         ),
       ],
-      collections: [
-        _bridal(0, 12),
-        _saree,
-        _festive,
-        _custom,
-        _occasion,
-        _blouse,
+      collections: const [],
+      portfolio: [
+        const MockPortfolioImage(
+          id: 'aarna-pf1',
+          title: 'Bridal Lehenga',
+          categoryId: 'bridal',
+          imageUrl: '$_p/bridal_01.jpg',
+          description:
+              'Elegant bridal lehenga with intricate hand embroidery and '
+              'premium fabric. A perfect choice for your special day.',
+          tags: ['Bridal', 'Lehenga', 'Embroidery', 'Wedding'],
+        ),
+        const MockPortfolioImage(
+          id: 'aarna-pf2',
+          title: 'Saree Design',
+          categoryId: 'saree',
+          imageUrl: '$_p/collection_saree.jpg',
+          description: 'Handwoven silk saree with a contrast zari border.',
+          tags: ['Saree', 'Silk'],
+        ),
+        const MockPortfolioImage(
+          id: 'aarna-pf3',
+          title: 'Embroidery Detail',
+          categoryId: 'custom',
+          imageUrl: '$_p/collection_custom.jpg',
+          description: 'Close-up of our signature zardozi handwork.',
+          tags: ['Embroidery', 'Handwork'],
+        ),
+        const MockPortfolioImage(
+          id: 'aarna-pf4',
+          title: 'Sharara Set',
+          categoryId: 'festive',
+          imageUrl: '$_p/collection_festive.jpg',
+          description: 'Festive sharara set in soft pastel georgette.',
+          tags: ['Festive', 'Sharara'],
+        ),
+        const MockPortfolioImage(
+          id: 'aarna-pf5',
+          title: 'Custom Design',
+          categoryId: 'custom',
+          imageUrl: '$_m/portfolio_4.png',
+          description: 'Made-to-measure outfit designed with the client.',
+          tags: ['Custom'],
+        ),
+        const MockPortfolioImage(
+          id: 'aarna-pf6',
+          title: 'Blouse Back Design',
+          categoryId: 'blouse',
+          imageUrl: '$_p/collection_blouse.jpg',
+          description: 'Deep-back blouse with tassel tie-ups.',
+          tags: ['Blouse', 'Back Design'],
+        ),
+        const MockPortfolioImage(
+          id: 'aarna-pf7',
+          title: 'Royal Red Bridal',
+          categoryId: 'bridal',
+          imageUrl: '$_p/bridal_02.jpg',
+          description: 'Classic red bridal look with gold zari work.',
+          tags: ['Bridal', 'Red'],
+        ),
+        const MockPortfolioImage(
+          id: 'aarna-pf8',
+          title: 'Pastel Bridal',
+          categoryId: 'bridal',
+          imageUrl: '$_p/bridal_03.jpg',
+          description: 'Soft pastel lehenga for day weddings.',
+          tags: ['Bridal', 'Pastel'],
+        ),
       ],
       reels: _reels('aarna-couture', 0, 9),
       posts: [
@@ -666,7 +854,7 @@ abstract final class MockBackend {
       opensHour: 11,
       closesHour: 19,
       followerCount: 8400,
-      services: const [
+      services: [
         MockService(
           'neha-s1',
           'Pastel Bridal Lehenga',
@@ -725,7 +913,7 @@ abstract final class MockBackend {
       opensHour: 10,
       closesHour: 21,
       followerCount: 6100,
-      services: const [
+      services: [
         MockService(
           'aayra-s1',
           'Festive Anarkali',
@@ -790,7 +978,7 @@ abstract final class MockBackend {
       opensHour: 11,
       closesHour: 20,
       followerCount: 3900,
-      services: const [
+      services: [
         MockService(
           'meher-s1',
           'Indo-Western Co-ord',
@@ -839,7 +1027,7 @@ abstract final class MockBackend {
       opensHour: 10,
       closesHour: 19,
       followerCount: 5200,
-      services: const [
+      services: [
         MockService(
           'sana-s1',
           'Handwoven Saree',
@@ -894,7 +1082,7 @@ abstract final class MockBackend {
       opensHour: 11,
       closesHour: 20,
       followerCount: 21400,
-      services: const [
+      services: [
         MockService(
           'dhan-s1',
           'Heirloom Bridal Lehenga',
@@ -954,7 +1142,7 @@ abstract final class MockBackend {
       opensHour: 11,
       closesHour: 21,
       followerCount: 18700,
-      services: const [
+      services: [
         MockService(
           'tarun-s1',
           'Draped Gown',
@@ -1009,7 +1197,7 @@ abstract final class MockBackend {
       opensHour: 10,
       closesHour: 20,
       followerCount: 15300,
-      services: const [
+      services: [
         MockService('anita-s1', 'Pret Kurta Set', 7500, 5, '$_m/service_3.png'),
         MockService('anita-s2', 'Craft Saree', 16000, 9, '$_m/service_2.png'),
       ],
@@ -1038,7 +1226,7 @@ abstract final class MockBackend {
       opensHour: 10,
       closesHour: 20,
       followerCount: 9800,
-      services: const [
+      services: [
         MockService(
           'meera-s1',
           'Custom Bridal Lehenga',
@@ -1073,7 +1261,7 @@ abstract final class MockBackend {
       opensHour: 10,
       closesHour: 21,
       followerCount: 4300,
-      services: const [
+      services: [
         MockService(
           'silk-s1',
           'Silk Saree Styling',
@@ -1114,7 +1302,7 @@ abstract final class MockBackend {
       opensHour: null,
       closesHour: null,
       followerCount: 2200,
-      services: const [
+      services: [
         MockService(
           'nyra-s1',
           'Evening Gown',
@@ -1135,6 +1323,180 @@ abstract final class MockBackend {
 
   /// `null` when no designer has this id.
   static MockDesigner? designer(String id) => _byId[id];
+
+  /// Portfolio categories (id → label); a category is one collection.
+  static const portfolioCategories = {
+    'bridal': 'Bridal Wear',
+    'saree': 'Saree',
+    'festive': 'Festive Wear',
+    'custom': 'Custom Design',
+    'occasion': 'Occasion Wear',
+    'blouse': 'Blouse Designs',
+  };
+
+  /// Service categories designers pick from.
+  static const serviceCategories = [
+    'Bridal Wear',
+    'Custom Design',
+    'Festive Wear',
+    'Occasion Wear',
+    'Blouse Design',
+    'Menswear',
+    'Alteration',
+    'Fabric & Styling',
+  ];
+
+  /// The store of whoever is signed in on the designer side (the server
+  /// knows this from the login token). Falls back to the test designer.
+  static String get currentDesignerId =>
+      Session.user?.designerId ?? signedInDesignerId;
+
+  /// My Profile saved a new brand name / bio / city: the store page and
+  /// every card show it too.
+  static void updateDesigner(
+    String id, {
+    String? name,
+    String? bio,
+    String? city,
+  }) {
+    _beforeChange();
+    final i = designers.indexWhere((d) => d.id == id);
+    if (i < 0) return;
+    final updated = designers[i].copyWith(name: name, bio: bio, city: city);
+    designers[i] = updated;
+    _byId[id] = updated;
+  }
+
+  // ---- Changes made by designers (create / edit / delete / pin) ----
+  //
+  // Posts and reels lists are edited in place, so every mock repository
+  // (feed, store, reels, designer content) sees the change at once, like a
+  // shared server database. Tests call [resetContent] to start clean.
+
+  static final Set<String> pinnedPostIds = {};
+  static final Set<String> pinnedReelIds = {};
+  static int _nextId = 1;
+
+  /// Content as it was before any change (taken before the first change).
+  static final Map<String, _Snapshot> _original = {
+    for (final d in designers)
+      d.id: (
+        designer: d,
+        posts: List.of(d.posts),
+        reels: List.of(d.reels),
+        services: List.of(d.services),
+        portfolio: List.of(d.portfolio),
+      ),
+  };
+
+  static void _beforeChange() => _original.length;
+
+  /// A new unique id, e.g. "aarna-couture-post-3".
+  static String newId(String designerId, String kind) =>
+      '$designerId-$kind-${_nextId++}';
+
+  /// Undo every change (tests).
+  static void resetContent() {
+    for (var i = 0; i < designers.length; i++) {
+      final o = _original[designers[i].id]!;
+      final d = o.designer;
+      d.posts
+        ..clear()
+        ..addAll(o.posts);
+      d.reels
+        ..clear()
+        ..addAll(o.reels);
+      d.services
+        ..clear()
+        ..addAll(o.services);
+      d.portfolio
+        ..clear()
+        ..addAll(o.portfolio);
+      designers[i] = d;
+      _byId[d.id] = d;
+    }
+    pinnedPostIds.clear();
+    pinnedReelIds.clear();
+  }
+
+  /// Call before editing a designer's lists in place, so [resetContent]
+  /// can undo it.
+  static void beforeChange() => _beforeChange();
+
+  static (MockDesigner, int)? _findPost(String id) {
+    for (final d in designers) {
+      final i = d.posts.indexWhere((p) => p.id == id);
+      if (i >= 0) return (d, i);
+    }
+    return null;
+  }
+
+  static (MockDesigner, int)? _findReel(String id) {
+    for (final d in designers) {
+      final i = d.reels.indexWhere((r) => r.id == id);
+      if (i >= 0) return (d, i);
+    }
+    return null;
+  }
+
+  static MockPost? post(String id) {
+    final at = _findPost(id);
+    return at == null ? null : at.$1.posts[at.$2];
+  }
+
+  static MockReel? reel(String id) {
+    final at = _findReel(id);
+    return at == null ? null : at.$1.reels[at.$2];
+  }
+
+  /// Owner of a post or reel, or `null`.
+  static String? postOwner(String id) => _findPost(id)?.$1.id;
+  static String? reelOwner(String id) => _findReel(id)?.$1.id;
+
+  static void addPost(String designerId, MockPost post) {
+    _beforeChange();
+    designer(designerId)!.posts.insert(0, post);
+  }
+
+  static void addReel(String designerId, MockReel reel) {
+    _beforeChange();
+    designer(designerId)!.reels.insert(0, reel);
+  }
+
+  /// Replaces the post with the same id. False when it does not exist.
+  static bool replacePost(MockPost post) {
+    _beforeChange();
+    final at = _findPost(post.id);
+    if (at == null) return false;
+    at.$1.posts[at.$2] = post;
+    return true;
+  }
+
+  static bool replaceReel(MockReel reel) {
+    _beforeChange();
+    final at = _findReel(reel.id);
+    if (at == null) return false;
+    at.$1.reels[at.$2] = reel;
+    return true;
+  }
+
+  static bool removePost(String id) {
+    _beforeChange();
+    final at = _findPost(id);
+    if (at == null) return false;
+    at.$1.posts.removeAt(at.$2);
+    pinnedPostIds.remove(id);
+    return true;
+  }
+
+  static bool removeReel(String id) {
+    _beforeChange();
+    final at = _findReel(id);
+    if (at == null) return false;
+    at.$1.reels.removeAt(at.$2);
+    pinnedReelIds.remove(id);
+    return true;
+  }
 
   // Ids used by each home / search section, in display order.
   static const topIds = ['dhan-mill', 'tarun-tahiliani', 'anita-dongre'];

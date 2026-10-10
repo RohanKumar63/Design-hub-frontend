@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+
+import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../user/designer_profile/presentation/screens/designer_profile_screen.dart';
+import '../../../../user/designer_profile/presentation/widgets/profile_header.dart';
+import '../../../shell/data/mock_designer_account_repository.dart';
+import '../../../shell/domain/designer_account.dart';
+
+/// DESIGNER: their own store. It is the same page customers see
+/// ([DesignerProfileScreen]) in owner mode, so both always match; only the
+/// tools differ (edit / pin / delete posts and reels, create buttons).
+class MyStoreScreen extends StatefulWidget {
+  const MyStoreScreen({
+    super.key,
+    this.initialTab = DesignerTab.store,
+    this.accountRepository = const MockDesignerAccountRepository(),
+  });
+
+  final DesignerTab initialTab;
+  final DesignerAccountRepository accountRepository;
+
+  @override
+  State<MyStoreScreen> createState() => _MyStoreScreenState();
+}
+
+class _MyStoreScreenState extends State<MyStoreScreen> {
+  late Future<DesignerAccount> _account = widget.accountRepository
+      .loadAccount();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<DesignerAccount>(
+      future: _account,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            backgroundColor: AppColors.springWood,
+            body: Center(
+              child: CircularProgressIndicator(color: AppColors.bush),
+            ),
+          );
+        }
+        if (snapshot.hasError) {
+          return Scaffold(
+            backgroundColor: AppColors.springWood,
+            body: Center(
+              child: TextButton(
+                onPressed: () => setState(
+                  () => _account = widget.accountRepository.loadAccount(),
+                ),
+                child: Text(
+                  'Could not load your store. Retry',
+                  style: AppText.body(size: 14, color: AppColors.bush),
+                ),
+              ),
+            ),
+          );
+        }
+        return DesignerProfileScreen(
+          designerId: snapshot.requireData.storeId,
+          initialTab: widget.initialTab,
+          viewer: StoreViewer.owner,
+        );
+      },
+    );
+  }
+}

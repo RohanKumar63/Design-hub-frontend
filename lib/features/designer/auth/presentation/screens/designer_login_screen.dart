@@ -5,10 +5,11 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/session/user_role.dart';
 import '../../../../../core/widgets/app_logo.dart';
-import '../../../../auth/data/mock_auth_repository.dart';
+import '../../../../../app/di/services.dart';
+import '../../../../auth/presentation/widgets/demo_login_hint.dart';
 import '../../../../auth/domain/auth_repository.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/recovery_widgets.dart';
@@ -16,12 +17,10 @@ import '../../../../../core/constants/app_images.dart';
 
 /// DESIGNER section: designer login (Figma 256:1265).
 class DesignerLoginScreen extends StatefulWidget {
-  const DesignerLoginScreen({
-    super.key,
-    this.repository = const MockAuthRepository(),
-  });
+  const DesignerLoginScreen({super.key, this.repository});
 
-  final AuthRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AuthRepository? repository;
 
   @override
   State<DesignerLoginScreen> createState() => _DesignerLoginScreenState();
@@ -60,13 +59,13 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
 
     setState(() => _busy = true);
     try {
-      await widget.repository.login(
+      final user = await (widget.repository ?? Services.instance.auth).login(
         email: email,
         password: _password.text,
         role: UserRole.designer,
       );
       if (!mounted) return;
-      MockSession.role = UserRole.designer;
+      Session.signIn(user);
       context.go(AppRoutes.designerHome);
     } on AuthException catch (e) {
       if (mounted) setState(() => _formError = e.message);
@@ -170,6 +169,15 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
                 ),
               ),
             RecoveryButton(label: 'Log In', loading: _busy, onPressed: _logIn),
+            const SizedBox(height: 12),
+            DemoLoginHint(
+              role: UserRole.designer,
+              onFill: (email, password) => setState(() {
+                _email.text = email;
+                _password.text = password;
+                _emailError = _passwordError = _formError = null;
+              }),
+            ),
             const SizedBox(height: 12),
             const _OrDivider(),
             const SizedBox(height: 12),

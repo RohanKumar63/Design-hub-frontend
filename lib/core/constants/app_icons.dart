@@ -90,6 +90,11 @@ abstract final class AppIcons {
   static const String download = '$_dir/download.svg';
   static const String music = '$_dir/music.svg';
   static const String audioLines = '$_dir/audio-lines.svg';
+  static const String share2 = '$_dir/share-2.svg';
+  static const String type = '$_dir/type.svg';
+  static const String maximize = '$_dir/maximize.svg';
+  static const String gripVertical = '$_dir/grip-vertical.svg';
+  static const String chevronUp = '$_dir/chevron-up.svg';
 
   // Social brand marks (Figma exports; Lucide no longer ships brand icons).
   // Coloured, so draw them with `SvgPicture.asset`, not `AppIcon`.

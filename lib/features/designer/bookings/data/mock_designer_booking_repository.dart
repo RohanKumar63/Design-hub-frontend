@@ -1,4 +1,5 @@
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/mock/mock_backend.dart';
 import '../domain/designer_booking.dart';
 import '../domain/designer_booking_repository.dart';
 
@@ -16,7 +17,10 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
   static DateTime _at(int m, int d, int h, [int min = 0]) =>
       DateTime(2025, m, d, h, min);
 
-  static const _studio = '123 Fashion Street, Gorakhpur, UP';
+  /// Studio visits happen at the signed-in designer's store.
+  static final _store = MockBackend.designer(MockBackend.signedInDesignerId)!;
+  static final _studio = _store.address;
+  static final _city = _store.city.split(',').first;
 
   /// Shared with the dashboard mock so both pages show the same bookings.
   static final List<DesignerBooking> fixtures = [
@@ -34,7 +38,7 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       clientEmail: 'priya.sharma@example.com',
       clientPhone: '+91 98765 43210',
       isReturningClient: true,
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
       specialRequests:
           "I'm looking for a traditional red bridal lehenga with modern "
@@ -54,7 +58,7 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       thumbnailUrl: 'assets/mock/client_booking_2.jpg',
       clientEmail: 'neha.verma@example.com',
       clientPhone: '+91 91234 56780',
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
       peopleCount: 1,
       occasion: 'Festive',
@@ -85,7 +89,7 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       thumbnailUrl: 'assets/mock/client_booking_4.jpg',
       clientPhone: '+91 99887 76655',
       isReturningClient: true,
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
     ),
     DesignerBooking(
@@ -100,7 +104,7 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       thumbnailUrl: 'assets/mock/client_booking_5.jpg',
       clientEmail: 'ananya.singh@example.com',
       clientPhone: '+91 90000 11122',
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
       peopleCount: 3,
       occasion: 'Wedding',
@@ -129,7 +133,7 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       bookedAt: _at(9, 12, 11),
       thumbnailUrl: 'assets/mock/client_booking_7.jpg',
       clientPhone: '+91 98111 22233',
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
       peopleCount: 1,
     ),
@@ -143,7 +147,7 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       status: DesignerBookingStatus.cancelled,
       bookedAt: _at(9, 5, 15),
       thumbnailUrl: 'assets/mock/client_booking_8.jpg',
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
     ),
     DesignerBooking(
@@ -170,7 +174,7 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       status: DesignerBookingStatus.completed,
       bookedAt: _at(8, 25, 17),
       thumbnailUrl: 'assets/mock/client_booking_10.jpg',
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
       peopleCount: 2,
       occasion: 'Wedding',

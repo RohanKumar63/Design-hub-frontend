@@ -1,4 +1,5 @@
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/mock/mock_backend.dart';
 import '../../bookings/data/mock_designer_booking_repository.dart';
 import '../domain/designer_dashboard.dart';
 
@@ -19,22 +20,25 @@ class MockDesignerDashboardRepository implements DesignerDashboardRepository {
   Future<DesignerDashboard> loadDashboard() async {
     await fakeDelay();
     if (simulateError) throw Exception('Mock error');
+    final me = MockBackend.designer(MockBackend.currentDesignerId)!;
     final upcoming =
         MockDesignerBookingRepository.fixtures
             .where((b) => b.status.isUpcoming)
             .toList()
           ..sort((a, b) => a.startAt.compareTo(b.startAt));
     return DesignerDashboard(
-      store: const StoreOverview(
-        name: 'Aarna Couture',
-        tagline: 'Premium Bridal & Festive Wear',
+      store: StoreOverview(
+        name: me.name,
+        tagline: me.tagline,
         bannerUrl: 'assets/mock/designer_store_banner.jpg',
       ),
-      stats: const StoreStats(
-        posts: 24,
-        reels: 8,
-        totalViews: 128000,
-        followers: 12500,
+      // Counted from the same data the store page shows, so creating or
+      // deleting a post/reel changes these numbers too.
+      stats: StoreStats(
+        posts: me.posts.length,
+        reels: me.reels.length,
+        totalViews: me.reels.fold(0, (sum, r) => sum + r.views),
+        followers: me.followerCount,
       ),
       upcomingBookings: simulateNoBookings
           ? const []

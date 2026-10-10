@@ -41,10 +41,14 @@ class FeedPost {
     required this.tags,
     this.liked = false,
     this.saved = false,
+    this.isPinned = false,
   });
 
   final String id;
   final String designerId;
+
+  /// Pinned by the designer: shown first on their store's Post tab.
+  final bool isPinned;
 
   /// Designer's display handle, e.g. "stylebyneha".
   final String handle;

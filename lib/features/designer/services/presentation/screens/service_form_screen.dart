@@ -1,0 +1,766 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../../app/router/app_routes.dart';
+import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/media/media_picker.dart';
+import '../../../../../core/utils/formatters.dart';
+import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/dashed_border.dart';
+import '../../../../../core/widgets/option_picker.dart';
+import '../../../account/presentation/widgets/settings_widgets.dart';
+import '../../../common/presentation/widgets/designer_field.dart';
+import '../../../content/domain/content_models.dart';
+import '../../../content/presentation/widgets/editor_widgets.dart'
+    show DraftMediaImage, confirmDiscard;
+import '../../../shell/presentation/widgets/designer_top_bar.dart';
+import '../../data/mock_designer_service_repository.dart';
+import '../../domain/designer_service.dart';
+
+/// DESIGNER: Add New Service (Figma 125:811) and Edit Service in one form.
+/// [serviceId] `null` adds; otherwise edits. Pops the saved service.
+class ServiceFormScreen extends StatefulWidget {
+  const ServiceFormScreen({
+    super.key,
+    this.serviceId,
+    this.repository = const MockDesignerServiceRepository(),
+    this.picker = const GalleryMediaPicker(),
+  });
+
+  final String? serviceId;
+  final DesignerServiceRepository repository;
+  final MediaPicker picker;
+
+  @override
+  State<ServiceFormScreen> createState() => _ServiceFormScreenState();
+}
+
+class _ServiceFormScreenState extends State<ServiceFormScreen> {
+  static const _deliveryChoices = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30];
+
+  bool get _isEdit => widget.serviceId != null;
+
+  late final Future<void> _ready = _load();
+  final _title = TextEditingController();
+  final _description = TextEditingController();
+  final _price = TextEditingController();
+  final _category = TextEditingController();
+  final _delivery = TextEditingController();
+  List<String> _categories = const [];
+  int? _days;
+  List<DraftMedia> _images = [];
+  bool _publish = true;
+  bool _busy = false;
+  bool _dirty = false;
+  bool _submitted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in [_title, _description, _price]) {
+      c.addListener(_markDirty);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_title, _description, _price, _category, _delivery]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _markDirty() {
+    if (!_dirty) setState(() => _dirty = true);
+  }
+
+  Future<void> _load() async {
+    final (categories, service) = await (
+      widget.repository.loadCategories(),
+      _isEdit
+          ? widget.repository.loadService(widget.serviceId!)
+          : Future<DesignerService?>.value(),
+    ).wait;
+    _categories = categories;
+    if (service != null) {
+      _title.text = service.title;
+      _description.text = service.description;
+      _price.text = service.price.round().toString();
+      _category.text = service.category;
+      _days = service.deliveryDays;
+      _delivery.text = Formatters.days(service.deliveryDays);
+      _images = [for (final u in service.photoUrls) RemoteMedia(u)];
+      _publish = service.status == ServiceStatus.active;
+    }
+    _dirty = false;
+  }
+
+  // ---- Validation (shown after the first Save tap) ----
+
+  String? get _titleError =>
+      _title.text.trim().isEmpty ? 'Enter a service title' : null;
+  String? get _categoryError =>
+      _category.text.isEmpty ? 'Choose a category' : null;
+  String? get _descriptionError =>
+      _description.text.trim().isEmpty ? 'Describe your service' : null;
+  String? get _priceError {
+    final v = int.tryParse(_price.text);
+    return v == null || v <= 0 ? 'Enter a price' : null;
+  }
+
+  String? get _daysError => _days == null ? 'Choose a time' : null;
+
+  bool get _valid => [
+    _titleError,
+    _categoryError,
+    _descriptionError,
+    _priceError,
+    _daysError,
+  ].every((e) => e == null);
+
+  String? _show(String? error) => _submitted ? error : null;
+
+  // ---- Actions ----
+
+  Future<void> _pickCategory() async {
+    final choice = await showOptionPicker(
+      context,
+      title: 'Category',
+      options: _categories,
+      selected: _category.text.isEmpty ? null : _category.text,
+    );
+    if (choice == null) return;
+    setState(() {
+      _category.text = choice;
+      _dirty = true;
+    });
+  }
+
+  Future<void> _pickDelivery() async {
+    final labels = [for (final d in _deliveryChoices) Formatters.days(d)];
+    final choice = await showOptionPicker(
+      context,
+      title: 'Delivery Time',
+      options: labels,
+      selected: _days == null ? null : Formatters.days(_days!),
+    );
+    if (choice == null) return;
+    setState(() {
+      _days = _deliveryChoices[labels.indexOf(choice)];
+      _delivery.text = choice;
+      _dirty = true;
+    });
+  }
+
+  Future<void> _addImages() async {
+    final room = maxServiceImages - _images.length;
+    if (room <= 0) {
+      return _toast('You can add up to $maxServiceImages images');
+    }
+    final picked = await widget.picker.pickImages(limit: room);
+    if (picked.isEmpty || !mounted) return;
+    final tooBig = picked.where((p) => p.sizeInBytes > 5 * 1024 * 1024);
+    if (tooBig.isNotEmpty) _toast('Images over 5 MB were skipped');
+    setState(() {
+      _images = [
+        ..._images,
+        ...picked
+            .where((p) => p.sizeInBytes <= 5 * 1024 * 1024)
+            .take(room)
+            .map(LocalMedia.new),
+      ];
+      _dirty = true;
+    });
+  }
+
+  void _removeImage(int i) => setState(() {
+    _images = [..._images]..removeAt(i);
+    _dirty = true;
+  });
+
+  Future<void> _save() async {
+    setState(() => _submitted = true);
+    if (!_valid) return _toast('Please fill in the required fields.');
+    setState(() => _busy = true);
+    final draft = ServiceDraft(
+      title: _title.text.trim(),
+      category: _category.text,
+      description: _description.text.trim(),
+      price: int.parse(_price.text),
+      deliveryDays: _days!,
+      images: _images,
+      publish: _publish,
+    );
+    try {
+      final saved = _isEdit
+          ? await widget.repository.updateService(widget.serviceId!, draft)
+          : await widget.repository.createService(draft);
+      if (mounted) context.pop(saved);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _toast('Could not save the service. Try again.');
+    }
+  }
+
+  Future<void> _back() async {
+    if (_dirty && !await confirmDiscard(context)) return;
+    if (!mounted) return;
+    context.canPop() ? context.pop() : context.go(AppRoutes.designerServices);
+  }
+
+  void _toast(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.serviceFormBg,
+        body: SafeArea(
+          child: Column(
+            children: [
+              DesignerTopBar(
+                leading: DesignerBackLink(
+                  onTap: _back,
+                  color: AppColors.serviceFormTitle,
+                ),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                avatarSize: 32,
+              ),
+              Expanded(
+                child: FutureBuilder<void>(
+                  future: _ready,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: AppColors.bush),
+                      );
+                    }
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: Text(
+                          snapshot.error is ServiceNotFoundException
+                              ? 'This service no longer exists.'
+                              : 'Could not load the service.',
+                          style: AppText.body(
+                            size: 14,
+                            color: AppColors.serviceFormMuted,
+                          ),
+                        ),
+                      );
+                    }
+                    return _form();
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _form() {
+    final style = DesignerFieldStyle.serviceForm;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
+      children: [
+        Text(
+          _isEdit ? 'Edit Service' : 'Add New Service',
+          style: AppText.heading(
+            size: 30,
+            weight: FontWeight.w700,
+            color: AppColors.serviceFormTitle,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          _isEdit
+              ? 'Update the details clients see for this service.'
+              : 'Showcase your skills and reach more clients.',
+          style: AppText.body(size: 14, color: AppColors.serviceFormMuted),
+        ),
+        const SizedBox(height: 24),
+        DesignerField(
+          label: 'Service Title',
+          hint: 'e.g. Bridal Lehenga Design',
+          controller: _title,
+          style: style,
+          isRequired: true,
+          maxLength: maxServiceTitle,
+          errorText: _show(_titleError),
+          textInputAction: TextInputAction.next,
+        ),
+        FieldCounter(
+          controller: _title,
+          max: maxServiceTitle,
+          color: AppColors.serviceFormMuted,
+        ),
+        const SizedBox(height: 12),
+        DesignerField(
+          label: 'Category',
+          hint: 'Select Category',
+          controller: _category,
+          style: style,
+          isRequired: true,
+          iconAsset: AppIcons.layoutGrid,
+          onTap: _pickCategory,
+          showChevron: true,
+          errorText: _show(_categoryError),
+        ),
+        const SizedBox(height: 20),
+        DesignerTextArea(
+          label: 'Description',
+          hint:
+              "Describe your service, what's included, and what makes it "
+              'special...',
+          controller: _description,
+          style: style,
+          isRequired: true,
+          maxLength: maxServiceDescription,
+          errorText: _show(_descriptionError),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: DesignerField(
+                label: 'Price (INR)',
+                hint: 'e.g. 5000',
+                controller: _price,
+                style: style,
+                isRequired: true,
+                leadingText: '₹',
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                maxLength: 7,
+                errorText: _show(_priceError),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: DesignerField(
+                label: 'Delivery Time',
+                hint: 'e.g. 7 Days',
+                controller: _delivery,
+                style: style,
+                isRequired: true,
+                iconAsset: AppIcons.clock,
+                onTap: _pickDelivery,
+                showChevron: true,
+                errorText: _show(_daysError),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        _ImagesSection(
+          images: _images,
+          onAdd: _addImages,
+          onRemove: _removeImage,
+        ),
+        const SizedBox(height: 20),
+        _PublishCard(
+          value: _publish,
+          onChanged: (v) => setState(() {
+            _publish = v;
+            _dirty = true;
+          }),
+        ),
+        const SizedBox(height: 24),
+        _SaveButton(
+          label: _isEdit ? 'Save Changes' : 'Save Service',
+          busy: _busy,
+          onTap: _save,
+        ),
+      ],
+    );
+  }
+}
+
+class _ImagesSection extends StatelessWidget {
+  const _ImagesSection({
+    required this.images,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final List<DraftMedia> images;
+  final VoidCallback onAdd;
+  final ValueChanged<int> onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppText.body(size: 11, color: AppColors.serviceFormMuted);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  text: 'Service Images ',
+                  style: AppText.body(
+                    size: 14,
+                    weight: FontWeight.w700,
+                    color: AppColors.serviceFormInk,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: '(Optional)',
+                      style: AppText.body(
+                        size: 14,
+                        weight: FontWeight.w500,
+                        color: AppColors.serviceFormMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Text(
+              '${images.length}/$maxServiceImages uploaded',
+              style: AppText.body(size: 12, color: AppColors.serviceFormMuted),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'Upload up to $maxServiceImages images. JPG or PNG. Max 5 MB each.',
+          style: muted,
+        ),
+        const SizedBox(height: 10),
+        Semantics(
+          button: true,
+          label: 'Tap to upload images',
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: onAdd,
+            child: DashedBorder(
+              color: AppColors.uploadDash,
+              radius: 16,
+              strokeWidth: 1.5,
+              fill: AppColors.uploadZone,
+              child: SizedBox(
+                height: 140,
+                width: double.infinity,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const AppIcon(
+                      AppIcons.upload,
+                      size: 28,
+                      color: AppColors.serviceFormTitle,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Tap to upload images',
+                      style: AppText.body(
+                        size: 14,
+                        weight: FontWeight.w700,
+                        color: AppColors.serviceFormInk,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'or drag and drop',
+                      style: AppText.body(
+                        size: 12,
+                        color: AppColors.serviceFormMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Add clear, high-quality images of your work',
+                      style: AppText.body(
+                        size: 10,
+                        color: AppColors.serviceFormMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (var i = 0; i < maxServiceImages; i++)
+              i < images.length
+                  ? _FilledSlot(
+                      media: images[i],
+                      isCover: i == 0,
+                      onRemove: () => onRemove(i),
+                    )
+                  : _EmptySlot(onTap: onAdd),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _EmptySlot extends StatelessWidget {
+  const _EmptySlot({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Add image',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            color: AppColors.serviceFormLine,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.uploadDash),
+          ),
+          child: Stack(
+            children: [
+              const Center(
+                child: AppIcon(
+                  AppIcons.image,
+                  size: 18,
+                  color: AppColors.serviceFormMuted,
+                ),
+              ),
+              Positioned(
+                right: 3,
+                bottom: 3,
+                child: Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: AppColors.serviceFormMuted,
+                    borderRadius: BorderRadius.circular(7),
+                  ),
+                  child: const Center(
+                    child: AppIcon(
+                      AppIcons.plus,
+                      size: 10,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilledSlot extends StatelessWidget {
+  const _FilledSlot({
+    required this.media,
+    required this.isCover,
+    required this.onRemove,
+  });
+
+  final DraftMedia media;
+  final bool isCover;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 64,
+      height: 64,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: DraftMediaImage(media),
+          ),
+          if (isCover)
+            Positioned(
+              left: 3,
+              bottom: 3,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.serviceFormTitle,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  'Cover',
+                  style: AppText.body(size: 8, color: Colors.white),
+                ),
+              ),
+            ),
+          Positioned(
+            top: 2,
+            right: 2,
+            child: Semantics(
+              button: true,
+              label: 'Remove image',
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: onRemove,
+                child: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: AppIcon(
+                      AppIcons.x,
+                      size: 12,
+                      color: AppColors.serviceFormInk,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PublishCard extends StatelessWidget {
+  const _PublishCard({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.uploadZone,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.serviceFormLine),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: const BoxDecoration(
+              color: AppColors.publishTint,
+              shape: BoxShape.circle,
+            ),
+            child: const Center(
+              child: AppIcon(
+                AppIcons.bell,
+                size: 18,
+                color: AppColors.serviceFormTitle,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Publish Service',
+                  style: AppText.body(
+                    size: 14,
+                    weight: FontWeight.w700,
+                    color: AppColors.serviceFormInk,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value
+                      ? 'Make this service visible to clients immediately.'
+                      : 'Saved as a draft. Clients will not see it yet.',
+                  style: AppText.body(
+                    size: 11,
+                    color: AppColors.serviceFormMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          SettingsSwitch(
+            value: value,
+            onChanged: onChanged,
+            label: 'Publish Service',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SaveButton extends StatelessWidget {
+  const _SaveButton({
+    required this.label,
+    required this.busy,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: AppColors.serviceFormTitle,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: busy ? null : onTap,
+          child: SizedBox(
+            height: 54,
+            child: Center(
+              child: busy
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.4,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      label,
+                      style: AppText.body(
+                        size: 16,
+                        weight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

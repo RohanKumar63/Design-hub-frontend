@@ -10,27 +10,34 @@ import '../../domain/designer_profile.dart';
 import 'service_widgets.dart';
 
 /// Opens the service popup (Figma 267:2007) over a dark green scrim.
-/// [onBook] runs after the popup closes.
+/// [onBook] runs after the popup closes; `null` hides Book Now (the
+/// designer viewing their own service).
 Future<void> showServiceDetail(
   BuildContext context, {
   required DesignerService service,
-  required VoidCallback onBook,
+  required VoidCallback? onBook,
 }) async {
   final book = await showDialog<bool>(
     context: context,
     barrierColor: AppColors.serviceScrim,
     barrierLabel: 'Close',
-    builder: (_) => ServiceDetailDialog(service: service),
+    builder: (_) =>
+        ServiceDetailDialog(service: service, canBook: onBook != null),
   );
-  if (book == true) onBook();
+  if (book == true) onBook?.call();
 }
 
 /// Gallery with thumbnails, title, price / delivery, about, Book Now.
 /// Pops `true` when Book Now is tapped.
 class ServiceDetailDialog extends StatefulWidget {
-  const ServiceDetailDialog({super.key, required this.service});
+  const ServiceDetailDialog({
+    super.key,
+    required this.service,
+    this.canBook = true,
+  });
 
   final DesignerService service;
+  final bool canBook;
 
   @override
   State<ServiceDetailDialog> createState() => _ServiceDetailDialogState();
@@ -147,8 +154,10 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
                   ),
                 ),
               ],
-              const SizedBox(height: 24),
-              _BookNowButton(onTap: () => Navigator.pop(context, true)),
+              if (widget.canBook) ...[
+                const SizedBox(height: 24),
+                _BookNowButton(onTap: () => Navigator.pop(context, true)),
+              ],
             ],
           ),
         ),

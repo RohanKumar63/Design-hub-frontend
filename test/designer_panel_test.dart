@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:design_hub/core/mock/mock_backend.dart';
 import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
 import 'package:design_hub/core/utils/formatters.dart';
@@ -12,6 +13,8 @@ import 'package:design_hub/features/designer/dashboard/data/mock_designer_dashbo
 import 'package:design_hub/features/designer/dashboard/presentation/screens/designer_dashboard_screen.dart';
 import 'package:design_hub/features/designer/services/domain/designer_service.dart';
 import 'package:design_hub/features/designer/services/presentation/screens/manage_services_screen.dart';
+
+import 'support/test_session.dart';
 
 Future<void> _loadFont(String family, String path) async {
   final bytes = File(path).readAsBytesSync();
@@ -41,6 +44,7 @@ Future<void> _precacheMock(WidgetTester tester) => tester.runAsync(() async {
 
 Future<void> _openRoute(WidgetTester tester, String location) async {
   _phone(tester);
+  signInFor(location);
   appRouter.go(location);
   await tester.pumpWidget(
     MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
@@ -87,6 +91,32 @@ class _FakeServices implements DesignerServiceRepository {
   @override
   Future<void> deleteService(String id) async =>
       items.removeWhere((s) => s.id == id);
+
+  @override
+  Future<List<String>> loadCategories() async => const ['Custom Design'];
+
+  @override
+  Future<DesignerService> loadService(String id) async =>
+      items.firstWhere((s) => s.id == id);
+
+  @override
+  Future<DesignerService> createService(ServiceDraft draft) async {
+    final s = DesignerService(
+      id: 'n${items.length}',
+      title: draft.title,
+      description: draft.description,
+      price: draft.price,
+      deliveryDays: draft.deliveryDays,
+      category: draft.category,
+      status: draft.publish ? ServiceStatus.active : ServiceStatus.draft,
+    );
+    items.add(s);
+    return s;
+  }
+
+  @override
+  Future<DesignerService> updateService(String id, ServiceDraft draft) =>
+      loadService(id);
 }
 
 /// Text of the count badge on a services filter chip.
@@ -165,8 +195,14 @@ void main() {
     tester,
   ) async {
     await _openRoute(tester, '/designer/home');
-    expect(find.text('128K'), findsOneWidget);
-    expect(find.text('12.5K'), findsOneWidget);
+    // Counted from the signed-in designer's store data.
+    final me = MockBackend.designer(MockBackend.signedInDesignerId)!;
+    final views = me.reels.fold(0, (sum, r) => sum + r.views);
+    expect(find.text(Formatters.compactCount(views)), findsOneWidget);
+    expect(
+      find.text(Formatters.compactCount(me.followerCount)),
+      findsOneWidget,
+    );
     expect(find.text('Priya Sharma'), findsOneWidget);
     await tester.tap(find.text('Priya Sharma'));
     await tester.pumpAndSettle();

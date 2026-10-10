@@ -7,7 +7,7 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/notification_bell.dart';
 
 import '../../../../../core/widgets/confirm_dialog.dart';
@@ -212,7 +212,7 @@ class _Header extends StatelessWidget {
           const SizedBox(width: 12),
           // TODO(confirm): open Notifications (PRD 6.11).
           NotificationBell(
-            unreadCount: MockSession.unreadNotifications,
+            unreadCount: Session.unreadNotifications,
             size: 44,
             iconSize: 22,
             borderColor: AppColors.borderCool,

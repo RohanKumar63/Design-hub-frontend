@@ -19,6 +19,8 @@ import 'package:design_hub/features/user/following/data/mock_follow_repository.d
 import 'package:design_hub/features/user/following/domain/follow_repository.dart';
 import 'package:design_hub/features/user/following/presentation/follow_store.dart';
 
+import 'support/test_session.dart';
+
 Future<void> _loadFont(String family, String path) async {
   final bytes = File(path).readAsBytesSync();
   final loader = FontLoader(family)
@@ -35,6 +37,7 @@ Future<void> _openRoute(WidgetTester tester, String location) async {
   tester.view.physicalSize = const Size(402, 874);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  signInFor(location);
   appRouter.go(location);
   await tester.pumpWidget(
     MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),

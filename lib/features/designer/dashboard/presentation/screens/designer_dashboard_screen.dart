@@ -37,6 +37,16 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
 
   void _soon(String what) => showDesignerComingSoon(context, what);
 
+  /// Opens a Create Post / Reel editor; on success refreshes the counts.
+  Future<void> _create(String route, String done) async {
+    final result = await context.push<Object?>(route);
+    if (result == null || !mounted) return;
+    _retry();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(done)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -77,14 +87,26 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
                     } else {
                       body = _Content(
                         data: snapshot.requireData,
-                        onViewStore: () => _soon('Store page'),
+                        onViewStore: () =>
+                            context.push(AppRoutes.designerStore),
                         onAction: (a) => switch (a) {
                           _QuickAction.manageStore => context.go(
                             AppRoutes.designerServices,
                           ),
+                          _QuickAction.createPost => _create(
+                            AppRoutes.designerPostNew,
+                            'Post published',
+                          ),
+                          _QuickAction.createReel => _create(
+                            AppRoutes.designerReelNew,
+                            'Reel posted',
+                          ),
                           _ => _soon(a.label),
                         },
-                        onReels: () => context.push(AppRoutes.myReels()),
+                        onPosts: () =>
+                            context.push('${AppRoutes.designerStore}?tab=post'),
+                        onReels: () =>
+                            context.push(AppRoutes.designerReelsManage),
                         onViewAll: () => context.go(AppRoutes.designerBookings),
                         onBooking: (b) =>
                             context.push(AppRoutes.designerHomeBooking(b.id)),
@@ -129,6 +151,7 @@ class _Content extends StatelessWidget {
     required this.data,
     required this.onViewStore,
     required this.onAction,
+    required this.onPosts,
     required this.onReels,
     required this.onViewAll,
     required this.onBooking,
@@ -138,7 +161,10 @@ class _Content extends StatelessWidget {
   final VoidCallback onViewStore;
   final ValueChanged<_QuickAction> onAction;
 
-  /// Opens the designer's own reels.
+  /// Opens the designer's own posts (store Post tab).
+  final VoidCallback onPosts;
+
+  /// Opens the designer's reels to manage.
   final VoidCallback onReels;
   final VoidCallback onViewAll;
   final ValueChanged<DesignerBooking> onBooking;
@@ -152,7 +178,7 @@ class _Content extends StatelessWidget {
         const SizedBox(height: 4),
         _StoreBanner(store: data.store, onViewStore: onViewStore),
         const SizedBox(height: 10),
-        _StatsRow(stats: data.stats, onReels: onReels),
+        _StatsRow(stats: data.stats, onPosts: onPosts, onReels: onReels),
         const SizedBox(height: 20),
         const _SectionTitle('Quick Actions'),
         const SizedBox(height: 8),
@@ -363,9 +389,14 @@ class _StoreBanner extends StatelessWidget {
 }
 
 class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.stats, required this.onReels});
+  const _StatsRow({
+    required this.stats,
+    required this.onPosts,
+    required this.onReels,
+  });
 
   final StoreStats stats;
+  final VoidCallback onPosts;
   final VoidCallback onReels;
 
   @override
@@ -408,10 +439,15 @@ class _StatsRow extends StatelessWidget {
             if (i > 0) const SizedBox(width: 6),
             Expanded(
               child: Semantics(
-                button: i == 1,
+                button: i < 2,
                 child: GestureDetector(
-                  // Only the Reels tile has a page so far.
-                  onTap: i == 1 ? onReels : null,
+                  // Posts and Reels open their pages; views/followers have
+                  // no page yet.
+                  onTap: switch (i) {
+                    0 => onPosts,
+                    1 => onReels,
+                    _ => null,
+                  },
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 83),
                     padding: const EdgeInsets.symmetric(

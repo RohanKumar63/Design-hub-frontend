@@ -27,7 +27,10 @@ class MockDesignerRepository implements DesignerRepository {
     if (simulateError) throw Exception('Mock error');
     final d = MockBackend.designer(designerId);
     if (d == null) throw DesignerNotFoundException(designerId);
-    return [for (final s in d.services) toService(s)];
+    return [
+      for (final s in d.services)
+        if (s.status == 'active') toService(s),
+    ];
   }
 
   /// Service row (details filled from its kind) → domain model.
@@ -45,6 +48,18 @@ class MockDesignerRepository implements DesignerRepository {
       photoUrls: s.photoUrls,
     );
   }
+
+  static DesignerReel toReel(MockReel r) => DesignerReel(
+    id: r.id,
+    title: r.title,
+    tag: r.tag,
+    views: r.views,
+    thumbnailUrl: r.thumbnailUrl,
+    posterUrl: r.mediaUrl.isEmpty ? r.thumbnailUrl : r.mediaUrl,
+    duration: Duration(seconds: r.seconds),
+    postedAt: DateTime.now().subtract(Duration(days: r.daysAgo)),
+    isPinned: MockBackend.pinnedReelIds.contains(r.id),
+  );
 
   /// Backend row → domain model (what an API DTO mapper would do).
   static DesignerProfile toProfile(MockDesigner d) {
@@ -69,7 +84,11 @@ class MockDesignerRepository implements DesignerRepository {
       address: d.address,
       driveMinutes: d.driveMinutes,
       promoUrl: d.promoUrl,
-      services: [for (final s in d.services) toService(s)],
+      // Customers only see services the designer has published.
+      services: [
+        for (final s in d.services)
+          if (s.status == 'active') toService(s),
+      ],
       // One cover per collection; tapping opens that collection.
       portfolio: [
         for (final c in d.collections)
@@ -81,16 +100,16 @@ class MockDesignerRepository implements DesignerRepository {
               imageUrl: c.photoUrls.first,
             ),
       ],
+      // Pinned reels first.
       reels: [
-        for (final r in d.reels)
-          DesignerReel(
-            id: r.id,
-            title: r.title,
-            tag: r.tag,
-            views: r.views,
-            thumbnailUrl: r.thumbnailUrl,
-          ),
+        for (final r in [
+          ...d.reels.where((r) => MockBackend.pinnedReelIds.contains(r.id)),
+          ...d.reels.where((r) => !MockBackend.pinnedReelIds.contains(r.id)),
+        ])
+          toReel(r),
       ],
+      postCount: d.posts.length,
+      followerCount: d.followerCount,
     );
   }
 }

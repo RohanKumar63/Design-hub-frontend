@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:design_hub/core/session/session.dart';
+import 'package:design_hub/core/mock/mock_backend.dart';
+import 'package:design_hub/core/mock/mock_accounts.dart';
 import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
 import 'package:design_hub/core/media/media_picker.dart';
@@ -11,6 +14,8 @@ import 'package:design_hub/features/designer/profile/data/mock_designer_profile_
 import 'package:design_hub/features/designer/profile/domain/designer_profile.dart';
 import 'package:design_hub/features/designer/profile/domain/designer_profile_repository.dart';
 import 'package:design_hub/features/designer/profile/presentation/screens/edit_profile_screen.dart';
+
+import 'support/test_session.dart';
 
 Future<void> _loadFont(String family, String path) async {
   final bytes = File(path).readAsBytesSync();
@@ -40,6 +45,7 @@ Future<void> _precache(WidgetTester tester) => tester.runAsync(() async {
 
 Future<void> _openRoute(WidgetTester tester, String location) async {
   _phone(tester);
+  signInFor(location);
   appRouter.go(location);
   await tester.pumpWidget(
     MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
@@ -71,6 +77,9 @@ Future<void> _scrollTo(WidgetTester tester, Finder target) => tester
     .scrollUntilVisible(target, 300, scrollable: find.byType(Scrollable).first);
 
 class _FakePicker implements MediaPicker {
+  @override
+  Future<PickedVideo?> pickVideo() async => null;
+
   _FakePicker(this.size);
 
   final int size;
@@ -102,14 +111,22 @@ void main() {
       'assets/google_fonts/PlayfairDisplay.ttf',
     );
   });
-  setUp(MockDesignerProfileRepository.reset);
+  setUp(() {
+    MockDesignerProfileRepository.reset();
+    MockBackend.resetContent();
+    Session.signIn(MockAccounts.designer.user);
+  });
+
+  // My Profile shows the test designer account and their store.
+  final account = MockAccounts.designer.user;
+  final store = MockBackend.designer(account.designerId!)!;
 
   testWidgets('profile page shows the backend profile', (tester) async {
     await _openRoute(tester, '/designer/profile');
     expect(tester.takeException(), isNull);
-    expect(find.text('Riya Sharma'), findsOneWidget);
+    expect(find.text(account.fullName), findsOneWidget);
     expect(find.text('VERIFIED'), findsOneWidget);
-    expect(find.text('riya.sharma@gmail.com'), findsOneWidget);
+    expect(find.text(account.email), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Delete Account'),
       300,
@@ -126,26 +143,29 @@ void main() {
     await _openRoute(tester, '/designer/profile');
     await tester.tap(find.text('Edit Profile').first);
     await tester.pumpAndSettle();
-    expect(find.text('151/500'), findsOneWidget);
+    expect(find.text('${store.bio.length}/500'), findsOneWidget);
 
     await tester.enterText(
-      find.widgetWithText(TextField, 'Riya Sharma'),
-      'Riya S',
+      find.widgetWithText(TextField, account.fullName),
+      'Aarna M',
     );
     final save = find.text('Save Changes');
     await _scrollTo(tester, save);
     await tester.tap(save);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text('Riya S'), findsOneWidget);
+    expect(find.text('Aarna M'), findsOneWidget);
     expect(find.text('Profile updated'), findsOneWidget);
   });
 
   testWidgets('required fields and bad email block saving', (tester) async {
     await _openEdit(tester);
-    await tester.enterText(find.widgetWithText(TextField, 'Riya Sharma'), '');
     await tester.enterText(
-      find.widgetWithText(TextField, 'riya.sharma@gmail.com'),
+      find.widgetWithText(TextField, account.fullName),
+      '',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, account.email),
       'nope',
     );
     final save = find.text('Save Changes');

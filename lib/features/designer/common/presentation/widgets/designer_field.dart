@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -131,6 +132,46 @@ class DesignerFieldStyle {
     hintStyle: AppText.body(size: 13, color: AppColors.placeholderSage),
   );
 
+  /// Add / Edit Service (Figma 125:811).
+  static final DesignerFieldStyle serviceForm = DesignerFieldStyle(
+    height: 48,
+    radius: 12,
+    borderColor: AppColors.serviceFormLine,
+    iconSize: 18,
+    iconColor: AppColors.serviceFormMuted,
+    horizontalPadding: 16,
+    iconGap: 10,
+    labelGap: 8,
+    asteriskColor: AppColors.serviceFormStar,
+    labelStyle: AppText.body(
+      size: 14,
+      weight: FontWeight.w700,
+      color: AppColors.serviceFormInk,
+    ),
+    textStyle: AppText.body(size: 14, color: AppColors.serviceFormInk),
+    hintStyle: AppText.body(size: 14, color: AppColors.serviceFormMuted),
+  );
+
+  /// Edit Portfolio Image (Figma 108:4).
+  static final DesignerFieldStyle portfolioForm = DesignerFieldStyle(
+    height: 44,
+    radius: 10,
+    borderColor: AppColors.portfolioFormLine,
+    iconSize: 16,
+    iconColor: AppColors.portfolioFormInk,
+    horizontalPadding: 14,
+    iconGap: 8,
+    labelGap: 6,
+    asteriskColor: AppColors.portfolioFormStar,
+    labelStyle: AppText.body(
+      size: 13,
+      weight: FontWeight.w700,
+      color: AppColors.portfolioFormInk,
+    ),
+    textStyle: AppText.body(size: 13, color: AppColors.portfolioFormInk),
+    hintStyle: AppText.body(size: 13, color: AppColors.portfolioFormMuted),
+  );
+
   /// Store setup, step 2 (Figma 55:1824).
   static final DesignerFieldStyle services = DesignerFieldStyle(
     height: 44,
@@ -175,6 +216,7 @@ class DesignerField extends StatelessWidget {
     this.onTap,
     this.showChevron = false,
     this.maxLength,
+    this.inputFormatters,
   });
 
   final String label;
@@ -204,6 +246,7 @@ class DesignerField extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showChevron;
   final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -262,6 +305,7 @@ class DesignerField extends StatelessWidget {
                       textInputAction: textInputAction,
                       autofillHints: autofillHints,
                       maxLength: maxLength,
+                      inputFormatters: inputFormatters,
                       onChanged: onChanged,
                       onSubmitted: onSubmitted,
                       style: style.textStyle,
@@ -348,6 +392,120 @@ class FieldLabel extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// "12/100" under a field (right-aligned).
+class FieldCounter extends StatelessWidget {
+  const FieldCounter({
+    super.key,
+    required this.controller,
+    required this.max,
+    required this.color,
+  });
+
+  final TextEditingController controller;
+  final int max;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Text(
+            '${controller.text.length}/$max',
+            style: AppText.body(size: 11, color: color),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Multi-line field with the same label / border look as [DesignerField]
+/// and a character counter.
+class DesignerTextArea extends StatelessWidget {
+  const DesignerTextArea({
+    super.key,
+    required this.label,
+    required this.hint,
+    required this.controller,
+    required this.style,
+    required this.maxLength,
+    this.isRequired = false,
+    this.minHeight = 120,
+    this.errorText,
+    this.counterColor,
+  });
+
+  final String label;
+  final String hint;
+  final TextEditingController controller;
+  final DesignerFieldStyle style;
+  final int maxLength;
+  final bool isRequired;
+  final double minHeight;
+  final String? errorText;
+  final Color? counterColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FieldLabel(
+          label,
+          style: style.labelStyle,
+          isRequired: isRequired,
+          asteriskColor: style.asteriskColor,
+        ),
+        SizedBox(height: style.labelGap),
+        Container(
+          constraints: BoxConstraints(minHeight: minHeight),
+          padding: EdgeInsets.all(style.horizontalPadding),
+          decoration: BoxDecoration(
+            color: style.fillColor,
+            borderRadius: BorderRadius.circular(style.radius),
+            border: Border.all(
+              color: errorText != null ? AppColors.errorRed : style.borderColor,
+            ),
+          ),
+          child: TextField(
+            controller: controller,
+            minLines: 3,
+            maxLines: 8,
+            maxLength: maxLength,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            style: style.textStyle.copyWith(height: 1.45),
+            decoration: InputDecoration(
+              isCollapsed: true,
+              counterText: '',
+              border: InputBorder.none,
+              hintText: hint,
+              hintStyle: style.hintStyle.copyWith(height: 1.4),
+            ),
+          ),
+        ),
+        if (errorText != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 4, top: 6),
+            child: Text(
+              errorText!,
+              style: AppText.body(size: 11.5, color: AppColors.errorRed),
+            ),
+          ),
+        FieldCounter(
+          controller: controller,
+          max: maxLength,
+          color: counterColor ?? style.hintStyle.color ?? AppColors.mutedGrey,
+        ),
+      ],
     );
   }
 }

@@ -21,6 +21,8 @@ class DesignerProfile {
     required this.reels,
     this.logoUrl,
     this.featuredCollections = const [],
+    this.postCount = 0,
+    this.followerCount = 0,
   });
 
   final String id;
@@ -54,6 +56,9 @@ class DesignerProfile {
   final List<DesignerService> services;
   final List<PortfolioItem> portfolio;
   final List<DesignerReel> reels;
+
+  final int postCount;
+  final int followerCount;
 
   bool get isOpenToday => opensAt != null && closesAt != null;
 
@@ -127,10 +132,22 @@ class DesignerReel {
     required this.tag,
     required this.views,
     required this.thumbnailUrl,
+    this.posterUrl,
+    this.duration = Duration.zero,
+    this.postedAt,
+    this.isPinned = false,
   });
 
   final String id;
   final String title;
+
+  /// Clean full-size picture (owner sheets, manage grid).
+  final String? posterUrl;
+  final Duration duration;
+  final DateTime? postedAt;
+
+  /// Pinned by the designer: shown first.
+  final bool isPinned;
 
   /// Filter chip this reel belongs to, e.g. "Bridal".
   final String tag;

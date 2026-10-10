@@ -7,7 +7,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_icons.dart';
-import '../../../../core/mock/mock_session.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/fit_scroll.dart';
 import '../../../../core/constants/app_images.dart';
@@ -381,7 +381,7 @@ class BackToLoginLink extends StatelessWidget {
     return Semantics(
       button: true,
       child: InkWell(
-        onTap: () => context.go(AppRoutes.loginFor(MockSession.role)),
+        onTap: () => context.go(AppRoutes.loginFor(Session.role)),
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
