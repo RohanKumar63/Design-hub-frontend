@@ -21,6 +21,31 @@ class MockDesignerRepository implements DesignerRepository {
     return toProfile(d);
   }
 
+  @override
+  Future<List<DesignerService>> loadServices(String designerId) async {
+    await fakeDelay();
+    if (simulateError) throw Exception('Mock error');
+    final d = MockBackend.designer(designerId);
+    if (d == null) throw DesignerNotFoundException(designerId);
+    return [for (final s in d.services) toService(s)];
+  }
+
+  /// Service row (details filled from its kind) → domain model.
+  static DesignerService toService(MockService row) {
+    final s = MockBackend.serviceDetails(row);
+    return DesignerService(
+      id: s.id,
+      title: s.title,
+      price: s.price,
+      turnaroundDays: s.days,
+      imageUrl: s.imageUrl,
+      description: s.description,
+      about: s.about,
+      iconKey: s.iconKey,
+      photoUrls: s.photoUrls,
+    );
+  }
+
   /// Backend row → domain model (what an API DTO mapper would do).
   static DesignerProfile toProfile(MockDesigner d) {
     final today = DateTime.now();
@@ -44,16 +69,7 @@ class MockDesignerRepository implements DesignerRepository {
       address: d.address,
       driveMinutes: d.driveMinutes,
       promoUrl: d.promoUrl,
-      services: [
-        for (final s in d.services)
-          DesignerService(
-            id: s.id,
-            title: s.title,
-            price: s.price,
-            turnaroundDays: s.days,
-            imageUrl: s.imageUrl,
-          ),
-      ],
+      services: [for (final s in d.services) toService(s)],
       // One cover per collection; tapping opens that collection.
       portfolio: [
         for (final c in d.collections)

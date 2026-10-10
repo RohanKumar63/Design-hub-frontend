@@ -5,20 +5,23 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../feed/domain/feed_models.dart';
 import '../../../feed/domain/feed_repository.dart';
-import '../../../feed/presentation/widgets/feed_post_card.dart';
+import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/app_image.dart';
 
-/// Post tab of a designer's store: that designer's feed posts, drawn with
-/// the same [FeedPostCard] as the Feed, so likes and saves match both ways.
+/// Post tab of a designer's store, Instagram style: a 3-column grid of the
+/// designer's feed posts. Tapping one calls [onPost], which opens them as a
+/// feed starting at that post.
 class PostsTab extends StatefulWidget {
   const PostsTab({
     super.key,
     required this.designerId,
-    required this.onComingSoon,
+    required this.onPost,
     this.repository,
   });
 
   final String designerId;
-  final ValueChanged<String> onComingSoon;
+  final ValueChanged<FeedPost> onPost;
 
   /// `null` = the app-wide feed repository from [Services].
   final FeedRepository? repository;
@@ -39,23 +42,6 @@ class _PostsTabState extends State<PostsTab> {
   void didUpdateWidget(PostsTab oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.designerId != widget.designerId) _posts = _load();
-  }
-
-  /// Runs a like/save call; false (card rolls back) with a message on error.
-  Future<bool> _send(Future<void> Function() call) async {
-    try {
-      await call();
-      return true;
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(content: Text('Could not update. Try again.')),
-          );
-      }
-      return false;
-    }
   }
 
   @override
@@ -80,29 +66,60 @@ class _PostsTabState extends State<PostsTab> {
         }
         final posts = snapshot.requireData;
         if (posts.isEmpty) return const _Message(text: 'No posts yet.');
-        return Padding(
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-          child: Column(
-            children: [
-              for (final post in posts) ...[
-                FeedPostCard(
-                  key: ValueKey(post.id),
-                  post: post,
-                  // Already on this designer's store.
-                  onAuthor: () {},
-                  onLike: (liked) =>
-                      _send(() => _repository.setLiked(post.id, liked: liked)),
-                  onSave: (saved) =>
-                      _send(() => _repository.setSaved(post.id, saved: saved)),
-                  // TODO(confirm): report / hide menu (same as the Feed).
-                  onMore: () => widget.onComingSoon('Post options'),
-                ),
-                const SizedBox(height: 16),
-              ],
-            ],
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            mainAxisSpacing: 4,
+            crossAxisSpacing: 4,
           ),
+          itemCount: posts.length,
+          itemBuilder: (_, i) =>
+              _PostTile(post: posts[i], onTap: () => widget.onPost(posts[i])),
         );
       },
+    );
+  }
+}
+
+class _PostTile extends StatelessWidget {
+  const _PostTile({required this.post, required this.onTap});
+
+  final FeedPost post;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = post.mediaUrls.length;
+    return Semantics(
+      button: true,
+      label: '${post.title}, $photos ${photos == 1 ? 'photo' : 'photos'}',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              AppImage(post.mediaUrls.isEmpty ? null : post.mediaUrls.first),
+              // More than one photo: carousel mark, like Instagram.
+              if (photos > 1)
+                const Positioned(
+                  top: 6,
+                  right: 6,
+                  child: AppIcon(
+                    AppIcons.layers,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

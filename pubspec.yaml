@@ -73,6 +73,7 @@ flutter:
     # the backend as URLs; this folder can be removed from release builds.
     - assets/mock/
     - assets/mock/portfolio/
+    - assets/mock/services/
 
   fonts:
     - family: Montserrat

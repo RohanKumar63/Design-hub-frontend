@@ -22,11 +22,16 @@ class BookAppointmentScreen extends StatefulWidget {
   const BookAppointmentScreen({
     super.key,
     required this.designerId,
+    this.initialServiceId,
     this.designerRepository,
     this.availabilityRepository,
   });
 
   final String designerId;
+
+  /// Service to pre-select (e.g. from the service popup's Book Now).
+  /// Unknown or `null` → the first service.
+  final String? initialServiceId;
 
   /// `null` = the app-wide one from [Services] (mock or API).
   final DesignerRepository? designerRepository;
@@ -61,8 +66,14 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
   static DateTime _sundayOf(DateTime d) =>
       _dateOnly(d).subtract(Duration(days: d.weekday % 7));
 
-  Future<DesignerProfile> _loadProfile() =>
-      _designerRepository.loadProfile(widget.designerId);
+  Future<DesignerProfile> _loadProfile() async {
+    final profile = await _designerRepository.loadProfile(widget.designerId);
+    final picked = profile.services.indexWhere(
+      (s) => s.id == widget.initialServiceId,
+    );
+    if (picked >= 0) _serviceIndex = picked;
+    return profile;
+  }
 
   Future<List<AppointmentSlot>> _loadSlots() =>
       _availabilityRepository.loadSlots(widget.designerId, _date);

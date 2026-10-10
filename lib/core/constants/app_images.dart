@@ -30,6 +30,7 @@ abstract final class AppImages {
   static const String bookingsPromo = '$_dir/bookings_promo.png';
   static const String profileHeader = '$_dir/profile_header_bg.png';
   static const String navReels = '$_dir/nav_reels_media.png';
+  static const String servicesHero = '$_dir/services_hero.jpg';
 
   // Designer section
   static const String storeLiveHero = '$_dir/store_live_hero.png';

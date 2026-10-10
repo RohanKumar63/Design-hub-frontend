@@ -74,13 +74,31 @@ class MockDesigner {
 }
 
 class MockService {
-  const MockService(this.id, this.title, this.price, this.days, this.imageUrl);
+  const MockService(
+    this.id,
+    this.title,
+    this.price,
+    this.days,
+    this.imageUrl, {
+    this.description = '',
+    this.about = '',
+    this.iconKey = '',
+    this.photoUrls = const [],
+  });
 
   final String id;
   final String title;
+
+  /// Starting price in rupees.
   final num price;
   final int days;
   final String imageUrl;
+
+  /// Empty values are filled from a template by [MockBackend.serviceDetails].
+  final String description;
+  final String about;
+  final String iconKey;
+  final List<String> photoUrls;
 }
 
 class MockCollection {
@@ -147,6 +165,7 @@ class MockPost {
 abstract final class MockBackend {
   static const _m = 'assets/mock';
   static const _p = 'assets/mock/portfolio';
+  static const _s = 'assets/mock/services';
 
   // ---- Shared picture pools (only a few photos are bundled) ----
 
@@ -358,6 +377,171 @@ abstract final class MockBackend {
       }(),
   ];
 
+  // ---- Service details (popup text, icon, gallery) ----
+
+  /// Templates by kind; the first whose keyword is in the title wins, so
+  /// the more specific kinds come first ("Bridal Blouse" is a blouse).
+  static const _serviceKinds = [
+    (
+      ['blouse'],
+      'blouse',
+      'Elegant blouse designs to complete your look. Custom fittings available.',
+      'From classic cuts to statement backs, every blouse is drafted to your measurements and finished with hand embroidery, so it fits perfectly and pairs with your saree or lehenga.',
+      [
+        '$_s/blouse_design.jpg',
+        '$_m/designer_service_3.jpg',
+        '$_p/collection_blouse.jpg',
+      ],
+    ),
+    (
+      ['choli', 'festive'],
+      'festive',
+      'Perfect for festivals and celebrations. Modern and traditional designs.',
+      'Celebrate in colour. Our festive edit mixes traditional craft with modern silhouettes, made in your size and palette in time for the occasion.',
+      [
+        '$_s/lehenga_choli.jpg',
+        '$_p/collection_festive.jpg',
+        '$_m/portfolio_2.png',
+      ],
+    ),
+    (
+      ['sherwani', 'men', 'kurta'],
+      'menswear',
+      'Royal attire for your special moments. Custom designs and fittings.',
+      'Tailored menswear with fine fabrics and hand-finished details. We take your measurements, help you pick the fabric and fit you until it is just right.',
+      ['$_s/sherwani.jpg', '$_m/designer_service_2.jpg'],
+    ),
+    (
+      ['fabric'],
+      'fabric',
+      'Premium fabrics for premium outfits. Get expert guidance on fabric and material.',
+      'Not sure which fabric suits your design? Sit with our team, feel the materials and get advice on drape, colour and care before your outfit is made.',
+      ['$_s/fabric_selection.jpg', '$_m/designer_service_4.jpg'],
+    ),
+    (
+      ['saree'],
+      'saree',
+      'Tailored sarees for your unique style. Wide range of fabrics and designs.',
+      'Choose from silks, organzas and handlooms, then make it yours with custom borders, embroidery and a matching blouse.',
+      [
+        '$_s/custom_saree.jpg',
+        '$_p/collection_saree.jpg',
+        '$_m/portfolio_3.png',
+      ],
+    ),
+    (
+      ['gown', 'reception'],
+      'gown',
+      'Evening and reception gowns, made to measure.',
+      'Flowing silhouettes with hand-placed embellishment, designed with you for receptions, cocktails and parties.',
+      ['$_m/reel_2.png', '$_m/portfolio_1.png'],
+    ),
+    (
+      ['lehenga', 'bridal'],
+      'bridal',
+      'Exquisite bridal wear for your special day. Customized designs with premium fabrics.',
+      'Make your big day unforgettable with our custom-designed bridal lehengas. From traditional to contemporary styles, our expert designers create exquisite outfits that reflect your unique personality and make you feel truly special.',
+      [
+        '$_s/bridal_detail.jpg',
+        '$_p/bridal_01.jpg',
+        '$_p/bridal_02.jpg',
+        '$_p/bridal_03.jpg',
+        '$_p/bridal_04.jpg',
+      ],
+    ),
+  ];
+
+  static const _customKind = (
+    <String>[],
+    'custom',
+    'Made to measure by our designers, from sketch to final fitting.',
+    'Share your idea and our designers will sketch it, pick fabrics with you and fit it until it is perfect.',
+    <String>[],
+  );
+
+  /// [s] with empty description, about, icon and photos filled from its
+  /// kind.
+  static MockService serviceDetails(MockService s) {
+    final title = s.title.toLowerCase();
+    final kind = _serviceKinds.firstWhere(
+      (k) => k.$1.any(title.contains),
+      orElse: () => _customKind,
+    );
+    // The kind's gallery leads (larger photos), then the card cover.
+    final photos = s.photoUrls.isNotEmpty
+        ? s.photoUrls
+        : [...kind.$5, if (!kind.$5.contains(s.imageUrl)) s.imageUrl];
+    return MockService(
+      s.id,
+      s.title,
+      s.price,
+      s.days,
+      s.imageUrl,
+      description: s.description.isNotEmpty ? s.description : kind.$3,
+      about: s.about.isNotEmpty ? s.about : kind.$4,
+      iconKey: s.iconKey.isNotEmpty ? s.iconKey : kind.$2,
+      photoUrls: photos,
+    );
+  }
+
+  // ---- Older posts (fills each store's Post grid) ----
+
+  static const _archivePhotos = [
+    ..._bridalPhotos,
+    '$_p/collection_saree.jpg',
+    '$_p/collection_festive.jpg',
+    '$_p/collection_custom.jpg',
+    '$_p/collection_occasion.jpg',
+    '$_p/collection_blouse.jpg',
+    '$_m/portfolio_1.png',
+    '$_m/portfolio_2.png',
+    '$_m/portfolio_3.png',
+    '$_m/portfolio_4.png',
+    '$_m/designer_service_1.jpg',
+    '$_m/designer_service_2.jpg',
+    '$_m/designer_service_4.jpg',
+  ];
+
+  static const _archiveTopics = [
+    ('Bridal Edit', 'Hand-finished for the big day.', ['Bridal', 'Lehenga']),
+    ('Festive Drape', 'Colour and shine for the season.', ['Festive', 'Saree']),
+    ('Everyday Ease', 'Light fabrics, easy silhouettes.', ['Casual']),
+    ('Custom Fit', 'Made to your measurements.', ['Custom Design']),
+    ('Blouse Stories', 'Details that finish the look.', ['Blouse', 'Festive']),
+    (
+      'Reception Ready',
+      'Evening looks with quiet sparkle.',
+      ['Bridal', 'Gown'],
+    ),
+  ];
+
+  /// [count] older posts for [designerId] (a day apart, after the newest
+  /// hand-written ones), each with its own photos.
+  static List<MockPost> _archive(String designerId, int count) {
+    final seed = designerId.codeUnits.fold(0, (a, c) => a + c);
+    return [
+      for (var i = 0; i < count; i++)
+        () {
+          final topic = _archiveTopics[(seed + i) % _archiveTopics.length];
+          final first = (seed + i * 3) % _archivePhotos.length;
+          final photos = i.isEven ? 2 : 1;
+          return MockPost(
+            id: '$designerId-a$i',
+            hoursAgo: 30 + i * 26,
+            mediaUrls: [
+              for (var k = 0; k < photos; k++)
+                _archivePhotos[(first + k) % _archivePhotos.length],
+            ],
+            aspectRatio: 4 / 5,
+            likeCount: 300 + (seed * (i + 7)) % 1900,
+            title: topic.$1,
+            caption: topic.$2,
+            tags: topic.$3,
+          );
+        }(),
+    ];
+  }
+
   // ---- Designers ----
 
   static final List<MockDesigner> designers = [
@@ -394,10 +578,43 @@ abstract final class MockBackend {
           'Bridal Lehenga',
           15000,
           7,
-          '$_m/service_1.png',
+          '$_s/bridal_lehenga.jpg',
         ),
-        MockService('aarna-s2', 'Custom Saree', 8000, 5, '$_m/service_2.png'),
-        MockService('aarna-s3', 'Blouse Design', 3000, 3, '$_m/service_3.png'),
+        MockService(
+          'aarna-s2',
+          'Custom Saree',
+          8000,
+          5,
+          '$_s/custom_saree.jpg',
+        ),
+        MockService(
+          'aarna-s3',
+          'Blouse Design',
+          3000,
+          3,
+          '$_s/blouse_design.jpg',
+        ),
+        MockService(
+          'aarna-s4',
+          'Lehenga Choli (Festive)',
+          12000,
+          5,
+          '$_s/lehenga_choli.jpg',
+        ),
+        MockService(
+          'aarna-s5',
+          'Sherwani (Men’s Wear)',
+          18000,
+          7,
+          '$_s/sherwani.jpg',
+        ),
+        MockService(
+          'aarna-s6',
+          'Fabric Selection',
+          5000,
+          3,
+          '$_s/fabric_selection.jpg',
+        ),
       ],
       collections: [
         _bridal(0, 12),
@@ -408,21 +625,24 @@ abstract final class MockBackend {
         _blouse,
       ],
       reels: _reels('aarna-couture', 0, 9),
-      posts: const [
-        MockPost(
-          id: 'aarna-p1',
-          hoursAgo: 3,
-          mediaUrls: [
-            '$_p/bridal_01.jpg',
-            '$_p/bridal_02.jpg',
-            '$_p/bridal_03.jpg',
-          ],
-          aspectRatio: 4 / 5,
-          likeCount: 2100,
-          title: 'The Royal Red Edit',
-          caption: 'Our new bridal lehengas, hand-embroidered in zari.',
-          tags: ['Bridal', 'Lehenga'],
-        ),
+      posts: [
+        ..._archive('aarna-couture', 8),
+        ...const [
+          MockPost(
+            id: 'aarna-p1',
+            hoursAgo: 3,
+            mediaUrls: [
+              '$_p/bridal_01.jpg',
+              '$_p/bridal_02.jpg',
+              '$_p/bridal_03.jpg',
+            ],
+            aspectRatio: 4 / 5,
+            likeCount: 2100,
+            title: 'The Royal Red Edit',
+            caption: 'Our new bridal lehengas, hand-embroidered in zari.',
+            tags: ['Bridal', 'Lehenga'],
+          ),
+        ],
       ],
     ),
     MockDesigner(
@@ -464,21 +684,24 @@ abstract final class MockBackend {
       ],
       collections: [_bridal(2, 8), _blouse, _custom],
       reels: _reels('style-by-neha', 4, 5),
-      posts: const [
-        MockPost(
-          id: 'neha-p1',
-          hoursAgo: 2,
-          mediaUrls: [
-            '$_m/feed_post_bridal.png',
-            '$_p/bridal_04.jpg',
-            '$_p/bridal_05.jpg',
-          ],
-          aspectRatio: 390 / 216,
-          likeCount: 1200,
-          title: 'Pastel Elegance',
-          caption: 'A hand-embroidered lehenga for your special days 🍃',
-          tags: ['Bridal', 'Lehenga', 'Handwork'],
-        ),
+      posts: [
+        ..._archive('style-by-neha', 5),
+        ...const [
+          MockPost(
+            id: 'neha-p1',
+            hoursAgo: 2,
+            mediaUrls: [
+              '$_m/feed_post_bridal.png',
+              '$_p/bridal_04.jpg',
+              '$_p/bridal_05.jpg',
+            ],
+            aspectRatio: 390 / 216,
+            likeCount: 1200,
+            title: 'Pastel Elegance',
+            caption: 'A hand-embroidered lehenga for your special days 🍃',
+            tags: ['Bridal', 'Lehenga', 'Handwork'],
+          ),
+        ],
       ],
     ),
     MockDesigner(
@@ -527,20 +750,23 @@ abstract final class MockBackend {
       ],
       collections: [_festive, _occasion, _custom],
       reels: _reels('aayra-designs', 9, 4),
-      posts: const [
-        MockPost(
-          id: 'aayra-p1',
-          hoursAgo: 5,
-          mediaUrls: [
-            '$_m/feed_post_atelier.png',
-            '$_p/collection_festive.jpg',
-          ],
-          aspectRatio: 390 / 252,
-          likeCount: 860,
-          title: 'Atelier Moments',
-          caption: 'Draped in tradition, tailored for today.',
-          tags: ['Festive', 'Couture'],
-        ),
+      posts: [
+        ..._archive('aayra-designs', 6),
+        ...const [
+          MockPost(
+            id: 'aayra-p1',
+            hoursAgo: 5,
+            mediaUrls: [
+              '$_m/feed_post_atelier.png',
+              '$_p/collection_festive.jpg',
+            ],
+            aspectRatio: 390 / 252,
+            likeCount: 860,
+            title: 'Atelier Moments',
+            caption: 'Draped in tradition, tailored for today.',
+            tags: ['Festive', 'Couture'],
+          ),
+        ],
       ],
     ),
     MockDesigner(
@@ -576,17 +802,20 @@ abstract final class MockBackend {
       ],
       collections: [_custom, _occasion],
       reels: _reels('meher-studio', 6, 4),
-      posts: const [
-        MockPost(
-          id: 'meher-p1',
-          hoursAgo: 20,
-          mediaUrls: ['$_p/collection_custom.jpg', '$_m/portfolio_4.png'],
-          aspectRatio: 4 / 5,
-          likeCount: 430,
-          title: 'Weekend Ease',
-          caption: 'Breezy co-ords for long sunny days ☀️',
-          tags: ['Casual', 'Indo-Western'],
-        ),
+      posts: [
+        ..._archive('meher-studio', 4),
+        ...const [
+          MockPost(
+            id: 'meher-p1',
+            hoursAgo: 20,
+            mediaUrls: ['$_p/collection_custom.jpg', '$_m/portfolio_4.png'],
+            aspectRatio: 4 / 5,
+            likeCount: 430,
+            title: 'Weekend Ease',
+            caption: 'Breezy co-ords for long sunny days ☀️',
+            tags: ['Casual', 'Indo-Western'],
+          ),
+        ],
       ],
     ),
     MockDesigner(
@@ -628,17 +857,20 @@ abstract final class MockBackend {
       ],
       collections: [_saree, _festive, _blouse],
       reels: _reels('house-of-sana', 5, 4),
-      posts: const [
-        MockPost(
-          id: 'sana-p1',
-          hoursAgo: 30,
-          mediaUrls: ['$_p/collection_saree.jpg', '$_m/portfolio_3.png'],
-          aspectRatio: 4 / 5,
-          likeCount: 980,
-          title: 'Woven Stories',
-          caption: 'Six yards of Kanjeevaram, straight from our looms.',
-          tags: ['Festive', 'Saree'],
-        ),
+      posts: [
+        ..._archive('house-of-sana', 5),
+        ...const [
+          MockPost(
+            id: 'sana-p1',
+            hoursAgo: 30,
+            mediaUrls: ['$_p/collection_saree.jpg', '$_m/portfolio_3.png'],
+            aspectRatio: 4 / 5,
+            likeCount: 980,
+            title: 'Woven Stories',
+            caption: 'Six yards of Kanjeevaram, straight from our looms.',
+            tags: ['Festive', 'Saree'],
+          ),
+        ],
       ],
     ),
     MockDesigner(
@@ -680,22 +912,25 @@ abstract final class MockBackend {
       ],
       collections: [_bridal(4, 10), _festive, _custom],
       reels: _reels('dhan-mill', 0, 6),
-      posts: const [
-        MockPost(
-          id: 'dhan-p1',
-          hoursAgo: 8,
-          mediaUrls: [
-            '$_p/bridal_06.jpg',
-            '$_p/bridal_07.jpg',
-            '$_p/bridal_08.jpg',
-            '$_p/bridal_09.jpg',
-          ],
-          aspectRatio: 4 / 5,
-          likeCount: 3400,
-          title: 'Heirloom Gold',
-          caption: 'Every motif hand-stitched over 400 hours.',
-          tags: ['Bridal', 'Lehenga'],
-        ),
+      posts: [
+        ..._archive('dhan-mill', 5),
+        ...const [
+          MockPost(
+            id: 'dhan-p1',
+            hoursAgo: 8,
+            mediaUrls: [
+              '$_p/bridal_06.jpg',
+              '$_p/bridal_07.jpg',
+              '$_p/bridal_08.jpg',
+              '$_p/bridal_09.jpg',
+            ],
+            aspectRatio: 4 / 5,
+            likeCount: 3400,
+            title: 'Heirloom Gold',
+            caption: 'Every motif hand-stitched over 400 hours.',
+            tags: ['Bridal', 'Lehenga'],
+          ),
+        ],
       ],
     ),
     MockDesigner(
@@ -737,17 +972,20 @@ abstract final class MockBackend {
       ],
       collections: [_occasion, _custom, _festive],
       reels: _reels('tarun-tahiliani', 9, 3),
-      posts: const [
-        MockPost(
-          id: 'tarun-p1',
-          hoursAgo: 48,
-          mediaUrls: ['$_p/collection_occasion.jpg', '$_m/reel_2.png'],
-          aspectRatio: 4 / 5,
-          likeCount: 2700,
-          title: 'Fluid Drapes',
-          caption: 'Party season, reimagined.',
-          tags: ['Festive', 'Couture'],
-        ),
+      posts: [
+        ..._archive('tarun-tahiliani', 4),
+        ...const [
+          MockPost(
+            id: 'tarun-p1',
+            hoursAgo: 48,
+            mediaUrls: ['$_p/collection_occasion.jpg', '$_m/reel_2.png'],
+            aspectRatio: 4 / 5,
+            likeCount: 2700,
+            title: 'Fluid Drapes',
+            caption: 'Party season, reimagined.',
+            tags: ['Festive', 'Couture'],
+          ),
+        ],
       ],
     ),
     MockDesigner(
@@ -777,7 +1015,7 @@ abstract final class MockBackend {
       ],
       collections: [_saree, _occasion],
       reels: _reels('anita-dongre', 10, 3),
-      posts: const [],
+      posts: _archive('anita-dongre', 4),
     ),
     MockDesigner(
       id: 'meera-couture',
@@ -812,7 +1050,7 @@ abstract final class MockBackend {
       ],
       collections: [_bridal(6, 9), _custom],
       reels: _reels('meera-couture', 2, 4),
-      posts: const [],
+      posts: _archive('meera-couture', 3),
     ),
     MockDesigner(
       id: 'the-silk-room',
@@ -853,7 +1091,7 @@ abstract final class MockBackend {
       ],
       collections: [_saree, _blouse],
       reels: _reels('the-silk-room', 5, 2),
-      posts: const [],
+      posts: _archive('the-silk-room', 3),
     ),
     MockDesigner(
       id: 'label-nyra',
@@ -887,7 +1125,7 @@ abstract final class MockBackend {
       ],
       collections: [_occasion],
       reels: _reels('label-nyra', 9, 2),
-      posts: const [],
+      posts: _archive('label-nyra', 2),
     ),
   ];
 

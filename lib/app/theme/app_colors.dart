@@ -330,6 +330,17 @@ abstract final class AppColors {
   static const Color reelPillBorder = Color(0x40FFFFFF);
   static const Color reelMuted = Color(0xCCFFFFFF);
 
+  // Services page + service popup
+  static const Color whiteRock = Color(0xFFEFEADF);
+  static const Color sisal = Color(0xFFD9D3C6);
+  static const Color searchSand = Color(0xFFF1EEE6);
+  static const Color pampas = Color(0xFFF3F1EA);
+  static const Color pampasBorder = Color(0xFFE7E2D6);
+  static const Color moonMist = Color(0xFFDCD6C8);
+  static const Color serviceScrim = Color(0xA8153027); // 66%
+  static const Color photoButton = Color(0x8C153027); // 55%
+  static const Color photoCounter = Color(0x99153027); // 60%
+
   /// Shown while a picture loads or when it is missing.
   static const Color imagePlaceholder = Color(0xFFE9E2D8);
 }

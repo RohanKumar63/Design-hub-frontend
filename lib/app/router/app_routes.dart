@@ -63,13 +63,20 @@ abstract final class AppRoutes {
   static const String search = '/home/search';
   static const String searchResults = '/home/search/results';
 
+  /// A store's full service list ("Our Services"), pushed from the store
+  /// page in whichever tab it is open (`storePath` = that page's path).
+  static String storeServiceList(String storePath) => '$storePath/services';
+
   /// Designer store page; pushed inside the Home tab.
   static String designerProfile(String id, {String? tab}) =>
       tab == null ? '/home/designer/$id' : '/home/designer/$id?tab=$tab';
 
   // Booking flow: full-screen pages, outside the bottom-nav shell.
   static const String bookAppointmentPattern = '/book/:id';
-  static String bookAppointment(String designerId) => '/book/$designerId';
+  static String bookAppointment(String designerId, {String? serviceId}) =>
+      serviceId == null
+      ? '/book/$designerId'
+      : '/book/$designerId?service=$serviceId';
   static String bookingConfirmed(String designerId) =>
       '/book/$designerId/confirmed';
 
@@ -86,6 +93,13 @@ abstract final class AppRoutes {
 
   /// A designer's store opened from the Reels tab (stays in that tab).
   static String reelsDesigner(String id) => '/reels/designer/$id';
+
+  /// A store's posts as a feed, scrolled to the tapped grid tile.
+  static const String designerPostsPattern = '/store/:id/posts';
+  static String designerPosts(String designerId, {String? startPostId}) =>
+      startPostId == null
+      ? '/store/$designerId/posts'
+      : '/store/$designerId/posts?start=$startPostId';
 
   // Store reel player: full screen, only that designer's reels.
   static const String designerReelsPattern = '/store/:id/reels';

@@ -68,15 +68,39 @@ class DesignerService {
     required this.price,
     required this.turnaroundDays,
     required this.imageUrl,
+    this.description = '',
+    this.about = '',
+    this.iconKey,
+    this.photoUrls = const [],
   });
 
   final String id;
   final String title;
 
-  /// Raw rupees; format with `Formatters.rupees`.
+  /// Starting price in raw rupees; format with `Formatters.rupees`.
   final num price;
   final int turnaroundDays;
+
+  /// Card / list picture.
   final String? imageUrl;
+
+  /// One or two lines for the list card.
+  final String description;
+
+  /// Longer "About this Service" text in the detail popup.
+  final String about;
+
+  /// Backend icon name (e.g. "bridal", "saree"); unknown or `null` shows a
+  /// default icon.
+  final String? iconKey;
+
+  /// Gallery in the detail popup. Empty → just [imageUrl].
+  final List<String> photoUrls;
+
+  /// What the popup gallery shows: [photoUrls], else the cover alone.
+  List<String> get gallery => photoUrls.isNotEmpty
+      ? photoUrls
+      : [if (imageUrl != null && imageUrl!.isNotEmpty) imageUrl!];
 }
 
 class PortfolioItem {

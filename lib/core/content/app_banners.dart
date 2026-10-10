@@ -9,7 +9,8 @@ enum BannerSlot {
   profileHeader(AppImages.profileHeader),
   accountCreated(AppImages.accountCreatedBanner),
   storeLiveHero(AppImages.storeLiveHero),
-  navReels(AppImages.navReels);
+  navReels(AppImages.navReels),
+  servicesHero(AppImages.servicesHero);
 
   const BannerSlot(this.fallbackAsset);
 

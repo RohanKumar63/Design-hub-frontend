@@ -13,6 +13,7 @@ import '../../../following/presentation/follow_store.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/posts_tab.dart';
 import '../widgets/reels_tab.dart';
+import '../widgets/service_detail_dialog.dart';
 import '../widgets/store_tab.dart';
 
 /// Designer store page with Store / Post / Reels tabs
@@ -228,10 +229,22 @@ class _Body extends StatelessWidget {
           switch (tab) {
             DesignerTab.store => StoreTab(
               profile: p,
-              onViewAll: (section) => section == 'Portfolio'
-                  ? context.push(AppRoutes.portfolio(p.id))
-                  : onComingSoon(section),
-              onService: (s) => onComingSoon(s.title),
+              onViewAll: (section) => switch (section) {
+                'Portfolio' => context.push(AppRoutes.portfolio(p.id)),
+                'Our Services' => context.push(
+                  AppRoutes.storeServiceList(
+                    GoRouterState.of(context).uri.path,
+                  ),
+                ),
+                _ => onComingSoon(section),
+              },
+              onService: (s) => showServiceDetail(
+                context,
+                service: s,
+                onBook: () => context.push(
+                  AppRoutes.bookAppointment(p.id, serviceId: s.id),
+                ),
+              ),
               onPortfolio: (item) {
                 final collection = item.collectionId;
                 if (collection == null) return onComingSoon(item.title);
@@ -243,7 +256,9 @@ class _Body extends StatelessWidget {
             // The designer's feed posts.
             DesignerTab.post => PostsTab(
               designerId: p.id,
-              onComingSoon: onComingSoon,
+              onPost: (post) => context.push(
+                AppRoutes.designerPosts(p.id, startPostId: post.id),
+              ),
             ),
             DesignerTab.reels => ReelsTab(
               profile: p,

@@ -18,7 +18,9 @@ import '../../features/user/profile/presentation/screens/profile_screen.dart';
 import '../../features/user/discovery/presentation/screens/user_home_screen.dart';
 import '../../features/user/discovery/presentation/screens/user_search_screen.dart';
 import '../../features/user/discovery/presentation/screens/search_results_screen.dart';
+import '../../features/user/designer_profile/presentation/screens/designer_posts_screen.dart';
 import '../../features/user/designer_profile/presentation/screens/designer_profile_screen.dart';
+import '../../features/user/designer_profile/presentation/screens/services_screen.dart';
 import '../../core/widgets/coming_soon_screen.dart';
 import '../../features/user/shell/presentation/screens/user_shell.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
@@ -236,8 +238,10 @@ final GoRouter appRouter = GoRouter(
     // ---- Booking flow (full screen, no bottom nav) ----
     GoRoute(
       path: AppRoutes.bookAppointmentPattern,
-      builder: (_, state) =>
-          BookAppointmentScreen(designerId: state.pathParameters['id']!),
+      builder: (_, state) => BookAppointmentScreen(
+        designerId: state.pathParameters['id']!,
+        initialServiceId: state.uri.queryParameters['service'],
+      ),
       routes: [
         GoRoute(
           path: 'confirmed',
@@ -250,6 +254,14 @@ final GoRouter appRouter = GoRouter(
               BookingConfirmedScreen(request: state.extra! as BookingRequest),
         ),
       ],
+    ),
+    // ---- Store posts as a feed (full screen) ----
+    GoRoute(
+      path: AppRoutes.designerPostsPattern,
+      builder: (_, state) => DesignerPostsScreen(
+        designerId: state.pathParameters['id']!,
+        startPostId: state.uri.queryParameters['start'],
+      ),
     ),
     // ---- Store reel player (full screen, that designer's reels only) ----
     GoRoute(
@@ -325,6 +337,7 @@ final GoRouter appRouter = GoRouter(
                       orElse: () => DesignerTab.store,
                     ),
                   ),
+                  routes: [_servicesRoute],
                 ),
               ],
             ),
@@ -353,6 +366,7 @@ final GoRouter appRouter = GoRouter(
                   builder: (_, state) => DesignerProfileScreen(
                     designerId: state.pathParameters['id']!,
                   ),
+                  routes: [_servicesRoute],
                 ),
               ],
             ),
@@ -377,6 +391,14 @@ final GoRouter appRouter = GoRouter(
       ],
     ),
   ],
+);
+
+/// "Our Services" under a store page (Home and Reels tabs), so the bottom
+/// nav stays and Back returns to the store.
+final GoRoute _servicesRoute = GoRoute(
+  path: 'services',
+  builder: (_, state) =>
+      ServicesScreen(designerId: state.pathParameters['id']!),
 );
 
 /// Store-setup steps hand the draft forward through `extra`.

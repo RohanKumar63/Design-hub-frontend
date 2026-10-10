@@ -14,6 +14,7 @@ import 'package:design_hub/features/user/designer_profile/domain/designer_reposi
 import 'package:design_hub/features/user/discovery/data/mock_discovery_repository.dart';
 import 'package:design_hub/features/user/feed/data/mock_feed_repository.dart';
 import 'package:design_hub/features/user/feed/domain/feed_models.dart';
+import 'package:design_hub/features/user/feed/presentation/widgets/feed_post_card.dart';
 import 'package:design_hub/features/user/following/data/mock_follow_repository.dart';
 import 'package:design_hub/features/user/following/domain/follow_repository.dart';
 import 'package:design_hub/features/user/following/presentation/follow_store.dart';
@@ -23,6 +24,11 @@ Future<void> _loadFont(String family, String path) async {
   final loader = FontLoader(family)
     ..addFont(Future.value(ByteData.view(bytes.buffer)));
   await loader.load();
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 900));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _openRoute(WidgetTester tester, String location) async {
@@ -162,9 +168,13 @@ void main() {
     final post = page!.posts.first;
     final author = MockBackend.designer(post.designerId)!;
 
-    // The handle is shown in both the followed row and the post header;
-    // the post header is the last one.
-    await tester.tap(find.text(post.handle).last);
+    // The handle is also in the followed row; tap the first post's header.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FeedPostCard).first,
+        matching: find.text(post.handle),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 900));
     await tester.pumpAndSettle();
     expect(find.text(author.name), findsOneWidget);
@@ -193,17 +203,52 @@ void main() {
       expect(page.posts.firstWhere((p) => p.id == post.id).liked, isTrue);
     });
 
-    testWidgets("Post tab shows the designer's post", (tester) async {
-      final d = MockBackend.designers.firstWhere((d) => d.posts.isNotEmpty);
+    testWidgets("Post tab is a grid; a tile opens the feed at it", (
+      tester,
+    ) async {
+      final d = MockBackend.designer('aarna-couture')!;
       await _openRoute(tester, AppRoutes.designerProfile(d.id, tab: 'post'));
       expect(tester.takeException(), isNull);
-      expect(find.text(d.posts.first.title), findsOneWidget);
-      expect(find.text('Posts coming soon'), findsNothing);
+      final tiles = find.bySemanticsLabel(RegExp(r', \d+ photos?$'));
+      expect(tiles, findsNWidgets(d.posts.length));
+
+      final posts = await tester.runAsync(
+        () => Services.instance.feed.loadDesignerPosts(d.id),
+      );
+      final last = posts!.last;
+      final tile = find.bySemanticsLabel(
+        '${last.title}, ${last.mediaUrls.length} '
+        '${last.mediaUrls.length == 1 ? 'photo' : 'photos'}',
+      );
+      await tester.ensureVisible(tile.last);
+      await tester.pumpAndSettle();
+      await tester.tap(tile.last);
+      await _settle(tester);
+
+      expect(find.text('Posts'), findsOneWidget);
+      expect(find.text(d.handle), findsWidgets);
+      // Opened scrolled to the tapped (last) post, not at the top.
+      final list = tester.state<ScrollableState>(find.byType(Scrollable).first);
+      expect(list.position.pixels, greaterThan(0));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('designer without posts says so', (tester) async {
-      final d = MockBackend.designers.firstWhere((d) => d.posts.isEmpty);
-      await _openRoute(tester, AppRoutes.designerProfile(d.id, tab: 'post'));
+      final follows = MockFollowRepository();
+      final mock = Services.mock();
+      Services.instance = Services(
+        discovery: mock.discovery,
+        designers: mock.designers,
+        feed: MockFeedRepository(follows: follows, simulateEmpty: true),
+        portfolio: mock.portfolio,
+        availability: mock.availability,
+        reels: mock.reels,
+        follows: follows,
+      );
+      await _openRoute(
+        tester,
+        AppRoutes.designerProfile('aarna-couture', tab: 'post'),
+      );
       expect(find.text('No posts yet.'), findsOneWidget);
     });
   });
