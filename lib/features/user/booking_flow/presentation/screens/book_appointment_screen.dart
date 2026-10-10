@@ -1,3 +1,5 @@
+import '../../../../../app/di/services.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,10 +10,8 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../designer_profile/data/mock_designer_repository.dart';
 import '../../../designer_profile/domain/designer_profile.dart';
 import '../../../designer_profile/domain/designer_repository.dart';
-import '../../data/mock_availability_repository.dart';
 import '../../domain/availability_repository.dart';
 import '../../domain/booking_request.dart';
 import '../widgets/designer_summary_card.dart';
@@ -22,19 +22,28 @@ class BookAppointmentScreen extends StatefulWidget {
   const BookAppointmentScreen({
     super.key,
     required this.designerId,
-    this.designerRepository = const MockDesignerRepository(),
-    this.availabilityRepository = const MockAvailabilityRepository(),
+    this.designerRepository,
+    this.availabilityRepository,
   });
 
   final String designerId;
-  final DesignerRepository designerRepository;
-  final AvailabilityRepository availabilityRepository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerRepository? designerRepository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AvailabilityRepository? availabilityRepository;
 
   @override
   State<BookAppointmentScreen> createState() => _BookAppointmentScreenState();
 }
 
 class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
+  DesignerRepository get _designerRepository =>
+      widget.designerRepository ?? Services.instance.designers;
+  AvailabilityRepository get _availabilityRepository =>
+      widget.availabilityRepository ?? Services.instance.availability;
+
   static final DateTime _today = _dateOnly(DateTime.now());
 
   late Future<DesignerProfile> _profile = _loadProfile();
@@ -53,10 +62,10 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
       _dateOnly(d).subtract(Duration(days: d.weekday % 7));
 
   Future<DesignerProfile> _loadProfile() =>
-      widget.designerRepository.loadProfile(widget.designerId);
+      _designerRepository.loadProfile(widget.designerId);
 
   Future<List<AppointmentSlot>> _loadSlots() =>
-      widget.availabilityRepository.loadSlots(widget.designerId, _date);
+      _availabilityRepository.loadSlots(widget.designerId, _date);
 
   @override
   void dispose() {

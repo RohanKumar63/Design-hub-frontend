@@ -1,3 +1,5 @@
+import '../../../../../app/di/services.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,7 +9,6 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/mock/mock_session.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../data/mock_discovery_repository.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
 import '../widgets/discovery_header.dart';
@@ -16,25 +17,26 @@ import '../widgets/search_result_card.dart';
 /// Designer list for a search term (Figma 173:788). Opened from the search
 /// screen with the query passed as `extra`.
 class SearchResultsScreen extends StatefulWidget {
-  const SearchResultsScreen({
-    super.key,
-    required this.query,
-    this.repository = const MockDiscoveryRepository(),
-  });
+  const SearchResultsScreen({super.key, required this.query, this.repository});
 
   final String query;
-  final DiscoveryRepository repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DiscoveryRepository? repository;
 
   @override
   State<SearchResultsScreen> createState() => _SearchResultsScreenState();
 }
 
 class _SearchResultsScreenState extends State<SearchResultsScreen> {
+  DiscoveryRepository get _repository =>
+      widget.repository ?? Services.instance.discovery;
+
   late final _query = TextEditingController(text: widget.query);
   var _sort = DesignerSort.nearby;
   late Future<List<DesignerSummary>> _results = _load();
 
-  Future<List<DesignerSummary>> _load() => widget.repository.searchDesigners(
+  Future<List<DesignerSummary>> _load() => _repository.searchDesigners(
     query: _query.text.trim(),
     city: MockSession.city,
     sort: _sort,

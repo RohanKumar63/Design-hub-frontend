@@ -1,9 +1,11 @@
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/mock/mock_backend.dart';
 import '../domain/availability_repository.dart';
 import '../domain/booking_request.dart';
 
-/// Same five slots every day. Toggle [simulateError] / [simulateEmpty] to see
-/// the error and empty states.
+/// One-hour slots inside each designer's own opening hours (from
+/// [MockBackend]), skipping 1–2 PM; no slots when the store is closed.
+/// Toggle [simulateError] / [simulateEmpty] to see those states.
 class MockAvailabilityRepository implements AvailabilityRepository {
   const MockAvailabilityRepository({
     this.simulateError = false,
@@ -13,23 +15,6 @@ class MockAvailabilityRepository implements AvailabilityRepository {
   final bool simulateError;
   final bool simulateEmpty;
 
-  static const _slots = [
-    AppointmentSlot(
-      start: Duration(hours: 10),
-      end: Duration(hours: 11, minutes: 30),
-    ),
-    AppointmentSlot(start: Duration(hours: 12), end: Duration(hours: 13)),
-    AppointmentSlot(
-      start: Duration(hours: 14),
-      end: Duration(hours: 14, minutes: 45),
-    ),
-    AppointmentSlot(
-      start: Duration(hours: 15),
-      end: Duration(hours: 16, minutes: 30),
-    ),
-    AppointmentSlot(start: Duration(hours: 17), end: Duration(hours: 19)),
-  ];
-
   @override
   Future<List<AppointmentSlot>> loadSlots(
     String designerId,
@@ -37,6 +22,18 @@ class MockAvailabilityRepository implements AvailabilityRepository {
   ) async {
     await fakeDelay();
     if (simulateError) throw Exception('Mock error');
-    return simulateEmpty ? const [] : _slots;
+    if (simulateEmpty) return const [];
+    final d = MockBackend.designer(designerId);
+    final open = d?.opensHour;
+    final close = d?.closesHour;
+    if (open == null || close == null) return const [];
+    return [
+      for (var h = open; h < close; h++)
+        if (h != 13)
+          AppointmentSlot(
+            start: Duration(hours: h),
+            end: Duration(hours: h + 1),
+          ),
+    ];
   }
 }

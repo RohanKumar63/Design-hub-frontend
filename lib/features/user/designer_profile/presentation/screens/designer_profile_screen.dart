@@ -1,3 +1,5 @@
+import '../../../../../app/di/services.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -5,9 +7,9 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../data/mock_designer_repository.dart';
 import '../../domain/designer_profile.dart';
 import '../../domain/designer_repository.dart';
+import '../../../following/presentation/follow_store.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/reels_tab.dart';
 import '../widgets/store_tab.dart';
@@ -19,27 +21,65 @@ class DesignerProfileScreen extends StatefulWidget {
     super.key,
     required this.designerId,
     this.initialTab = DesignerTab.store,
-    this.repository = const MockDesignerRepository(),
+    this.repository,
+    this.followStore,
   });
 
   final String designerId;
   final DesignerTab initialTab;
-  final DesignerRepository repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerRepository? repository;
+
+  /// `null` = the app-wide store from [Services].
+  final FollowStore? followStore;
 
   @override
   State<DesignerProfileScreen> createState() => _DesignerProfileScreenState();
 }
 
 class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
+  DesignerRepository get _repository =>
+      widget.repository ?? Services.instance.designers;
+
+  FollowStore get _follows =>
+      widget.followStore ?? Services.instance.followStore;
+
   late Future<DesignerProfile> _profile = _load();
   late DesignerTab _tab = widget.initialTab;
   String? _reelFilter;
-  // TODO(confirm): persist follow / wishlist via repositories (guests: login).
-  bool _following = false;
+  // TODO(confirm): persist the wishlist via a favourites repository.
   bool _saved = false;
 
-  Future<DesignerProfile> _load() =>
-      widget.repository.loadProfile(widget.designerId);
+  @override
+  void initState() {
+    super.initState();
+    _follows.ensureLoaded().ignore();
+  }
+
+  @override
+  void didUpdateWidget(DesignerProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The router can reuse this page for another designer.
+    if (oldWidget.designerId != widget.designerId) {
+      _profile = _load();
+      _tab = widget.initialTab;
+      _reelFilter = null;
+    }
+  }
+
+  Future<void> _toggleFollow() async {
+    final ok = await _follows.toggle(widget.designerId);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Could not update. Try again.')),
+        );
+    }
+  }
+
+  Future<DesignerProfile> _load() => _repository.loadProfile(widget.designerId);
 
   void _retry() => setState(() {
     _profile = _load();
@@ -74,16 +114,25 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                   if (snapshot.connectionState != ConnectionState.done) {
                     return const _LoadingState();
                   }
-                  if (snapshot.hasError) return _ErrorState(onRetry: _retry);
-                  return _Body(
-                    profile: snapshot.requireData,
-                    tab: _tab,
-                    reelFilter: _reelFilter,
-                    following: _following,
-                    onTab: (t) => setState(() => _tab = t),
-                    onReelFilter: (f) => setState(() => _reelFilter = f),
-                    onFollow: () => setState(() => _following = !_following),
-                    onComingSoon: _comingSoon,
+                  if (snapshot.hasError) {
+                    return snapshot.error is DesignerNotFoundException
+                        ? const _NotFoundState()
+                        : _ErrorState(onRetry: _retry);
+                  }
+                  final profile = snapshot.requireData;
+                  // Rebuilds only the page when the follow state changes.
+                  return ListenableBuilder(
+                    listenable: _follows,
+                    builder: (context, _) => _Body(
+                      profile: profile,
+                      tab: _tab,
+                      reelFilter: _reelFilter,
+                      following: _follows.isFollowing(profile.id),
+                      onTab: (t) => setState(() => _tab = t),
+                      onReelFilter: (f) => setState(() => _reelFilter = f),
+                      onFollow: _toggleFollow,
+                      onComingSoon: _comingSoon,
+                    ),
                   );
                 },
               ),
@@ -239,6 +288,22 @@ class _LoadingState extends StatelessWidget {
           const SizedBox(height: 24),
           bar(double.infinity, 44),
         ],
+      ),
+    );
+  }
+}
+
+class _NotFoundState extends StatelessWidget {
+  const _NotFoundState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(32),
+      child: Text(
+        'This designer is no longer available.',
+        textAlign: TextAlign.center,
+        style: AppText.body(size: 14, color: AppColors.taupe),
       ),
     );
   }

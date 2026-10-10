@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/router/app_routes.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
+import 'package:design_hub/core/mock/mock_backend.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,15 +31,20 @@ Future<void> _loadFonts() async {
   await _loadFont('PlayfairDisplay', 'assets/google_fonts/PlayfairDisplay.ttf');
 }
 
+// Expectations come from the mock backend, not from typed-in values.
+final _designer = MockBackend.designer('aarna-couture')!;
+final _bridal = _designer.collections.firstWhere((c) => c.id == 'bridal');
+final _photos = '${_bridal.photoUrls.length} Photos';
+
 void main() {
   setUpAll(_loadFonts);
   testWidgets('portfolio lists the collections', (tester) async {
-    await _open(tester, AppRoutes.portfolio('dr1'));
+    await _open(tester, AppRoutes.portfolio(_designer.id));
 
     expect(find.text('Portfolio'), findsOneWidget);
-    expect(find.text('Aarna Couture'), findsOneWidget);
+    expect(find.text(_designer.name), findsOneWidget);
     expect(find.text('Bridal'), findsOneWidget);
-    expect(find.text('24 Photos'), findsOneWidget);
+    expect(find.text(_photos), findsOneWidget);
     expect(find.text('Saree'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -46,12 +52,12 @@ void main() {
   testWidgets('tapping a collection opens its gallery; close returns', (
     tester,
   ) async {
-    await _open(tester, AppRoutes.portfolio('dr1'));
+    await _open(tester, AppRoutes.portfolio(_designer.id));
 
     await tester.tap(find.text('Bridal'));
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(find.text('Bridal Collection'), findsOneWidget);
-    expect(find.text('24 Photos'), findsWidgets);
+    expect(find.text(_photos), findsWidgets);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.bySemanticsLabel('Close'));
@@ -63,9 +69,9 @@ void main() {
   testWidgets('store portfolio tile opens portfolio then the gallery', (
     tester,
   ) async {
-    await _open(tester, AppRoutes.designerProfile('dr1'));
+    await _open(tester, AppRoutes.designerProfile(_designer.id));
 
-    final tile = find.bySemanticsLabel('Lehenga Sets');
+    final tile = find.bySemanticsLabel(_bridal.title);
     await tester.scrollUntilVisible(
       tile,
       200,

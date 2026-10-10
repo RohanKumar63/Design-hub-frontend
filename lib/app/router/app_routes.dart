@@ -59,7 +59,8 @@ abstract final class AppRoutes {
   static const String searchResults = '/home/search/results';
 
   /// Designer store page; pushed inside the Home tab.
-  static String designerProfile(String id) => '/home/designer/$id';
+  static String designerProfile(String id, {String? tab}) =>
+      tab == null ? '/home/designer/$id' : '/home/designer/$id?tab=$tab';
 
   // Booking flow: full-screen pages, outside the bottom-nav shell.
   static const String bookAppointmentPattern = '/book/:id';

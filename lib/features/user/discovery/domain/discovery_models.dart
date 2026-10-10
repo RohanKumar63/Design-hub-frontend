@@ -3,6 +3,7 @@ class ReelPreview {
   const ReelPreview({
     required this.id,
     required this.title,
+    required this.designerId,
     required this.designerName,
     required this.thumbnailUrl,
     required this.views,
@@ -10,6 +11,9 @@ class ReelPreview {
 
   final String id;
   final String title;
+
+  /// Owner of the reel; tapping the reel opens this designer's store.
+  final String designerId;
   final String designerName;
 
   /// Picture URL from the backend (mock data may use a bundled asset path).

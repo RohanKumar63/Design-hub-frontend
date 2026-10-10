@@ -80,6 +80,47 @@ abstract final class Formatters {
   static String timeRangeWithDuration(DateTime start, DateTime end) =>
       '${timeRange(start, end)} (${duration(end.difference(start))})';
 
+  /// "Wed" (weekday strip).
+  static String weekdayShort(DateTime value) => DateFormat('EEE').format(value);
+
+  /// "September 2025"
+  static String monthYear(DateTime value) =>
+      DateFormat('MMMM yyyy').format(value);
+
+  /// "Wednesday, 24 September 2025"
+  static String dateLong(DateTime value) =>
+      DateFormat('EEEE, d MMMM yyyy').format(value);
+
+  /// Slot chip: "10:00 - 11:30 AM", or "11:00 AM - 12:30 PM" across noon.
+  /// [start]/[end] are offsets from midnight.
+  static String slotRange(Duration start, Duration end) {
+    final day = DateTime(2000);
+    final s = day.add(start);
+    final e = day.add(end);
+    final sameHalf = (s.hour < 12) == (e.hour < 12);
+    final startText = DateFormat(sameHalf ? 'h:mm' : 'h:mm a').format(s);
+    return '$startText - ${DateFormat('h:mm a').format(e)}';
+  }
+
+  /// Confirmation row: "12:00 PM – 01:00 PM".
+  static String slotRangeLong(Duration start, Duration end) {
+    final day = DateTime(2000);
+    final f = DateFormat('hh:mm a');
+    return '${f.format(day.add(start))} – ${f.format(day.add(end))}';
+  }
+
+  /// "just now", "5 minutes ago", "2 hours ago", "3 days ago"; older posts
+  /// fall back to "12 Sep 2025". [now] is injectable for tests.
+  static String timeAgo(DateTime time, {DateTime? now}) {
+    final diff = (now ?? DateTime.now()).difference(time);
+    String unit(int n, String word) => '$n $word${n == 1 ? '' : 's'} ago';
+    if (diff.inMinutes < 1) return 'just now';
+    if (diff.inHours < 1) return unit(diff.inMinutes, 'minute');
+    if (diff.inDays < 1) return unit(diff.inHours, 'hour');
+    if (diff.inDays < 7) return unit(diff.inDays, 'day');
+    return DateFormat('d MMM yyyy').format(time);
+  }
+
   /// ₹1,250 (no decimals when the amount is whole).
   static String rupees(num amount) => NumberFormat.currency(
     locale: 'en_IN',

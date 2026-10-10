@@ -1,3 +1,5 @@
+import '../../../../../app/di/services.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,7 +9,6 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../data/mock_portfolio_repository.dart';
 import '../../domain/portfolio_models.dart';
 import '../../domain/portfolio_repository.dart';
 
@@ -18,12 +19,14 @@ class CollectionGalleryScreen extends StatefulWidget {
     super.key,
     required this.designerId,
     required this.collectionId,
-    this.repository = const MockPortfolioRepository(),
+    this.repository,
   });
 
   final String designerId;
   final String collectionId;
-  final PortfolioRepository repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final PortfolioRepository? repository;
 
   @override
   State<CollectionGalleryScreen> createState() =>
@@ -31,10 +34,13 @@ class CollectionGalleryScreen extends StatefulWidget {
 }
 
 class _CollectionGalleryScreenState extends State<CollectionGalleryScreen> {
+  PortfolioRepository get _repository =>
+      widget.repository ?? Services.instance.portfolio;
+
   late Future<PortfolioCollection> _collection = _load();
 
   Future<PortfolioCollection> _load() =>
-      widget.repository.loadCollection(widget.designerId, widget.collectionId);
+      _repository.loadCollection(widget.designerId, widget.collectionId);
 
   void _retry() => setState(() {
     _collection = _load();

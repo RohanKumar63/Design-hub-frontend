@@ -1,3 +1,5 @@
+import '../../../../../app/di/services.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,9 +9,7 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../designer_profile/data/mock_designer_repository.dart';
 import '../../../designer_profile/domain/designer_repository.dart';
-import '../../data/mock_portfolio_repository.dart';
 import '../../domain/portfolio_models.dart';
 import '../../domain/portfolio_repository.dart';
 
@@ -19,25 +19,34 @@ class PortfolioScreen extends StatefulWidget {
   const PortfolioScreen({
     super.key,
     required this.designerId,
-    this.portfolioRepository = const MockPortfolioRepository(),
-    this.designerRepository = const MockDesignerRepository(),
+    this.portfolioRepository,
+    this.designerRepository,
   });
 
   final String designerId;
-  final PortfolioRepository portfolioRepository;
-  final DesignerRepository designerRepository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final PortfolioRepository? portfolioRepository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerRepository? designerRepository;
 
   @override
   State<PortfolioScreen> createState() => _PortfolioScreenState();
 }
 
 class _PortfolioScreenState extends State<PortfolioScreen> {
+  PortfolioRepository get _portfolioRepository =>
+      widget.portfolioRepository ?? Services.instance.portfolio;
+  DesignerRepository get _designerRepository =>
+      widget.designerRepository ?? Services.instance.designers;
+
   late Future<_Data> _data = _load();
 
   Future<_Data> _load() async {
     final (profile, collections) = await (
-      widget.designerRepository.loadProfile(widget.designerId),
-      widget.portfolioRepository.loadCollections(widget.designerId),
+      _designerRepository.loadProfile(widget.designerId),
+      _portfolioRepository.loadCollections(widget.designerId),
     ).wait;
     return _Data(designerName: profile.name, collections: collections);
   }

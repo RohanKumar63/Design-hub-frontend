@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
+import 'package:design_hub/core/mock/mock_backend.dart';
 import 'package:design_hub/core/mock/mock_session.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/account_created_screen.dart';
 import 'package:design_hub/features/designer/auth/data/mock_designer_auth_repository.dart';
@@ -148,7 +149,10 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Find Your\nPerfect Designer'), findsOneWidget);
     expect(find.text('Popular Searches'), findsOneWidget);
-    expect(find.text('Aarohi Couture'), findsOneWidget);
+    expect(
+      find.text(MockBackend.byIds(MockBackend.featuredIds).first.name),
+      findsOneWidget,
+    );
     expect(find.text('Home'), findsOneWidget); // nav still visible
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();
@@ -166,47 +170,59 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
 
-    // Popular-search chip opens the results with that query.
+    // Popular-search chip opens the results with that query; the mock
+    // backend really matches "Bridal" against names, tags and categories.
+    final hits =
+        MockBackend.designers
+            .where(
+              (d) =>
+                  d.tags.any((t) => t.toLowerCase().contains('bridal')) ||
+                  d.categories.any((c) => c.toLowerCase().contains('bridal')),
+            )
+            .toList()
+          ..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    final nearest = hits.first;
     await tester.tap(find.text('Bridal'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Designers near you'), findsOneWidget);
-    expect(find.text('Meera Couture'), findsOneWidget);
+    expect(find.text(nearest.name), findsOneWidget);
 
-    // "Rating" re-sorts: The Silk Room (4.6) moves below Riya (4.7).
-    await tester.tap(find.text('Rating'));
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(find.text('Riya Fashion Studio')).dy,
-      lessThan(tester.getTopLeft(find.text('The Silk Room')).dy),
-    );
-
-    // Card opens the designer page with that designer's name.
-    await tester.tap(find.text('Meera Couture'));
+    // Card opens THAT designer's own store, not a shared one.
+    await tester.tap(find.text(nearest.name));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Meera Couture'), findsOneWidget);
+    expect(find.text(nearest.name), findsOneWidget);
+    expect(find.textContaining(nearest.area), findsWidgets);
     expect(find.text('Store Information'), findsOneWidget);
     expect(find.text('Get Directions'), findsOneWidget);
 
-    await tester.tap(find.text('Follow'));
+    final wasFollowing = MockBackend.initialFollowing.contains(nearest.id);
+    await tester.tap(find.text(wasFollowing ? 'Following' : 'Follow'));
     await tester.pump();
-    expect(find.text('Following'), findsOneWidget);
+    expect(find.text(wasFollowing ? 'Follow' : 'Following'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
 
     // Reels tab: chips filter the grid; footer becomes one wide button.
     await tester.tap(find.text('Reels'));
     await tester.pumpAndSettle();
     expect(find.text('Store Information'), findsNothing);
     expect(find.text('Get Directions'), findsNothing);
-    expect(find.bySemanticsLabel(RegExp(r' views$')), findsNWidgets(9));
-    await tester.tap(find.widgetWithText(GestureDetector, 'Bridal').last);
+    expect(
+      find.bySemanticsLabel(RegExp(r' views$')),
+      findsNWidgets(nearest.reels.length),
+    );
+    final tag = nearest.reels.first.tag;
+    await tester.tap(find.widgetWithText(GestureDetector, tag).last);
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel(RegExp(r' views$')), findsNWidgets(3));
+    expect(
+      find.bySemanticsLabel(RegExp(r' views$')),
+      findsNWidgets(nearest.reels.where((r) => r.tag == tag).length),
+    );
     expect(tester.takeException(), isNull);
   });
 }

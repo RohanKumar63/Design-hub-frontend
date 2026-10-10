@@ -1,9 +1,11 @@
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/mock/mock_backend.dart';
 import '../domain/discovery_models.dart';
 import '../domain/discovery_repository.dart';
 
-/// Local fixtures with a fake delay. Toggle [simulateError] / [simulateEmpty]
-/// to see the error and empty states.
+/// Home and search data built from [MockBackend], so every card carries a
+/// real designer id that opens that designer's own store. Toggle
+/// [simulateError] / [simulateEmpty] to see the error and empty states.
 class MockDiscoveryRepository implements DiscoveryRepository {
   const MockDiscoveryRepository({
     this.simulateError = false,
@@ -12,103 +14,6 @@ class MockDiscoveryRepository implements DiscoveryRepository {
 
   final bool simulateError;
   final bool simulateEmpty;
-
-  static const _reels = [
-    ReelPreview(
-      id: 'r1',
-      title: 'Bridal lehenga',
-      designerName: 'Dhan Mill',
-      thumbnailUrl: 'assets/mock/reel_1.png',
-      views: 12400,
-    ),
-    ReelPreview(
-      id: 'r2',
-      title: 'Ivory gown',
-      designerName: 'Tarun Tahiliani',
-      thumbnailUrl: 'assets/mock/reel_2.png',
-      views: 8700,
-    ),
-    ReelPreview(
-      id: 'r3',
-      title: 'Emerald saree',
-      designerName: 'Anita Dongre',
-      thumbnailUrl: 'assets/mock/reel_3.png',
-      views: 15200,
-    ),
-    ReelPreview(
-      id: 'r4',
-      title: 'Festive edit',
-      designerName: 'Dhan Mill',
-      thumbnailUrl: 'assets/mock/reel_4.png',
-      views: 9300,
-    ),
-  ];
-
-  static const _top = [
-    DesignerSummary(
-      id: 'd1',
-      name: 'Dhan Mill',
-      city: 'New Delhi, India',
-      rating: 4.8,
-      reviewCount: 128,
-      distanceKm: 2.4,
-      tags: ['Bridal', 'Lehenga', 'Custom Design'],
-      imageUrl: 'assets/mock/designer_1.png',
-    ),
-    DesignerSummary(
-      id: 'd2',
-      name: 'Tarun Tahiliani',
-      city: 'Mumbai, India',
-      rating: 4.6,
-      reviewCount: 96,
-      distanceKm: 3.1,
-      tags: ['Indo-Western', 'Fusion', 'Party Wear'],
-      imageUrl: 'assets/mock/designer_2.png',
-    ),
-    DesignerSummary(
-      id: 'd3',
-      name: 'Anita Dongre',
-      city: 'Bangalore, India',
-      rating: 4.7,
-      reviewCount: 112,
-      distanceKm: 2.8,
-      tags: ['Pret Wear', 'Saree'],
-      imageUrl: 'assets/mock/designer_3.png',
-    ),
-  ];
-
-  static const _nearby = [
-    DesignerSummary(
-      id: 'n1',
-      name: 'Studio Aarna',
-      city: 'Bangalore, India',
-      rating: 4.6,
-      reviewCount: 96,
-      distanceKm: 3.1,
-      tags: ['Indo-Western', 'Fusion', 'Party Wear'],
-      imageUrl: 'assets/mock/shop_thumb.png',
-    ),
-    DesignerSummary(
-      id: 'n2',
-      name: 'Maison Veda',
-      city: 'Bangalore, India',
-      rating: 4.6,
-      reviewCount: 96,
-      distanceKm: 3.1,
-      tags: ['Indo-Western', 'Fusion', 'Party Wear'],
-      imageUrl: 'assets/mock/shop_thumb.png',
-    ),
-    DesignerSummary(
-      id: 'n3',
-      name: 'Atelier Rang',
-      city: 'Bangalore, India',
-      rating: 4.6,
-      reviewCount: 96,
-      distanceKm: 3.1,
-      tags: ['Indo-Western', 'Fusion', 'Party Wear'],
-      imageUrl: 'assets/mock/shop_thumb.png',
-    ),
-  ];
 
   static const _popularSearches = [
     'Bridal',
@@ -119,92 +24,53 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     'Indo Western',
   ];
 
-  static const _featured = [
-    FeaturedDesigner(
-      id: 'f1',
-      name: 'Aarohi Couture',
-      category: 'Designer',
-      imageUrl: 'assets/mock/featured_1.png',
-    ),
-    FeaturedDesigner(
-      id: 'f2',
-      name: 'Label Nyra',
-      category: 'Designer',
-      imageUrl: 'assets/mock/featured_2.png',
-    ),
-    FeaturedDesigner(
-      id: 'f3',
-      name: 'The Velvet Drapes',
-      category: 'Designer',
-      imageUrl: 'assets/mock/featured_3.png',
-    ),
-  ];
+  static DesignerSummary _summary(MockDesigner d) => DesignerSummary(
+    id: d.id,
+    name: d.name,
+    city: d.area,
+    rating: d.rating,
+    reviewCount: d.reviewCount,
+    distanceKm: d.distanceKm,
+    tags: d.tags,
+    imageUrl: d.coverUrl,
+    isPromoted: d.isPromoted,
+  );
 
-  /// Search results; ids match `MockDesignerRepository` profiles.
-  static const searchResults = [
-    DesignerSummary(
-      id: 's1',
-      name: 'Meera Couture',
-      city: 'Indiranagar, Bangalore',
-      rating: 4.8,
-      reviewCount: 120,
-      distanceKm: 1.2,
-      tags: ['Bridal Wear', 'Lehenga', 'Custom Design'],
-      imageUrl: 'assets/mock/designer_storefront.png',
-    ),
-    DesignerSummary(
-      id: 's2',
-      name: 'The Silk Room',
-      city: 'Koramangala, Bangalore',
-      rating: 4.6,
-      reviewCount: 98,
-      distanceKm: 2.1,
-      tags: ['Sarees', 'Ethnic Wear', 'Occasion Wear'],
-      imageUrl: 'assets/mock/designer_storefront.png',
-    ),
-    DesignerSummary(
-      id: 's3',
-      name: 'Riya Fashion Studio',
-      city: 'HSR Layout, Bangalore',
-      rating: 4.7,
-      reviewCount: 86,
-      distanceKm: 2.8,
-      tags: ['Bridal Wear', 'Sarees', 'Indo-Western'],
-      imageUrl: 'assets/mock/designer_storefront.png',
-    ),
-    DesignerSummary(
-      id: 's4',
-      name: 'Label Aahana',
-      city: 'Jayanagar, Bangalore',
-      rating: 4.5,
-      reviewCount: 64,
-      distanceKm: 3.4,
-      tags: ['Lehenga', 'Gown', 'Custom Design'],
-      imageUrl: 'assets/mock/designer_storefront.png',
-    ),
-    DesignerSummary(
-      id: 's5',
-      name: 'Kavya Designs',
-      city: 'Whitefield, Bangalore',
-      rating: 4.4,
-      reviewCount: 52,
-      distanceKm: 4.1,
-      tags: ['Sarees', 'Festive Wear', 'Blouse Design'],
-      imageUrl: 'assets/mock/designer_storefront.png',
-    ),
-  ];
+  Future<void> _guard() async {
+    await fakeDelay();
+    if (simulateError) throw Exception('Mock error');
+  }
 
   @override
   Future<HomeFeed> loadHomeFeed({required String city}) async {
-    await fakeDelay();
-    if (simulateError) throw Exception('Mock error');
+    await _guard();
     if (simulateEmpty) {
       return const HomeFeed(reels: [], topDesigners: [], nearbyDesigners: []);
     }
-    return const HomeFeed(
-      reels: _reels,
-      topDesigners: _top,
-      nearbyDesigners: _nearby,
+    // The most-viewed reel of each designer, newest designers first.
+    final reels = [
+      for (final d in MockBackend.designers)
+        if (d.reels.isNotEmpty)
+          () {
+            final r = d.reels.reduce((a, b) => a.views >= b.views ? a : b);
+            return ReelPreview(
+              id: r.id,
+              title: r.title,
+              designerId: d.id,
+              designerName: d.name,
+              thumbnailUrl: r.thumbnailUrl,
+              views: r.views,
+            );
+          }(),
+    ].take(6).toList();
+    return HomeFeed(
+      reels: reels,
+      topDesigners: MockBackend.byIds(MockBackend.topIds)
+          .map(_summary)
+          .toList(),
+      nearbyDesigners: MockBackend.byIds(MockBackend.nearbyIds)
+          .map(_summary)
+          .toList(),
     );
   }
 
@@ -212,17 +78,24 @@ class MockDiscoveryRepository implements DiscoveryRepository {
   Future<SearchSuggestions> loadSearchSuggestions({
     required String city,
   }) async {
-    await fakeDelay();
-    if (simulateError) throw Exception('Mock error');
+    await _guard();
     if (simulateEmpty) {
       return const SearchSuggestions(
         popularSearches: [],
         featuredDesigners: [],
       );
     }
-    return const SearchSuggestions(
+    return SearchSuggestions(
       popularSearches: _popularSearches,
-      featuredDesigners: _featured,
+      featuredDesigners: [
+        for (final d in MockBackend.byIds(MockBackend.featuredIds))
+          FeaturedDesigner(
+            id: d.id,
+            name: d.name,
+            category: 'Designer',
+            imageUrl: d.coverUrl,
+          ),
+      ],
     );
   }
 
@@ -232,11 +105,22 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     required String city,
     DesignerSort sort = DesignerSort.nearby,
   }) async {
-    await fakeDelay();
-    if (simulateError) throw Exception('Mock error');
+    await _guard();
     if (simulateEmpty) return const [];
-    // The mock ignores the query text so every popular search shows results.
-    final results = [...searchResults];
+    final q = query.trim().toLowerCase();
+    bool matches(MockDesigner d) =>
+        d.name.toLowerCase().contains(q) ||
+        d.tags.any((t) => t.toLowerCase().contains(q)) ||
+        d.categories.any((c) => c.toLowerCase().contains(q));
+    // Real matches first; when nothing matches, fall back to the default
+    // results so every popular search shows something in the mock.
+    final hits = q.isEmpty
+        ? <MockDesigner>[]
+        : MockBackend.designers.where(matches).toList();
+    final results =
+        (hits.isEmpty ? MockBackend.byIds(MockBackend.searchIds) : hits)
+            .map(_summary)
+            .toList();
     switch (sort) {
       case DesignerSort.nearby:
         results.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));

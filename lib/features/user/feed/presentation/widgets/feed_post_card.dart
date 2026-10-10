@@ -16,21 +16,42 @@ class FeedPostCard extends StatefulWidget {
     required this.post,
     required this.onAuthor,
     required this.onMore,
+    this.onLike,
+    this.onSave,
   });
 
   final FeedPost post;
   final VoidCallback onAuthor;
   final VoidCallback onMore;
 
+  /// Sends the new like state to the server; returns false when it failed
+  /// (the card then puts the old state back).
+  final Future<bool> Function(bool liked)? onLike;
+  final Future<bool> Function(bool saved)? onSave;
+
   @override
   State<FeedPostCard> createState() => _FeedPostCardState();
 }
 
 class _FeedPostCardState extends State<FeedPostCard> {
-  // TODO(confirm): persist likes / saves through the feed repository.
   late bool _liked = widget.post.liked;
   late bool _saved = widget.post.saved;
   int _page = 0;
+
+  /// Optimistic: flips at once, rolls back if the server refuses.
+  Future<void> _toggleLike() async {
+    final next = !_liked;
+    setState(() => _liked = next);
+    final ok = await (widget.onLike?.call(next) ?? Future.value(true));
+    if (!ok && mounted) setState(() => _liked = !next);
+  }
+
+  Future<void> _toggleSave() async {
+    final next = !_saved;
+    setState(() => _saved = next);
+    final ok = await (widget.onSave?.call(next) ?? Future.value(true));
+    if (!ok && mounted) setState(() => _saved = !next);
+  }
 
   int get _likeCount =>
       widget.post.likeCount + (_liked ? 1 : 0) - (widget.post.liked ? 1 : 0);
@@ -74,7 +95,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                         selected: _liked,
                         asset: _liked ? AppIcons.heartFilled : AppIcons.heart,
                         color: AppColors.likeRed,
-                        onTap: () => setState(() => _liked = !_liked),
+                        onTap: _toggleLike,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -93,7 +114,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                             ? AppIcons.bookmarkFilled
                             : AppIcons.bookmark,
                         color: AppColors.tagTeal,
-                        onTap: () => setState(() => _saved = !_saved),
+                        onTap: _toggleSave,
                       ),
                     ],
                   ),

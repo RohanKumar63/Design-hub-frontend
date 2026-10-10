@@ -46,6 +46,7 @@ import '../../features/designer/account/presentation/screens/delete_account_scre
 import '../../features/designer/account/presentation/screens/notification_settings_screen.dart';
 import '../../features/designer/support/presentation/screens/contact_support_screen.dart';
 import '../../features/designer/support/presentation/screens/faq_list_screen.dart';
+import '../../features/user/designer_profile/presentation/widgets/profile_header.dart';
 import 'app_routes.dart';
 
 // TODO(confirm): role guards and deep links come with the home screens.
@@ -301,6 +302,10 @@ final GoRouter appRouter = GoRouter(
                   path: 'designer/:id',
                   builder: (_, state) => DesignerProfileScreen(
                     designerId: state.pathParameters['id']!,
+                    initialTab: DesignerTab.values.firstWhere(
+                      (t) => t.name == state.uri.queryParameters['tab'],
+                      orElse: () => DesignerTab.store,
+                    ),
                   ),
                 ),
               ],

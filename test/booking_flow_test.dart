@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 GoRouter _router() => GoRouter(
-  initialLocation: AppRoutes.bookAppointment('d1'),
+  initialLocation: AppRoutes.bookAppointment('aarna-couture'),
   routes: [
     GoRoute(
       path: AppRoutes.bookAppointmentPattern,
@@ -56,7 +56,8 @@ void main() {
     expect(find.text('Select Service'), findsOneWidget);
     expect(find.text('Select Date'), findsOneWidget);
     expect(find.text('Select Time'), findsOneWidget);
-    expect(find.text('10:00 - 11:30 AM'), findsOneWidget);
+    // Aarna opens 10:00, one-hour slots (from MockBackend).
+    expect(find.text('10:00 - 11:00 AM'), findsOneWidget);
 
     await tester.tap(find.text('Confirm Appointment'));
     await tester.pump();

@@ -1,0 +1,821 @@
+/// The mock "server database" for the user side.
+///
+/// Every mock repository (home, search, feed, designer store, portfolio,
+/// booking) reads designers from [MockBackend.designers], so one designer id
+/// means the same name, photos, services and posts on every screen, exactly
+/// like a real backend. Screens never import this file; only `Mock…Repository`
+/// classes do. When the API is connected those classes are swapped out (see
+/// `lib/app/di/services.dart`) and this file is no longer used.
+library;
+
+/// One designer row, as the backend would store it. Raw values only.
+class MockDesigner {
+  const MockDesigner({
+    required this.id,
+    required this.name,
+    required this.handle,
+    required this.city,
+    required this.area,
+    required this.address,
+    required this.rating,
+    required this.reviewCount,
+    required this.distanceKm,
+    required this.driveMinutes,
+    required this.tags,
+    required this.categories,
+    required this.bio,
+    required this.avatarUrl,
+    required this.coverUrl,
+    required this.bannerUrl,
+    required this.promoUrl,
+    required this.opensHour,
+    required this.closesHour,
+    required this.services,
+    required this.collections,
+    required this.reels,
+    required this.posts,
+    this.isVerified = true,
+    this.isPromoted = false,
+    this.followerCount = 0,
+  });
+
+  final String id;
+  final String name;
+
+  /// Social-style handle used on the feed, e.g. "stylebyneha".
+  final String handle;
+  final String city;
+  final String area;
+  final String address;
+  final double rating;
+  final int reviewCount;
+  final double distanceKm;
+  final int driveMinutes;
+  final List<String> tags;
+  final List<String> categories;
+  final String bio;
+  final String avatarUrl;
+
+  /// Card / tile picture (home, search).
+  final String coverUrl;
+  final String bannerUrl;
+  final String? promoUrl;
+
+  /// Opening hours today; `null` [opensHour] = closed today.
+  final int? opensHour;
+  final int? closesHour;
+  final List<MockService> services;
+  final List<MockCollection> collections;
+  final List<MockReel> reels;
+  final List<MockPost> posts;
+  final bool isVerified;
+  final bool isPromoted;
+  final int followerCount;
+}
+
+class MockService {
+  const MockService(this.id, this.title, this.price, this.days, this.imageUrl);
+
+  final String id;
+  final String title;
+  final num price;
+  final int days;
+  final String imageUrl;
+}
+
+class MockCollection {
+  const MockCollection(this.id, this.title, this.photoUrls);
+
+  final String id;
+  final String title;
+  final List<String> photoUrls;
+}
+
+class MockReel {
+  const MockReel(this.id, this.title, this.tag, this.views, this.thumbnailUrl);
+
+  final String id;
+  final String title;
+  final String tag;
+  final int views;
+  final String thumbnailUrl;
+}
+
+class MockPost {
+  const MockPost({
+    required this.id,
+    required this.hoursAgo,
+    required this.mediaUrls,
+    required this.aspectRatio,
+    required this.likeCount,
+    required this.title,
+    required this.caption,
+    required this.tags,
+  });
+
+  final String id;
+  final int hoursAgo;
+  final List<String> mediaUrls;
+  final double aspectRatio;
+  final int likeCount;
+  final String title;
+  final String caption;
+  final List<String> tags;
+}
+
+abstract final class MockBackend {
+  static const _m = 'assets/mock';
+  static const _p = 'assets/mock/portfolio';
+
+  // ---- Shared picture pools (only a few photos are bundled) ----
+
+  static const _bridalPhotos = [
+    '$_p/bridal_01.jpg',
+    '$_p/bridal_02.jpg',
+    '$_p/bridal_03.jpg',
+    '$_p/bridal_04.jpg',
+    '$_p/bridal_05.jpg',
+    '$_p/bridal_06.jpg',
+    '$_p/bridal_07.jpg',
+    '$_p/bridal_08.jpg',
+    '$_p/bridal_09.jpg',
+    '$_p/bridal_10.jpg',
+    '$_p/bridal_11.jpg',
+    '$_p/bridal_12.jpg',
+  ];
+
+  static MockCollection _bridal(int from, int count) => MockCollection(
+    'bridal',
+    'Bridal',
+    [for (var i = 0; i < count; i++) _bridalPhotos[(from + i) % 12]],
+  );
+
+  static const _saree = MockCollection('saree', 'Saree', [
+    '$_p/collection_saree.jpg',
+    '$_m/portfolio_3.png',
+  ]);
+  static const _festive = MockCollection('festive', 'Festive Wear', [
+    '$_p/collection_festive.jpg',
+    '$_m/portfolio_2.png',
+  ]);
+  static const _custom = MockCollection('custom', 'Custom Design', [
+    '$_p/collection_custom.jpg',
+    '$_m/portfolio_4.png',
+  ]);
+  static const _occasion = MockCollection('occasion', 'Occasion Wear', [
+    '$_p/collection_occasion.jpg',
+  ]);
+  static const _blouse = MockCollection('blouse', 'Blouse Designs', [
+    '$_p/collection_blouse.jpg',
+    '$_m/designer_service_3.jpg',
+  ]);
+
+  static const _allReels = [
+    MockReel(
+      'r-a',
+      'A bridal look for forever',
+      'Bridal',
+      12400,
+      '$_m/designer_reel_1.png',
+    ),
+    MockReel(
+      'r-b',
+      'Crafted with care',
+      'Behind the Scenes',
+      8700,
+      '$_m/designer_reel_2.png',
+    ),
+    MockReel(
+      'r-c',
+      'Real Brides Real Stories',
+      'Client Stories',
+      24100,
+      '$_m/designer_reel_3.png',
+    ),
+    MockReel(
+      'r-d',
+      'Behind the Scenes',
+      'Behind the Scenes',
+      6300,
+      '$_m/designer_reel_4.png',
+    ),
+    MockReel(
+      'r-e',
+      'New Collection Alert',
+      'Bridal',
+      18900,
+      '$_m/designer_reel_5.png',
+    ),
+    MockReel(
+      'r-f',
+      'Saree Elegance Never Fades',
+      'Saree',
+      11200,
+      '$_m/designer_reel_6.png',
+    ),
+    MockReel(
+      'r-g',
+      'Traditional look',
+      'Bridal',
+      9100,
+      '$_m/designer_reel_7.png',
+    ),
+    MockReel(
+      'r-h',
+      'From Sketch to Reality',
+      'Behind the Scenes',
+      7400,
+      '$_m/designer_reel_8.png',
+    ),
+    MockReel(
+      'r-i',
+      'Traditional Meets Modern',
+      'Saree',
+      5600,
+      '$_m/designer_reel_9.png',
+    ),
+    MockReel('r-j', 'Ivory gown', 'Gown', 8700, '$_m/reel_2.png'),
+    MockReel('r-k', 'Emerald saree', 'Saree', 15200, '$_m/reel_3.png'),
+    MockReel('r-l', 'Festive edit', 'Festive', 9300, '$_m/reel_4.png'),
+  ];
+
+  /// [count] reels starting at [from], with ids unique to [designerId].
+  static List<MockReel> _reels(String designerId, int from, int count) => [
+    for (var i = 0; i < count; i++)
+      () {
+        final r = _allReels[(from + i) % _allReels.length];
+        return MockReel(
+          '$designerId-${r.id}',
+          r.title,
+          r.tag,
+          r.views,
+          r.thumbnailUrl,
+        );
+      }(),
+  ];
+
+  // ---- Designers ----
+
+  static final List<MockDesigner> designers = [
+    MockDesigner(
+      id: 'aarna-couture',
+      name: 'Aarna Couture',
+      handle: 'aarna.couture',
+      city: 'Bangalore, India',
+      area: 'Indiranagar, Bangalore',
+      address: '12th Main Road, Indiranagar, Bangalore - 560038',
+      rating: 4.8,
+      reviewCount: 120,
+      distanceKm: 1.2,
+      driveMinutes: 5,
+      tags: const ['Bridal', 'Lehenga', 'Custom Design'],
+      categories: const [
+        'Bridal Wear',
+        'Custom Design',
+        'Festive Wear',
+        'Occasion Wear',
+      ],
+      bio: 'Bridal, festive and contemporary wear designed for your special moments.',
+      avatarUrl: '$_m/featured_1.png',
+      coverUrl: '$_m/aarna_storefront.png',
+      bannerUrl: '$_m/aarna_storefront.png',
+      promoUrl: '$_m/aarna_promo.png',
+      opensHour: 10,
+      closesHour: 20,
+      followerCount: 12500,
+      isPromoted: true,
+      services: const [
+        MockService(
+          'aarna-s1',
+          'Bridal Lehenga',
+          15000,
+          7,
+          '$_m/service_1.png',
+        ),
+        MockService('aarna-s2', 'Custom Saree', 8000, 5, '$_m/service_2.png'),
+        MockService('aarna-s3', 'Blouse Design', 3000, 3, '$_m/service_3.png'),
+      ],
+      collections: [
+        _bridal(0, 12),
+        _saree,
+        _festive,
+        _custom,
+        _occasion,
+        _blouse,
+      ],
+      reels: _reels('aarna-couture', 0, 9),
+      posts: const [
+        MockPost(
+          id: 'aarna-p1',
+          hoursAgo: 3,
+          mediaUrls: [
+            '$_p/bridal_01.jpg',
+            '$_p/bridal_02.jpg',
+            '$_p/bridal_03.jpg',
+          ],
+          aspectRatio: 4 / 5,
+          likeCount: 2100,
+          title: 'The Royal Red Edit',
+          caption: 'Our new bridal lehengas, hand-embroidered in zari.',
+          tags: ['Bridal', 'Lehenga'],
+        ),
+      ],
+    ),
+    MockDesigner(
+      id: 'style-by-neha',
+      name: 'Style by Neha',
+      handle: 'stylebyneha',
+      city: 'Bangalore, India',
+      area: 'Koramangala, Bangalore',
+      address: '80 Feet Road, Koramangala, Bangalore - 560034',
+      rating: 4.7,
+      reviewCount: 98,
+      distanceKm: 2.1,
+      driveMinutes: 9,
+      tags: const ['Bridal', 'Handwork'],
+      categories: const ['Bridal Wear', 'Custom Design'],
+      bio: 'Pastel bridal wear with hand embroidery, made to measure.',
+      avatarUrl: '$_m/feed_designer_neha.png',
+      coverUrl: '$_m/feed_author_neha.png',
+      bannerUrl: '$_m/designer_storefront.png',
+      promoUrl: '$_m/feed_post_bridal.png',
+      opensHour: 11,
+      closesHour: 19,
+      followerCount: 8400,
+      services: const [
+        MockService(
+          'neha-s1',
+          'Pastel Bridal Lehenga',
+          22000,
+          10,
+          '$_m/designer_service_1.jpg',
+        ),
+        MockService(
+          'neha-s2',
+          'Hand-Embroidered Blouse',
+          4500,
+          4,
+          '$_m/designer_service_3.jpg',
+        ),
+      ],
+      collections: [_bridal(2, 8), _blouse, _custom],
+      reels: _reels('style-by-neha', 4, 5),
+      posts: const [
+        MockPost(
+          id: 'neha-p1',
+          hoursAgo: 2,
+          mediaUrls: [
+            '$_m/feed_post_bridal.png',
+            '$_p/bridal_04.jpg',
+            '$_p/bridal_05.jpg',
+          ],
+          aspectRatio: 390 / 216,
+          likeCount: 1200,
+          title: 'Pastel Elegance',
+          caption: 'A hand-embroidered lehenga for your special days 🍃',
+          tags: ['Bridal', 'Lehenga', 'Handwork'],
+        ),
+      ],
+    ),
+    MockDesigner(
+      id: 'aayra-designs',
+      name: 'Aayra Designs',
+      handle: 'aayra.designs',
+      city: 'Bangalore, India',
+      area: 'HSR Layout, Bangalore',
+      address: '27th Main, HSR Layout Sector 1, Bangalore - 560102',
+      rating: 4.6,
+      reviewCount: 86,
+      distanceKm: 2.8,
+      driveMinutes: 12,
+      tags: const ['Festive', 'Couture'],
+      categories: const ['Festive Wear', 'Occasion Wear', 'Custom Design'],
+      bio: 'Draped in tradition, tailored for today. Couture for every festival.',
+      avatarUrl: '$_m/feed_designer_aayra.png',
+      coverUrl: '$_m/feed_author_aayra.png',
+      bannerUrl: '$_m/feed_post_atelier.png',
+      promoUrl: '$_p/collection_festive.jpg',
+      opensHour: 10,
+      closesHour: 21,
+      followerCount: 6100,
+      services: const [
+        MockService(
+          'aayra-s1',
+          'Festive Anarkali',
+          9500,
+          6,
+          '$_m/designer_service_2.jpg',
+        ),
+        MockService(
+          'aayra-s2',
+          'Couture Gown',
+          18000,
+          12,
+          '$_m/designer_service_4.jpg',
+        ),
+        MockService(
+          'aayra-s3',
+          'Occasion Saree Draping',
+          2500,
+          1,
+          '$_m/service_2.png',
+        ),
+      ],
+      collections: [_festive, _occasion, _custom],
+      reels: _reels('aayra-designs', 9, 4),
+      posts: const [
+        MockPost(
+          id: 'aayra-p1',
+          hoursAgo: 5,
+          mediaUrls: [
+            '$_m/feed_post_atelier.png',
+            '$_p/collection_festive.jpg',
+          ],
+          aspectRatio: 390 / 252,
+          likeCount: 860,
+          title: 'Atelier Moments',
+          caption: 'Draped in tradition, tailored for today.',
+          tags: ['Festive', 'Couture'],
+        ),
+      ],
+    ),
+    MockDesigner(
+      id: 'meher-studio',
+      name: 'Meher Studio',
+      handle: 'meher.studio',
+      city: 'Bangalore, India',
+      area: 'Jayanagar, Bangalore',
+      address: '9th Block, Jayanagar, Bangalore - 560069',
+      rating: 4.5,
+      reviewCount: 64,
+      distanceKm: 3.4,
+      driveMinutes: 15,
+      tags: const ['Casual', 'Indo-Western'],
+      categories: const ['Custom Design', 'Occasion Wear'],
+      bio: 'Easy everyday Indo-Western pieces with a handcrafted touch.',
+      avatarUrl: '$_m/feed_designer_meher.png',
+      coverUrl: '$_m/designer_2.png',
+      bannerUrl: '$_m/designer_store_banner.jpg',
+      promoUrl: '$_p/collection_custom.jpg',
+      opensHour: 11,
+      closesHour: 20,
+      followerCount: 3900,
+      services: const [
+        MockService(
+          'meher-s1',
+          'Indo-Western Co-ord',
+          6500,
+          5,
+          '$_m/designer_service_2.jpg',
+        ),
+        MockService('meher-s2', 'Kurta Set', 3500, 4, '$_m/service_3.png'),
+      ],
+      collections: [_custom, _occasion],
+      reels: _reels('meher-studio', 6, 4),
+      posts: const [
+        MockPost(
+          id: 'meher-p1',
+          hoursAgo: 20,
+          mediaUrls: ['$_p/collection_custom.jpg', '$_m/portfolio_4.png'],
+          aspectRatio: 4 / 5,
+          likeCount: 430,
+          title: 'Weekend Ease',
+          caption: 'Breezy co-ords for long sunny days ☀️',
+          tags: ['Casual', 'Indo-Western'],
+        ),
+      ],
+    ),
+    MockDesigner(
+      id: 'house-of-sana',
+      name: 'House of Sana',
+      handle: 'houseofsana',
+      city: 'Bangalore, India',
+      area: 'Whitefield, Bangalore',
+      address: 'ITPL Main Road, Whitefield, Bangalore - 560066',
+      rating: 4.4,
+      reviewCount: 52,
+      distanceKm: 4.1,
+      driveMinutes: 18,
+      tags: const ['Saree', 'Festive'],
+      categories: const ['Festive Wear', 'Bridal Wear'],
+      bio: 'Handwoven sarees and festive blouses from our own looms.',
+      avatarUrl: '$_m/feed_designer_sana.png',
+      coverUrl: '$_m/designer_3.png',
+      bannerUrl: '$_m/designer_profile_banner.jpg',
+      promoUrl: '$_p/collection_saree.jpg',
+      opensHour: 10,
+      closesHour: 19,
+      followerCount: 5200,
+      services: const [
+        MockService(
+          'sana-s1',
+          'Handwoven Saree',
+          12000,
+          8,
+          '$_m/service_2.png',
+        ),
+        MockService(
+          'sana-s2',
+          'Festive Blouse',
+          3200,
+          3,
+          '$_m/designer_service_3.jpg',
+        ),
+      ],
+      collections: [_saree, _festive, _blouse],
+      reels: _reels('house-of-sana', 5, 4),
+      posts: const [
+        MockPost(
+          id: 'sana-p1',
+          hoursAgo: 30,
+          mediaUrls: ['$_p/collection_saree.jpg', '$_m/portfolio_3.png'],
+          aspectRatio: 4 / 5,
+          likeCount: 980,
+          title: 'Woven Stories',
+          caption: 'Six yards of Kanjeevaram, straight from our looms.',
+          tags: ['Festive', 'Saree'],
+        ),
+      ],
+    ),
+    MockDesigner(
+      id: 'dhan-mill',
+      name: 'Dhan Mill',
+      handle: 'dhanmill',
+      city: 'New Delhi, India',
+      area: 'Chhatarpur, New Delhi',
+      address: 'Dhan Mill Compound, Chhatarpur, New Delhi - 110074',
+      rating: 4.8,
+      reviewCount: 128,
+      distanceKm: 2.4,
+      driveMinutes: 10,
+      tags: const ['Bridal', 'Lehenga', 'Custom Design'],
+      categories: const ['Bridal Wear', 'Custom Design', 'Festive Wear'],
+      bio: 'Heirloom bridal lehengas and couture from the heart of Delhi.',
+      avatarUrl: '$_m/designer_1.png',
+      coverUrl: '$_m/designer_1.png',
+      bannerUrl: '$_m/designer_storefront.png',
+      promoUrl: '$_m/feed_post_bridal.png',
+      opensHour: 11,
+      closesHour: 20,
+      followerCount: 21400,
+      services: const [
+        MockService(
+          'dhan-s1',
+          'Heirloom Bridal Lehenga',
+          45000,
+          21,
+          '$_m/service_1.png',
+        ),
+        MockService(
+          'dhan-s2',
+          'Couture Sherwani',
+          32000,
+          14,
+          '$_m/designer_service_4.jpg',
+        ),
+      ],
+      collections: [_bridal(4, 10), _festive, _custom],
+      reels: _reels('dhan-mill', 0, 6),
+      posts: const [
+        MockPost(
+          id: 'dhan-p1',
+          hoursAgo: 8,
+          mediaUrls: [
+            '$_p/bridal_06.jpg',
+            '$_p/bridal_07.jpg',
+            '$_p/bridal_08.jpg',
+            '$_p/bridal_09.jpg',
+          ],
+          aspectRatio: 4 / 5,
+          likeCount: 3400,
+          title: 'Heirloom Gold',
+          caption: 'Every motif hand-stitched over 400 hours.',
+          tags: ['Bridal', 'Lehenga'],
+        ),
+      ],
+    ),
+    MockDesigner(
+      id: 'tarun-tahiliani',
+      name: 'Tarun Tahiliani',
+      handle: 'taruntahiliani',
+      city: 'Mumbai, India',
+      area: 'Bandra West, Mumbai',
+      address: 'Linking Road, Bandra West, Mumbai - 400050',
+      rating: 4.6,
+      reviewCount: 96,
+      distanceKm: 3.1,
+      driveMinutes: 14,
+      tags: const ['Indo-Western', 'Fusion', 'Party Wear'],
+      categories: const ['Occasion Wear', 'Custom Design'],
+      bio: 'Indian couture with a modern, fluid silhouette.',
+      avatarUrl: '$_m/designer_2.png',
+      coverUrl: '$_m/designer_2.png',
+      bannerUrl: '$_m/designer_store_banner.jpg',
+      promoUrl: '$_p/collection_occasion.jpg',
+      opensHour: 11,
+      closesHour: 21,
+      followerCount: 18700,
+      services: const [
+        MockService(
+          'tarun-s1',
+          'Draped Gown',
+          28000,
+          12,
+          '$_m/designer_service_4.jpg',
+        ),
+        MockService(
+          'tarun-s2',
+          'Fusion Co-ord',
+          14000,
+          8,
+          '$_m/designer_service_2.jpg',
+        ),
+      ],
+      collections: [_occasion, _custom, _festive],
+      reels: _reels('tarun-tahiliani', 9, 3),
+      posts: const [
+        MockPost(
+          id: 'tarun-p1',
+          hoursAgo: 48,
+          mediaUrls: ['$_p/collection_occasion.jpg', '$_m/reel_2.png'],
+          aspectRatio: 4 / 5,
+          likeCount: 2700,
+          title: 'Fluid Drapes',
+          caption: 'Party season, reimagined.',
+          tags: ['Festive', 'Couture'],
+        ),
+      ],
+    ),
+    MockDesigner(
+      id: 'anita-dongre',
+      name: 'Anita Dongre',
+      handle: 'anitadongre',
+      city: 'Bangalore, India',
+      area: 'UB City, Bangalore',
+      address: 'UB City, Vittal Mallya Road, Bangalore - 560001',
+      rating: 4.7,
+      reviewCount: 112,
+      distanceKm: 2.8,
+      driveMinutes: 11,
+      tags: const ['Pret Wear', 'Saree'],
+      categories: const ['Festive Wear', 'Occasion Wear'],
+      bio: 'Sustainable craft-led pret and sarees.',
+      avatarUrl: '$_m/designer_3.png',
+      coverUrl: '$_m/designer_3.png',
+      bannerUrl: '$_m/designer_profile_banner.jpg',
+      promoUrl: '$_p/collection_saree.jpg',
+      opensHour: 10,
+      closesHour: 20,
+      followerCount: 15300,
+      services: const [
+        MockService('anita-s1', 'Pret Kurta Set', 7500, 5, '$_m/service_3.png'),
+        MockService('anita-s2', 'Craft Saree', 16000, 9, '$_m/service_2.png'),
+      ],
+      collections: [_saree, _occasion],
+      reels: _reels('anita-dongre', 10, 3),
+      posts: const [],
+    ),
+    MockDesigner(
+      id: 'meera-couture',
+      name: 'Meera Couture',
+      handle: 'meeracouture',
+      city: 'Bangalore, India',
+      area: 'Indiranagar, Bangalore',
+      address: '100 Feet Road, Indiranagar, Bangalore - 560038',
+      rating: 4.8,
+      reviewCount: 120,
+      distanceKm: 1.2,
+      driveMinutes: 5,
+      tags: const ['Bridal Wear', 'Lehenga', 'Custom Design'],
+      categories: const ['Bridal Wear', 'Custom Design'],
+      bio: 'Custom bridal lehengas, fitted in three sittings.',
+      avatarUrl: '$_m/featured_2.png',
+      coverUrl: '$_m/designer_storefront.png',
+      bannerUrl: '$_m/designer_storefront.png',
+      promoUrl: '$_m/aarna_promo.png',
+      opensHour: 10,
+      closesHour: 20,
+      followerCount: 9800,
+      services: const [
+        MockService(
+          'meera-s1',
+          'Custom Bridal Lehenga',
+          19000,
+          9,
+          '$_m/designer_service_1.jpg',
+        ),
+        MockService('meera-s2', 'Bridal Blouse', 4000, 3, '$_m/service_3.png'),
+      ],
+      collections: [_bridal(6, 9), _custom],
+      reels: _reels('meera-couture', 2, 4),
+      posts: const [],
+    ),
+    MockDesigner(
+      id: 'the-silk-room',
+      name: 'The Silk Room',
+      handle: 'thesilkroom',
+      city: 'Bangalore, India',
+      area: 'Koramangala, Bangalore',
+      address: '5th Block, Koramangala, Bangalore - 560095',
+      rating: 4.6,
+      reviewCount: 98,
+      distanceKm: 2.1,
+      driveMinutes: 9,
+      tags: const ['Sarees', 'Ethnic Wear', 'Occasion Wear'],
+      categories: const ['Festive Wear', 'Occasion Wear'],
+      bio: 'Pure silk sarees, curated from weavers across India.',
+      avatarUrl: '$_m/featured_3.png',
+      coverUrl: '$_m/shop_thumb.png',
+      bannerUrl: '$_m/shop_thumb.png',
+      promoUrl: '$_p/collection_saree.jpg',
+      opensHour: 10,
+      closesHour: 21,
+      followerCount: 4300,
+      services: const [
+        MockService(
+          'silk-s1',
+          'Silk Saree Styling',
+          2000,
+          1,
+          '$_m/service_2.png',
+        ),
+        MockService(
+          'silk-s2',
+          'Saree Blouse Stitching',
+          1800,
+          3,
+          '$_m/designer_service_3.jpg',
+        ),
+      ],
+      collections: [_saree, _blouse],
+      reels: _reels('the-silk-room', 5, 2),
+      posts: const [],
+    ),
+    MockDesigner(
+      id: 'label-nyra',
+      name: 'Label Nyra',
+      handle: 'labelnyra',
+      city: 'Bangalore, India',
+      area: 'JP Nagar, Bangalore',
+      address: '15th Cross, JP Nagar Phase 6, Bangalore - 560078',
+      rating: 4.5,
+      reviewCount: 41,
+      distanceKm: 5.2,
+      driveMinutes: 22,
+      tags: const ['Gown', 'Party Wear'],
+      categories: const ['Occasion Wear', 'Custom Design'],
+      bio: 'Evening gowns and cocktail wear, cut for you.',
+      avatarUrl: '$_m/featured_2.png',
+      coverUrl: '$_m/featured_2.png',
+      bannerUrl: '$_m/designer_store_banner.jpg',
+      promoUrl: null,
+      opensHour: null,
+      closesHour: null,
+      followerCount: 2200,
+      services: const [
+        MockService(
+          'nyra-s1',
+          'Evening Gown',
+          16000,
+          10,
+          '$_m/designer_service_4.jpg',
+        ),
+      ],
+      collections: [_occasion],
+      reels: _reels('label-nyra', 9, 2),
+      posts: const [],
+    ),
+  ];
+
+  static final Map<String, MockDesigner> _byId = {
+    for (final d in designers) d.id: d,
+  };
+
+  /// `null` when no designer has this id.
+  static MockDesigner? designer(String id) => _byId[id];
+
+  // Ids used by each home / search section, in display order.
+  static const topIds = ['dhan-mill', 'tarun-tahiliani', 'anita-dongre'];
+  static const nearbyIds = ['aarna-couture', 'the-silk-room', 'meher-studio'];
+  static const featuredIds = ['aarna-couture', 'label-nyra', 'house-of-sana'];
+  static const searchIds = [
+    'meera-couture',
+    'the-silk-room',
+    'style-by-neha',
+    'aayra-designs',
+    'house-of-sana',
+  ];
+
+  /// Who the signed-in user follows when the app starts.
+  static const initialFollowing = {
+    'style-by-neha',
+    'aayra-designs',
+    'meher-studio',
+    'house-of-sana',
+  };
+
+  static List<MockDesigner> byIds(List<String> ids) => [
+    for (final id in ids)
+      if (_byId[id] != null) _byId[id]!,
+  ];
+}

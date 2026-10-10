@@ -1,3 +1,5 @@
+import '../../../../../app/di/services.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -5,7 +7,6 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
-import '../../data/mock_discovery_repository.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
 import '../widgets/home_cards.dart';
@@ -16,22 +17,22 @@ import '../../../../../core/widgets/notification_bell.dart';
 
 /// User landing page shown after login (Figma 97:275).
 class UserHomeScreen extends StatefulWidget {
-  const UserHomeScreen({
-    super.key,
-    this.repository = const MockDiscoveryRepository(),
-  });
+  const UserHomeScreen({super.key, this.repository});
 
-  final DiscoveryRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DiscoveryRepository? repository;
 
   @override
   State<UserHomeScreen> createState() => _UserHomeScreenState();
 }
 
 class _UserHomeScreenState extends State<UserHomeScreen> {
+  DiscoveryRepository get _repository =>
+      widget.repository ?? Services.instance.discovery;
+
   late Future<HomeFeed> _feed = _load();
 
-  Future<HomeFeed> _load() =>
-      widget.repository.loadHomeFeed(city: MockSession.city);
+  Future<HomeFeed> _load() => _repository.loadHomeFeed(city: MockSession.city);
 
   void _retry() => setState(() {
     _feed = _load();
@@ -280,6 +281,9 @@ class _Sections extends StatelessWidget {
 
   final HomeFeed feed;
 
+  void _open(BuildContext context, String designerId, {String? tab}) =>
+      context.push(AppRoutes.designerProfile(designerId, tab: tab));
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -294,7 +298,12 @@ class _Sections extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               itemCount: feed.reels.length,
               separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, i) => ReelPreviewCard(reel: feed.reels[i]),
+              itemBuilder: (_, i) => ReelPreviewCard(
+                reel: feed.reels[i],
+                // TODO(confirm): open the reel player once it is designed.
+                onTap: () =>
+                    _open(context, feed.reels[i].designerId, tab: 'reels'),
+              ),
             ),
           ),
         ],
@@ -308,8 +317,10 @@ class _Sections extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               itemCount: feed.topDesigners.length,
               separatorBuilder: (_, _) => const SizedBox(width: 14),
-              itemBuilder: (_, i) =>
-                  TopDesignerCard(designer: feed.topDesigners[i]),
+              itemBuilder: (_, i) => TopDesignerCard(
+                designer: feed.topDesigners[i],
+                onTap: () => _open(context, feed.topDesigners[i].id),
+              ),
             ),
           ),
         ],
@@ -321,7 +332,10 @@ class _Sections extends StatelessWidget {
             child: Column(
               children: [
                 for (final designer in feed.nearbyDesigners) ...[
-                  NearbyDesignerCard(designer: designer),
+                  NearbyDesignerCard(
+                    designer: designer,
+                    onTap: () => _open(context, designer.id),
+                  ),
                   const SizedBox(height: 12),
                 ],
               ],

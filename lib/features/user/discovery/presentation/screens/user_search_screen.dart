@@ -1,3 +1,5 @@
+import '../../../../../app/di/services.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,7 +10,6 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/mock/mock_session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../data/mock_discovery_repository.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
 import '../widgets/discovery_header.dart';
@@ -16,23 +17,24 @@ import '../../../../../core/constants/app_images.dart';
 
 /// Search landing page, opened from the home search bar (Figma 171:593).
 class UserSearchScreen extends StatefulWidget {
-  const UserSearchScreen({
-    super.key,
-    this.repository = const MockDiscoveryRepository(),
-  });
+  const UserSearchScreen({super.key, this.repository});
 
-  final DiscoveryRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DiscoveryRepository? repository;
 
   @override
   State<UserSearchScreen> createState() => _UserSearchScreenState();
 }
 
 class _UserSearchScreenState extends State<UserSearchScreen> {
+  DiscoveryRepository get _repository =>
+      widget.repository ?? Services.instance.discovery;
+
   final _query = TextEditingController();
   late Future<SearchSuggestions> _suggestions = _load();
 
   Future<SearchSuggestions> _load() =>
-      widget.repository.loadSearchSuggestions(city: MockSession.city);
+      _repository.loadSearchSuggestions(city: MockSession.city);
 
   void _retry() => setState(() {
     _suggestions = _load();

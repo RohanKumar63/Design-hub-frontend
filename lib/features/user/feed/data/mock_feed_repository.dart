@@ -1,85 +1,74 @@
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/mock/mock_backend.dart';
+import '../../following/domain/follow_repository.dart';
 import '../domain/feed_models.dart';
 import '../domain/feed_repository.dart';
 
-/// Local fixtures with a fake delay. Toggle [simulateError] / [simulateEmpty]
-/// to see the error and empty states.
+/// Posts of every designer in [MockBackend], each pointing at its real
+/// designer id. "Designers You Follow" and the Following filter come from
+/// [follows], the same follow data the store page changes. Likes and saves
+/// are kept in memory until the app restarts.
+/// Toggle [simulateError] / [simulateEmpty] to see those states.
 class MockFeedRepository implements FeedRepository {
-  const MockFeedRepository({
+  MockFeedRepository({
+    required this.follows,
     this.simulateError = false,
     this.simulateEmpty = false,
   });
 
+  final FollowRepository follows;
   final bool simulateError;
   final bool simulateEmpty;
 
-  static const _followed = [
-    FollowedDesigner(
-      id: 'f1',
-      handle: 'stylebyneha',
-      avatarUrl: 'assets/mock/feed_designer_neha.png',
-    ),
-    FollowedDesigner(
-      id: 'f2',
-      handle: 'aayra.designs',
-      avatarUrl: 'assets/mock/feed_designer_aayra.png',
-    ),
-    FollowedDesigner(
-      id: 'f3',
-      handle: 'meher.studio',
-      avatarUrl: 'assets/mock/feed_designer_meher.png',
-    ),
-    FollowedDesigner(
-      id: 'f4',
-      handle: 'houseofsana',
-      avatarUrl: 'assets/mock/feed_designer_sana.png',
-    ),
-  ];
+  final Set<String> _liked = {};
+  final Set<String> _saved = {};
 
-  // Only two pictures are bundled, so each is repeated to give the carousel
-  // its 4 / 5 pages. Not const: dates are relative to now.
-  static List<FeedPost> _posts() {
-    final now = DateTime.now();
-    return [
-      FeedPost(
-        id: 'p1',
-        designerId: 'f1',
-        handle: 'stylebyneha',
-        avatarUrl: 'assets/mock/feed_author_neha.png',
-        createdAt: now.subtract(const Duration(hours: 2)),
-        mediaUrls: List.filled(5, 'assets/mock/feed_post_bridal.png'),
-        mediaAspectRatio: 390 / 216,
-        likeCount: 1200,
-        title: 'Pastel Elegance',
-        caption: 'A hand-embroidered lehenga for your special days 🍃',
-        tags: const ['Bridal', 'Lehenga', 'Handwork'],
-      ),
-      FeedPost(
-        id: 'p2',
-        designerId: 'f2',
-        handle: 'aayra.designs',
-        avatarUrl: 'assets/mock/feed_author_aayra.png',
-        createdAt: now.subtract(const Duration(hours: 5)),
-        mediaUrls: List.filled(4, 'assets/mock/feed_post_atelier.png'),
-        mediaAspectRatio: 390 / 252,
-        likeCount: 860,
-        title: 'Atelier Moments',
-        caption: 'Draped in tradition, tailored for today.',
-        tags: const ['Festive', 'Couture'],
-      ),
-    ];
+  Future<void> _guard([int ms = 500]) async {
+    await fakeDelay(ms);
+    if (simulateError) throw Exception('Mock error');
   }
 
   @override
   Future<FeedPage> loadFeed(FeedFilter filter) async {
-    await fakeDelay();
-    if (simulateError) throw Exception('Mock error');
-    if (simulateEmpty) return const FeedPage(followed: _followed, posts: []);
-    final posts = _posts();
-    final shown = switch (filter) {
-      FeedFilter.forYou || FeedFilter.following || FeedFilter.trending => posts,
+    await _guard();
+    final followingIds = await follows.loadFollowing();
+    final followed = [
+      for (final d in MockBackend.designers)
+        if (followingIds.contains(d.id))
+          FollowedDesigner(id: d.id, handle: d.handle, avatarUrl: d.avatarUrl),
+    ];
+    if (simulateEmpty) return FeedPage(followed: followed, posts: const []);
+
+    final now = DateTime.now();
+    final all = [
+      for (final d in MockBackend.designers)
+        for (final p in d.posts)
+          FeedPost(
+            id: p.id,
+            designerId: d.id,
+            handle: d.handle,
+            avatarUrl: d.avatarUrl,
+            createdAt: now.subtract(Duration(hours: p.hoursAgo)),
+            mediaUrls: p.mediaUrls,
+            mediaAspectRatio: p.aspectRatio,
+            likeCount: p.likeCount + (_liked.contains(p.id) ? 1 : 0),
+            title: p.title,
+            caption: p.caption,
+            tags: p.tags,
+            liked: _liked.contains(p.id),
+            saved: _saved.contains(p.id),
+          ),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+    final posts = switch (filter) {
+      FeedFilter.forYou => all,
+      FeedFilter.following =>
+        all.where((p) => followingIds.contains(p.designerId)).toList(),
+      FeedFilter.trending => [
+        ...all,
+      ]..sort((a, b) => b.likeCount.compareTo(a.likeCount)),
       _ =>
-        posts
+        all
             .where(
               (p) => p.tags.any(
                 (t) => t.toLowerCase() == filter.label.toLowerCase(),
@@ -87,6 +76,18 @@ class MockFeedRepository implements FeedRepository {
             )
             .toList(),
     };
-    return FeedPage(followed: _followed, posts: shown);
+    return FeedPage(followed: followed, posts: posts);
+  }
+
+  @override
+  Future<void> setLiked(String postId, {required bool liked}) async {
+    await _guard(200);
+    liked ? _liked.add(postId) : _liked.remove(postId);
+  }
+
+  @override
+  Future<void> setSaved(String postId, {required bool saved}) async {
+    await _guard(200);
+    saved ? _saved.add(postId) : _saved.remove(postId);
   }
 }

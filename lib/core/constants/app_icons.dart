@@ -62,6 +62,9 @@ abstract final class AppIcons {
   static const String pen = '$_dir/pen.svg';
   static const String trendingUp = '$_dir/trending-up.svg';
   static const String pencil = '$_dir/pencil.svg';
+  static const String bookmark = '$_dir/bookmark.svg';
+  static const String bookmarkFilled = '$_dir/bookmark-filled.svg';
+  static const String ellipsisVertical = '$_dir/ellipsis-vertical.svg';
   static const String users = '$_dir/users.svg';
   static const String phone = '$_dir/phone.svg';
   static const String messageSquare = '$_dir/message-square.svg';

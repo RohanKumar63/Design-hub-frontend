@@ -1,3 +1,6 @@
+import '../../../../../app/di/services.dart';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,30 +13,84 @@ import '../../../../../core/mock/mock_session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/notification_bell.dart';
-import '../../data/mock_feed_repository.dart';
 import '../../domain/feed_models.dart';
 import '../../domain/feed_repository.dart';
 import '../widgets/feed_post_card.dart';
+import '../../../following/presentation/follow_store.dart';
 
 /// Feed tab (Figma 515:1047): search, filter chips, followed designers and
 /// designer posts.
 class UserFeedScreen extends StatefulWidget {
-  const UserFeedScreen({
-    super.key,
-    this.repository = const MockFeedRepository(),
-  });
+  const UserFeedScreen({super.key, this.repository, this.followStore});
 
-  final FeedRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final FeedRepository? repository;
+
+  /// `null` = the app-wide store from [Services].
+  final FollowStore? followStore;
 
   @override
   State<UserFeedScreen> createState() => _UserFeedScreenState();
 }
 
 class _UserFeedScreenState extends State<UserFeedScreen> {
+  FeedRepository get _repository => widget.repository ?? Services.instance.feed;
+
+  FollowStore get _follows =>
+      widget.followStore ?? Services.instance.followStore;
+
   FeedFilter _filter = FeedFilter.forYou;
   late Future<FeedPage> _feed = _load();
+  Set<String>? _lastFollowing;
 
-  Future<FeedPage> _load() => widget.repository.loadFeed(_filter);
+  Future<FeedPage> _load() => _repository.loadFeed(_filter);
+
+  @override
+  void initState() {
+    super.initState();
+    _follows.addListener(_onFollowsChanged);
+    _follows.ensureLoaded().ignore();
+  }
+
+  @override
+  void dispose() {
+    _follows.removeListener(_onFollowsChanged);
+    super.dispose();
+  }
+
+  /// Someone was followed / unfollowed (e.g. on a store page): refresh the
+  /// "Designers You Follow" row and the Following filter without a spinner.
+  void _onFollowsChanged() {
+    final ids = _follows.followingIds;
+    if (_lastFollowing != null && setEquals(_lastFollowing, ids)) return;
+    final first = _lastFollowing == null;
+    _lastFollowing = ids;
+    if (first) return;
+    final filter = _filter;
+    _load()
+        .then((page) {
+          if (mounted && filter == _filter) {
+            setState(() => _feed = Future.value(page));
+          }
+        })
+        .catchError((_) {});
+  }
+
+  Future<bool> _send(Future<void> Function() call) async {
+    try {
+      await call();
+      return true;
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('Could not update. Try again.')),
+          );
+      }
+      return false;
+    }
+  }
 
   void _reload() => setState(() {
     _feed = _load();
@@ -122,6 +179,18 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
                                     post: post,
                                     onAuthor: () =>
                                         _openDesigner(post.designerId),
+                                    onLike: (liked) => _send(
+                                      () => _repository.setLiked(
+                                        post.id,
+                                        liked: liked,
+                                      ),
+                                    ),
+                                    onSave: (saved) => _send(
+                                      () => _repository.setSaved(
+                                        post.id,
+                                        saved: saved,
+                                      ),
+                                    ),
                                     // TODO(confirm): report / hide menu.
                                     onMore: () => _comingSoon('Post options'),
                                   ),

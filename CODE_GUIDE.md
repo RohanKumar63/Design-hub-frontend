@@ -16,7 +16,7 @@ features/<feature>/
   presentation/  # screens, widgets, providers
 ```
 
-Data flow (when data arrives): `Screen → Provider → Repository (interface) → MockRepository`.
+Data flow: `Screen → Repository (interface) → Mock…Repository` today, `→ Api…Repository` later. Which one is used is decided in ONE place, `lib/app/di/services.dart` (see "Data architecture" below).
 Right now the auth screens are UI only: local `StatefulWidget` state, no repositories yet.
 
 Navigation: `go_router` (`lib/app/router/`). Data is passed between screens via `extra`.
@@ -273,12 +273,12 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 
 ### Designer profile — `features/user/designer_profile/`
 - Route `/home/designer/:id` (`AppRoutes.designerProfile(id)`), a sub-route of the Home branch so the bottom nav stays. One screen, `DesignerProfileScreen`, with three tabs (`DesignerTab { store, post, reels }`).
-- Data: `DesignerRepository.loadProfile(id)` → `DesignerProfile` (services, portfolio, reels, opening hours, address…) → `MockDesignerRepository` (one fixture; ids from the mock search results reuse it with their own name, rating and distance). States: loading skeleton, error + Retry.
+- Data: `DesignerRepository.loadProfile(id)` → `DesignerProfile` (services, portfolio, reels, opening hours, address…). The mock builds it from that designer's own `MockBackend` row, so every designer has their own store; an unknown id throws `DesignerNotFoundException` and the page shows "This designer is no longer available." States: loading skeleton, error + Retry, not found.
 - **Store tab** (Figma 179:1417): banner, header (logo, name + verified badge, Follow, rating, area • distance, bio), four category circles, `StoreTab` (Store Information, promo image, Our Services cards, Portfolio strip). Footer: Get Directions + Book Appointment.
 - **Reels tab** (Figma 182:2225): no banner or categories; chips are "All" plus the distinct reel tags and really filter the 3-column grid. Footer: one wide Book Appointment button.
 - **Post tab:** not designed, shows "Posts coming soon" (`TODO(confirm)`).
 - Category icons come from `profile_header.dart` `ProfileCategories.iconFor` (matches the label text). They are Figma SVGs in `assets/icons/categories/` (dress, hanger, crown, diamond) because Lucide has no equivalent; the verified badge is `assets/icons/verified.svg` (two colours, so it is drawn with `SvgPicture`, not `AppIcon`). The logo falls back to a gold monogram built from the name when `logoUrl` is null.
-- Follow / wishlist toggles are local state, and Share, Get Directions, Book Appointment, View All, service/portfolio/reel taps are `TODO(confirm)` snackbars.
+- **Follow** goes through the app-wide `FollowStore` (optimistic, rolled back with a snackbar if the server refuses), so it is remembered and the Feed's "Designers You Follow" updates at once. The wishlist (heart) is still local (`TODO(confirm)`: favourites repository). Share, Get Directions, View All, service/portfolio/reel taps are `TODO(confirm)` snackbars. `?tab=reels` opens the Reels tab (used by the home reel cards).
 - New formatters: `distanceShort`, `ratingWithReviews`, `driveTime`, `days`, `hoursRange`.
 
 ### Bookings tab (Figma 55:625) — `features/user/bookings/`
@@ -292,6 +292,27 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 - Header (photo + dark green overlay, avatar with camera badge, name, Edit profile, city), Complete-profile banner, Wallet/Wishlist/Bookings tiles, menu rows (`_MenuRow`).
 - Name/city come from `MockSession`. Logout → `showConfirmDialog` → `/login`. Other rows are `// TODO(confirm)` snackbars.
 - Shared dialog: `core/widgets/confirm_dialog.dart` → `showConfirmDialog(...)` returns `true` on confirm (PRD `ConfirmDialog`).
+
+## Data architecture (mock now, backend later)
+
+```
+Screen ──asks──▶ Repository interface (domain/)
+                     ▲                 ▲
+           Mock…Repository        Api…Repository   (data/)
+                     │
+                MockBackend  (lib/core/mock/mock_backend.dart)
+```
+
+- **One switch.** `lib/app/di/services.dart` (`Services`) is the composition root. `Services.instance` is `Services.mock()` by default and `Services.api()` when built with `--dart-define=USE_MOCK_DATA=false --dart-define=API_BASE_URL=https://…` (`ApiConfig.useMockData` / `baseUrl`). To connect an endpoint: write `Api…Repository implements …Repository`, put it in `Services.api()`. No screen changes. Until a repository has an API version, `Services.api()` keeps the mock and prints a debug warning.
+- **Screens never create mocks.** Each user screen takes an optional repository (`final FeedRepository? repository;`) and uses `widget.repository ?? Services.instance.feed`. Tests pass their own; the app uses `Services`.
+- **One mock database.** `MockBackend` holds every designer once (id, name, handle, photos, hours, services, collections, reels, posts). Home, search, feed, store page, portfolio and booking slots are all built from it, so **one id = the same designer on every screen**. Only `Mock…Repository` classes import it. To add mock content, add/edit a `MockDesigner` row there.
+- **Shared state** that several screens must agree on lives in an app-wide `ChangeNotifier` store owned by `Services` (`FollowStore` today). Screens listen with `ListenableBuilder` / `addListener`. Changes are optimistic with rollback.
+- **Following:** `features/user/following/` — `FollowRepository` (load / set), `MockFollowRepository` (in memory, starts from `MockBackend.initialFollowing`), `FollowStore`. The feed reads the same follow data, so "Designers You Follow" and the Following filter match the Follow buttons; the feed refreshes quietly when follows change.
+- **Feed:** posts of all designers, newest first; Following = only followed designers; Trending = most liked; Bridal/Festive/Casual = tag match. Likes and saves go through `FeedRepository.setLiked/setSaved` (optimistic, rolled back on failure).
+- **Search:** the mock really matches the query against names, tags and categories; when nothing matches it shows the default list.
+- **Home:** reel cards open the reel's designer on the Reels tab; Top/Nearby cards open that designer's store.
+- Tests: `test/user_data_consistency_test.dart` (every card/post opens its own designer, two designers differ, unknown id is reported, follow on a store shows in the feed, refused follow rolls back, Following filter). Older tests now read their expectations from `MockBackend` instead of typed-in names.
+- Still session stand-ins (not backend data yet): `MockSession` (name, city, unread count, avatar), wishlist hearts.
 
 ## Dynamic data rule (backend-ready)
 
