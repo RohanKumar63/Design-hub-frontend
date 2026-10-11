@@ -56,11 +56,13 @@ const _menu = [
     AppIcons.clock,
     'Availability',
     'Set your working hours and availability',
+    route: AppRoutes.designerAvailability,
   ),
   _MenuItem(
     AppIcons.calendar,
     'Booking Calendar',
     'See your appointments and free slots',
+    route: AppRoutes.designerProfileCalendar,
   ),
   _MenuItem(
     AppIcons.lock,

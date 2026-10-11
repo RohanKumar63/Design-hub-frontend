@@ -396,6 +396,35 @@ abstract final class AppColors {
   static const Color notifViolet = Color(0xFF7B55D9);
   static const Color notifVioletBg = Color(0xFFF0EBFC);
 
+  // Designer: My Availability (Figma 256:608)
+  static const Color availBg = Color(0xFFF6F8F5);
+  static const Color availMuted = Color(0xFF5D635F);
+  static const Color availLine = Color(0xFFE3EBE5);
+  static const Color availButtonLine = Color(0xFFCFDCD3);
+  static const Color availChip = Color(0xFFE6EFE9);
+  static const Color availSlotBg = Color(0xFFF6FAF7);
+  static const Color availSlotLabel = Color(0xFF7A807C);
+  static const Color availOff = Color(0xFF8C918D);
+  static const Color availOffChip = Color(0xFFF1F2F1);
+  static const Color availOffLine = Color(0xFFE3E6E3);
+  static const Color availDivider = Color(0xFFEEF2EE);
+
+  // Designer: Booking Calendar + Add Unavailable Time (124:1385, 124:1800)
+  static const Color calBg = Color(0xFFFAF8F3);
+  static const Color calGreen = Color(0xFF063C2E);
+  static const Color calLine = Color(0xFFEFEBE4);
+  static const Color calInk = Color(0xFF111111);
+  static const Color calMuted = Color(0xFF666666);
+  static const Color calFaint = Color(0xFF8C8C8C);
+  static const Color calBooked = Color(0xFF1E9E6A);
+  static const Color calBlocked = Color(0xFFA8A8A8);
+  static const Color unavGreen = Color(0xFF004D3F);
+  static const Color unavTint = Color(0xFFE6F4F0);
+  static const Color unavLine = Color(0xFFE5E7EB);
+  static const Color unavInk = Color(0xFF1F2937);
+  static const Color unavMuted = Color(0xFF6B7280);
+  static const Color unavFaint = Color(0xFF9CA3AF);
+
   /// Shown while a picture loads or when it is missing.
   static const Color imagePlaceholder = Color(0xFFE9E2D8);
 }

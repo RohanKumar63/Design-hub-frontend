@@ -56,6 +56,22 @@ abstract final class Formatters {
     return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
+  /// "22 Sep"
+  static String dayMonth(DateTime value) => DateFormat('d MMM').format(value);
+
+  /// "Tuesday, 22 Sep"
+  static String weekdayDayMonth(DateTime value) =>
+      DateFormat('EEEE, d MMM').format(value);
+
+  /// Whole hours: 4 → "4 hrs", 1 → "1 hr"; otherwise "1 hr 30 min".
+  static String hoursShort(Duration value) {
+    final h = value.inHours;
+    final m = value.inMinutes % 60;
+    final hours = '$h ${h == 1 ? 'hr' : 'hrs'}';
+    if (h == 0) return '$m min';
+    return m == 0 ? hours : '$hours $m min';
+  }
+
   /// "22 Sep 2025"
   static String dateMedium(DateTime value) =>
       DateFormat('d MMM yyyy').format(value);

@@ -165,7 +165,7 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
                     _padded(
                       _Title(
                         onCalendar: () =>
-                            showDesignerComingSoon(context, 'Calendar view'),
+                            context.push(AppRoutes.designerBookingCalendar),
                       ),
                     ),
                     const SizedBox(height: 16),

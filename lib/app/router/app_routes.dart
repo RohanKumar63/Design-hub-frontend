@@ -33,6 +33,29 @@ abstract final class AppRoutes {
   static const String designerPortfolio = '/designer/portfolio';
   static const String designerAccount = '/designer/profile';
 
+  /// Weekly working hours and booking rules (Profile tab).
+  static const String designerAvailability = '/designer/profile/availability';
+
+  /// Month / week / day calendar of bookings (Bookings tab).
+  static const String designerBookingCalendar = '/designer/bookings/calendar';
+
+  /// The same calendar opened from My Profile (stays in the Profile tab,
+  /// so Back returns to the profile).
+  static const String designerProfileCalendar = '/designer/profile/calendar';
+
+  /// Block dates or times, under the calendar at [calendar]; [date] is
+  /// pre-selected.
+  static String designerAddUnavailable({
+    DateTime? date,
+    String calendar = designerBookingCalendar,
+  }) => date == null
+      ? '$calendar/unavailable'
+      : '$calendar/unavailable?date=${date.year}-${date.month}-${date.day}';
+
+  /// Booking details opened from the Profile tab's calendar.
+  static String designerProfileCalendarBooking(String id) =>
+      '$designerProfileCalendar/booking/$id';
+
   /// Add / edit a service (full screen form).
   static const String designerServiceNew = '/designer/service/new';
   static String designerServiceEdit(String id) => '/designer/service/$id';

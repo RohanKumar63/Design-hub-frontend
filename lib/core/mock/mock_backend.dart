@@ -233,6 +233,68 @@ class MockPost {
   final List<String> productIds;
 }
 
+/// One bookable time window of a weekday (minutes after midnight).
+class MockSlot {
+  const MockSlot(this.id, this.start, this.end, this.capacity);
+
+  final String id;
+  final int start;
+  final int end;
+
+  /// Clients who can book this window.
+  final int capacity;
+}
+
+/// Time the designer blocked ("Add Unavailable Time").
+class MockBlock {
+  const MockBlock({
+    required this.id,
+    required this.date,
+    required this.reason,
+    this.start,
+    this.end,
+    this.note = '',
+  });
+
+  final String id;
+
+  /// Day only (time ignored).
+  final DateTime date;
+
+  /// Minutes after midnight; both `null` = the whole day.
+  final int? start;
+  final int? end;
+
+  /// "personal", "travel", "holiday", "health" or "other".
+  final String reason;
+  final String note;
+
+  bool get fullDay => start == null || end == null;
+}
+
+/// A designer's weekly working hours, booking rules and blocked time.
+class MockSchedule {
+  MockSchedule({
+    required this.accepting,
+    required this.open,
+    required this.slots,
+    required this.advanceNoticeHours,
+    required this.urgentBookings,
+    List<MockBlock>? blocks,
+  }) : blocks = blocks ?? [];
+
+  bool accepting;
+
+  /// Weekdays (1 = Monday … 7 = Sunday) the designer works.
+  Set<int> open;
+
+  /// Windows per weekday (kept even while the day is switched off).
+  Map<int, List<MockSlot>> slots;
+  int advanceNoticeHours;
+  bool urgentBookings;
+  final List<MockBlock> blocks;
+}
+
 typedef _Snapshot = ({
   MockDesigner designer,
   List<MockPost> posts,
@@ -1217,6 +1279,31 @@ abstract final class MockBackend {
   /// `null` when no designer has this id.
   static MockDesigner? designer(String id) => _byId[id];
 
+  // ---- Availability (designer side edits it, customer booking reads it) ----
+
+  static Map<String, MockSchedule> _newSchedules() => {
+    // Mon–Fri two windows, Saturday mornings, Sunday off.
+    signedInDesignerId: MockSchedule(
+      accepting: true,
+      open: {1, 2, 3, 4, 5, 6},
+      slots: {
+        for (var day = 1; day <= 5; day++)
+          day: [
+            MockSlot('d$day-am', 9 * 60, 13 * 60, 3),
+            MockSlot('d$day-pm', 14 * 60, 18 * 60, 2),
+          ],
+        6: const [MockSlot('d6-am', 9 * 60, 13 * 60, 4)],
+        7: const [],
+      },
+      advanceNoticeHours: 12,
+      urgentBookings: true,
+    ),
+  };
+
+  /// Working hours by designer id. Designers without an entry are bookable
+  /// through their store opening hours only.
+  static Map<String, MockSchedule> schedules = _newSchedules();
+
   /// Service categories designers pick from.
   static const serviceCategories = [
     'Bridal Wear',
@@ -1300,6 +1387,7 @@ abstract final class MockBackend {
     }
     pinnedPostIds.clear();
     pinnedReelIds.clear();
+    schedules = _newSchedules();
   }
 
   /// Call before editing a designer's lists in place, so [resetContent]

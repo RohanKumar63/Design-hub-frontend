@@ -16,6 +16,8 @@ import '../../features/user/following/domain/follow_repository.dart';
 import '../../features/user/following/presentation/follow_store.dart';
 import '../../features/user/portfolio/data/mock_portfolio_repository.dart';
 import '../../features/user/portfolio/domain/portfolio_repository.dart';
+import '../../features/designer/availability/data/mock_designer_availability_repository.dart';
+import '../../features/designer/availability/domain/availability.dart';
 import '../../features/designer/content/data/mock_content_repository.dart';
 import '../../features/designer/notifications/data/mock_designer_notification_repository.dart';
 import '../../features/designer/notifications/domain/designer_notification.dart';
@@ -46,6 +48,7 @@ class Services {
     this.content = const MockContentRepository(),
     this.auth = const MockAuthRepository(),
     this.designerPortfolio = const MockDesignerPortfolioRepository(),
+    this.designerAvailability = const MockDesignerAvailabilityRepository(),
     DesignerNotificationRepository notifications =
         const MockDesignerNotificationRepository(),
     required FollowRepository follows,
@@ -106,6 +109,9 @@ class Services {
 
   /// Designer side: their portfolio pictures (My Portfolio).
   final DesignerPortfolioRepository designerPortfolio;
+
+  /// Designer side: weekly working hours, booking rules, blocked time.
+  final DesignerAvailabilityRepository designerAvailability;
 
   /// Designer side: app-wide notifications (bell badge + page).
   final NotificationCenter designerNotifications;

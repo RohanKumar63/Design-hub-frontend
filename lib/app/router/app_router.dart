@@ -59,6 +59,9 @@ import '../../features/designer/portfolio/presentation/screens/add_portfolio_scr
 import '../../features/designer/portfolio/presentation/screens/my_portfolio_screen.dart';
 import '../../features/designer/portfolio/presentation/screens/portfolio_category_screen.dart';
 import '../../features/designer/services/presentation/screens/service_form_screen.dart';
+import '../../features/designer/availability/presentation/screens/add_unavailable_screen.dart';
+import '../../features/designer/availability/presentation/screens/booking_calendar_screen.dart';
+import '../../features/designer/availability/presentation/screens/my_availability_screen.dart';
 import 'app_routes.dart';
 import 'auth_guard.dart';
 
@@ -234,6 +237,21 @@ final GoRouter appRouter = GoRouter(
               path: AppRoutes.designerBookings,
               builder: (_, _) => const BookingHistoryScreen(),
               routes: [
+                // Before ':id', so "calendar" is not read as a booking id.
+                GoRoute(
+                  path: 'calendar',
+                  builder: (_, _) => const BookingCalendarScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'unavailable',
+                      builder: (_, state) => AddUnavailableScreen(
+                        initialDate: _dateParam(
+                          state.uri.queryParameters['date'],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 GoRoute(
                   path: ':id',
                   builder: (_, state) => BookingDetailsScreen(
@@ -269,6 +287,35 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'edit',
                   builder: (_, _) => const EditProfileScreen(),
+                ),
+                GoRoute(
+                  path: 'availability',
+                  builder: (_, _) => const MyAvailabilityScreen(),
+                ),
+                // Same calendar as Bookings → View Calendar; its pages stay
+                // in the Profile tab.
+                GoRoute(
+                  path: 'calendar',
+                  builder: (_, _) => const BookingCalendarScreen(
+                    calendarPath: AppRoutes.designerProfileCalendar,
+                    bookingPath: AppRoutes.designerProfileCalendarBooking,
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'unavailable',
+                      builder: (_, state) => AddUnavailableScreen(
+                        initialDate: _dateParam(
+                          state.uri.queryParameters['date'],
+                        ),
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'booking/:id',
+                      builder: (_, state) => BookingDetailsScreen(
+                        bookingId: state.pathParameters['id']!,
+                      ),
+                    ),
+                  ],
                 ),
                 GoRoute(
                   path: 'notifications',
@@ -465,6 +512,13 @@ final GoRoute _servicesRoute = GoRoute(
   builder: (_, state) =>
       ServicesScreen(designerId: state.pathParameters['id']!),
 );
+
+/// "2026-9-22" → that day; `null` when missing or malformed.
+DateTime? _dateParam(String? value) {
+  final parts = value?.split('-').map(int.tryParse).toList();
+  if (parts == null || parts.length != 3 || parts.contains(null)) return null;
+  return DateTime(parts[0]!, parts[1]!, parts[2]!);
+}
 
 /// Store-setup steps hand the draft forward through `extra`.
 StoreSetupDraft _draftFrom(GoRouterState state) =>
