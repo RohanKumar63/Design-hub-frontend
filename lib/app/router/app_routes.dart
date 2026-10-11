@@ -111,6 +111,10 @@ abstract final class AppRoutes {
   static const String search = '/home/search';
   static const String searchResults = '/home/search/results';
 
+  /// Location Preferences opened from the city label on Home / search (the
+  /// Profile tab has its own copy at [userLocation]).
+  static const String homeLocation = '/home/location';
+
   /// A store's full service list ("Our Services"), pushed from the store
   /// page in whichever tab it is open (`storePath` = that page's path).
   static String storeServiceList(String storePath) => '$storePath/services';
@@ -157,4 +161,12 @@ abstract final class AppRoutes {
       : '/store/$designerId/reels?start=$startReelId';
   static const String bookings = '/bookings';
   static const String profile = '/profile';
+
+  // Pages opened from the user's Profile tab (keep the bottom nav).
+  static const String userEditProfile = '/profile/edit';
+  static const String userLocation = '/profile/location';
+  static const String userHelp = '/profile/help';
+  static const String userNotificationSettings = '/profile/notifications';
+  static const String userAccountSettings = '/profile/account';
+  static const String userChangePassword = '/profile/account/password';
 }

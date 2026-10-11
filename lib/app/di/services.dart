@@ -26,6 +26,8 @@ import '../../features/designer/portfolio/data/mock_designer_portfolio_repositor
 import '../../features/designer/portfolio/domain/designer_portfolio.dart';
 import '../../features/designer/content/domain/content_models.dart';
 import '../../features/reels/data/mock_reel_repository.dart';
+import '../../features/user/account/data/mock_user_account_repository.dart';
+import '../../features/user/account/domain/user_account.dart';
 import '../../features/reels/domain/reel.dart';
 
 /// Composition root: the ONE place that decides which data source the app
@@ -48,6 +50,7 @@ class Services {
     this.content = const MockContentRepository(),
     this.auth = const MockAuthRepository(),
     this.designerPortfolio = const MockDesignerPortfolioRepository(),
+    this.userAccount = const MockUserAccountRepository(),
     this.designerAvailability = const MockDesignerAvailabilityRepository(),
     DesignerNotificationRepository notifications =
         const MockDesignerNotificationRepository(),
@@ -106,6 +109,9 @@ class Services {
 
   /// Login / sign-up / password recovery for both sides.
   final AuthRepository auth;
+
+  /// User side: profile details, location, notifications, help, security.
+  final UserAccountRepository userAccount;
 
   /// Designer side: their portfolio pictures (My Portfolio).
   final DesignerPortfolioRepository designerPortfolio;

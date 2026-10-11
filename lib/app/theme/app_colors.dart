@@ -425,6 +425,23 @@ abstract final class AppColors {
   static const Color unavMuted = Color(0xFF6B7280);
   static const Color unavFaint = Color(0xFF9CA3AF);
 
+  // User account pages (Figma 788:21195 … 788:22875)
+  static const Color acctBg = Color(0xFFFCFAF6);
+  static const Color acctInk = Color(0xFF0C192A);
+  static const Color acctMuted = Color(0xFF657589);
+  static const Color acctGreen = Color(0xFF00543D);
+  static const Color acctTint = Color(0xFFEDF2EB);
+  static const Color acctTintStrong = Color(0xFFE1EBDE);
+  static const Color acctLine = Color(0xFFEEECE7);
+  static const Color acctSection = Color(0xFF0B3937);
+  static const Color acctSave = Color(0xFF0B4939);
+  static const Color acctBody = Color(0xFF283D4B);
+  static const Color acctMapBg = Color(0xFFEFF3EC);
+  static const Color acctAllowBg = Color(0xFFF1F3EC);
+  static const Color acctDanger = Color(0xFFE90000);
+  static const Color acctDangerBg = Color(0xFFFDECE9);
+  static const Color acctDangerTint = Color(0xFFFCDEDA);
+
   /// Shown while a picture loads or when it is missing.
   static const Color imagePlaceholder = Color(0xFFE9E2D8);
 }

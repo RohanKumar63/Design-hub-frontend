@@ -62,6 +62,11 @@ import '../../features/designer/services/presentation/screens/service_form_scree
 import '../../features/designer/availability/presentation/screens/add_unavailable_screen.dart';
 import '../../features/designer/availability/presentation/screens/booking_calendar_screen.dart';
 import '../../features/designer/availability/presentation/screens/my_availability_screen.dart';
+import '../../features/user/account/presentation/screens/location_preferences_screen.dart';
+import '../../features/user/account/presentation/screens/user_account_settings_screen.dart';
+import '../../features/user/account/presentation/screens/user_edit_profile_screen.dart';
+import '../../features/user/account/presentation/screens/user_help_screen.dart';
+import '../../features/user/account/presentation/screens/user_notification_settings_screen.dart';
 import 'app_routes.dart';
 import 'auth_guard.dart';
 
@@ -425,6 +430,11 @@ final GoRouter appRouter = GoRouter(
               path: AppRoutes.home,
               builder: (_, _) => const UserHomeScreen(),
               routes: [
+                // The city label on Home / search.
+                GoRoute(
+                  path: 'location',
+                  builder: (_, _) => const LocationPreferencesScreen(),
+                ),
                 // Pushed from the home search bar; keeps the bottom nav.
                 GoRoute(
                   path: 'search',
@@ -497,6 +507,34 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.profile,
               builder: (_, _) => const ProfileScreen(),
+              routes: [
+                GoRoute(
+                  path: 'edit',
+                  builder: (_, _) => const UserEditProfileScreen(),
+                ),
+                GoRoute(
+                  path: 'location',
+                  builder: (_, _) => const LocationPreferencesScreen(),
+                ),
+                GoRoute(
+                  path: 'help',
+                  builder: (_, _) => const UserHelpScreen(),
+                ),
+                GoRoute(
+                  path: 'notifications',
+                  builder: (_, _) => const UserNotificationSettingsScreen(),
+                ),
+                GoRoute(
+                  path: 'account',
+                  builder: (_, _) => const UserAccountSettingsScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'password',
+                      builder: (_, _) => const UserChangePasswordScreen(),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),

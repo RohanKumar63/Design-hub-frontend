@@ -73,7 +73,7 @@ class MockDesignerRepository implements DesignerRepository {
       isVerified: d.isVerified,
       rating: d.rating,
       reviewCount: d.reviewCount,
-      distanceKm: d.distanceKm,
+      distanceKm: MockBackend.distanceKm(d),
       area: d.area,
       bio: d.bio,
       bannerUrl: d.bannerUrl,
@@ -82,7 +82,7 @@ class MockDesignerRepository implements DesignerRepository {
       opensAt: at(d.opensHour),
       closesAt: at(d.closesHour),
       address: d.address,
-      driveMinutes: d.driveMinutes,
+      driveMinutes: MockBackend.driveMinutes(d),
       promoUrl: d.promoUrl,
       // Customers only see services the designer has published.
       services: [

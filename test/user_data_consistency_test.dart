@@ -98,9 +98,12 @@ void main() {
         greaterThan(2),
         reason: 'feed should show posts from many designers',
       );
+      // One load per store: every load waits the mock's network delay.
+      final storeIds = <String, String>{};
       for (final post in feed.posts) {
-        final store = await designers.loadProfile(post.designerId);
-        expect(MockBackend.designer(store.id)!.handle, post.handle);
+        final storeId = storeIds[post.designerId] ??=
+            (await designers.loadProfile(post.designerId)).id;
+        expect(MockBackend.designer(storeId)!.handle, post.handle);
       }
     });
 

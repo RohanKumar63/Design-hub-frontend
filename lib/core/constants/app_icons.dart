@@ -99,6 +99,10 @@ abstract final class AppIcons {
   static const String info = '$_dir/info.svg';
   static const String minus = '$_dir/minus.svg';
   static const String zap = '$_dir/zap.svg';
+  static const String building2 = '$_dir/building-2.svg';
+  static const String locateFixed = '$_dir/locate-fixed.svg';
+  static const String messageCircle = '$_dir/message-circle.svg';
+  static const String calendarClock = '$_dir/calendar-clock.svg';
 
   // Social brand marks (Figma exports; Lucide no longer ships brand icons).
   // Coloured, so draw them with `SvgPicture.asset`, not `AppIcon`.

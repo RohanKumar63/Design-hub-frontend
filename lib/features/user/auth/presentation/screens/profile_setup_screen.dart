@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -38,16 +39,6 @@ const _interests = [
   _Interest('Custom Design', AppIcons.scissors),
 ];
 
-// TODO(confirm): city list is mock data until the location feature exists.
-const _cities = [
-  'Bangalore',
-  'Mumbai',
-  'Delhi',
-  'Hyderabad',
-  'Chennai',
-  'Pune',
-];
-
 /// Step 4: tell us about yourself (Figma 49:115).
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key, this.args = const ProfileSetupArgs()});
@@ -64,8 +55,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   );
   _Gender? _gender;
   final Set<String> _selected = {'Ethnic Wear'};
-  String _city = 'Bangalore';
+  // The city the account already has; the list comes from the backend.
+  String _city = Session.city;
+  List<String> _cities = const [];
   bool _agreed = true;
+
+  /// Loaded when the picker is first opened.
+  Future<void> _loadCities() async {
+    try {
+      final cities = await Services.instance.userAccount.loadCities();
+      if (mounted) setState(() => _cities = cities);
+    } catch (_) {
+      // Tapping the city again retries.
+    }
+  }
 
   @override
   void dispose() {
@@ -84,6 +87,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   }
 
   Future<void> _pickCity() async {
+    if (_cities.isEmpty) await _loadCities();
+    if (!mounted || _cities.isEmpty) return;
     final city = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: AppColors.creamWarm,

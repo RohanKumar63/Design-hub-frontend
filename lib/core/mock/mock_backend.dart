@@ -8,6 +8,8 @@
 /// `lib/app/di/services.dart`) and this file is no longer used.
 library;
 
+import 'dart:math' as math;
+
 import '../session/session.dart';
 
 /// One designer row, as the backend would store it. Raw values only.
@@ -20,6 +22,8 @@ class MockDesigner {
     required this.city,
     required this.area,
     required this.address,
+    required this.latitude,
+    required this.longitude,
     required this.rating,
     required this.reviewCount,
     required this.distanceKm,
@@ -51,6 +55,10 @@ class MockDesigner {
   final String city;
   final String area;
   final String address;
+
+  /// Where the studio is; distances are measured to here.
+  final double latitude;
+  final double longitude;
   final double rating;
   final int reviewCount;
   final double distanceKm;
@@ -92,6 +100,8 @@ class MockDesigner {
         city: city ?? this.city,
         area: area,
         address: address,
+        latitude: latitude,
+        longitude: longitude,
         rating: rating,
         reviewCount: reviewCount,
         distanceKm: distanceKm,
@@ -694,6 +704,8 @@ abstract final class MockBackend {
       city: 'Bangalore, India',
       area: 'Indiranagar, Bangalore',
       address: '12th Main Road, Indiranagar, Bangalore - 560038',
+      latitude: 12.9784,
+      longitude: 77.6408,
       rating: 4.8,
       reviewCount: 120,
       distanceKm: 1.2,
@@ -795,6 +807,8 @@ abstract final class MockBackend {
       city: 'Bangalore, India',
       area: 'Koramangala, Bangalore',
       address: '80 Feet Road, Koramangala, Bangalore - 560034',
+      latitude: 12.9352,
+      longitude: 77.6245,
       rating: 4.7,
       reviewCount: 98,
       distanceKm: 2.1,
@@ -854,6 +868,8 @@ abstract final class MockBackend {
       city: 'Bangalore, India',
       area: 'HSR Layout, Bangalore',
       address: '27th Main, HSR Layout Sector 1, Bangalore - 560102',
+      latitude: 12.9116,
+      longitude: 77.6389,
       rating: 4.6,
       reviewCount: 86,
       distanceKm: 2.8,
@@ -919,6 +935,8 @@ abstract final class MockBackend {
       city: 'Bangalore, India',
       area: 'Jayanagar, Bangalore',
       address: '9th Block, Jayanagar, Bangalore - 560069',
+      latitude: 12.925,
+      longitude: 77.5938,
       rating: 4.5,
       reviewCount: 64,
       distanceKm: 3.4,
@@ -968,6 +986,8 @@ abstract final class MockBackend {
       city: 'Bangalore, India',
       area: 'Whitefield, Bangalore',
       address: 'ITPL Main Road, Whitefield, Bangalore - 560066',
+      latitude: 12.9698,
+      longitude: 77.75,
       rating: 4.4,
       reviewCount: 52,
       distanceKm: 4.1,
@@ -1023,6 +1043,8 @@ abstract final class MockBackend {
       city: 'New Delhi, India',
       area: 'Chhatarpur, New Delhi',
       address: 'Dhan Mill Compound, Chhatarpur, New Delhi - 110074',
+      latitude: 28.496,
+      longitude: 77.184,
       rating: 4.8,
       reviewCount: 128,
       distanceKm: 2.4,
@@ -1083,6 +1105,8 @@ abstract final class MockBackend {
       city: 'Mumbai, India',
       area: 'Bandra West, Mumbai',
       address: 'Linking Road, Bandra West, Mumbai - 400050',
+      latitude: 19.0596,
+      longitude: 72.8295,
       rating: 4.6,
       reviewCount: 96,
       distanceKm: 3.1,
@@ -1138,6 +1162,8 @@ abstract final class MockBackend {
       city: 'Bangalore, India',
       area: 'UB City, Bangalore',
       address: 'UB City, Vittal Mallya Road, Bangalore - 560001',
+      latitude: 12.9716,
+      longitude: 77.5963,
       rating: 4.7,
       reviewCount: 112,
       distanceKm: 2.8,
@@ -1167,6 +1193,8 @@ abstract final class MockBackend {
       city: 'Bangalore, India',
       area: 'Indiranagar, Bangalore',
       address: '100 Feet Road, Indiranagar, Bangalore - 560038',
+      latitude: 12.9719,
+      longitude: 77.6412,
       rating: 4.8,
       reviewCount: 120,
       distanceKm: 1.2,
@@ -1202,6 +1230,8 @@ abstract final class MockBackend {
       city: 'Bangalore, India',
       area: 'Koramangala, Bangalore',
       address: '5th Block, Koramangala, Bangalore - 560095',
+      latitude: 12.934,
+      longitude: 77.619,
       rating: 4.6,
       reviewCount: 98,
       distanceKm: 2.1,
@@ -1243,6 +1273,8 @@ abstract final class MockBackend {
       city: 'Bangalore, India',
       area: 'JP Nagar, Bangalore',
       address: '15th Cross, JP Nagar Phase 6, Bangalore - 560078',
+      latitude: 12.9063,
+      longitude: 77.5857,
       rating: 4.5,
       reviewCount: 41,
       distanceKm: 5.2,
@@ -1278,6 +1310,70 @@ abstract final class MockBackend {
 
   /// `null` when no designer has this id.
   static MockDesigner? designer(String id) => _byId[id];
+
+  // ---- Location (what the server works out from the customer's position) --
+
+  /// Centres of the cities the app serves, used when the phone's position is
+  /// not known (location off) but the customer's city is.
+  static const cityCentres = <String, (double, double)>{
+    'Bangalore': (12.9716, 77.5946),
+    'Mumbai': (19.0760, 72.8777),
+    'Delhi': (28.6139, 77.2090),
+    'Hyderabad': (17.3850, 78.4867),
+    'Chennai': (13.0827, 80.2707),
+    'Pune': (18.5204, 73.8567),
+    'Kolkata': (22.5726, 88.3639),
+    'Jaipur': (26.9124, 75.7873),
+  };
+
+  /// Designers within this distance count as "nearby".
+  static const nearbyRadiusKm = 50.0;
+
+  /// Where distances are measured from: the phone, else the centre of the
+  /// customer's city; `null` when neither is known.
+  static (double, double)? get _origin {
+    final u = Session.user;
+    if (u?.latitude != null && u?.longitude != null) {
+      return (u!.latitude!, u.longitude!);
+    }
+    return cityCentres[Session.city];
+  }
+
+  /// Straight-line distance from the customer to the studio. Falls back to
+  /// the stored sample value when the customer's place is unknown.
+  static double distanceKm(MockDesigner d) {
+    final from = _origin;
+    if (from == null) return d.distanceKm;
+    const earthKm = 6371.0;
+    double rad(double deg) => deg * math.pi / 180;
+    final dLat = rad(d.latitude - from.$1);
+    final dLng = rad(d.longitude - from.$2);
+    final a =
+        math.pow(math.sin(dLat / 2), 2) +
+        math.cos(rad(from.$1)) *
+            math.cos(rad(d.latitude)) *
+            math.pow(math.sin(dLng / 2), 2);
+    return earthKm * 2 * math.asin(math.min(1, math.sqrt(a)));
+  }
+
+  /// Rough drive time: city traffic nearby, highway speed further out.
+  static int driveMinutes(MockDesigner d) {
+    if (_origin == null) return d.driveMinutes;
+    final km = distanceKm(d);
+    final minutes = km <= 30 ? km * 60 / 20 : 90 + (km - 30) * 60 / 55;
+    return math.max(1, minutes.round());
+  }
+
+  /// Designers near the customer, closest first. Without a known place it
+  /// is the designers whose city matches by name.
+  static List<MockDesigner> nearby({int limit = 5}) {
+    final city = Session.city.toLowerCase();
+    final list = _origin == null
+        ? designers.where((d) => d.city.toLowerCase().startsWith(city)).toList()
+        : designers.where((d) => distanceKm(d) <= nearbyRadiusKm).toList();
+    list.sort((a, b) => distanceKm(a).compareTo(distanceKm(b)));
+    return list.take(limit).toList();
+  }
 
   // ---- Availability (designer side edits it, customer booking reads it) ----
 
@@ -1471,7 +1567,6 @@ abstract final class MockBackend {
 
   // Ids used by each home / search section, in display order.
   static const topIds = ['dhan-mill', 'tarun-tahiliani', 'anita-dongre'];
-  static const nearbyIds = ['aarna-couture', 'the-silk-room', 'meher-studio'];
   static const featuredIds = ['aarna-couture', 'label-nyra', 'house-of-sana'];
   static const searchIds = [
     'meera-couture',

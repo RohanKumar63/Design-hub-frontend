@@ -32,7 +32,39 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   late Future<UserProfile> _profile = widget.repository.loadProfile();
 
-  void _retry() => setState(() => _profile = widget.repository.loadProfile());
+  // A block body: an arrow would hand setState the Future, which asserts.
+  void _retry() => setState(() {
+    _profile = widget.repository.loadProfile();
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    // Name, photo or city changed elsewhere (e.g. located from Home).
+    Session.changes.addListener(_onSessionChanged);
+  }
+
+  @override
+  void dispose() {
+    Session.changes.removeListener(_onSessionChanged);
+    super.dispose();
+  }
+
+  void _onSessionChanged() {
+    if (mounted && Session.isSignedIn) _retry();
+  }
+
+  /// Edit Profile; the header reloads when something was saved.
+  Future<void> _editProfile() async {
+    final saved = await context.push<bool>(AppRoutes.userEditProfile);
+    if (saved == true && mounted) _retry();
+  }
+
+  /// A profile page that can change what the header shows (city).
+  Future<void> _open(String route) async {
+    await context.push(route);
+    if (mounted) _retry();
+  }
 
   void _comingSoon(String what) {
     // TODO(confirm): wire to the real screen once it exists.
@@ -72,16 +104,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: EdgeInsets.only(bottom: bottomInset + 8),
             child: Column(
               children: [
-                _Header(
-                  profile: profile,
-                  onEdit: () => _comingSoon('Edit profile'),
-                ),
+                _Header(profile: profile, onEdit: _editProfile),
                 if (!profile.isComplete)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 20, 24, 2),
-                    child: _CompleteProfileBanner(
-                      onTap: () => _comingSoon('Complete profile'),
-                    ),
+                    child: _CompleteProfileBanner(onTap: _editProfile),
                   ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(
@@ -99,14 +126,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _MenuRow(
                         icon: AppIcons.mapPin,
                         title: 'My Addresses',
-                        subtitle: 'Manage your delivery addresses',
-                        onTap: () => _comingSoon('My Addresses'),
+                        subtitle: 'Your location and saved addresses',
+                        onTap: () => _open(AppRoutes.userLocation),
                       ),
                       _MenuRow(
                         icon: AppIcons.circleHelp,
                         title: 'Help & Support',
                         subtitle: "We're here for you",
-                        onTap: () => _comingSoon('Help & Support'),
+                        onTap: () => context.push(AppRoutes.userHelp),
                       ),
                       _MenuRow(
                         icon: AppIcons.gift,
@@ -118,13 +145,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         icon: AppIcons.bell,
                         title: 'Notifications',
                         subtitle: 'Manage your notification preferences',
-                        onTap: () => _comingSoon('Notifications'),
+                        onTap: () =>
+                            context.push(AppRoutes.userNotificationSettings),
                       ),
                       _MenuRow(
                         icon: AppIcons.settings,
                         title: 'Account Settings',
                         subtitle: 'Privacy, security and account deletion',
-                        onTap: () => _comingSoon('Account settings'),
+                        onTap: () =>
+                            context.push(AppRoutes.userAccountSettings),
                       ),
                       _MenuRow(
                         icon: AppIcons.logOut,
@@ -233,25 +262,28 @@ class _Header extends StatelessWidget {
                 child: Semantics(
                   button: true,
                   label: 'Change photo',
-                  child: Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.13),
-                          blurRadius: 2,
-                          offset: const Offset(0, 2),
+                  child: GestureDetector(
+                    onTap: onEdit,
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.13),
+                            blurRadius: 2,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: AppIcon(
+                          AppIcons.camera,
+                          size: 14,
+                          color: AppColors.profileHeader,
                         ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: AppIcon(
-                        AppIcons.camera,
-                        size: 14,
-                        color: AppColors.profileHeader,
                       ),
                     ),
                   ),

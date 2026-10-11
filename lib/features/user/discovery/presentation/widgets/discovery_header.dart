@@ -55,44 +55,46 @@ class DiscoveryHeader extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          // TODO(confirm): Figma shows a different city here ("Noida") than
-          // on the page ("Bangalore"); both use the session city for now.
-          Semantics(
-            button: true,
-            label: 'Change city, ${Session.city}',
-            child: GestureDetector(
-              onTap: onCity,
-              behavior: HitTestBehavior.opaque,
-              child: SizedBox(
-                height: 44,
-                child: Row(
-                  children: [
-                    AppIcon(
-                      AppIcons.mapPin,
-                      size: 18,
-                      color: AppColors.greenInk,
-                    ),
-                    const SizedBox(width: 4),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 66),
-                      child: Text(
-                        Session.city,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.body(
-                          size: 12,
-                          weight: FontWeight.w500,
-                          color: AppColors.greenInk,
+          // The customer's current city (Session), same as on Home.
+          ListenableBuilder(
+            listenable: Session.changes,
+            builder: (context, _) => Semantics(
+              button: true,
+              label: 'Change city, ${Session.city}',
+              child: GestureDetector(
+                onTap: onCity,
+                behavior: HitTestBehavior.opaque,
+                child: SizedBox(
+                  height: 44,
+                  child: Row(
+                    children: [
+                      AppIcon(
+                        AppIcons.mapPin,
+                        size: 18,
+                        color: AppColors.greenInk,
+                      ),
+                      const SizedBox(width: 4),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 66),
+                        child: Text(
+                          Session.city,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.body(
+                            size: 12,
+                            weight: FontWeight.w500,
+                            color: AppColors.greenInk,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    AppIcon(
-                      AppIcons.chevronDown,
-                      size: 12,
-                      color: AppColors.greenInk,
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      AppIcon(
+                        AppIcons.chevronDown,
+                        size: 12,
+                        color: AppColors.greenInk,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

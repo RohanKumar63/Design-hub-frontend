@@ -39,6 +39,26 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
   });
 
   @override
+  void initState() {
+    super.initState();
+    // City or position changed (located, edited, turned off): nearby
+    // designers and distances are different now.
+    Session.changes.addListener(_onSessionChanged);
+    // Open on where the customer is now, not where they last were.
+    Services.instance.userAccount.syncLocation();
+  }
+
+  @override
+  void dispose() {
+    Session.changes.removeListener(_onSessionChanged);
+    super.dispose();
+  }
+
+  void _onSessionChanged() {
+    if (mounted && Session.isSignedIn) _retry();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return ColoredBox(
@@ -101,27 +121,50 @@ class _Header extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // TODO(confirm): open the city picker (PRD 6.3).
-          Row(
-            children: [
-              AppIcon(AppIcons.mapPin, size: 20, color: AppColors.tealDeep),
-              const SizedBox(width: 6),
-              Text(
-                Session.city,
-                style: AppText.body(
-                  size: 15,
-                  weight: FontWeight.w600,
-                  color: AppColors.tealDeep,
+          // The customer's current city; opens Location Preferences.
+          Flexible(
+            child: ListenableBuilder(
+              listenable: Session.changes,
+              builder: (context, _) => Semantics(
+                button: true,
+                label: 'Change location, ${Session.city}',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.push(AppRoutes.homeLocation),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppIcon(
+                        AppIcons.mapPin,
+                        size: 20,
+                        color: AppColors.tealDeep,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          Session.city,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.body(
+                            size: 15,
+                            weight: FontWeight.w600,
+                            color: AppColors.tealDeep,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      AppIcon(
+                        AppIcons.chevronDown,
+                        size: 14,
+                        color: AppColors.tealDeep,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(width: 6),
-              AppIcon(
-                AppIcons.chevronDown,
-                size: 14,
-                color: AppColors.tealDeep,
-              ),
-            ],
+            ),
           ),
+          const SizedBox(width: 12),
           NotificationBell(unreadCount: Session.unreadNotifications),
         ],
       ),
@@ -349,7 +392,18 @@ class _Sections extends StatelessWidget {
               ],
             ),
           ),
-        ],
+        ] else
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+            child: Text(
+              'No designers near ${Session.city} yet.',
+              style: AppText.body(
+                size: 14,
+                color: AppColors.taupe,
+                height: 1.4,
+              ),
+            ),
+          ),
       ],
     );
   }

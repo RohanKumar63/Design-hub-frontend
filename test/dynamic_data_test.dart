@@ -1,3 +1,6 @@
+import 'package:design_hub/core/session/session.dart';
+import 'package:design_hub/core/session/user_role.dart';
+import 'package:design_hub/features/user/account/data/mock_user_account_repository.dart';
 import 'package:design_hub/core/utils/formatters.dart';
 import 'package:design_hub/core/widgets/app_image.dart';
 import 'package:design_hub/features/user/bookings/data/mock_booking_repository.dart';
@@ -122,8 +125,21 @@ void main() {
     testWidgets('new account: zeros and the complete-profile banner', (
       tester,
     ) async {
+      // Just signed up: only name, email and city are known.
+      MockUserAccountRepository.reset();
+      Session.signIn(
+        const SignedInUser(
+          id: 'user-new',
+          role: UserRole.user,
+          fullName: 'Meera Rao',
+          email: 'meera@example.com',
+          city: 'Bangalore',
+        ),
+      );
+      addTearDown(Session.signOut);
       await tester.pumpWidget(_host(const ProfileScreen()));
       await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Meera Rao'), findsOneWidget);
       expect(find.text('₹0'), findsOneWidget);
       expect(find.text('No saved items'), findsOneWidget);
       expect(find.text('Complete your profile'), findsOneWidget);

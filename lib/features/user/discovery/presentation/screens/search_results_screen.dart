@@ -59,7 +59,19 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    Session.changes.addListener(_onSessionChanged);
+  }
+
+  // A new city or position changes what is suggested and how far it is.
+  void _onSessionChanged() {
+    if (mounted && Session.isSignedIn) _reload();
+  }
+
+  @override
   void dispose() {
+    Session.changes.removeListener(_onSessionChanged);
     _query.dispose();
     super.dispose();
   }
@@ -84,7 +96,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   onBack: () => context.canPop()
                       ? context.pop()
                       : context.go(AppRoutes.search),
-                  onCity: () => _comingSoon('City picker'),
+                  onCity: () => context.push(AppRoutes.homeLocation),
                 ),
               ),
               Padding(

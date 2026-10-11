@@ -15,17 +15,26 @@ abstract final class Formatters {
       '$count ${count == 1 ? 'review' : 'reviews'}';
 
   /// 2.4 → "2.4 km away".
-  static String distance(double km) => '${km.toStringAsFixed(1)} km away';
+  static String distance(double km) => '${distanceShort(km)} away';
 
-  /// 1.2 → "1.2 km".
-  static String distanceShort(double km) => '${km.toStringAsFixed(1)} km';
+  /// 1.2 → "1.2 km", 1742.6 → "1,743 km" (no decimals once it is far).
+  static String distanceShort(double km) => km < 100
+      ? '${km.toStringAsFixed(1)} km'
+      : '${NumberFormat.decimalPattern('en_IN').format(km.round())} km';
 
   /// 4.8, 120 → "4.8 (120 reviews)".
   static String ratingWithReviews(double value, int count) =>
       '${rating(value)} (${reviews(count)})';
 
-  /// 5 → "~ 5 min drive".
-  static String driveTime(int minutes) => '~ $minutes min drive';
+  /// 5 → "~ 5 min drive", 95 → "~ 1 hr 35 min drive", 600 → "~ 10 hr drive".
+  static String driveTime(int minutes) {
+    if (minutes < 60) return '~ $minutes min drive';
+    final hours = minutes ~/ 60;
+    final rest = minutes % 60;
+    return rest == 0 || hours >= 5
+        ? '~ $hours hr drive'
+        : '~ $hours hr $rest min drive';
+  }
 
   /// 1 → "1 Day", 7 → "7 Days".
   static String days(int count) => '$count ${count == 1 ? 'Day' : 'Days'}';
@@ -55,6 +64,10 @@ abstract final class Formatters {
     final s = value.inSeconds;
     return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
   }
+
+  /// "12 March 2001"
+  static String dateFull(DateTime value) =>
+      DateFormat('d MMMM yyyy').format(value);
 
   /// "22 Sep"
   static String dayMonth(DateTime value) => DateFormat('d MMM').format(value);

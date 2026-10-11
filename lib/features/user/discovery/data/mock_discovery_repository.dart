@@ -30,7 +30,7 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     city: d.area,
     rating: d.rating,
     reviewCount: d.reviewCount,
-    distanceKm: d.distanceKm,
+    distanceKm: MockBackend.distanceKm(d),
     tags: d.tags,
     imageUrl: d.coverUrl,
     isPromoted: d.isPromoted,
@@ -68,9 +68,9 @@ class MockDiscoveryRepository implements DiscoveryRepository {
       topDesigners: MockBackend.byIds(MockBackend.topIds)
           .map(_summary)
           .toList(),
-      nearbyDesigners: MockBackend.byIds(MockBackend.nearbyIds)
-          .map(_summary)
-          .toList(),
+      // Follows the customer's place, which the server knows from the
+      // session (the mock reads it from `Session`).
+      nearbyDesigners: MockBackend.nearby().map(_summary).toList(),
     );
   }
 

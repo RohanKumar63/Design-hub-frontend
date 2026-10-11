@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'app/router/app_router.dart';
 import 'app/theme/app_theme.dart';
 import 'core/content/app_banners.dart';
+import 'core/location/device_location.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -11,6 +12,8 @@ void main() {
   // backend returns overrides.
   // TODO(confirm): swap MockBannerRepository for the real one.
   AppBanners.refresh(const MockBannerRepository());
+  // Real GPS in the app; tests keep the fake that is the default.
+  DeviceLocation.instance = const GeolocatorDeviceLocation();
   if (kDebugMode) _labelErrors();
   runApp(const DesignHubApp());
 }

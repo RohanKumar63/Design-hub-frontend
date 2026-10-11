@@ -40,6 +40,8 @@ dependencies:
   intl: ^0.20.2
   image_picker: ^1.1.2
   url_launcher: ^6.3.3
+  geolocator: ^14.1.1
+  geocoding: ^5.0.0
 
 dev_dependencies:
   flutter_test:
@@ -69,6 +71,7 @@ flutter:
     - assets/icons/categories/
     - assets/icons/social/
     - assets/images/
+    - assets/images/account/
     # Sample content for the mock repositories only. Real content comes from
     # the backend as URLs; this folder can be removed from release builds.
     - assets/mock/

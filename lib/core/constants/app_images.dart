@@ -30,6 +30,13 @@ abstract final class AppImages {
   static const String bookingsPromo = '$_dir/bookings_promo.png';
   static const String profileHeader = '$_dir/profile_header_bg.png';
   static const String navReels = '$_dir/nav_reels_media.png';
+
+  // User account pages (decorative art from the designs).
+  static const String helpPortrait = '$_dir/account/help_portrait.png';
+  static const String locationMap = '$_dir/account/location_map.svg';
+  static const String leafEditProfile = '$_dir/account/leaf_edit_profile.svg';
+  static const String leafAccount = '$_dir/account/leaf_account.svg';
+  static const String notificationArt = '$_dir/account/notification_art.svg';
   static const String servicesHero = '$_dir/services_hero.jpg';
 
   // Designer section
