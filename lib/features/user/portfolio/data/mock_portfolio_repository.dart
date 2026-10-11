@@ -34,7 +34,11 @@ class MockPortfolioRepository implements PortfolioRepository {
     await fakeDelay();
     if (simulateError) throw Exception('Mock error');
     if (simulateEmpty) return const [];
-    return _designer(designerId).collections.map(_map).toList();
+    // A category the designer has not filled yet is not shown.
+    return _designer(designerId).collections
+        .where((c) => c.photoUrls.isNotEmpty)
+        .map(_map)
+        .toList();
   }
 
   @override

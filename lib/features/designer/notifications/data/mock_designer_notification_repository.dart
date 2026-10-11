@@ -43,9 +43,9 @@ class MockDesignerNotificationRepository
     String when(DateTime t) =>
         '${Formatters.dateMedium(t)} at ${Formatters.time(t)}';
     final store = MockBackend.designer(MockBackend.currentDesignerId)!;
-    final portfolioTitle = store.portfolio.isEmpty
+    final portfolioTitle = store.collections.isEmpty
         ? 'Bridal Lehenga'
-        : store.portfolio.first.title;
+        : store.collections.first.title;
     return [
       DesignerNotification(
         id: 'n1',

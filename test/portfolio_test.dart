@@ -49,7 +49,7 @@ void main() {
     expect(find.text(_bridal.title), findsOneWidget);
     expect(find.text(_photos), findsOneWidget);
     expect(
-      find.text(MockBackend.portfolioCategories['saree']!),
+      find.text(_designer.collections.firstWhere((c) => c.id == 'saree').title),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

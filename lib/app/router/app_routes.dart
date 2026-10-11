@@ -40,10 +40,10 @@ abstract final class AppRoutes {
   /// Notifications (Home tab, keeps the designer nav).
   static const String designerNotifications = '/designer/home/notifications';
 
-  /// Add / edit a portfolio image (full screen form).
-  static const String designerPortfolioNew = '/designer/portfolio-image/new';
-  static String designerPortfolioEdit(String id) =>
-      '/designer/portfolio-image/$id';
+  /// New portfolio category / manage one category (full screen).
+  static const String designerPortfolioNew = '/designer/portfolio-category/new';
+  static String designerPortfolioCategory(String id) =>
+      '/designer/portfolio-category/$id';
   static const String designerProfileEdit = '/designer/profile/edit';
   static const String designerNotificationSettings =
       '/designer/profile/notifications';

@@ -55,8 +55,9 @@ import '../../features/designer/content/presentation/screens/my_store_screen.dar
 import '../../features/designer/content/presentation/screens/post_editor_screen.dart';
 import '../../features/designer/content/presentation/screens/reel_editor_screen.dart';
 import '../../features/designer/notifications/presentation/screens/designer_notifications_screen.dart';
+import '../../features/designer/portfolio/presentation/screens/add_portfolio_screen.dart';
 import '../../features/designer/portfolio/presentation/screens/my_portfolio_screen.dart';
-import '../../features/designer/portfolio/presentation/screens/portfolio_image_editor_screen.dart';
+import '../../features/designer/portfolio/presentation/screens/portfolio_category_screen.dart';
 import '../../features/designer/services/presentation/screens/service_form_screen.dart';
 import 'app_routes.dart';
 import 'auth_guard.dart';
@@ -150,12 +151,12 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.designerPortfolioNew,
-      builder: (_, _) => const PortfolioImageEditorScreen(),
+      builder: (_, _) => const AddPortfolioScreen(),
     ),
     GoRoute(
-      path: '/designer/portfolio-image/:id',
+      path: '/designer/portfolio-category/:id',
       builder: (_, state) =>
-          PortfolioImageEditorScreen(imageId: state.pathParameters['id']),
+          PortfolioCategoryScreen(categoryId: state.pathParameters['id']!),
     ),
     // Designer's own store + content tools: full screen over the shell.
     GoRoute(

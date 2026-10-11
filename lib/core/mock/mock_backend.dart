@@ -12,7 +12,7 @@ import '../session/session.dart';
 
 /// One designer row, as the backend would store it. Raw values only.
 class MockDesigner {
-  // Not const: [portfolio] is a list the designer edits.
+  // Not const: the lists are edited in place by the designer-side mocks.
   MockDesigner({
     required this.id,
     required this.name,
@@ -34,18 +34,14 @@ class MockDesigner {
     required this.opensHour,
     required this.closesHour,
     required this.services,
-    required List<MockCollection> collections,
-    List<MockPortfolioImage>? portfolio,
+    required this.collections,
     required this.reels,
     required this.posts,
     this.isVerified = true,
     this.isPromoted = false,
     this.followerCount = 0,
     this.tagline = '',
-  }) // A private field cannot be a named parameter.
-    // ignore: prefer_initializing_formals
-    : _collections = collections,
-       portfolio = portfolio ?? [];
+  });
 
   final String id;
   final String name;
@@ -73,26 +69,10 @@ class MockDesigner {
   final int? opensHour;
   final int? closesHour;
   final List<MockService> services;
-  final List<MockCollection> _collections;
 
-  /// The designer's own portfolio images (designer side: My Portfolio).
-  /// Edited in place; customers see the visible ones as [collections].
-  final List<MockPortfolioImage> portfolio;
-
-  /// Portfolio collections customers browse. With [portfolio] images they are
-  /// grouped from the visible ones by category (in portfolio order), so a
-  /// designer's edits show on the store at once; otherwise the fixed list.
-  List<MockCollection> get collections {
-    if (portfolio.isEmpty) return _collections;
-    final groups = <String, List<String>>{};
-    for (final p in portfolio) {
-      if (p.visible) (groups[p.categoryId] ??= []).add(p.imageUrl);
-    }
-    return [
-      for (final MapEntry(key: id, value: urls) in groups.entries)
-        MockCollection(id, MockBackend.portfolioCategories[id] ?? id, urls),
-    ];
-  }
+  /// Portfolio categories (collections). The designer adds, renames and
+  /// fills them on My Portfolio; customers browse the same list.
+  final List<MockCollection> collections;
 
   final List<MockReel> reels;
   final List<MockPost> posts;
@@ -126,8 +106,7 @@ class MockDesigner {
         opensHour: opensHour,
         closesHour: closesHour,
         services: services,
-        collections: _collections,
-        portfolio: portfolio,
+        collections: collections,
         reels: reels,
         posts: posts,
         isVerified: isVerified,
@@ -171,31 +150,6 @@ class MockService {
 
   /// "active" (customers can book), "inactive" or "draft".
   final String status;
-}
-
-/// One picture in a designer's portfolio (designer side).
-class MockPortfolioImage {
-  const MockPortfolioImage({
-    required this.id,
-    required this.title,
-    required this.categoryId,
-    required this.imageUrl,
-    this.description = '',
-    this.tags = const [],
-    this.visible = true,
-  });
-
-  final String id;
-  final String title;
-
-  /// Key of [MockBackend.portfolioCategories].
-  final String categoryId;
-  final String imageUrl;
-  final String description;
-  final List<String> tags;
-
-  /// Shown to customers ("Show in Portfolio").
-  final bool visible;
 }
 
 class MockCollection {
@@ -284,7 +238,7 @@ typedef _Snapshot = ({
   List<MockPost> posts,
   List<MockReel> reels,
   List<MockService> services,
-  List<MockPortfolioImage> portfolio,
+  List<MockCollection> collections,
 });
 
 abstract final class MockBackend {
@@ -743,74 +697,13 @@ abstract final class MockBackend {
           '$_s/fabric_selection.jpg',
         ),
       ],
-      collections: const [],
-      portfolio: [
-        const MockPortfolioImage(
-          id: 'aarna-pf1',
-          title: 'Bridal Lehenga',
-          categoryId: 'bridal',
-          imageUrl: '$_p/bridal_01.jpg',
-          description:
-              'Elegant bridal lehenga with intricate hand embroidery and '
-              'premium fabric. A perfect choice for your special day.',
-          tags: ['Bridal', 'Lehenga', 'Embroidery', 'Wedding'],
-        ),
-        const MockPortfolioImage(
-          id: 'aarna-pf2',
-          title: 'Saree Design',
-          categoryId: 'saree',
-          imageUrl: '$_p/collection_saree.jpg',
-          description: 'Handwoven silk saree with a contrast zari border.',
-          tags: ['Saree', 'Silk'],
-        ),
-        const MockPortfolioImage(
-          id: 'aarna-pf3',
-          title: 'Embroidery Detail',
-          categoryId: 'custom',
-          imageUrl: '$_p/collection_custom.jpg',
-          description: 'Close-up of our signature zardozi handwork.',
-          tags: ['Embroidery', 'Handwork'],
-        ),
-        const MockPortfolioImage(
-          id: 'aarna-pf4',
-          title: 'Sharara Set',
-          categoryId: 'festive',
-          imageUrl: '$_p/collection_festive.jpg',
-          description: 'Festive sharara set in soft pastel georgette.',
-          tags: ['Festive', 'Sharara'],
-        ),
-        const MockPortfolioImage(
-          id: 'aarna-pf5',
-          title: 'Custom Design',
-          categoryId: 'custom',
-          imageUrl: '$_m/portfolio_4.png',
-          description: 'Made-to-measure outfit designed with the client.',
-          tags: ['Custom'],
-        ),
-        const MockPortfolioImage(
-          id: 'aarna-pf6',
-          title: 'Blouse Back Design',
-          categoryId: 'blouse',
-          imageUrl: '$_p/collection_blouse.jpg',
-          description: 'Deep-back blouse with tassel tie-ups.',
-          tags: ['Blouse', 'Back Design'],
-        ),
-        const MockPortfolioImage(
-          id: 'aarna-pf7',
-          title: 'Royal Red Bridal',
-          categoryId: 'bridal',
-          imageUrl: '$_p/bridal_02.jpg',
-          description: 'Classic red bridal look with gold zari work.',
-          tags: ['Bridal', 'Red'],
-        ),
-        const MockPortfolioImage(
-          id: 'aarna-pf8',
-          title: 'Pastel Bridal',
-          categoryId: 'bridal',
-          imageUrl: '$_p/bridal_03.jpg',
-          description: 'Soft pastel lehenga for day weddings.',
-          tags: ['Bridal', 'Pastel'],
-        ),
+      collections: [
+        _bridal(0, 12),
+        _saree,
+        _festive,
+        _custom,
+        _occasion,
+        _blouse,
       ],
       reels: _reels('aarna-couture', 0, 9),
       posts: [
@@ -1324,16 +1217,6 @@ abstract final class MockBackend {
   /// `null` when no designer has this id.
   static MockDesigner? designer(String id) => _byId[id];
 
-  /// Portfolio categories (id → label); a category is one collection.
-  static const portfolioCategories = {
-    'bridal': 'Bridal Wear',
-    'saree': 'Saree',
-    'festive': 'Festive Wear',
-    'custom': 'Custom Design',
-    'occasion': 'Occasion Wear',
-    'blouse': 'Blouse Designs',
-  };
-
   /// Service categories designers pick from.
   static const serviceCategories = [
     'Bridal Wear',
@@ -1385,7 +1268,7 @@ abstract final class MockBackend {
         posts: List.of(d.posts),
         reels: List.of(d.reels),
         services: List.of(d.services),
-        portfolio: List.of(d.portfolio),
+        collections: List.of(d.collections),
       ),
   };
 
@@ -1409,9 +1292,9 @@ abstract final class MockBackend {
       d.services
         ..clear()
         ..addAll(o.services);
-      d.portfolio
+      d.collections
         ..clear()
-        ..addAll(o.portfolio);
+        ..addAll(o.collections);
       designers[i] = d;
       _byId[d.id] = d;
     }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'app/router/app_router.dart';
@@ -10,7 +11,33 @@ void main() {
   // backend returns overrides.
   // TODO(confirm): swap MockBannerRepository for the real one.
   AppBanners.refresh(const MockBannerRepository());
+  if (kDebugMode) _labelErrors();
   runApp(const DesignHubApp());
+}
+
+/// Debug only: after Flutter's normal report, prints every error again as a
+/// short block starting with "### DESIGNHUB ERROR", with the app's own stack
+/// lines. Follow-on errors are otherwise cut to one line ("Another exception
+/// was thrown"), which hides where the first one came from.
+void _labelErrors() {
+  final present = FlutterError.onError;
+  var count = 0;
+  FlutterError.onError = (details) {
+    present?.call(details);
+    final frames = details.stack
+        .toString()
+        .split('\n')
+        .where((line) => line.contains('package:design_hub/'))
+        .take(8)
+        .join('\n');
+    debugPrint(
+      '### DESIGNHUB ERROR ${++count}: ${details.exceptionAsString()}\n'
+      '### while: ${details.context?.toDescription() ?? '-'}\n'
+      '### in: ${details.library ?? '-'}\n'
+      '${frames.isEmpty ? '### (no app frames)' : frames}\n'
+      '### END',
+    );
+  };
 }
 
 class DesignHubApp extends StatelessWidget {

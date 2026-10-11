@@ -4,16 +4,17 @@ import '../../../../core/mock/mock_backend.dart';
 import '../../content/domain/content_models.dart';
 import '../domain/designer_portfolio.dart';
 
-/// The signed-in designer's portfolio, edited straight in [MockBackend]: the
-/// visible pictures are what customers see in the store's Portfolio
-/// (grouped by category), so every change shows there at once.
+/// The signed-in designer's portfolio categories, edited straight in
+/// [MockBackend]: they are the collections customers see on the store's
+/// Portfolio page, so every change shows there at once. Picked photos are
+/// "uploaded" to [MemoryImages].
 class MockDesignerPortfolioRepository implements DesignerPortfolioRepository {
   const MockDesignerPortfolioRepository({this.simulateError = false});
 
   final bool simulateError;
 
-  List<MockPortfolioImage> get _rows =>
-      MockBackend.designer(MockBackend.currentDesignerId)!.portfolio;
+  List<MockCollection> get _rows =>
+      MockBackend.designer(MockBackend.currentDesignerId)!.collections;
 
   Future<void> _guard([int ms = 400]) async {
     await fakeDelay(ms);
@@ -21,146 +22,114 @@ class MockDesignerPortfolioRepository implements DesignerPortfolioRepository {
   }
 
   int _indexOf(String id) {
-    final i = _rows.indexWhere((p) => p.id == id);
-    if (i < 0) throw PortfolioImageNotFoundException(id);
+    final i = _rows.indexWhere((c) => c.id == id);
+    if (i < 0) throw PortfolioCategoryNotFoundException(id);
     return i;
   }
 
-  static PortfolioCategory _category(String id) => PortfolioCategory(
-    id: id,
-    label: MockBackend.portfolioCategories[id] ?? id,
+  static PortfolioCategory _toDomain(MockCollection c) => PortfolioCategory(
+    id: c.id,
+    title: c.title,
+    photoUrls: List.unmodifiable(c.photoUrls),
   );
 
-  PortfolioImage _toDomain(int i) {
-    final p = _rows[i];
-    return PortfolioImage(
-      id: p.id,
-      title: p.title,
-      category: _category(p.categoryId),
-      imageUrl: p.imageUrl.isEmpty ? null : p.imageUrl,
-      position: i + 1,
-      description: p.description,
-      tags: p.tags,
-      visible: p.visible,
+  /// Rows are replaced, never changed in place: the starting collections
+  /// are shared between mock designers.
+  PortfolioCategory _put(int i, MockCollection row) {
+    MockBackend.beforeChange();
+    _rows[i] = row;
+    return _toDomain(row);
+  }
+
+  /// Trimmed, valid and not used by another category of this designer.
+  String _checkTitle(String title, {String? exceptId}) {
+    final t = title.trim();
+    if (t.isEmpty || t.length > maxPortfolioTitle) {
+      throw ArgumentError('Invalid title');
+    }
+    final taken = _rows.any(
+      (c) => c.id != exceptId && c.title.toLowerCase() == t.toLowerCase(),
     );
+    if (taken) throw DuplicateCategoryException(t);
+    return t;
   }
 
-  @override
-  Future<List<PortfolioImage>> loadPortfolio() async {
-    await _guard();
-    return [for (var i = 0; i < _rows.length; i++) _toDomain(i)];
-  }
-
-  @override
-  Future<PortfolioImage> loadImage(String id) async {
-    await _guard(300);
-    return _toDomain(_indexOf(id));
-  }
+  static List<String> _upload(List<DraftMedia> images) => [
+    for (final m in images)
+      switch (m) {
+        RemoteMedia(:final url) => url,
+        LocalMedia(:final image) => MemoryImages.put(image.bytes),
+      },
+  ];
 
   @override
   Future<List<PortfolioCategory>> loadCategories() async {
-    await _guard(150);
-    return [
-      for (final id in MockBackend.portfolioCategories.keys) _category(id),
-    ];
+    await _guard();
+    return _rows.map(_toDomain).toList();
   }
 
   @override
-  Future<PortfolioImage> createImage(PortfolioImageDraft draft) async {
+  Future<PortfolioCategory> loadCategory(String id) async {
+    await _guard(300);
+    return _toDomain(_rows[_indexOf(id)]);
+  }
+
+  @override
+  Future<PortfolioCategory> createCategory({
+    required String title,
+    required List<DraftMedia> images,
+  }) async {
     await _guard(700);
-    if (_rows.length >= maxPortfolioImages) {
-      throw const PortfolioFullException();
-    }
-    _check(draft);
-    final id = MockBackend.newId(MockBackend.currentDesignerId, 'pf');
-    MockBackend.beforeChange();
-    _rows.insert(
-      _clampIndex(draft.position, _rows.length + 1),
-      _row(id, draft),
+    if (images.isEmpty) throw ArgumentError('Add at least one image');
+    final name = _checkTitle(title);
+    final row = MockCollection(
+      MockBackend.newId(MockBackend.currentDesignerId, 'category'),
+      name,
+      _upload(images),
     );
-    return _toDomain(_indexOf(id));
+    MockBackend.beforeChange();
+    _rows.add(row);
+    return _toDomain(row);
   }
 
   @override
-  Future<PortfolioImage> updateImage(
+  Future<PortfolioCategory> renameCategory(String id, String title) async {
+    await _guard(300);
+    final i = _indexOf(id);
+    final name = _checkTitle(title, exceptId: id);
+    return _put(i, MockCollection(id, name, _rows[i].photoUrls));
+  }
+
+  @override
+  Future<PortfolioCategory> addImages(
     String id,
-    PortfolioImageDraft draft,
+    List<DraftMedia> images,
   ) async {
     await _guard(700);
-    _check(draft);
     final i = _indexOf(id);
-    MockBackend.beforeChange();
-    _rows.removeAt(i);
-    _rows.insert(
-      _clampIndex(draft.position, _rows.length + 1),
-      _row(id, draft),
+    final row = _rows[i];
+    return _put(
+      i,
+      MockCollection(id, row.title, [...row.photoUrls, ..._upload(images)]),
     );
-    return _toDomain(_indexOf(id));
   }
 
   @override
-  Future<void> deleteImage(String id) async {
+  Future<PortfolioCategory> removeImage(String id, String imageUrl) async {
+    await _guard(300);
+    final i = _indexOf(id);
+    final row = _rows[i];
+    return _put(
+      i,
+      MockCollection(id, row.title, [...row.photoUrls]..remove(imageUrl)),
+    );
+  }
+
+  @override
+  Future<void> deleteCategory(String id) async {
     await _guard(300);
     final i = _indexOf(id);
     MockBackend.beforeChange();
     _rows.removeAt(i);
   }
-
-  @override
-  Future<void> setVisible(String id, {required bool visible}) async {
-    await _guard(250);
-    final i = _indexOf(id);
-    final p = _rows[i];
-    MockBackend.beforeChange();
-    _rows[i] = MockPortfolioImage(
-      id: p.id,
-      title: p.title,
-      categoryId: p.categoryId,
-      imageUrl: p.imageUrl,
-      description: p.description,
-      tags: p.tags,
-      visible: visible,
-    );
-  }
-
-  @override
-  Future<void> moveImage(String id, int position) async {
-    await _guard(250);
-    final i = _indexOf(id);
-    MockBackend.beforeChange();
-    final row = _rows.removeAt(i);
-    _rows.insert(_clampIndex(position, _rows.length + 1), row);
-  }
-
-  // ---- "Server" rules ----
-
-  static int _clampIndex(int position, int slots) =>
-      (position - 1).clamp(0, slots - 1);
-
-  static void _check(PortfolioImageDraft d) {
-    if (d.title.trim().isEmpty || d.title.length > maxPortfolioTitle) {
-      throw ArgumentError('Invalid title');
-    }
-    if (d.description.trim().isEmpty ||
-        d.description.length > maxPortfolioDescription) {
-      throw ArgumentError('Invalid description');
-    }
-    if (!MockBackend.portfolioCategories.containsKey(d.categoryId)) {
-      throw ArgumentError('Unknown category');
-    }
-  }
-
-  static MockPortfolioImage _row(String id, PortfolioImageDraft d) =>
-      MockPortfolioImage(
-        id: id,
-        title: d.title.trim(),
-        categoryId: d.categoryId,
-        imageUrl: switch (d.image) {
-          RemoteMedia(:final url) => url,
-          LocalMedia(:final image) => MemoryImages.put(image.bytes),
-        },
-        description: d.description.trim(),
-        tags: d.tags,
-        visible: d.visible,
-      );
 }

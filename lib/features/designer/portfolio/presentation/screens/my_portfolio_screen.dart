@@ -8,15 +8,16 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../../../../core/widgets/dashed_border.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
 import '../../domain/designer_portfolio.dart';
+import '../widgets/portfolio_dialogs.dart';
 
-/// DESIGNER Portfolio tab: their pictures (Figma 125:994). Tap a picture or
-/// its pencil to edit, "…" for quick actions, long-press and drag to
-/// reorder. Customers see the visible pictures in the store's Portfolio.
+/// DESIGNER Portfolio tab: their categories, laid out like the store's
+/// Portfolio page customers see (cover, name, photo count). Tap a category
+/// to manage its pictures, "…" to rename or delete it, Add New to create
+/// one. No limit on categories or pictures.
 class MyPortfolioScreen extends StatefulWidget {
   const MyPortfolioScreen({super.key, this.repository});
 
@@ -31,7 +32,7 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
   DesignerPortfolioRepository get _repository =>
       widget.repository ?? Services.instance.designerPortfolio;
 
-  List<PortfolioImage> _images = const [];
+  List<PortfolioCategory> _categories = const [];
   bool _loading = true;
   bool _failed = false;
 
@@ -47,16 +48,14 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
       _failed = false;
     });
     try {
-      final images = await _repository.loadPortfolio();
-      if (mounted) setState(() => _images = images);
+      final categories = await _repository.loadCategories();
+      if (mounted) setState(() => _categories = categories);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
-
-  bool get _isFull => _images.length >= maxPortfolioImages;
 
   void _toast(String message) {
     ScaffoldMessenger.of(context)
@@ -65,38 +64,20 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
   }
 
   Future<void> _add() async {
-    if (_isFull) {
-      return _toast('Your portfolio is full ($maxPortfolioImages images).');
-    }
     final saved = await context.push<Object?>(AppRoutes.designerPortfolioNew);
     if (saved != null && mounted) {
       await _load();
-      _toast('Image added to your portfolio');
+      _toast('Category added to your portfolio');
     }
   }
 
-  Future<void> _edit(PortfolioImage image) async {
-    final result = await context.push<Object?>(
-      AppRoutes.designerPortfolioEdit(image.id),
-    );
-    if (result != null && mounted) {
-      await _load();
-      _toast(result == 'deleted' ? 'Image deleted' : 'Image updated');
-    }
+  /// The category page can add, remove, rename or delete.
+  Future<void> _open(PortfolioCategory category) async {
+    await context.push(AppRoutes.designerPortfolioCategory(category.id));
+    if (mounted) _load();
   }
 
-  Future<void> _run(Future<void> Function() call, String done) async {
-    try {
-      await call();
-      if (!mounted) return;
-      await _load();
-      _toast(done);
-    } catch (_) {
-      if (mounted) _toast('Could not update. Try again.');
-    }
-  }
-
-  Future<void> _menu(PortfolioImage image) async {
+  Future<void> _menu(PortfolioCategory category) async {
     final action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.white,
@@ -109,34 +90,23 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _SheetRow(
-                icon: AppIcons.pencil,
-                label: 'Edit details',
-                onTap: () => Navigator.pop(sheet, 'edit'),
+              ListTile(
+                leading: const AppIcon(AppIcons.imagePlus, size: 20),
+                title: const Text('Add images'),
+                onTap: () => Navigator.pop(sheet, 'open'),
               ),
-              _SheetRow(
-                icon: image.visible ? AppIcons.eyeOff : AppIcons.eye,
-                label: image.visible
-                    ? 'Hide from clients'
-                    : 'Show in portfolio',
-                onTap: () => Navigator.pop(sheet, 'visibility'),
+              ListTile(
+                leading: const AppIcon(AppIcons.pencil, size: 20),
+                title: const Text('Rename category'),
+                onTap: () => Navigator.pop(sheet, 'rename'),
               ),
-              if (image.position > 1)
-                _SheetRow(
-                  icon: AppIcons.chevronUp,
-                  label: 'Move up',
-                  onTap: () => Navigator.pop(sheet, 'up'),
+              ListTile(
+                leading: const AppIcon(
+                  AppIcons.trash2,
+                  size: 20,
+                  color: AppColors.portfolioFormStar,
                 ),
-              if (image.position < _images.length)
-                _SheetRow(
-                  icon: AppIcons.chevronDown,
-                  label: 'Move down',
-                  onTap: () => Navigator.pop(sheet, 'down'),
-                ),
-              _SheetRow(
-                icon: AppIcons.trash2,
-                label: 'Delete image',
-                color: AppColors.portfolioFormStar,
+                title: const Text('Delete category'),
                 onTap: () => Navigator.pop(sheet, 'delete'),
               ),
             ],
@@ -146,58 +116,34 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
     );
     if (!mounted) return;
     switch (action) {
-      case 'edit':
-        await _edit(image);
-      case 'visibility':
-        await _run(
-          () => _repository.setVisible(image.id, visible: !image.visible),
-          image.visible ? 'Hidden from clients' : 'Visible to clients',
-        );
-      case 'up':
-        await _run(
-          () => _repository.moveImage(image.id, image.position - 1),
-          'Moved up',
-        );
-      case 'down':
-        await _run(
-          () => _repository.moveImage(image.id, image.position + 1),
-          'Moved down',
-        );
-      case 'delete':
-        final ok = await showConfirmDialog(
+      case 'open':
+        await _open(category);
+      case 'rename':
+        final renamed = await renamePortfolioCategory(
           context,
-          title: 'Delete this image?',
-          message: 'It will be removed from your portfolio.',
-          confirmLabel: 'Delete',
-          cancelLabel: 'Cancel',
-          destructive: true,
+          _repository,
+          category,
         );
-        if (ok && mounted) {
-          await _run(() => _repository.deleteImage(image.id), 'Image deleted');
+        if (renamed != null && mounted) {
+          await _load();
+          _toast('Category renamed');
+        }
+      case 'delete':
+        final deleted = await deletePortfolioCategory(
+          context,
+          _repository,
+          category,
+        );
+        if (deleted && mounted) {
+          await _load();
+          _toast('Category deleted');
         }
     }
   }
 
-  /// Drag-and-drop: optimistic, then saved; reloads on failure.
-  Future<void> _drop(String draggedId, int position) async {
-    final from = _images.indexWhere((i) => i.id == draggedId);
-    if (from < 0 || from == position - 1) return;
-    setState(() {
-      final list = [..._images];
-      final item = list.removeAt(from);
-      list.insert(position - 1, item);
-      _images = list;
-    });
-    try {
-      await _repository.moveImage(draggedId, position);
-    } catch (_) {
-      if (mounted) _toast('Could not reorder. Try again.');
-    }
-    if (mounted) await _load();
-  }
-
   @override
   Widget build(BuildContext context) {
+    final photos = _categories.fold(0, (n, c) => n + c.photoCount);
     return ColoredBox(
       color: AppColors.portfolioPageBg,
       child: SafeArea(
@@ -227,11 +173,11 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
                   children: [
                     _Header(onAdd: _add),
                     const SizedBox(height: 18),
-                    _UploadInfo(count: _images.length),
+                    _Summary(categories: _categories.length, photos: photos),
                     const SizedBox(height: 16),
-                    if (_loading && _images.isEmpty)
+                    if (_loading && _categories.isEmpty)
                       const DesignerLoading(color: AppColors.portfolioTeal)
-                    else if (_failed && _images.isEmpty)
+                    else if (_failed && _categories.isEmpty)
                       DesignerMessage(
                         text: 'Could not load your portfolio.',
                         actionLabel: 'Retry',
@@ -240,12 +186,10 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
                       )
                     else
                       _Grid(
-                        images: _images,
-                        canAdd: !_isFull,
-                        onOpen: _edit,
+                        categories: _categories,
+                        onOpen: _open,
                         onMenu: _menu,
                         onAdd: _add,
-                        onDrop: _drop,
                       ),
                     const SizedBox(height: 18),
                     const _Tips(),
@@ -319,10 +263,12 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _UploadInfo extends StatelessWidget {
-  const _UploadInfo({required this.count});
+/// "Group your work into categories" + how much is in the portfolio.
+class _Summary extends StatelessWidget {
+  const _Summary({required this.categories, required this.photos});
 
-  final int count;
+  final int categories;
+  final int photos;
 
   @override
   Widget build(BuildContext context) {
@@ -356,7 +302,7 @@ class _UploadInfo extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Upload high-quality images of your designs',
+                  'Group your designs into categories',
                   style: AppText.body(
                     size: 13,
                     weight: FontWeight.w700,
@@ -365,8 +311,8 @@ class _UploadInfo extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'JPG or PNG. Maximum 5 MB per image. You can upload up to '
-                  '$maxPortfolioImages images.',
+                  'Add as many images as you like to each category. JPG or '
+                  'PNG, maximum 5 MB per image.',
                   style: AppText.body(
                     size: 11,
                     color: AppColors.portfolioFormMuted,
@@ -379,7 +325,7 @@ class _UploadInfo extends StatelessWidget {
           Column(
             children: [
               Text(
-                '$count/$maxPortfolioImages',
+                '$photos',
                 style: AppText.heading(
                   size: 20,
                   weight: FontWeight.w700,
@@ -387,7 +333,7 @@ class _UploadInfo extends StatelessWidget {
                 ),
               ),
               Text(
-                'images',
+                photos == 1 ? 'image' : 'images',
                 style: AppText.body(
                   size: 10,
                   color: AppColors.portfolioFormMuted,
@@ -403,20 +349,16 @@ class _UploadInfo extends StatelessWidget {
 
 class _Grid extends StatelessWidget {
   const _Grid({
-    required this.images,
-    required this.canAdd,
+    required this.categories,
     required this.onOpen,
     required this.onMenu,
     required this.onAdd,
-    required this.onDrop,
   });
 
-  final List<PortfolioImage> images;
-  final bool canAdd;
-  final ValueChanged<PortfolioImage> onOpen;
-  final ValueChanged<PortfolioImage> onMenu;
+  final List<PortfolioCategory> categories;
+  final ValueChanged<PortfolioCategory> onOpen;
+  final ValueChanged<PortfolioCategory> onMenu;
   final VoidCallback onAdd;
-  final void Function(String id, int position) onDrop;
 
   @override
   Widget build(BuildContext context) {
@@ -424,61 +366,39 @@ class _Grid extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 14,
-        crossAxisSpacing: 14,
-        childAspectRatio: 96 / 134,
+        crossAxisCount: 2,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        // Same card as the store's Portfolio page.
+        childAspectRatio: 178 / 185,
       ),
-      itemCount: images.length + (canAdd ? 1 : 0),
-      itemBuilder: (_, i) {
-        if (i == images.length) return _AddTile(onTap: onAdd);
-        final image = images[i];
-        final tile = _ImageTile(
-          image: image,
-          onOpen: () => onOpen(image),
-          onMenu: () => onMenu(image),
-        );
-        return DragTarget<String>(
-          onWillAcceptWithDetails: (d) => d.data != image.id,
-          onAcceptWithDetails: (d) => onDrop(d.data, image.position),
-          builder: (context, candidates, _) => LongPressDraggable<String>(
-            data: image.id,
-            feedback: SizedBox(
-              width: 96,
-              height: 134,
-              child: Opacity(opacity: 0.85, child: tile),
+      itemCount: categories.length + 1,
+      itemBuilder: (_, i) => i == categories.length
+          ? _AddTile(onTap: onAdd)
+          : _CategoryCard(
+              category: categories[i],
+              onOpen: () => onOpen(categories[i]),
+              onMenu: () => onMenu(categories[i]),
             ),
-            childWhenDragging: Opacity(opacity: 0.3, child: tile),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: candidates.isEmpty
-                    ? null
-                    : Border.all(color: AppColors.portfolioTeal, width: 2),
-              ),
-              child: tile,
-            ),
-          ),
-        );
-      },
     );
   }
 }
 
-class _ImageTile extends StatelessWidget {
-  const _ImageTile({
-    required this.image,
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.category,
     required this.onOpen,
     required this.onMenu,
   });
 
-  final PortfolioImage image;
+  final PortfolioCategory category;
   final VoidCallback onOpen;
   final VoidCallback onMenu;
 
   @override
   Widget build(BuildContext context) {
+    final c = category;
+    final count = '${c.photoCount} ${c.photoCount == 1 ? 'Photo' : 'Photos'}';
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
@@ -490,100 +410,70 @@ class _ImageTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Semantics(
-                  button: true,
-                  label: 'Edit ${image.title}',
-                  excludeSemantics: true,
-                  child: GestureDetector(
-                    onTap: onOpen,
-                    child: Opacity(
-                      opacity: image.visible ? 1 : 0.45,
-                      child: AppImage(image.imageUrl),
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  top: 6,
-                  left: 4,
-                  child: IgnorePointer(
-                    child: AppIcon(
-                      AppIcons.gripVertical,
-                      size: 14,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 2,
-                  right: 0,
-                  child: Semantics(
-                    button: true,
-                    label: 'Options for ${image.title}',
-                    excludeSemantics: true,
-                    child: GestureDetector(
-                      onTap: onMenu,
-                      behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: AppIcon(
-                          AppIcons.ellipsisVertical,
-                          size: 16,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                if (!image.visible)
-                  Positioned(
-                    left: 6,
-                    bottom: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        'Hidden',
-                        style: AppText.body(size: 9, color: Colors.white),
-                      ),
-                    ),
-                  ),
-              ],
+            child: Semantics(
+              button: true,
+              label: 'Open ${c.title}, $count',
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: onOpen,
+                child: AppImage(c.coverUrl),
+              ),
             ),
           ),
-          InkWell(
-            onTap: onOpen,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 7, 4, 7),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      image.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.body(
-                        size: 10,
-                        weight: FontWeight.w700,
+          SizedBox(
+            height: 49,
+            child: Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: onOpen,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 12),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            c.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.heading(
+                              size: 14,
+                              weight: FontWeight.w700,
+                              color: AppColors.portfolioInk,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            count,
+                            style: AppText.body(
+                              size: 11,
+                              color: AppColors.photoCount,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Semantics(
+                  button: true,
+                  label: 'Options for ${c.title}',
+                  excludeSemantics: true,
+                  child: InkResponse(
+                    onTap: onMenu,
+                    radius: 22,
+                    child: const Padding(
+                      padding: EdgeInsets.all(10),
+                      child: AppIcon(
+                        AppIcons.ellipsisVertical,
+                        size: 18,
                         color: AppColors.portfolioFormInk,
                       ),
                     ),
                   ),
-                  const AppIcon(
-                    AppIcons.pencil,
-                    size: 13,
-                    color: AppColors.portfolioFormInk,
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
@@ -601,7 +491,7 @@ class _AddTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Add More',
+      label: 'Add Category',
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -614,8 +504,8 @@ class _AddTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 26,
-                  height: 26,
+                  width: 30,
+                  height: 30,
                   decoration: const BoxDecoration(
                     color: AppColors.portfolioTeal,
                     shape: BoxShape.circle,
@@ -623,25 +513,18 @@ class _AddTile extends StatelessWidget {
                   child: const Center(
                     child: AppIcon(
                       AppIcons.plus,
-                      size: 14,
+                      size: 16,
                       color: Colors.white,
                     ),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Add More',
+                  'Add Category',
                   style: AppText.body(
-                    size: 11,
+                    size: 12,
                     weight: FontWeight.w700,
                     color: AppColors.portfolioFormInk,
-                  ),
-                ),
-                Text(
-                  'Up to $maxPortfolioImages images',
-                  style: AppText.body(
-                    size: 9,
-                    color: AppColors.portfolioFormMuted,
                   ),
                 ),
               ],
@@ -719,32 +602,6 @@ class _Tips extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _SheetRow extends StatelessWidget {
-  const _SheetRow({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.color = AppColors.portfolioFormInk,
-  });
-
-  final String icon;
-  final String label;
-  final VoidCallback onTap;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: AppIcon(icon, size: 20, color: color),
-      title: Text(
-        label,
-        style: AppText.body(size: 14, weight: FontWeight.w500, color: color),
-      ),
-      onTap: onTap,
     );
   }
 }
