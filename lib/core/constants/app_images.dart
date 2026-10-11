@@ -26,7 +26,6 @@ abstract final class AppImages {
   static const String designerLoginHero = '$_dir/designer_login_hero.png';
 
   // User section
-  static const String searchLeaf = '$_dir/search_leaf.png';
   static const String bookingsPromo = '$_dir/bookings_promo.png';
   static const String profileHeader = '$_dir/profile_header_bg.png';
   static const String navReels = '$_dir/nav_reels_media.png';

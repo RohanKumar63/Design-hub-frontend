@@ -14,6 +14,10 @@ abstract final class Formatters {
   static String reviews(int count) =>
       '$count ${count == 1 ? 'review' : 'reviews'}';
 
+  /// 1 → "1 result", 24 → "24 results".
+  static String results(int count) =>
+      '$count ${count == 1 ? 'result' : 'results'}';
+
   /// 2.4 → "2.4 km away".
   static String distance(double km) => '${distanceShort(km)} away';
 

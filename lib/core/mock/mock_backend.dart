@@ -1567,14 +1567,6 @@ abstract final class MockBackend {
 
   // Ids used by each home / search section, in display order.
   static const topIds = ['dhan-mill', 'tarun-tahiliani', 'anita-dongre'];
-  static const featuredIds = ['aarna-couture', 'label-nyra', 'house-of-sana'];
-  static const searchIds = [
-    'meera-couture',
-    'the-silk-room',
-    'style-by-neha',
-    'aayra-designs',
-    'house-of-sana',
-  ];
 
   /// The designer signed in on the designer side (their dashboard shows
   /// this store). Stand-in for the session until login is connected.

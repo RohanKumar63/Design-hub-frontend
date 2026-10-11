@@ -24,6 +24,37 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     'Indo Western',
   ];
 
+  /// What customers search for (the server learns these from real searches).
+  static const _searchTerms = [
+    'Lehenga',
+    'Bridal Lehenga',
+    'Red Lehenga',
+    'Designer Lehenga',
+    'Lehenga for Wedding',
+    'Lehenga Stores near me',
+    'Saree',
+    'Silk Saree',
+    'Bridal Saree',
+    'Designer Saree',
+    'Saree for Wedding',
+    'Bridal Wear',
+    'Bridal Gown',
+    'Bridal Blouse',
+    'Gown',
+    'Party Wear Gown',
+    'Evening Gown',
+    'Blouse',
+    'Designer Blouse',
+    'Indo Western',
+    'Indo Western Dress',
+    'Festive Wear',
+    'Party Wear',
+    'Custom Design',
+    'Couture',
+  ];
+
+  static const _maxSuggestions = 6;
+
   static DesignerSummary _summary(MockDesigner d) => DesignerSummary(
     id: d.id,
     name: d.name,
@@ -36,8 +67,8 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     isPromoted: d.isPromoted,
   );
 
-  Future<void> _guard() async {
-    await fakeDelay();
+  Future<void> _guard([int ms = 500]) async {
+    await fakeDelay(ms);
     if (simulateError) throw Exception('Mock error');
   }
 
@@ -75,28 +106,24 @@ class MockDiscoveryRepository implements DiscoveryRepository {
   }
 
   @override
-  Future<SearchSuggestions> loadSearchSuggestions({
+  Future<List<String>> loadSearchSuggestions({
+    required String query,
     required String city,
   }) async {
-    await _guard();
-    if (simulateEmpty) {
-      return const SearchSuggestions(
-        popularSearches: [],
-        featuredDesigners: [],
-      );
-    }
-    return SearchSuggestions(
-      popularSearches: _popularSearches,
-      featuredDesigners: [
-        for (final d in MockBackend.byIds(MockBackend.featuredIds))
-          FeaturedDesigner(
-            id: d.id,
-            name: d.name,
-            category: 'Designer',
-            imageUrl: d.coverUrl,
-          ),
-      ],
-    );
+    await _guard(200);
+    if (simulateEmpty) return const [];
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return _popularSearches;
+    // Search terms, then store names; an exact match goes first.
+    final terms = [
+      ..._searchTerms,
+      for (final d in MockBackend.designers) d.name,
+    ].where((t) => t.toLowerCase().contains(q)).toList();
+    final ranked = [
+      ...terms.where((t) => t.toLowerCase() == q),
+      ...terms.where((t) => t.toLowerCase() != q),
+    ];
+    return ranked.take(_maxSuggestions).toList();
   }
 
   @override
@@ -105,22 +132,45 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     required String city,
     DesignerSort sort = DesignerSort.nearby,
   }) async {
-    await _guard();
+    await _guard(300);
     if (simulateEmpty) return const [];
     final q = query.trim().toLowerCase();
-    bool matches(MockDesigner d) =>
-        d.name.toLowerCase().contains(q) ||
-        d.tags.any((t) => t.toLowerCase().contains(q)) ||
-        d.categories.any((c) => c.toLowerCase().contains(q));
-    // Real matches first; when nothing matches, fall back to the default
-    // results so every popular search shows something in the mock.
-    final hits = q.isEmpty
-        ? <MockDesigner>[]
-        : MockBackend.designers.where(matches).toList();
-    final results =
-        (hits.isEmpty ? MockBackend.byIds(MockBackend.searchIds) : hits)
-            .map(_summary)
-            .toList();
+    // Every word typed must be found somewhere on the designer, so
+    // "Bridal Lehenga" finds designers tagged with both. Words that only
+    // steer the search ("for", "near", "stores") are skipped.
+    const filler = {
+      'a',
+      'and',
+      'for',
+      'in',
+      'me',
+      'near',
+      'of',
+      'store',
+      'stores',
+      'the',
+      'designer',
+      'designers',
+    };
+    final words = q
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty && !filler.contains(w))
+        .toList();
+    bool matches(MockDesigner d) {
+      final text = [
+        d.name,
+        ...d.tags,
+        ...d.categories,
+        for (final s in d.services) s.title,
+      ].join(' ').toLowerCase().replaceAll('-', ' ');
+      return words.every(text.contains);
+    }
+
+    // Nothing typed (or only filler words): every designer.
+    final hits = words.isEmpty
+        ? MockBackend.designers
+        : MockBackend.designers.where(matches);
+    final results = hits.map(_summary).toList();
     switch (sort) {
       case DesignerSort.nearby:
         results.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));

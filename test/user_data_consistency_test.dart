@@ -74,12 +74,10 @@ void main() {
     test('every card on home and search opens its own store', () async {
       final home = await discovery.loadHomeFeed(city: 'Bangalore');
       final search = await discovery.searchDesigners(query: '', city: '');
-      final suggestions = await discovery.loadSearchSuggestions(city: '');
       final cards = <String, String>{
         for (final d in [...home.topDesigners, ...home.nearbyDesigners])
           d.id: d.name,
         for (final d in search) d.id: d.name,
-        for (final d in suggestions.featuredDesigners) d.id: d.name,
         for (final r in home.reels) r.designerId: r.designerName,
       };
       expect(cards, isNotEmpty);

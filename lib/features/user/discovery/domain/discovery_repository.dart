@@ -5,10 +5,15 @@ import 'discovery_models.dart';
 abstract interface class DiscoveryRepository {
   Future<HomeFeed> loadHomeFeed({required String city});
 
-  /// Popular searches + featured designers for the search screen.
-  Future<SearchSuggestions> loadSearchSuggestions({required String city});
+  /// Search terms to offer for what has been typed so far; with an empty
+  /// [query] these are the popular searches.
+  Future<List<String>> loadSearchSuggestions({
+    required String query,
+    required String city,
+  });
 
-  /// Designers matching [query] in [city], ordered by [sort].
+  /// Designers matching [query], ordered by [sort]. An empty [query] gives
+  /// the designers to show before anything is typed.
   Future<List<DesignerSummary>> searchDesigners({
     required String query,
     required String city,

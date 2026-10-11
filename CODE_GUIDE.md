@@ -294,17 +294,17 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 - Name and city come from `MockSession` (set on the profile-setup screen).
 - Design shows grey placeholder bars for reel captions and nearby names; real mock text is rendered instead.
 
-### Search screen (Figma 171:593) — `user/discovery/presentation/screens/user_search_screen.dart`
-- Opened by tapping the Home search bar: `context.push(AppRoutes.search)` → `/home/search`, a sub-route of the Home branch, so the bottom nav stays visible with Home active. Back pops to Home.
-- Data: `DiscoveryRepository.loadSearchSuggestions(city)` → `SearchSuggestions(popularSearches, featuredDesigners)` (`FeaturedDesigner`: name, category, `imageUrl`). Mock photos are `assets/images/featured_1..3.png`. States: loading skeleton, error + Retry, empty text. Each section hides when its list is empty.
-- Header: back arrow, `AppLogo.inline()` (new one-row logo), city chip, `NotificationBell(outlined: false, dotColor: cinnabar)`. Below: city button, "Find Your Perfect Designer", search `TextField`, Popular Searches chips (`Wrap`), Featured Designers (horizontal row of 114×132 cards).
-- The leaf artwork (`search_leaf.png`) sits behind the search field and is anchored to its bottom, so the bottom of the image stays hidden however tall the heading gets.
-- Submit or chip tap → `context.push(AppRoutes.searchResults, extra: query)`. Featured designer tap → designer profile. `TODO(confirm)` snackbars: See All, city chip.
-- The header city and the city button both show `Session.city` (the customer's current city) and open Location Preferences (`/home/location`).
+### Search screen — `user/discovery/presentation/screens/user_search_screen.dart`
+- Opened by tapping the Home search bar: `context.push(AppRoutes.search)` → `/home/search`, a sub-route of the Home branch, so the bottom nav stays visible with Home active. Back pops to Home. (Replaced the old "Find Your Perfect Designer" page with popular-search chips and Featured Designers.)
+- Layout: back + city (opens Location Preferences) + bell, search field (autofocus, clear button while there is text) + Filters button, the list of search terms, "Designers (N results)" + See all, then designer rows (photo, name, rating · reviews · distance, tags on one line, heart, `SponsoredBadge` when promoted).
+- Data: `DiscoveryRepository.loadSearchSuggestions(query, city)` → `List<String>` (popular searches while the field is empty, shown under "Popular Searches") and `searchDesigners(query, city)` → `List<DesignerSummary>`. Both are asked again 300 ms after the last keystroke; only the answer to the latest request is shown. The page lists the first `UserSearchScreen.previewCount` (6) designers; **See all** (only when there are more) opens the results page with the same text.
+- A search term fills the field, closes the list and searches; typing again reopens the list. States: loading skeleton, error + Retry, nothing found ("No designers found for …").
+- `TODO(confirm)`: Filters (snackbar); the heart is kept on the page only until a favourites repository exists.
+- Tests: `test/user_search_test.dart`.
 
 ### Search results (Figma 173:788) — `user/discovery/presentation/screens/search_results_screen.dart`
 - Route `/home/search/results` (query in `extra`). Header is the shared `DiscoveryHeader` (`widgets/discovery_header.dart`, also used by the search screen).
-- Data: `DiscoveryRepository.searchDesigners(query, city, sort)` → `List<DesignerSummary>`; `DesignerSort { nearby, rating }`. The mock ignores the query text (so every popular search shows results) and sorts by distance or rating. States: loading skeleton, error + Retry, empty text.
+- Data: `DiscoveryRepository.searchDesigners(query, city, sort)` → `List<DesignerSummary>`; `DesignerSort { nearby, rating }`. Sorted by distance or rating. States: loading skeleton, error + Retry, empty text.
 - Search field (clear button only while it has text; submit re-runs the search), filter button, chips (Nearby / Rating really sort; Category / Price / Filters / Map View are `TODO(confirm)` snackbars), then `SearchResultCard` rows. A card opens the designer profile; the heart toggles locally; `SponsoredBadge` shows when `isPromoted`.
 
 ### Designer profile — `features/user/designer_profile/`
@@ -379,7 +379,7 @@ Screen ──asks──▶ Repository interface (domain/)
 - **Shared state** that several screens must agree on lives in an app-wide `ChangeNotifier` store owned by `Services` (`FollowStore` today). Screens listen with `ListenableBuilder` / `addListener`. Changes are optimistic with rollback.
 - **Following:** `features/user/following/` — `FollowRepository` (load / set), `MockFollowRepository` (in memory, starts from `MockBackend.initialFollowing`), `FollowStore`. The feed reads the same follow data, so "Designers You Follow" and the Following filter match the Follow buttons; the feed refreshes quietly when follows change.
 - **Feed:** posts of all designers, newest first; Following = only followed designers; Trending = most liked; Bridal/Festive/Casual = tag match. Likes and saves go through `FeedRepository.setLiked/setSaved` (optimistic, rolled back on failure).
-- **Search:** the mock really matches the query against names, tags and categories; when nothing matches it shows the default list.
+- **Search:** the mock matches every typed word against names, tags, categories and service titles (filler words such as "for", "near me", "stores" are skipped); nothing typed = every designer; no match = an empty list. Suggested terms come from a list of search phrases plus store names.
 - **Home:** reel cards open the Reels tab at that reel (`AppRoutes.reelsAt(id)`), "See all" opens the Reels tab; Top/Nearby cards open that designer's store.
 - Tests: `test/user_data_consistency_test.dart` (every card/post opens its own designer, two designers differ, unknown id is reported, follow on a store shows in the feed, refused follow rolls back, Following filter). Older tests now read their expectations from `MockBackend` instead of typed-in names.
 - Still session stand-ins (not backend data yet): `MockSession` (name, city, unread count, avatar), wishlist hearts.

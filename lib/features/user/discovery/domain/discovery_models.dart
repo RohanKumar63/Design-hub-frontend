@@ -68,37 +68,5 @@ class HomeFeed {
       reels.isEmpty && topDesigners.isEmpty && nearbyDesigners.isEmpty;
 }
 
-/// Designer tile on the search screen ("Featured Designers").
-class FeaturedDesigner {
-  const FeaturedDesigner({
-    required this.id,
-    required this.name,
-    required this.category,
-    required this.imageUrl,
-  });
-
-  final String id;
-  final String name;
-
-  /// Short label under the name, e.g. "Designer" or "Boutique".
-  final String category;
-
-  /// Picture URL from the backend (mock data may use a bundled asset path).
-  final String? imageUrl;
-}
-
-/// Everything the search screen shows before the user types.
-class SearchSuggestions {
-  const SearchSuggestions({
-    required this.popularSearches,
-    required this.featuredDesigners,
-  });
-
-  final List<String> popularSearches;
-  final List<FeaturedDesigner> featuredDesigners;
-
-  bool get isEmpty => popularSearches.isEmpty && featuredDesigners.isEmpty;
-}
-
 /// Order of the search results ("Nearby" / "Rating" chips).
 enum DesignerSort { nearby, rating }

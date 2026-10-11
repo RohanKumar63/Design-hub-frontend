@@ -9,6 +9,8 @@ import 'package:design_hub/app/theme/app_theme.dart';
 import 'package:design_hub/core/mock/mock_backend.dart';
 import 'package:design_hub/core/session/session.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/account_created_screen.dart';
+import 'package:design_hub/features/user/discovery/data/mock_discovery_repository.dart';
+import 'package:design_hub/features/user/discovery/presentation/screens/user_search_screen.dart';
 import 'package:design_hub/features/designer/auth/data/mock_designer_auth_repository.dart';
 import 'package:design_hub/features/designer/auth/domain/designer_auth_repository.dart';
 import 'package:design_hub/features/designer/auth/presentation/screens/designer_login_screen.dart';
@@ -151,10 +153,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Find Your\nPerfect Designer'), findsOneWidget);
+    expect(find.byType(UserSearchScreen), findsOneWidget);
     expect(find.text('Popular Searches'), findsOneWidget);
     expect(
-      find.text(MockBackend.byIds(MockBackend.featuredIds).first.name),
+      find.text('Designers (${MockBackend.designers.length} results)'),
       findsOneWidget,
     );
     expect(find.text('Home'), findsOneWidget); // nav still visible
@@ -175,24 +177,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
 
-    // Popular-search chip opens the results with that query; the mock
-    // backend really matches "Bridal" against names, tags and categories.
-    final hits =
-        MockBackend.designers
-            .where(
-              (d) =>
-                  d.tags.any((t) => t.toLowerCase().contains('bridal')) ||
-                  d.categories.any((c) => c.toLowerCase().contains('bridal')),
-            )
-            .toList()
-          ..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
-    final nearest = hits.first;
-    await tester.tap(find.text('Bridal'));
+    // A popular search fills the field and searches on the same page; the
+    // mock backend really matches "Bridal" against names, tags, categories
+    // and services.
+    final hits = (await tester.runAsync(
+      () => const MockDiscoveryRepository().searchDesigners(
+        query: 'Bridal',
+        city: '',
+      ),
+    ))!;
+    final nearest = MockBackend.designer(hits.first.id)!;
+    // The first "Bridal" is the popular search; cards show it as a tag too.
+    await tester.tap(find.text('Bridal').first);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Designers near you'), findsOneWidget);
+    expect(find.text('Designers (${hits.length} results)'), findsOneWidget);
     expect(find.text(nearest.name), findsOneWidget);
 
     // Card opens THAT designer's own store, not a shared one.

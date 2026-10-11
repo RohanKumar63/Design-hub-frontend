@@ -1,26 +1,33 @@
-import '../../../../../app/di/services.dart';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/session/session.dart';
+import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/notification_bell.dart';
+import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
-import '../widgets/discovery_header.dart';
-import '../../../../../core/constants/app_images.dart';
+import '../widgets/home_cards.dart';
 
-/// Search landing page, opened from the home search bar (Figma 171:593).
+/// Search, opened from the Home search bar. Results and suggestions follow
+/// the text as it is typed; "See all" opens the full results page.
 class UserSearchScreen extends StatefulWidget {
   const UserSearchScreen({super.key, this.repository});
 
   /// `null` = the app-wide one from [Services] (mock or API).
   final DiscoveryRepository? repository;
+
+  /// Designers listed here; "See all" shows the rest.
+  static const previewCount = 6;
 
   @override
   State<UserSearchScreen> createState() => _UserSearchScreenState();
@@ -31,39 +38,101 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
       widget.repository ?? Services.instance.discovery;
 
   final _query = TextEditingController();
-  late Future<SearchSuggestions> _suggestions = _load();
+  final _focus = FocusNode();
+  Timer? _debounce;
 
-  Future<SearchSuggestions> _load() =>
-      _repository.loadSearchSuggestions(city: Session.city);
+  /// Only the answer to the latest request is shown.
+  int _request = 0;
 
-  void _retry() => setState(() {
-    _suggestions = _load();
-  });
+  List<String> _suggestions = const [];
+
+  /// `null` = still loading the first answer.
+  List<DesignerSummary>? _results;
+  bool _failed = false;
+
+  /// Hidden once a suggestion is picked, back as soon as the text changes.
+  bool _showSuggestions = true;
+
+  // TODO(confirm): persist via the favourites repository.
+  final _saved = <String>{};
+
+  String get _text => _query.text.trim();
 
   @override
   void initState() {
     super.initState();
     Session.changes.addListener(_onSessionChanged);
+    _load();
   }
 
-  // A new city or position changes what is suggested and how far it is.
+  // A new city or position changes the results and how far they are.
   void _onSessionChanged() {
-    if (mounted && Session.isSignedIn) _retry();
+    if (mounted && Session.isSignedIn) _load();
   }
 
   @override
   void dispose() {
     Session.changes.removeListener(_onSessionChanged);
+    _debounce?.cancel();
     _query.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
-  void _search(String text) {
-    final query = text.trim();
-    if (query.isEmpty) return;
-    _query.text = query;
-    context.push(AppRoutes.searchResults, extra: query);
+  Future<void> _load() async {
+    final request = ++_request;
+    final query = _text;
+    setState(() => _failed = false);
+    try {
+      final (suggestions, results) = await (
+        _repository.loadSearchSuggestions(query: query, city: Session.city),
+        _repository.searchDesigners(query: query, city: Session.city),
+      ).wait;
+      if (!mounted || request != _request) return;
+      setState(() {
+        _suggestions = suggestions;
+        _results = results;
+      });
+    } catch (_) {
+      if (!mounted || request != _request) return;
+      setState(() => _failed = true);
+    }
   }
+
+  /// Typing: wait for a pause so each letter is not its own request.
+  void _onChanged(String _) {
+    setState(() => _showSuggestions = true);
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), _load);
+  }
+
+  void _searchNow() {
+    _debounce?.cancel();
+    _load();
+  }
+
+  void _pickSuggestion(String term) {
+    _query.value = TextEditingValue(
+      text: term,
+      selection: TextSelection.collapsed(offset: term.length),
+    );
+    _focus.unfocus();
+    setState(() => _showSuggestions = false);
+    _searchNow();
+  }
+
+  void _clear() {
+    _query.clear();
+    setState(() => _showSuggestions = true);
+    _searchNow();
+  }
+
+  void _submit(String _) {
+    setState(() => _showSuggestions = false);
+    _searchNow();
+  }
+
+  void _seeAll() => context.push(AppRoutes.searchResults, extra: _text);
 
   void _comingSoon(String what) {
     ScaffoldMessenger.of(context)
@@ -74,314 +143,612 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final results = _results;
     return Scaffold(
-      backgroundColor: AppColors.springWood,
-      body: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.only(bottom: bottomInset + 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              DiscoveryHeader(
-                onBack: () => context.canPop()
-                    ? context.pop()
-                    : context.go(AppRoutes.home),
-                onCity: () => context.push(AppRoutes.homeLocation),
-              ),
-              _Hero(controller: _query, onSubmit: _search),
-              FutureBuilder<SearchSuggestions>(
-                future: _suggestions,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return const _LoadingState();
-                  }
-                  if (snapshot.hasError) return _ErrorState(onRetry: _retry);
-                  final data = snapshot.requireData;
-                  if (data.isEmpty) return const _EmptyState();
-                  return _Suggestions(
-                    data: data,
-                    onChip: _search,
-                    onSeeAll: () => _comingSoon('All designers'),
-                    onDesigner: (d) =>
-                        context.push(AppRoutes.designerProfile(d.id)),
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// City button, heading and search field, with the leaf artwork behind them.
-class _Hero extends StatelessWidget {
-  const _Hero({required this.controller, required this.onSubmit});
-
-  final TextEditingController controller;
-  final ValueChanged<String> onSubmit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        // Sits behind the search field so its lower edge stays hidden.
-        Positioned(
-          right: 0,
-          bottom: 16,
-          width: 108,
-          height: 160,
-          child: ExcludeSemantics(
-            child: Opacity(
-              opacity: 0.85,
-              child: Image.asset(AppImages.searchLeaf, fit: BoxFit.cover),
+      backgroundColor: AppColors.pageBg,
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: LeafDecoration(
+              asset: 'assets/icons/leaf_home.svg',
+              cx: 318,
+              cy: 108,
+              width: 120,
+              height: 94,
+              angleDeg: 13.49,
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // TODO(confirm): open the city picker (PRD 6.3).
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppIcon(
-                      AppIcons.mapPin,
-                      size: 20,
-                      color: AppColors.greenInk,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      Session.city,
-                      style: AppText.body(
-                        size: 14,
-                        weight: FontWeight.w600,
-                        color: AppColors.greenInk,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    AppIcon(
-                      AppIcons.chevronDown,
-                      size: 14,
-                      color: AppColors.greenInk,
+          SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(20, 0, 20, bottomInset + 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Header(
+                    onBack: () => context.canPop()
+                        ? context.pop()
+                        : context.go(AppRoutes.home),
+                    onCity: () => context.push(AppRoutes.homeLocation),
+                  ),
+                  _SearchRow(
+                    controller: _query,
+                    focusNode: _focus,
+                    onChanged: _onChanged,
+                    onSubmit: _submit,
+                    onClear: _clear,
+                    // TODO(confirm): filters sheet is not designed yet.
+                    onFilters: () => _comingSoon('Filters'),
+                  ),
+                  if (_showSuggestions && _suggestions.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    _SuggestionList(
+                      title: _text.isEmpty ? 'Popular Searches' : null,
+                      terms: _suggestions,
+                      onTap: _pickSuggestion,
                     ),
                   ],
-                ),
+                  const SizedBox(height: 22),
+                  if (_failed)
+                    _Message(
+                      text: 'Something went wrong.',
+                      action: 'Retry',
+                      onAction: _searchNow,
+                    )
+                  else if (results == null)
+                    const _LoadingState()
+                  else ...[
+                    _ResultsTitle(
+                      count: results.length,
+                      // Nothing more to show when the list is already whole.
+                      onSeeAll: results.length > UserSearchScreen.previewCount
+                          ? _seeAll
+                          : null,
+                    ),
+                    const SizedBox(height: 14),
+                    if (results.isEmpty)
+                      _Message(
+                        text: _text.isEmpty
+                            ? 'No designers in ${Session.city} yet.'
+                            : 'No designers found for "$_text".\n'
+                                  'Try another search.',
+                      )
+                    else
+                      for (final (i, d)
+                          in results
+                              .take(UserSearchScreen.previewCount)
+                              .indexed) ...[
+                        if (i > 0) const SizedBox(height: 12),
+                        _DesignerTile(
+                          designer: d,
+                          saved: _saved.contains(d.id),
+                          onTap: () =>
+                              context.push(AppRoutes.designerProfile(d.id)),
+                          onSave: () => setState(() {
+                            _saved.contains(d.id)
+                                ? _saved.remove(d.id)
+                                : _saved.add(d.id);
+                          }),
+                        ),
+                      ],
+                  ],
+                ],
               ),
-              const SizedBox(height: 14),
-              Text(
-                'Find Your\nPerfect Designer',
-                style: AppText.heading(
-                  size: 40,
-                  weight: FontWeight.w500,
-                  color: AppColors.greenInk,
-                  height: 46 / 40,
-                ).copyWith(letterSpacing: -0.3),
-              ),
-              const SizedBox(height: 24),
-              _SearchField(controller: controller, onSubmit: onSubmit),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.controller, required this.onSubmit});
-
-  final TextEditingController controller;
-  final ValueChanged<String> onSubmit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: AppColors.borderWarm),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D16352B),
-            offset: Offset(0, 2),
-            blurRadius: 4,
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Back, the customer's city (opens Location Preferences) and the bell.
+class _Header extends StatelessWidget {
+  const _Header({required this.onBack, required this.onCity});
+
+  final VoidCallback onBack;
+  final VoidCallback onCity;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 10),
       child: Row(
         children: [
-          AppIcon(AppIcons.search, size: 22, color: AppColors.greenInk),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              textInputAction: TextInputAction.search,
-              onSubmitted: onSubmit,
-              cursorColor: AppColors.greenInk,
-              style: AppText.body(size: 14, color: AppColors.heavyMetal),
-              decoration: InputDecoration(
-                isCollapsed: true,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                hintText: 'Search designers, stores, styles...',
-                hintMaxLines: 1,
-                hintStyle: AppText.body(size: 14, color: AppColors.boulder),
+          Semantics(
+            button: true,
+            label: 'Back',
+            child: GestureDetector(
+              onTap: onBack,
+              behavior: HitTestBehavior.opaque,
+              child: SizedBox(
+                width: 36,
+                height: 44,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppIcon(
+                    AppIcons.arrowLeft,
+                    size: 24,
+                    color: AppColors.tealDeep,
+                  ),
+                ),
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Suggestions extends StatelessWidget {
-  const _Suggestions({
-    required this.data,
-    required this.onChip,
-    required this.onSeeAll,
-    required this.onDesigner,
-  });
-
-  final SearchSuggestions data;
-  final ValueChanged<String> onChip;
-  final VoidCallback onSeeAll;
-  final ValueChanged<FeaturedDesigner> onDesigner;
-
-  @override
-  Widget build(BuildContext context) {
-    final titleStyle = AppText.body(
-      size: 17,
-      weight: FontWeight.w600,
-      color: AppColors.heavyMetal,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (data.popularSearches.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 26, 24, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Popular Searches', style: titleStyle),
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    for (final term in data.popularSearches)
-                      _SearchChip(label: term, onTap: () => onChip(term)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        if (data.featuredDesigners.isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 32, 24, 14),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Featured Designers',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: titleStyle,
-                  ),
-                ),
-                Semantics(
-                  button: true,
-                  child: GestureDetector(
-                    onTap: onSeeAll,
-                    behavior: HitTestBehavior.opaque,
+          Flexible(
+            child: ListenableBuilder(
+              listenable: Session.changes,
+              builder: (context, _) => Semantics(
+                button: true,
+                label: 'Change location, ${Session.city}',
+                child: GestureDetector(
+                  onTap: onCity,
+                  behavior: HitTestBehavior.opaque,
+                  child: SizedBox(
+                    height: 44,
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          'See All',
-                          style: AppText.body(
-                            size: 14,
-                            weight: FontWeight.w600,
-                            color: AppColors.rope,
+                        AppIcon(
+                          AppIcons.mapPin,
+                          size: 20,
+                          color: AppColors.tealDeep,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            Session.city,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body(
+                              size: 15,
+                              weight: FontWeight.w700,
+                              color: AppColors.tealDeep,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 8),
                         AppIcon(
-                          AppIcons.chevronRight,
-                          size: 14,
-                          color: AppColors.rope,
+                          AppIcons.chevronDown,
+                          size: 16,
+                          color: AppColors.tealDeep,
                         ),
                       ],
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.only(left: 16, right: 14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final (i, d) in data.featuredDesigners.indexed) ...[
-                  if (i > 0) const SizedBox(width: 13),
-                  _FeaturedDesignerCard(
-                    designer: d,
-                    onTap: () => onDesigner(d),
-                  ),
-                ],
-              ],
-            ),
-          ),
+          const SizedBox(width: 12),
+          const Spacer(),
+          NotificationBell(unreadCount: Session.unreadNotifications),
         ],
+      ),
+    );
+  }
+}
+
+class _SearchRow extends StatelessWidget {
+  const _SearchRow({
+    required this.controller,
+    required this.focusNode,
+    required this.onChanged,
+    required this.onSubmit,
+    required this.onClear,
+    required this.onFilters,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmit;
+  final VoidCallback onClear;
+  final VoidCallback onFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.only(left: 14, right: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0A16352B),
+                  offset: Offset(0, 2),
+                  blurRadius: 8,
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                AppIcon(AppIcons.search, size: 20, color: AppColors.tealDeep),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    autofocus: true,
+                    textInputAction: TextInputAction.search,
+                    textCapitalization: TextCapitalization.words,
+                    onChanged: onChanged,
+                    onSubmitted: onSubmit,
+                    cursorColor: AppColors.tealDeep,
+                    style: AppText.body(size: 15, color: AppColors.fuscous),
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      hintText: 'Search designers, stores, styles...',
+                      hintMaxLines: 1,
+                      hintStyle: AppText.body(
+                        size: 15,
+                        color: AppColors.boulder,
+                      ),
+                    ),
+                  ),
+                ),
+                // Clear button only while there is text.
+                ValueListenableBuilder(
+                  valueListenable: controller,
+                  builder: (context, value, _) => value.text.isEmpty
+                      ? const SizedBox(width: 6)
+                      : Semantics(
+                          button: true,
+                          label: 'Clear search',
+                          child: GestureDetector(
+                            onTap: onClear,
+                            behavior: HitTestBehavior.opaque,
+                            child: SizedBox(
+                              width: 32,
+                              height: 40,
+                              child: Center(
+                                child: Container(
+                                  width: 16,
+                                  height: 16,
+                                  alignment: Alignment.center,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFB9B7B2),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const AppIcon(
+                                    AppIcons.x,
+                                    size: 10,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Semantics(
+          button: true,
+          label: 'Filters',
+          child: GestureDetector(
+            onTap: onFilters,
+            child: Container(
+              width: 50,
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.tealDeep,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const AppIcon(
+                AppIcons.slidersHorizontal,
+                size: 22,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
 }
 
-class _SearchChip extends StatelessWidget {
-  const _SearchChip({required this.label, required this.onTap});
+/// Search terms for what is typed (popular searches before typing).
+class _SuggestionList extends StatelessWidget {
+  const _SuggestionList({required this.terms, required this.onTap, this.title});
 
-  final String label;
-  final VoidCallback onTap;
+  final String? title;
+  final List<String> terms;
+  final ValueChanged<String> onTap;
 
   @override
   Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0816352B),
+            offset: Offset(0, 2),
+            blurRadius: 8,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 4),
+              child: Text(
+                title!,
+                style: AppText.body(
+                  size: 12,
+                  weight: FontWeight.w600,
+                  color: AppColors.stormDust,
+                ),
+              ),
+            ),
+          for (final term in terms)
+            Semantics(
+              button: true,
+              child: InkWell(
+                onTap: () => onTap(term),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 9,
+                  ),
+                  child: Row(
+                    children: [
+                      AppIcon(
+                        AppIcons.search,
+                        size: 16,
+                        color: AppColors.tealDeep,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          term,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.body(
+                            size: 14,
+                            color: AppColors.stormDust,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Designers (24 results)" with See all.
+class _ResultsTitle extends StatelessWidget {
+  const _ResultsTitle({required this.count, required this.onSeeAll});
+
+  final int count;
+
+  /// `null` hides the link.
+  final VoidCallback? onSeeAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            'Designers (${Formatters.results(count)})',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.heading(
+              size: 20,
+              weight: FontWeight.w600,
+              color: AppColors.tealDeep,
+            ),
+          ),
+        ),
+        if (onSeeAll != null)
+          Semantics(
+            button: true,
+            child: GestureDetector(
+              onTap: onSeeAll,
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Text(
+                      'See all',
+                      style: AppText.body(
+                        size: 13,
+                        weight: FontWeight.w500,
+                        color: AppColors.goldBright,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    AppIcon(
+                      AppIcons.chevronRight,
+                      size: 14,
+                      color: AppColors.goldBright,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// One designer: photo, name, rating · distance, tags and the heart.
+class _DesignerTile extends StatelessWidget {
+  const _DesignerTile({
+    required this.designer,
+    required this.saved,
+    required this.onTap,
+    required this.onSave,
+  });
+
+  final DesignerSummary designer;
+  final bool saved;
+  final VoidCallback onTap;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = designer;
+    final meta = AppText.body(size: 12, color: AppColors.stormDust);
     return Semantics(
       button: true,
+      label: d.name,
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: AppColors.cararra,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Center(
-            widthFactor: 1,
-            child: Text(
-              label,
-              style: AppText.body(
-                size: 14,
-                weight: FontWeight.w500,
-                color: AppColors.fuscous,
+            color: AppColors.cardBg,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0816352B),
+                offset: Offset(0, 2),
+                blurRadius: 8,
               ),
-            ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: AppImage(
+                  d.imageUrl,
+                  width: 82,
+                  height: 82,
+                  semanticLabel: '${d.name} storefront',
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        d.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.heading(
+                          size: 17,
+                          weight: FontWeight.w600,
+                          color: AppColors.tealDeep,
+                          height: 22 / 17,
+                        ),
+                      ),
+                      // Promoted results must always be labelled (PRD §10).
+                      if (d.isPromoted) ...[
+                        const SizedBox(height: 3),
+                        const SponsoredBadge(),
+                      ],
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          AppIcon(
+                            AppIcons.starFilled,
+                            size: 13,
+                            color: AppColors.brandy,
+                          ),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: Formatters.rating(d.rating),
+                                    style: meta.copyWith(
+                                      color: AppColors.fuscous,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text:
+                                        ' (${Formatters.reviews(d.reviewCount)})'
+                                        ' · ${Formatters.distance(d.distanceKm)}',
+                                  ),
+                                ],
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: meta,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 7),
+                      // One line: tags that do not fit are dropped, not cut.
+                      SizedBox(
+                        height: 22,
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 10,
+                          clipBehavior: Clip.hardEdge,
+                          children: [
+                            for (final tag in d.tags) _Tag(label: tag),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Padding(
+                padding: const EdgeInsets.only(top: 6, right: 2),
+                child: Semantics(
+                  button: true,
+                  label: saved
+                      ? 'Remove ${d.name} from saved'
+                      : 'Save ${d.name}',
+                  child: GestureDetector(
+                    onTap: onSave,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        color: AppColors.pageBg,
+                        shape: BoxShape.circle,
+                      ),
+                      child: AppIcon(
+                        saved ? AppIcons.heartFilled : AppIcons.heart,
+                        size: 18,
+                        color: AppColors.tealDeep,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -389,49 +756,25 @@ class _SearchChip extends StatelessWidget {
   }
 }
 
-class _FeaturedDesignerCard extends StatelessWidget {
-  const _FeaturedDesignerCard({required this.designer, required this.onTap});
+class _Tag extends StatelessWidget {
+  const _Tag({required this.label});
 
-  final FeaturedDesigner designer;
-  final VoidCallback onTap;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: '${designer.name}, ${designer.category}',
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: SizedBox(
-          width: 114,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: AppImage(designer.imageUrl, width: 114, height: 132),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                designer.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.body(
-                  size: 13,
-                  weight: FontWeight.w600,
-                  color: AppColors.heavyMetal,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                designer.category,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.body(size: 13, color: AppColors.ironside),
-              ),
-            ],
-          ),
+    return Container(
+      height: 22,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1EFEA),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          label,
+          style: AppText.body(size: 11, color: AppColors.fuscous),
         ),
       ),
     );
@@ -443,7 +786,7 @@ class _LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget bar(double w, double h, [double r = 12]) => Container(
+    Widget bar(double? w, double h, [double r = 16]) => Container(
       width: w,
       height: h,
       decoration: BoxDecoration(
@@ -451,84 +794,57 @@ class _LoadingState extends StatelessWidget {
         borderRadius: BorderRadius.circular(r),
       ),
     );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 26, 24, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          bar(160, 18),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final w in const <double>[78, 80, 100, 82, 88, 130])
-                bar(w, 40, 20),
-            ],
-          ),
-          const SizedBox(height: 32),
-          bar(170, 18),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              for (var i = 0; i < 3; i++) ...[
-                if (i > 0) const SizedBox(width: 13),
-                bar(90, 132, 14),
-              ],
-            ],
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        bar(190, 22, 8),
+        const SizedBox(height: 14),
+        for (var i = 0; i < 4; i++) ...[
+          if (i > 0) const SizedBox(height: 12),
+          bar(null, 94),
         ],
-      ),
+      ],
     );
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+class _Message extends StatelessWidget {
+  const _Message({required this.text, this.action, this.onAction});
+
+  final String text;
+  final String? action;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Center(
-        child: Text(
-          'No suggestions in ${Session.city} yet.\nTry searching above.',
-          textAlign: TextAlign.center,
-          style: AppText.body(size: 14, color: AppColors.taupe, height: 1.4),
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.symmetric(vertical: 28),
       child: Center(
         child: Column(
           children: [
             Text(
-              'Something went wrong.',
-              style: AppText.body(size: 14, color: AppColors.taupe),
-            ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: onRetry,
-              child: Text(
-                'Retry',
-                style: AppText.body(
-                  size: 14,
-                  weight: FontWeight.w600,
-                  color: AppColors.goldBright,
-                ),
+              text,
+              textAlign: TextAlign.center,
+              style: AppText.body(
+                size: 14,
+                color: AppColors.taupe,
+                height: 1.4,
               ),
             ),
+            if (action != null) ...[
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: onAction,
+                child: Text(
+                  action!,
+                  style: AppText.body(
+                    size: 14,
+                    weight: FontWeight.w600,
+                    color: AppColors.goldBright,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
