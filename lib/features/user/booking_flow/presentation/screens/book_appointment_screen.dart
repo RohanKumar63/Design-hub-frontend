@@ -730,6 +730,8 @@ class _SlotChip extends StatelessWidget {
           width: 115,
           height: 44,
           alignment: Alignment.center,
+          // Keeps a long range off the border when it is scaled to fit.
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
             color: selected ? AppColors.bush : AppColors.vistaWhite,
             borderRadius: BorderRadius.circular(10),
@@ -804,8 +806,8 @@ class _InfoBanner extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              // Copy as designed (Figma 182:2021).
-              'Your appointment will be confirmed via and Email.',
+              // The design reads "confirmed via and Email" (a word is missing).
+              'Your appointment will be confirmed by email.',
               style: AppText.body(
                 size: 11,
                 color: AppColors.greenInk,

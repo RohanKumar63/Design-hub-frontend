@@ -14,8 +14,23 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
   final bool simulateError;
   final bool simulateEmpty;
 
+  /// "Today" for the sample bookings. They were written around 21 Sep 2025
+  /// and are moved so that day is today: upcoming bookings stay ahead and
+  /// past ones behind, whenever the app is opened. Tests pin it (set it
+  /// before the first booking is read).
+  static DateTime Function() clock = DateTime.now;
+
+  static final int _shiftDays = () {
+    final now = clock();
+    return DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(DateTime.utc(2025, 9, 21)).inDays;
+  }();
+
   static DateTime _at(int m, int d, int h, [int min = 0]) =>
-      DateTime(2025, m, d, h, min);
+      DateTime(2025, m, d + _shiftDays, h, min);
 
   /// Studio visits happen at the signed-in designer's store.
   static final _store = MockBackend.designer(MockBackend.signedInDesignerId)!;

@@ -55,6 +55,86 @@ class MockDiscoveryRepository implements DiscoveryRepository {
 
   static const _maxSuggestions = 6;
 
+  static const _filterOptions = SearchFilterOptions(
+    distancesKm: [5, 10, 15, 20, 25, 30],
+    categories: [
+      FilterCategory(id: 'bridal', label: 'Bridal Wear', iconKey: 'bridal'),
+      FilterCategory(id: 'saree', label: 'Sarees', iconKey: 'saree'),
+      FilterCategory(id: 'lehenga', label: 'Lehengas', iconKey: 'lehenga'),
+      FilterCategory(id: 'blouse', label: 'Blouses', iconKey: 'blouse'),
+      FilterCategory(id: 'gown', label: 'Gowns', iconKey: 'gown'),
+      FilterCategory(
+        id: 'indo-western',
+        label: 'Indo-Western',
+        iconKey: 'indo-western',
+      ),
+      FilterCategory(id: 'festive', label: 'Festive Wear', iconKey: 'festive'),
+      FilterCategory(id: 'custom', label: 'Custom Design', iconKey: 'custom'),
+    ],
+    budgetMin: 2000,
+    budgetMax: 100000,
+    budgetStep: 1000,
+    budgetMarks: [2000, 25000, 50000, 75000, 100000],
+  );
+
+  /// Words that put a designer in a filter category (the server would
+  /// store the category on each designer instead).
+  static const _categoryWords = <String, List<String>>{
+    'bridal': ['bridal'],
+    'saree': ['saree'],
+    'lehenga': ['lehenga'],
+    'blouse': ['blouse'],
+    'gown': ['gown'],
+    'indo-western': ['indo western', 'fusion'],
+    'festive': ['festive'],
+    'custom': ['custom'],
+  };
+
+  /// Everything searchable about a designer, lower case.
+  static String _searchText(MockDesigner d) => [
+    d.name,
+    ...d.tags,
+    ...d.categories,
+    for (final s in d.services) s.title,
+  ].join(' ').toLowerCase().replaceAll('-', ' ');
+
+  static bool _passes(MockDesigner d, DesignerFilters f) {
+    if (f.maxDistanceKm != null &&
+        MockBackend.distanceKm(d) > f.maxDistanceKm!) {
+      return false;
+    }
+    if (f.categoryIds.isNotEmpty) {
+      final text = _searchText(d);
+      final inAny = f.categoryIds.any(
+        (id) => (_categoryWords[id] ?? [id]).any(text.contains),
+      );
+      if (!inAny) return false;
+    }
+    if (f.hasBudget) {
+      final inBudget = d.services.any(
+        (s) =>
+            s.status == 'active' &&
+            s.price >= (f.minBudget ?? 0) &&
+            s.price <= (f.maxBudget ?? double.infinity),
+      );
+      if (!inBudget) return false;
+    }
+    if (f.availableOnly) {
+      // Accepting bookings on My Availability; designers who never set it
+      // up are bookable on the days their store is open.
+      final accepting =
+          MockBackend.schedules[d.id]?.accepting ?? d.opensHour != null;
+      if (!accepting) return false;
+    }
+    return true;
+  }
+
+  @override
+  Future<SearchFilterOptions> loadFilterOptions() async {
+    await _guard(150);
+    return _filterOptions;
+  }
+
   static DesignerSummary _summary(MockDesigner d) => DesignerSummary(
     id: d.id,
     name: d.name,
@@ -131,6 +211,7 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     required String query,
     required String city,
     DesignerSort sort = DesignerSort.nearby,
+    DesignerFilters filters = const DesignerFilters(),
   }) async {
     await _guard(300);
     if (simulateEmpty) return const [];
@@ -156,21 +237,16 @@ class MockDiscoveryRepository implements DiscoveryRepository {
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty && !filler.contains(w))
         .toList();
-    bool matches(MockDesigner d) {
-      final text = [
-        d.name,
-        ...d.tags,
-        ...d.categories,
-        for (final s in d.services) s.title,
-      ].join(' ').toLowerCase().replaceAll('-', ' ');
-      return words.every(text.contains);
-    }
+    bool matches(MockDesigner d) => words.every(_searchText(d).contains);
 
     // Nothing typed (or only filler words): every designer.
     final hits = words.isEmpty
         ? MockBackend.designers
         : MockBackend.designers.where(matches);
-    final results = hits.map(_summary).toList();
+    final results = hits
+        .where((d) => _passes(d, filters))
+        .map(_summary)
+        .toList();
     switch (sort) {
       case DesignerSort.nearby:
         results.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));

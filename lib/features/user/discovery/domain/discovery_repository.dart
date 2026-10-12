@@ -12,11 +12,15 @@ abstract interface class DiscoveryRepository {
     required String city,
   });
 
-  /// Designers matching [query], ordered by [sort]. An empty [query] gives
-  /// the designers to show before anything is typed.
+  /// Distances, categories and the price range of the Filters sheet.
+  Future<SearchFilterOptions> loadFilterOptions();
+
+  /// Designers matching [query] and [filters], ordered by [sort]. An empty
+  /// [query] gives the designers to show before anything is typed.
   Future<List<DesignerSummary>> searchDesigners({
     required String query,
     required String city,
     DesignerSort sort = DesignerSort.nearby,
+    DesignerFilters filters = const DesignerFilters(),
   });
 }

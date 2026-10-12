@@ -429,6 +429,7 @@ class _MetricsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: _MetricCard(
@@ -491,16 +492,26 @@ class _MetricCard extends StatelessWidget {
         children: [
           AppIcon(icon, size: 28, color: AppColors.profileHeader),
           const SizedBox(height: 8),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: AppText.body(
-              size: 12,
-              weight: FontWeight.w500,
-              color: AppColors.textMuted,
+          // Room for two lines in every tile, so the three labels below
+          // stay on one line whatever the values say.
+          SizedBox(
+            height: 32,
+            child: Center(
+              child: Text(
+                value,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.body(
+                  size: 12,
+                  weight: FontWeight.w500,
+                  color: AppColors.textMuted,
+                  height: 16 / 12,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             label,
             textAlign: TextAlign.center,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/widgets/not_found_screen.dart';
 import '../../features/user/auth/presentation/screens/account_created_screen.dart';
 import '../../features/user/auth/presentation/screens/login_screen.dart';
 import '../../features/user/auth/presentation/screens/profile_setup_screen.dart';
@@ -15,6 +16,7 @@ import '../../features/user/portfolio/presentation/screens/collection_gallery_sc
 import '../../features/user/portfolio/presentation/screens/portfolio_screen.dart';
 import '../../features/user/feed/presentation/screens/user_feed_screen.dart';
 import '../../features/user/profile/presentation/screens/profile_screen.dart';
+import '../../features/user/discovery/domain/discovery_models.dart';
 import '../../features/user/discovery/presentation/screens/user_home_screen.dart';
 import '../../features/user/discovery/presentation/screens/user_search_screen.dart';
 import '../../features/user/discovery/presentation/screens/search_results_screen.dart';
@@ -74,6 +76,8 @@ final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.welcome,
   // Login required, and each role stays on its own side (auth_guard.dart).
   redirect: (_, state) => authRedirect(state.uri.path),
+  // An address that matches no page.
+  errorBuilder: (_, _) => const NotFoundScreen(),
   routes: [
     GoRoute(path: AppRoutes.welcome, builder: (_, _) => const WelcomeScreen()),
     GoRoute(
@@ -442,11 +446,14 @@ final GoRouter appRouter = GoRouter(
                   routes: [
                     GoRoute(
                       path: 'results',
-                      builder: (_, state) => SearchResultsScreen(
-                        query: state.extra is String
-                            ? state.extra! as String
-                            : '',
-                      ),
+                      builder: (_, state) => switch (state.extra) {
+                        final SearchRequest r => SearchResultsScreen(
+                          query: r.query,
+                          filters: r.filters,
+                        ),
+                        final String query => SearchResultsScreen(query: query),
+                        _ => const SearchResultsScreen(query: ''),
+                      },
                     ),
                   ],
                 ),

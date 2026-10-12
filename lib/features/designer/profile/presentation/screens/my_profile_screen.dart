@@ -502,8 +502,10 @@ class _Details extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Starts below the Edit Profile pill in the corner, so a long name
+        // gets the full width instead of running under it.
         Padding(
-          padding: const EdgeInsets.only(right: 28),
+          padding: const EdgeInsets.only(top: 30),
           child: Text(
             p.fullName,
             maxLines: 1,

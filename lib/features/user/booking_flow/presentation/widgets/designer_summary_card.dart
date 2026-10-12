@@ -33,9 +33,11 @@ class DesignerSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = profile;
-    final location = showDistance
-        ? '${p.area} • ${Formatters.distanceShort(p.distanceKm)}'
-        : p.area;
+    final locationStyle = AppText.body(
+      size: 10,
+      color: AppColors.stormDust,
+      height: 13 / 10,
+    );
     return Container(
       height: height,
       clipBehavior: Clip.antiAlias,
@@ -121,18 +123,21 @@ class DesignerSummaryCard extends StatelessWidget {
                       color: AppColors.stormDust,
                     ),
                     const SizedBox(width: 4),
-                    Expanded(
+                    // The area gives way first; the distance always shows.
+                    Flexible(
                       child: Text(
-                        location,
+                        p.area,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.body(
-                          size: 10,
-                          color: AppColors.stormDust,
-                          height: 13 / 10,
-                        ),
+                        style: locationStyle,
                       ),
                     ),
+                    if (showDistance)
+                      Text(
+                        ' • ${Formatters.distanceShort(p.distanceKm)}',
+                        maxLines: 1,
+                        style: locationStyle,
+                      ),
                   ],
                 ),
               ],

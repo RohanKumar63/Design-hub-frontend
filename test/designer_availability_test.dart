@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:design_hub/features/designer/bookings/data/mock_designer_booking_repository.dart';
 import 'package:design_hub/app/di/services.dart';
 import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/router/app_routes.dart';
@@ -84,6 +85,8 @@ final _tuesday = DateTime(2026, 9, 22);
 final _sunday = DateTime(2026, 9, 27);
 
 void main() {
+  // The calendar tests below read bookings dated around 21 Sep 2025.
+  MockDesignerBookingRepository.clock = () => DateTime(2025, 9, 21);
   setUpAll(() async {
     await _loadFont('Montserrat', 'assets/google_fonts/Montserrat.ttf');
     await _loadFont(

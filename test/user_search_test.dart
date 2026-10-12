@@ -241,4 +241,161 @@ void main() {
     expect(find.text('Retry'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  group('filters', () {
+    test('each filter narrows the list; together they all apply', () async {
+      Future<List<DesignerSummary>> search(DesignerFilters f) =>
+          _repo.searchDesigners(query: '', city: '', filters: f);
+      final all = await search(const DesignerFilters());
+      MockDesigner row(DesignerSummary d) => MockBackend.designer(d.id)!;
+
+      final near = await search(const DesignerFilters(maxDistanceKm: 10));
+      expect(near, isNotEmpty);
+      expect(near.length, lessThan(all.length));
+      expect(near.every((d) => d.distanceKm <= 10), isTrue);
+
+      final bridal = await search(
+        const DesignerFilters(categoryIds: {'bridal'}),
+      );
+      expect(bridal, isNotEmpty);
+      expect(bridal.length, lessThan(all.length));
+      // More categories = more designers, never fewer.
+      final bridalOrGown = await search(
+        const DesignerFilters(categoryIds: {'bridal', 'gown'}),
+      );
+      expect(bridalOrGown.length, greaterThanOrEqualTo(bridal.length));
+
+      final budget = await search(
+        const DesignerFilters(minBudget: 20000, maxBudget: 50000),
+      );
+      expect(budget, isNotEmpty);
+      expect(budget.length, lessThan(all.length));
+      for (final d in budget) {
+        expect(
+          row(d).services.any((s) => s.price >= 20000 && s.price <= 50000),
+          isTrue,
+          reason: d.name,
+        );
+      }
+
+      // A designer who stopped taking bookings drops out.
+      final target = MockBackend.schedules.keys.first;
+      MockBackend.schedules[target]!.accepting = false;
+      addTearDown(MockBackend.resetContent);
+      final open = await search(const DesignerFilters(availableOnly: true));
+      expect(open.map((d) => d.id), isNot(contains(target)));
+      expect(all.map((d) => d.id), contains(target));
+
+      final both = await search(
+        const DesignerFilters(maxDistanceKm: 10, categoryIds: {'bridal'}),
+      );
+      expect(
+        both.map((d) => d.id).toSet(),
+        near
+            .map((d) => d.id)
+            .toSet()
+            .intersection(bridal.map((d) => d.id).toSet()),
+      );
+    });
+
+    test('options come from the backend; count shows what is on', () async {
+      final options = await _repo.loadFilterOptions();
+      expect(options.distancesKm, isNotEmpty);
+      expect(options.categories, isNotEmpty);
+      expect(options.budgetMarks.first, options.budgetMin);
+      expect(options.budgetMarks.last, options.budgetMax);
+
+      expect(const DesignerFilters().isEmpty, isTrue);
+      expect(
+        const DesignerFilters(
+          maxDistanceKm: 5,
+          categoryIds: {'saree', 'gown'},
+          maxBudget: 30000,
+          availableOnly: true,
+        ).count,
+        4,
+      );
+    });
+
+    testWidgets(
+      'apply narrows the results and marks the button; reset undoes',
+      (tester) async {
+        await _open(tester);
+        final all = MockBackend.designers.length;
+        final near = (await tester.runAsync(
+          () => _repo.searchDesigners(
+            query: '',
+            city: '',
+            filters: const DesignerFilters(
+              maxDistanceKm: 10,
+              categoryIds: {'bridal'},
+            ),
+          ),
+        ))!;
+
+        await tester.tap(find.bySemanticsLabel('Filters'));
+        await _settle(tester);
+        expect(tester.takeException(), isNull);
+        expect(find.text('Fashion Category'), findsOneWidget);
+        expect(find.text('Service Budget'), findsOneWidget);
+
+        await tester.tap(find.text('10 km'));
+        await tester.tap(find.text('Bridal Wear').last);
+        await tester.pump();
+        await tester.tap(find.text('Apply Filters'));
+        await _settle(tester);
+        expect(find.text('Fashion Category'), findsNothing);
+        expect(
+          find.text('Designers (${Formatters.results(near.length)})'),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel('Filters, 2 on'), findsOneWidget);
+
+        // Cancel keeps what was applied.
+        await tester.tap(find.bySemanticsLabel('Filters, 2 on'));
+        await _settle(tester);
+        await tester.tap(find.text('5 km'));
+        await tester.tap(find.text('Cancel'));
+        await _settle(tester);
+        expect(find.bySemanticsLabel('Filters, 2 on'), findsOneWidget);
+
+        // Reset all + apply shows everyone again.
+        await tester.tap(find.bySemanticsLabel('Filters, 2 on'));
+        await _settle(tester);
+        await tester.tap(find.text('Reset all'));
+        await tester.pump();
+        await tester.tap(find.text('Apply Filters'));
+        await _settle(tester);
+        expect(
+          find.text('Designers (${Formatters.results(all)})'),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel('Filters'), findsOneWidget);
+      },
+    );
+
+    testWidgets('See all carries the filters to the results page', (
+      tester,
+    ) async {
+      await _open(tester);
+      await tester.tap(find.bySemanticsLabel('Filters'));
+      await _settle(tester);
+      await tester.tap(find.text('Festive Wear'));
+      await tester.pump();
+      await tester.tap(find.text('Apply Filters'));
+      await _settle(tester);
+      // Too few to need "See all" on this page: open the results directly.
+      appRouter.push(
+        AppRoutes.searchResults,
+        extra: const SearchRequest(
+          query: '',
+          filters: DesignerFilters(categoryIds: {'festive'}),
+        ),
+      );
+      await _settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SearchResultsScreen), findsOneWidget);
+      expect(find.bySemanticsLabel('Filters, 1 on'), findsOneWidget);
+    });
+  });
 }

@@ -17,6 +17,7 @@ import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
 import '../widgets/home_cards.dart';
+import '../widgets/search_filter_sheet.dart';
 
 /// Search, opened from the Home search bar. Results and suggestions follow
 /// the text as it is typed; "See all" opens the full results page.
@@ -53,6 +54,11 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
   /// Hidden once a suggestion is picked, back as soon as the text changes.
   bool _showSuggestions = true;
 
+  DesignerFilters _filters = const DesignerFilters();
+
+  /// Loaded the first time the Filters sheet is opened.
+  SearchFilterOptions? _filterOptions;
+
   // TODO(confirm): persist via the favourites repository.
   final _saved = <String>{};
 
@@ -86,7 +92,11 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
     try {
       final (suggestions, results) = await (
         _repository.loadSearchSuggestions(query: query, city: Session.city),
-        _repository.searchDesigners(query: query, city: Session.city),
+        _repository.searchDesigners(
+          query: query,
+          city: Session.city,
+          filters: _filters,
+        ),
       ).wait;
       if (!mounted || request != _request) return;
       setState(() {
@@ -132,12 +142,35 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
     _searchNow();
   }
 
-  void _seeAll() => context.push(AppRoutes.searchResults, extra: _text);
+  void _seeAll() => context.push(
+    AppRoutes.searchResults,
+    extra: SearchRequest(query: _text, filters: _filters),
+  );
 
-  void _comingSoon(String what) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$what coming soon')));
+  Future<void> _openFilters() async {
+    _focus.unfocus();
+    try {
+      final options = _filterOptions ??= await _repository.loadFilterOptions();
+      if (!mounted) return;
+      final chosen = await showSearchFilters(
+        context,
+        current: _filters,
+        options: options,
+      );
+      if (chosen == null || !mounted) return;
+      setState(() {
+        _filters = chosen;
+        _showSuggestions = false;
+      });
+      _searchNow();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Could not load filters. Try again.')),
+        );
+    }
   }
 
   @override
@@ -178,8 +211,8 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
                     onChanged: _onChanged,
                     onSubmit: _submit,
                     onClear: _clear,
-                    // TODO(confirm): filters sheet is not designed yet.
-                    onFilters: () => _comingSoon('Filters'),
+                    filterCount: _filters.count,
+                    onFilters: _openFilters,
                   ),
                   if (_showSuggestions && _suggestions.isNotEmpty) ...[
                     const SizedBox(height: 10),
@@ -209,7 +242,10 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
                     const SizedBox(height: 14),
                     if (results.isEmpty)
                       _Message(
-                        text: _text.isEmpty
+                        text: !_filters.isEmpty
+                            ? 'No designers match these filters.\n'
+                                  'Try changing or resetting them.'
+                            : _text.isEmpty
                             ? 'No designers in ${Session.city} yet.'
                             : 'No designers found for "$_text".\n'
                                   'Try another search.',
@@ -338,6 +374,7 @@ class _SearchRow extends StatelessWidget {
     required this.onSubmit,
     required this.onClear,
     required this.onFilters,
+    this.filterCount = 0,
   });
 
   final TextEditingController controller;
@@ -346,6 +383,9 @@ class _SearchRow extends StatelessWidget {
   final ValueChanged<String> onSubmit;
   final VoidCallback onClear;
   final VoidCallback onFilters;
+
+  /// Filters that are on; shown as a badge on the button.
+  final int filterCount;
 
   @override
   Widget build(BuildContext context) {
@@ -435,27 +475,7 @@ class _SearchRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Semantics(
-          button: true,
-          label: 'Filters',
-          child: GestureDetector(
-            onTap: onFilters,
-            child: Container(
-              width: 50,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.tealDeep,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const AppIcon(
-                AppIcons.slidersHorizontal,
-                size: 22,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
+        FilterButton(count: filterCount, onTap: onFilters),
       ],
     );
   }
