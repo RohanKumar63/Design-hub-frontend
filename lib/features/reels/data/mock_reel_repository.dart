@@ -6,10 +6,15 @@ import '../domain/reel.dart';
 /// the store, feed and home cards show. Likes, reports and deletes are kept
 /// in memory for the app session, like a server would keep them.
 class MockReelRepository implements ReelRepository {
-  MockReelRepository({this.pageSize = 5, this.simulateError = false});
+  MockReelRepository({
+    this.pageSize = 5,
+    this.simulateError = false,
+    this.simulateEmpty = false,
+  });
 
   final int pageSize;
   final bool simulateError;
+  final bool simulateEmpty;
 
   final Map<String, bool> _liked = {};
 
@@ -62,6 +67,7 @@ class MockReelRepository implements ReelRepository {
   }) async {
     await fakeDelay(400);
     if (simulateError) throw Exception('Mock error');
+    if (simulateEmpty) return const ReelPage(reels: []);
     var all = _all(scope);
     if (startReelId != null) {
       final i = all.indexWhere((r) => r.id == startReelId);

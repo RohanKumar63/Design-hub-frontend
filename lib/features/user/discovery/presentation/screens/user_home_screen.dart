@@ -32,7 +32,10 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
 
   late Future<HomeFeed> _feed = _load();
 
-  Future<HomeFeed> _load() => _repository.loadHomeFeed(city: Session.city);
+  // `ignore`: a reload started outside a frame (the session changed) can
+  // fail before the FutureBuilder is listening; it still shows the error.
+  Future<HomeFeed> _load() =>
+      _repository.loadHomeFeed(city: Session.city)..ignore();
 
   void _retry() => setState(() {
     _feed = _load();

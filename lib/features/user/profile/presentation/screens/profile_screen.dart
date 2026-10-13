@@ -31,11 +31,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   ProfileRepository get _repository =>
       widget.repository ?? Services.instance.profile;
 
-  late Future<UserProfile> _profile = _repository.loadProfile();
+  // `ignore`: a reload started outside a frame (the session changed) can
+  // fail before the FutureBuilder is listening; it still shows the error.
+  Future<UserProfile> _load() => _repository.loadProfile()..ignore();
+
+  late Future<UserProfile> _profile = _load();
 
   // A block body: an arrow would hand setState the Future, which asserts.
   void _retry() => setState(() {
-    _profile = _repository.loadProfile();
+    _profile = _load();
   });
 
   @override

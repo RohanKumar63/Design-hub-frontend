@@ -47,12 +47,14 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
   SearchFilterOptions? _filterOptions;
   late Future<List<DesignerSummary>> _results = _load();
 
+  // `ignore`: a reload started outside a frame (the session changed) can
+  // fail before the FutureBuilder is listening; it still shows the error.
   Future<List<DesignerSummary>> _load() => _repository.searchDesigners(
     query: _query.text.trim(),
     city: Session.city,
     sort: _sort,
     filters: _filters,
-  );
+  )..ignore();
 
   Future<void> _openFilters() async {
     FocusScope.of(context).unfocus();

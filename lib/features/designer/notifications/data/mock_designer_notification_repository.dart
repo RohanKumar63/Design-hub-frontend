@@ -10,9 +10,13 @@ import '../domain/designer_notification.dart';
 /// lasts until the app restarts ([reset] for tests).
 class MockDesignerNotificationRepository
     implements DesignerNotificationRepository {
-  const MockDesignerNotificationRepository({this.simulateError = false});
+  const MockDesignerNotificationRepository({
+    this.simulateError = false,
+    this.simulateEmpty = false,
+  });
 
   final bool simulateError;
+  final bool simulateEmpty;
 
   /// Older ones start as read.
   static const _initialRead = {
@@ -157,6 +161,7 @@ class MockDesignerNotificationRepository
   @override
   Future<List<DesignerNotification>> loadNotifications() async {
     await _guard();
+    if (simulateEmpty) return const [];
     return [
       for (final n in _build()) _read.contains(n.id) ? n.markedRead() : n,
     ];

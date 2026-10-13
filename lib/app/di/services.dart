@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/config/api_config.dart';
 import '../../core/content/app_banners.dart';
+import '../../core/mock/mock_scenario.dart';
 import '../../features/auth/data/mock_auth_repository.dart';
 import '../../features/designer/account/data/mock_account_settings_repository.dart';
 import '../../features/designer/account/domain/account_settings.dart';
@@ -60,7 +61,10 @@ import '../../features/reels/domain/reel.dart';
 /// never know whether it is mock or real.
 ///
 /// - Default build → [Services.mock] (bundled mock data).
-/// - `--dart-define=USE_MOCK_DATA=false` → [Services.api].
+/// - `--dart-define=USE_MOCK=false` (or `USE_MOCK_DATA=false`) →
+///   [Services.api].
+/// - `--dart-define=MOCK_SCENARIO=slow|empty|error` → the mock data in
+///   that state (see [MockScenario]).
 ///
 /// Tests can replace everything with `Services.instance = Services.mock()`
 /// or pass their own repository straight to a screen.
@@ -98,16 +102,69 @@ class Services {
 
   /// Mock repositories, all reading the same `MockBackend` data so one
   /// designer id means the same designer on every screen.
-  factory Services.mock() {
-    final follows = MockFollowRepository();
+  ///
+  /// [scenario] (default: [MockScenario.current], from
+  /// `--dart-define=MOCK_SCENARIO=`) makes the data calls fail or come back
+  /// empty; `slow` is applied to every mock call by `fakeDelay`. Login,
+  /// sign-up, pick lists and the signed-in account are left alone so the
+  /// screens can still be reached.
+  factory Services.mock({MockScenario? scenario}) {
+    final s = scenario ?? MockScenario.current;
+    final error = s == MockScenario.error;
+    final empty = s == MockScenario.empty;
+    final follows = MockFollowRepository(simulateError: error);
     return Services(
-      discovery: const MockDiscoveryRepository(),
-      designers: const MockDesignerRepository(),
-      feed: MockFeedRepository(follows: follows),
-      portfolio: const MockPortfolioRepository(),
-      availability: const MockAvailabilityRepository(),
-      reels: MockReelRepository(),
+      discovery: MockDiscoveryRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
+      designers: MockDesignerRepository(simulateError: error),
+      feed: MockFeedRepository(
+        follows: follows,
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
+      portfolio: MockPortfolioRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
+      availability: MockAvailabilityRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
+      reels: MockReelRepository(simulateError: error, simulateEmpty: empty),
       follows: follows,
+      content: MockContentRepository(simulateError: error),
+      bookings: MockBookingRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
+      profile: MockProfileRepository(simulateError: error),
+      designerPortfolio: MockDesignerPortfolioRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
+      designerAvailability: MockDesignerAvailabilityRepository(
+        simulateError: error,
+      ),
+      designerDashboard: MockDesignerDashboardRepository(
+        simulateError: error,
+        simulateNoBookings: empty,
+      ),
+      designerBookings: MockDesignerBookingRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
+      designerServices: MockDesignerServiceRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
+      designerProfile: MockDesignerProfileRepository(simulateError: error),
+      support: MockSupportRepository(simulateError: error),
+      notifications: MockDesignerNotificationRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
     );
   }
 

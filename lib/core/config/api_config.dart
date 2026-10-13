@@ -14,9 +14,10 @@ abstract final class ApiConfig {
 
   /// `true` (default) = the app runs on the bundled mock data.
   /// Build against the backend with
-  /// `--dart-define=USE_MOCK_DATA=false --dart-define=API_BASE_URL=…`.
-  static const bool useMockData = bool.fromEnvironment(
-    'USE_MOCK_DATA',
-    defaultValue: true,
-  );
+  /// `--dart-define=USE_MOCK=false --dart-define=API_BASE_URL=…`.
+  /// `USE_MOCK` and `USE_MOCK_DATA` are the same switch; setting either one
+  /// to `false` turns the mock data off.
+  static const bool useMockData =
+      bool.fromEnvironment('USE_MOCK_DATA', defaultValue: true) &&
+      bool.fromEnvironment('USE_MOCK', defaultValue: true);
 }

@@ -9,9 +9,13 @@ import '../domain/designer_portfolio.dart';
 /// Portfolio page, so every change shows there at once. Picked photos are
 /// "uploaded" to [MemoryImages].
 class MockDesignerPortfolioRepository implements DesignerPortfolioRepository {
-  const MockDesignerPortfolioRepository({this.simulateError = false});
+  const MockDesignerPortfolioRepository({
+    this.simulateError = false,
+    this.simulateEmpty = false,
+  });
 
   final bool simulateError;
+  final bool simulateEmpty;
 
   List<MockCollection> get _rows =>
       MockBackend.designer(MockBackend.currentDesignerId)!.collections;
@@ -65,6 +69,7 @@ class MockDesignerPortfolioRepository implements DesignerPortfolioRepository {
   @override
   Future<List<PortfolioCategory>> loadCategories() async {
     await _guard();
+    if (simulateEmpty) return const [];
     return _rows.map(_toDomain).toList();
   }
 
