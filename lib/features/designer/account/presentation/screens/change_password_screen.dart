@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -10,24 +11,24 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
-import '../../data/mock_account_settings_repository.dart';
 import '../../domain/account_settings.dart';
 import '../widgets/settings_widgets.dart';
 
 /// DESIGNER: change the account password (Figma 124:891).
 class ChangePasswordScreen extends StatefulWidget {
-  const ChangePasswordScreen({
-    super.key,
-    this.repository = const MockAccountSettingsRepository(),
-  });
+  const ChangePasswordScreen({super.key, this.repository});
 
-  final AccountSettingsRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AccountSettingsRepository? repository;
 
   @override
   State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
 }
 
 class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+  AccountSettingsRepository get _repository =>
+      widget.repository ?? Services.instance.accountSettings;
+
   final _current = TextEditingController();
   final _new = TextEditingController();
   final _confirm = TextEditingController();
@@ -64,7 +65,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _saving = true);
     try {
-      await widget.repository.changePassword(
+      await _repository.changePassword(
         currentPassword: _current.text,
         newPassword: _new.text,
         signOutOtherDevices: _signOutOthers,

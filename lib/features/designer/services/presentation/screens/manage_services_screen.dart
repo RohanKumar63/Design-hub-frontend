@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 
 import '../../../../../app/theme/app_colors.dart';
@@ -12,7 +13,6 @@ import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
-import '../../data/mock_designer_service_repository.dart';
 import '../../domain/designer_service.dart';
 
 /// Filter tabs; [status] null = all services.
@@ -31,18 +31,19 @@ enum _Filter {
 /// DESIGNER services tab: list, filter, switch on/off and delete services
 /// (Figma 125:481).
 class ManageServicesScreen extends StatefulWidget {
-  const ManageServicesScreen({
-    super.key,
-    this.repository = const MockDesignerServiceRepository(),
-  });
+  const ManageServicesScreen({super.key, this.repository});
 
-  final DesignerServiceRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerServiceRepository? repository;
 
   @override
   State<ManageServicesScreen> createState() => _ManageServicesScreenState();
 }
 
 class _ManageServicesScreenState extends State<ManageServicesScreen> {
+  DesignerServiceRepository get _repository =>
+      widget.repository ?? Services.instance.designerServices;
+
   _Filter _filter = _Filter.all;
   List<DesignerService> _services = const [];
   final Set<String> _busy = {};
@@ -61,7 +62,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
       _failed = false;
     });
     try {
-      final items = await widget.repository.loadServices();
+      final items = await _repository.loadServices();
       if (!mounted) return;
       setState(() {
         _services = items;
@@ -94,7 +95,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
     );
     setState(() => _busy.add(s.id));
     try {
-      _replace(await widget.repository.setActive(s.id, active: active));
+      _replace(await _repository.setActive(s.id, active: active));
     } catch (_) {
       if (!mounted) return;
       _replace(before);
@@ -116,7 +117,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
     if (!ok || !mounted) return;
     setState(() => _busy.add(s.id));
     try {
-      await widget.repository.deleteService(s.id);
+      await _repository.deleteService(s.id);
       if (!mounted) return;
       setState(() => _services = _services.where((x) => x.id != s.id).toList());
       _snack('"${s.title}" deleted');

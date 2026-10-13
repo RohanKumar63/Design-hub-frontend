@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -17,7 +18,6 @@ import '../../../content/domain/content_models.dart';
 import '../../../content/presentation/widgets/editor_widgets.dart'
     show DraftMediaImage, confirmDiscard;
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
-import '../../data/mock_designer_service_repository.dart';
 import '../../domain/designer_service.dart';
 
 /// DESIGNER: Add New Service (Figma 125:811) and Edit Service in one form.
@@ -26,12 +26,14 @@ class ServiceFormScreen extends StatefulWidget {
   const ServiceFormScreen({
     super.key,
     this.serviceId,
-    this.repository = const MockDesignerServiceRepository(),
+    this.repository,
     this.picker = const GalleryMediaPicker(),
   });
 
   final String? serviceId;
-  final DesignerServiceRepository repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerServiceRepository? repository;
   final MediaPicker picker;
 
   @override
@@ -39,6 +41,9 @@ class ServiceFormScreen extends StatefulWidget {
 }
 
 class _ServiceFormScreenState extends State<ServiceFormScreen> {
+  DesignerServiceRepository get _repository =>
+      widget.repository ?? Services.instance.designerServices;
+
   static const _deliveryChoices = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30];
 
   bool get _isEdit => widget.serviceId != null;
@@ -79,9 +84,9 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
 
   Future<void> _load() async {
     final (categories, service) = await (
-      widget.repository.loadCategories(),
+      _repository.loadCategories(),
       _isEdit
-          ? widget.repository.loadService(widget.serviceId!)
+          ? _repository.loadService(widget.serviceId!)
           : Future<DesignerService?>.value(),
     ).wait;
     _categories = categories;
@@ -196,8 +201,8 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
     );
     try {
       final saved = _isEdit
-          ? await widget.repository.updateService(widget.serviceId!, draft)
-          : await widget.repository.createService(draft);
+          ? await _repository.updateService(widget.serviceId!, draft)
+          : await _repository.createService(draft);
       if (mounted) context.pop(saved);
     } catch (_) {
       if (!mounted) return;

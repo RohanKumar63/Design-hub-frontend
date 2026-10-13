@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../core/session/session.dart';
 
 import '../../../../../app/router/app_routes.dart';
@@ -11,30 +12,30 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
-import '../../data/mock_profile_repository.dart';
 import '../../domain/profile_repository.dart';
 import '../../domain/user_profile.dart';
 import '../../../../../core/content/app_banners.dart';
 
 /// Profile tab (Figma 55:853).
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({
-    super.key,
-    this.repository = const MockProfileRepository(),
-  });
+  const ProfileScreen({super.key, this.repository});
 
-  final ProfileRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final ProfileRepository? repository;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  late Future<UserProfile> _profile = widget.repository.loadProfile();
+  ProfileRepository get _repository =>
+      widget.repository ?? Services.instance.profile;
+
+  late Future<UserProfile> _profile = _repository.loadProfile();
 
   // A block body: an arrow would hand setState the Future, which asserts.
   void _retry() => setState(() {
-    _profile = widget.repository.loadProfile();
+    _profile = _repository.loadProfile();
   });
 
   @override

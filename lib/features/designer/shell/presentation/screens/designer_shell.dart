@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/theme/app_colors.dart';
-import '../../data/mock_designer_account_repository.dart';
 import '../../domain/designer_account.dart';
 import '../widgets/designer_bottom_nav.dart';
 import '../widgets/designer_top_bar.dart';
@@ -13,17 +13,22 @@ class DesignerShell extends StatefulWidget {
   const DesignerShell({
     super.key,
     required this.navigationShell,
-    this.accountRepository = const MockDesignerAccountRepository(),
+    this.accountRepository,
   });
 
   final StatefulNavigationShell navigationShell;
-  final DesignerAccountRepository accountRepository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerAccountRepository? accountRepository;
 
   @override
   State<DesignerShell> createState() => _DesignerShellState();
 }
 
 class _DesignerShellState extends State<DesignerShell> {
+  DesignerAccountRepository get _accountRepository =>
+      widget.accountRepository ?? Services.instance.designerAccount;
+
   DesignerAccount? _account;
 
   @override
@@ -34,7 +39,7 @@ class _DesignerShellState extends State<DesignerShell> {
 
   Future<void> _loadAccount() async {
     try {
-      final account = await widget.accountRepository.loadAccount();
+      final account = await _accountRepository.loadAccount();
       if (mounted) setState(() => _account = account);
     } catch (_) {
       // Headers fall back to a neutral avatar and no badge.

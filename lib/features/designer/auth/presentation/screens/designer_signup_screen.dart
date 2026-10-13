@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -14,28 +15,30 @@ import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../../core/widgets/option_picker.dart';
 import '../../../../auth/domain/auth_repository.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
-import '../../../catalog/data/mock_designer_catalog_repository.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
-import '../../data/mock_designer_auth_repository.dart';
 import '../../domain/designer_auth_repository.dart';
 
 /// DESIGNER section: sign up (Figma 55:1241).
 class DesignerSignupScreen extends StatefulWidget {
-  const DesignerSignupScreen({
-    super.key,
-    this.authRepository = const MockDesignerAuthRepository(),
-    this.catalog = const MockDesignerCatalogRepository(),
-  });
+  const DesignerSignupScreen({super.key, this.authRepository, this.catalog});
 
-  final DesignerAuthRepository authRepository;
-  final DesignerCatalogRepository catalog;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerAuthRepository? authRepository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerCatalogRepository? catalog;
 
   @override
   State<DesignerSignupScreen> createState() => _DesignerSignupScreenState();
 }
 
 class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
+  DesignerAuthRepository get _authRepository =>
+      widget.authRepository ?? Services.instance.designerAuth;
+  DesignerCatalogRepository get _catalog =>
+      widget.catalog ?? Services.instance.designerCatalog;
+
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final _name = TextEditingController();
@@ -112,7 +115,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     if (!_validate()) return;
     setState(() => _busy = true);
     try {
-      await widget.authRepository.register(
+      await _authRepository.register(
         DesignerRegistration(
           fullName: _name.text.trim(),
           email: _email.text.trim(),
@@ -134,7 +137,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
 
   Future<void> _pickCategory() async {
     try {
-      final options = await widget.catalog.loadCategories();
+      final options = await _catalog.loadCategories();
       if (!mounted) return;
       final picked = await showOptionPicker(
         context,

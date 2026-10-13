@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -12,18 +13,15 @@ import '../../../../../core/widgets/app_logo.dart';
 import '../../../bookings/domain/designer_booking.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
-import '../../data/mock_designer_dashboard_repository.dart';
 import '../../domain/designer_dashboard.dart';
 
 /// DESIGNER home tab: store overview, quick actions, upcoming bookings
 /// (Figma 680:54).
 class DesignerDashboardScreen extends StatefulWidget {
-  const DesignerDashboardScreen({
-    super.key,
-    this.repository = const MockDesignerDashboardRepository(),
-  });
+  const DesignerDashboardScreen({super.key, this.repository});
 
-  final DesignerDashboardRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerDashboardRepository? repository;
 
   @override
   State<DesignerDashboardScreen> createState() =>
@@ -31,9 +29,12 @@ class DesignerDashboardScreen extends StatefulWidget {
 }
 
 class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
-  late Future<DesignerDashboard> _data = widget.repository.loadDashboard();
+  DesignerDashboardRepository get _repository =>
+      widget.repository ?? Services.instance.designerDashboard;
 
-  void _retry() => setState(() => _data = widget.repository.loadDashboard());
+  late Future<DesignerDashboard> _data = _repository.loadDashboard();
+
+  void _retry() => setState(() => _data = _repository.loadDashboard());
 
   void _soon(String what) => showDesignerComingSoon(context, what);
 

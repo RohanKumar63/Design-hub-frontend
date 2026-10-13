@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -9,7 +10,6 @@ import '../../../../../core/media/media_picker.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
-import '../../data/mock_store_setup_repository.dart';
 import '../../domain/store_setup_models.dart';
 import '../../domain/store_setup_repository.dart';
 import '../widgets/store_setup_widgets.dart';
@@ -20,17 +20,22 @@ class StorePreviewScreen extends StatefulWidget {
   const StorePreviewScreen({
     super.key,
     this.draft = const StoreSetupDraft(),
-    this.repository = const MockStoreSetupRepository(),
+    this.repository,
   });
 
   final StoreSetupDraft draft;
-  final StoreSetupRepository repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final StoreSetupRepository? repository;
 
   @override
   State<StorePreviewScreen> createState() => _StorePreviewScreenState();
 }
 
 class _StorePreviewScreenState extends State<StorePreviewScreen> {
+  StoreSetupRepository get _repository =>
+      widget.repository ?? Services.instance.storeSetup;
+
   static const _look = StoreSetupLook.preview;
   bool _publishing = false;
 
@@ -44,7 +49,7 @@ class _StorePreviewScreenState extends State<StorePreviewScreen> {
   Future<void> _publish() async {
     setState(() => _publishing = true);
     try {
-      await widget.repository.publish(widget.draft);
+      await _repository.publish(widget.draft);
       if (!mounted) return;
       context.go(AppRoutes.storeLive);
     } catch (_) {

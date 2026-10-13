@@ -9,7 +9,6 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
-import '../../../bookings/data/mock_designer_booking_repository.dart';
 import '../../../bookings/domain/designer_booking.dart';
 import '../../../bookings/domain/designer_booking_repository.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
@@ -27,7 +26,7 @@ class AddUnavailableScreen extends StatefulWidget {
     super.key,
     this.initialDate,
     this.repository,
-    this.bookings = const MockDesignerBookingRepository(),
+    this.bookings,
     this.today,
   });
 
@@ -38,7 +37,8 @@ class AddUnavailableScreen extends StatefulWidget {
   final DesignerAvailabilityRepository? repository;
 
   /// To warn about bookings on the chosen dates.
-  final DesignerBookingRepository bookings;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerBookingRepository? bookings;
 
   /// "Today" (tests pass a fixed date).
   final DateTime? today;
@@ -48,6 +48,9 @@ class AddUnavailableScreen extends StatefulWidget {
 }
 
 class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
+  DesignerBookingRepository get _bookingRepository =>
+      widget.bookings ?? Services.instance.designerBookings;
+
   DesignerAvailabilityRepository get _repository =>
       widget.repository ?? Services.instance.designerAvailability;
 
@@ -110,7 +113,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
   /// Bookings that fall inside what is about to be blocked.
   Future<int> _conflicts() async {
     try {
-      final all = await widget.bookings.loadBookings();
+      final all = await _bookingRepository.loadBookings();
       return all.where((b) {
         if (b.status != DesignerBookingStatus.confirmed) return false;
         if (!_dates.any((d) => sameDay(d, b.startAt))) return false;

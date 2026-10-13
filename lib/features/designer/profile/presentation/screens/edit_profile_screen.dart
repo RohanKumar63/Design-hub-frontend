@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -10,12 +11,10 @@ import '../../../../../core/media/media_picker.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/option_picker.dart';
-import '../../../catalog/data/mock_designer_catalog_repository.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
-import '../../data/mock_designer_profile_repository.dart';
 import '../../domain/designer_profile.dart';
 import '../../domain/designer_profile_repository.dart';
 import '../widgets/social_icon.dart';
@@ -25,13 +24,16 @@ import '../widgets/social_icon.dart';
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({
     super.key,
-    this.repository = const MockDesignerProfileRepository(),
-    this.catalog = const MockDesignerCatalogRepository(),
+    this.repository,
+    this.catalog,
     this.picker = const GalleryMediaPicker(),
   });
 
-  final DesignerProfileRepository repository;
-  final DesignerCatalogRepository catalog;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerProfileRepository? repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerCatalogRepository? catalog;
   final MediaPicker picker;
 
   @override
@@ -39,6 +41,11 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
+  DesignerProfileRepository get _repository =>
+      widget.repository ?? Services.instance.designerProfile;
+  DesignerCatalogRepository get _catalog =>
+      widget.catalog ?? Services.instance.designerCatalog;
+
   final _name = TextEditingController();
   final _display = TextEditingController();
   final _profession = TextEditingController();
@@ -91,7 +98,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _failed = false;
     });
     try {
-      final p = await widget.repository.loadProfile();
+      final p = await _repository.loadProfile();
       if (!mounted) return;
       _name.text = p.fullName;
       _display.text = p.displayName;
@@ -123,7 +130,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _pickProfession() async {
     try {
-      final options = await widget.catalog.loadProfessions();
+      final options = await _catalog.loadProfessions();
       if (!mounted) return;
       final chosen = await showOptionPicker(
         context,
@@ -222,7 +229,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       },
     );
     try {
-      await widget.repository.saveProfile(
+      await _repository.saveProfile(
         updated,
         newAvatar: _newAvatar,
         newBanner: _newBanner,

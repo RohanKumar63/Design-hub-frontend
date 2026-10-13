@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -8,7 +9,6 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../../core/widgets/option_picker.dart';
-import '../../../catalog/data/mock_designer_catalog_repository.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
 import '../../domain/store_setup_models.dart';
@@ -16,18 +16,19 @@ import '../widgets/store_setup_widgets.dart';
 
 /// DESIGNER section: store setup, step 1 "Basic Info" (Figma 55:1696).
 class StoreBasicInfoScreen extends StatefulWidget {
-  const StoreBasicInfoScreen({
-    super.key,
-    this.catalog = const MockDesignerCatalogRepository(),
-  });
+  const StoreBasicInfoScreen({super.key, this.catalog});
 
-  final DesignerCatalogRepository catalog;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerCatalogRepository? catalog;
 
   @override
   State<StoreBasicInfoScreen> createState() => _StoreBasicInfoScreenState();
 }
 
 class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
+  DesignerCatalogRepository get _catalog =>
+      widget.catalog ?? Services.instance.designerCatalog;
+
   final _brand = TextEditingController();
   final _tagline = TextEditingController();
   final _category = TextEditingController();
@@ -195,7 +196,7 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                         key: 'category',
                         title: 'Select your design category',
                         controller: _category,
-                        load: widget.catalog.loadCategories,
+                        load: _catalog.loadCategories,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -212,7 +213,7 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                         key: 'experience',
                         title: 'Years of experience',
                         controller: _experience,
-                        load: widget.catalog.loadExperienceRanges,
+                        load: _catalog.loadExperienceRanges,
                       ),
                     ),
                     const SizedBox(height: 16),

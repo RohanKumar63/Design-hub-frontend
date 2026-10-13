@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -8,18 +9,15 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
-import '../../data/mock_account_settings_repository.dart';
 import '../../domain/account_settings.dart';
 import '../widgets/settings_widgets.dart';
 
 /// DESIGNER: notification channels, types and quiet hours (Figma 124:640).
 class NotificationSettingsScreen extends StatefulWidget {
-  const NotificationSettingsScreen({
-    super.key,
-    this.repository = const MockAccountSettingsRepository(),
-  });
+  const NotificationSettingsScreen({super.key, this.repository});
 
-  final AccountSettingsRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AccountSettingsRepository? repository;
 
   @override
   State<NotificationSettingsScreen> createState() =>
@@ -28,6 +26,9 @@ class NotificationSettingsScreen extends StatefulWidget {
 
 class _NotificationSettingsScreenState
     extends State<NotificationSettingsScreen> {
+  AccountSettingsRepository get _repository =>
+      widget.repository ?? Services.instance.accountSettings;
+
   NotificationSettings? _settings;
   bool _loading = true;
   bool _failed = false;
@@ -45,7 +46,7 @@ class _NotificationSettingsScreenState
       _failed = false;
     });
     try {
-      final s = await widget.repository.loadNotificationSettings();
+      final s = await _repository.loadNotificationSettings();
       if (!mounted) return;
       setState(() {
         _settings = s;
@@ -91,7 +92,7 @@ class _NotificationSettingsScreenState
     }
     setState(() => _saving = true);
     try {
-      final saved = await widget.repository.saveNotificationSettings(s);
+      final saved = await _repository.saveNotificationSettings(s);
       if (!mounted) return;
       setState(() => _settings = saved);
       _snack('Settings saved');

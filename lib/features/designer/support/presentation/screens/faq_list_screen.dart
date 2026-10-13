@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../account/presentation/widgets/settings_widgets.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
-import '../../data/mock_support_repository.dart';
 import '../../domain/support_content.dart';
 import '../widgets/support_widgets.dart';
 
@@ -15,20 +15,21 @@ import '../widgets/support_widgets.dart';
 /// Opened from "View All FAQs" and from the support topic rows.
 // TODO(confirm): not in Figma yet; built from the article row style.
 class FaqListScreen extends StatefulWidget {
-  const FaqListScreen({
-    super.key,
-    this.topicId,
-    this.repository = const MockSupportRepository(),
-  });
+  const FaqListScreen({super.key, this.topicId, this.repository});
 
   final String? topicId;
-  final SupportRepository repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final SupportRepository? repository;
 
   @override
   State<FaqListScreen> createState() => _FaqListScreenState();
 }
 
 class _FaqListScreenState extends State<FaqListScreen> {
+  SupportRepository get _repository =>
+      widget.repository ?? Services.instance.support;
+
   late Future<(List<ArticleSummary>, String?)> _data = _fetch();
   final _search = TextEditingController();
 
@@ -50,12 +51,10 @@ class _FaqListScreenState extends State<FaqListScreen> {
 
   /// Articles plus the topic title (for the heading), both from the backend.
   Future<(List<ArticleSummary>, String?)> _fetch() async {
-    final articles = await widget.repository.loadArticles(
-      topicId: widget.topicId,
-    );
+    final articles = await _repository.loadArticles(topicId: widget.topicId);
     String? topicTitle;
     if (widget.topicId != null) {
-      final content = await widget.repository.loadSupportContent();
+      final content = await _repository.loadSupportContent();
       for (final t in content.topics) {
         if (t.id == widget.topicId) topicTitle = t.title;
       }
@@ -148,10 +147,7 @@ class _FaqListScreenState extends State<FaqListScreen> {
                             )
                           else
                             for (final a in shown) ...[
-                              ArticleRow(
-                                article: a,
-                                repository: widget.repository,
-                              ),
+                              ArticleRow(article: a, repository: _repository),
                               const SizedBox(height: 8),
                             ],
                         ],

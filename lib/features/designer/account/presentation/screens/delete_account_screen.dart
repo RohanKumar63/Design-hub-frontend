@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../core/session/session.dart';
 
 import '../../../../../app/router/app_routes.dart';
@@ -10,7 +11,6 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
-import '../../data/mock_account_settings_repository.dart';
 import '../../domain/account_settings.dart';
 import '../widgets/settings_widgets.dart';
 
@@ -46,12 +46,10 @@ const _deletedItems = [
 
 /// DESIGNER: permanently delete the account (Figma 124:1070).
 class DeleteAccountScreen extends StatefulWidget {
-  const DeleteAccountScreen({
-    super.key,
-    this.repository = const MockAccountSettingsRepository(),
-  });
+  const DeleteAccountScreen({super.key, this.repository});
 
-  final AccountSettingsRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AccountSettingsRepository? repository;
 
   /// The word the designer must type to unlock the button.
   static const confirmWord = 'DELETE';
@@ -61,6 +59,9 @@ class DeleteAccountScreen extends StatefulWidget {
 }
 
 class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
+  AccountSettingsRepository get _repository =>
+      widget.repository ?? Services.instance.accountSettings;
+
   final _confirm = TextEditingController();
   bool _understood = false;
   bool _deleting = false;
@@ -89,7 +90,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       _error = null;
     });
     try {
-      await widget.repository.deleteAccount();
+      await _repository.deleteAccount();
       // TODO(confirm): clear the real session/token once auth is wired.
       if (!mounted) return;
       Session.signOut();

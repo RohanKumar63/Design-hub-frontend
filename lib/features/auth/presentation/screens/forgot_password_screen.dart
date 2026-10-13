@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/di/services.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/widgets/app_logo.dart';
-import '../../data/mock_auth_repository.dart';
 import '../../domain/auth_repository.dart';
 import '../widgets/recovery_widgets.dart';
 
 /// Forgot password: ask for the registered email (Figma 261:472).
 class ForgotPasswordScreen extends StatefulWidget {
-  const ForgotPasswordScreen({
-    super.key,
-    this.repository = const MockAuthRepository(),
-  });
+  const ForgotPasswordScreen({super.key, this.repository});
 
-  final AuthRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AuthRepository? repository;
 
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  AuthRepository get _repository => widget.repository ?? Services.instance.auth;
+
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final _email = TextEditingController();
@@ -47,7 +47,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       _busy = true;
     });
     try {
-      await widget.repository.requestPasswordReset(email);
+      await _repository.requestPasswordReset(email);
       if (!mounted) return;
       context.push(AppRoutes.verifyOtp, extra: email);
     } on AuthException catch (e) {

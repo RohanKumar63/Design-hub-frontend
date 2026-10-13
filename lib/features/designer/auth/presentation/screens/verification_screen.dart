@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -12,7 +13,6 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
-import '../../data/mock_designer_auth_repository.dart';
 import '../../domain/designer_auth_repository.dart';
 
 enum _StepState { done, current, locked }
@@ -28,19 +28,20 @@ class _Step {
 /// - under review: Figma 256:1359
 /// - approved: Figma 360:443
 class VerificationScreen extends StatefulWidget {
-  const VerificationScreen({
-    super.key,
-    this.repository = const MockDesignerAuthRepository(),
-  });
+  const VerificationScreen({super.key, this.repository});
 
-  final DesignerAuthRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerAuthRepository? repository;
 
   @override
   State<VerificationScreen> createState() => _VerificationScreenState();
 }
 
 class _VerificationScreenState extends State<VerificationScreen> {
-  late Future<VerificationStatus> _status = widget.repository
+  DesignerAuthRepository get _repository =>
+      widget.repository ?? Services.instance.designerAuth;
+
+  late Future<VerificationStatus> _status = _repository
       .loadVerificationStatus();
 
   static const _steps = [
@@ -66,7 +67,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
   bool _checking = false;
 
   void _retry() =>
-      setState(() => _status = widget.repository.loadVerificationStatus());
+      setState(() => _status = _repository.loadVerificationStatus());
 
   void _onPrimary(VerificationStatus status) {
     switch (status) {
@@ -82,7 +83,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
   Future<void> _checkStatus() async {
     setState(() => _checking = true);
     try {
-      final status = await widget.repository.loadVerificationStatus();
+      final status = await _repository.loadVerificationStatus();
       if (!mounted) return;
       if (status == VerificationStatus.approved) {
         setState(() => _status = Future.value(status));

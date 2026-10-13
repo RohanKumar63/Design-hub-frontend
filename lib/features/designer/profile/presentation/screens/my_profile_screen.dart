@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../../../../core/session/session.dart';
 
@@ -12,7 +13,6 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
-import '../../data/mock_designer_profile_repository.dart';
 import '../../domain/designer_profile.dart';
 import '../../domain/designer_profile_repository.dart';
 import '../widgets/social_icon.dart';
@@ -99,18 +99,19 @@ const _menu = [
 
 /// DESIGNER profile tab: profile card and account settings (Figma 104:4).
 class MyProfileScreen extends StatefulWidget {
-  const MyProfileScreen({
-    super.key,
-    this.repository = const MockDesignerProfileRepository(),
-  });
+  const MyProfileScreen({super.key, this.repository});
 
-  final DesignerProfileRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerProfileRepository? repository;
 
   @override
   State<MyProfileScreen> createState() => _MyProfileScreenState();
 }
 
 class _MyProfileScreenState extends State<MyProfileScreen> {
+  DesignerProfileRepository get _repository =>
+      widget.repository ?? Services.instance.designerProfile;
+
   DesignerProfile? _profile;
   bool _loading = true;
   bool _failed = false;
@@ -127,7 +128,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       _failed = false;
     });
     try {
-      final p = await widget.repository.loadProfile();
+      final p = await _repository.loadProfile();
       if (!mounted) return;
       setState(() {
         _profile = p;

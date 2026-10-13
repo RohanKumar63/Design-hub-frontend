@@ -10,7 +10,6 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
-import '../../../bookings/data/mock_designer_booking_repository.dart';
 import '../../../bookings/domain/designer_booking.dart';
 import '../../../bookings/domain/designer_booking_repository.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
@@ -26,14 +25,15 @@ enum _View { month, week, day }
 class BookingCalendarScreen extends StatefulWidget {
   const BookingCalendarScreen({
     super.key,
-    this.bookings = const MockDesignerBookingRepository(),
+    this.bookings,
     this.availability,
     this.today,
     this.calendarPath = AppRoutes.designerBookingCalendar,
     this.bookingPath = AppRoutes.designerBookingDetails,
   });
 
-  final DesignerBookingRepository bookings;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerBookingRepository? bookings;
 
   /// `null` = the app-wide one from [Services] (mock or API).
   final DesignerAvailabilityRepository? availability;
@@ -53,6 +53,9 @@ class BookingCalendarScreen extends StatefulWidget {
 }
 
 class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
+  DesignerBookingRepository get _bookingRepository =>
+      widget.bookings ?? Services.instance.designerBookings;
+
   DesignerAvailabilityRepository get _availability =>
       widget.availability ?? Services.instance.designerAvailability;
 
@@ -74,7 +77,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
     setState(() => _failed = false);
     try {
       final (bookings, blocks) = await (
-        widget.bookings.loadBookings(),
+        _bookingRepository.loadBookings(),
         _availability.loadBlocks(),
       ).wait;
       if (!mounted) return;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -12,7 +13,6 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/dashed_border.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../../core/widgets/option_picker.dart';
-import '../../../catalog/data/mock_designer_catalog_repository.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
 import '../../domain/store_setup_models.dart';
@@ -49,13 +49,15 @@ class StoreServicesScreen extends StatefulWidget {
   const StoreServicesScreen({
     super.key,
     this.draft = const StoreSetupDraft(),
-    this.catalog = const MockDesignerCatalogRepository(),
+    this.catalog,
     this.picker = const GalleryMediaPicker(),
   });
 
   /// What was entered on the previous step.
   final StoreSetupDraft draft;
-  final DesignerCatalogRepository catalog;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerCatalogRepository? catalog;
   final MediaPicker picker;
 
   @override
@@ -63,6 +65,9 @@ class StoreServicesScreen extends StatefulWidget {
 }
 
 class _StoreServicesScreenState extends State<StoreServicesScreen> {
+  DesignerCatalogRepository get _catalog =>
+      widget.catalog ?? Services.instance.designerCatalog;
+
   final List<_ServiceForm> _forms = [_ServiceForm()];
 
   @override
@@ -92,7 +97,7 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
 
   Future<void> _pickDelivery(_ServiceForm form) async {
     try {
-      final options = await widget.catalog.loadDeliveryTimes();
+      final options = await _catalog.loadDeliveryTimes();
       if (!mounted) return;
       final picked = await showOptionPicker(
         context,

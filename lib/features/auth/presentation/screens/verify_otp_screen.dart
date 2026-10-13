@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/di/services.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/config/auth_config.dart';
 import '../../../../core/widgets/app_logo.dart';
-import '../../data/mock_auth_repository.dart';
 import '../../domain/auth_repository.dart';
 import '../widgets/recovery_widgets.dart';
 
@@ -23,20 +23,20 @@ class ResetPasswordArgs {
 
 /// Verify OTP (Figma 261:531).
 class VerifyOtpScreen extends StatefulWidget {
-  const VerifyOtpScreen({
-    super.key,
-    required this.email,
-    this.repository = const MockAuthRepository(),
-  });
+  const VerifyOtpScreen({super.key, required this.email, this.repository});
 
   final String email;
-  final AuthRepository repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AuthRepository? repository;
 
   @override
   State<VerifyOtpScreen> createState() => _VerifyOtpScreenState();
 }
 
 class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
+  AuthRepository get _repository => widget.repository ?? Services.instance.auth;
+
   final _otp = TextEditingController();
   final _focus = FocusNode();
   Timer? _timer;
@@ -73,7 +73,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   Future<void> _resend() async {
     if (!_canResend) return;
     try {
-      await widget.repository.requestPasswordReset(widget.email);
+      await _repository.requestPasswordReset(widget.email);
       if (!mounted) return;
       _otp.clear();
       setState(() => _error = null);
@@ -93,7 +93,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       _error = null;
     });
     try {
-      await widget.repository.verifyOtp(email: widget.email, otp: _otp.text);
+      await _repository.verifyOtp(email: widget.email, otp: _otp.text);
       if (!mounted) return;
       context.push(
         AppRoutes.resetPassword,

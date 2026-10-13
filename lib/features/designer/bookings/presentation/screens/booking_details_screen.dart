@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -10,7 +11,6 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
-import '../../data/mock_designer_booking_repository.dart';
 import '../../domain/designer_booking.dart';
 import '../../domain/designer_booking_repository.dart';
 import '../widgets/booking_status_style.dart';
@@ -21,21 +21,26 @@ class BookingDetailsScreen extends StatefulWidget {
   const BookingDetailsScreen({
     super.key,
     required this.bookingId,
-    this.repository = const MockDesignerBookingRepository(),
+    this.repository,
   });
 
   final String bookingId;
-  final DesignerBookingRepository repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerBookingRepository? repository;
 
   @override
   State<BookingDetailsScreen> createState() => _BookingDetailsScreenState();
 }
 
 class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
+  DesignerBookingRepository get _repository =>
+      widget.repository ?? Services.instance.designerBookings;
+
   late Future<DesignerBooking?> _booking = _fetch();
 
   Future<DesignerBooking?> _fetch() =>
-      widget.repository.loadBooking(widget.bookingId);
+      _repository.loadBooking(widget.bookingId);
 
   void _retry() => setState(() => _booking = _fetch());
 

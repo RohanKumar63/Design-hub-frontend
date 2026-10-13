@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -10,7 +11,6 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/notification_bell.dart';
 
-import '../../data/mock_booking_repository.dart';
 import '../../domain/booking.dart';
 import '../../domain/booking_repository.dart';
 import '../widgets/booking_card.dart';
@@ -29,18 +29,19 @@ enum _Filter {
 
 /// "My Bookings" tab (Figma 55:625).
 class BookingsScreen extends StatefulWidget {
-  const BookingsScreen({
-    super.key,
-    this.repository = const MockBookingRepository(),
-  });
+  const BookingsScreen({super.key, this.repository});
 
-  final BookingRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final BookingRepository? repository;
 
   @override
   State<BookingsScreen> createState() => _BookingsScreenState();
 }
 
 class _BookingsScreenState extends State<BookingsScreen> {
+  BookingRepository get _repository =>
+      widget.repository ?? Services.instance.bookings;
+
   _Filter _filter = _Filter.all;
   List<Booking> _bookings = const [];
   bool _loading = true;
@@ -58,7 +59,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
       _failed = false;
     });
     try {
-      final items = await widget.repository.loadBookings();
+      final items = await _repository.loadBookings();
       if (!mounted) return;
       setState(() {
         _bookings = items;

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'app/di/services.dart';
 import 'app/router/app_router.dart';
 import 'app/theme/app_theme.dart';
 import 'core/content/app_banners.dart';
@@ -10,8 +11,7 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // Fire and forget: screens use bundled banners until (and unless) the
   // backend returns overrides.
-  // TODO(confirm): swap MockBannerRepository for the real one.
-  AppBanners.refresh(const MockBannerRepository());
+  AppBanners.refresh(Services.instance.banners);
   // Real GPS in the app; tests keep the fake that is the default.
   DeviceLocation.instance = const GeolocatorDeviceLocation();
   if (kDebugMode) _labelErrors();

@@ -1,7 +1,32 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/config/api_config.dart';
+import '../../core/content/app_banners.dart';
 import '../../features/auth/data/mock_auth_repository.dart';
+import '../../features/designer/account/data/mock_account_settings_repository.dart';
+import '../../features/designer/account/domain/account_settings.dart';
+import '../../features/designer/auth/data/mock_designer_auth_repository.dart';
+import '../../features/designer/auth/domain/designer_auth_repository.dart';
+import '../../features/designer/bookings/data/mock_designer_booking_repository.dart';
+import '../../features/designer/bookings/domain/designer_booking_repository.dart';
+import '../../features/designer/catalog/data/mock_designer_catalog_repository.dart';
+import '../../features/designer/catalog/domain/designer_catalog_repository.dart';
+import '../../features/designer/dashboard/data/mock_designer_dashboard_repository.dart';
+import '../../features/designer/dashboard/domain/designer_dashboard.dart';
+import '../../features/designer/profile/data/mock_designer_profile_repository.dart';
+import '../../features/designer/profile/domain/designer_profile_repository.dart';
+import '../../features/designer/services/data/mock_designer_service_repository.dart';
+import '../../features/designer/services/domain/designer_service.dart';
+import '../../features/designer/shell/data/mock_designer_account_repository.dart';
+import '../../features/designer/shell/domain/designer_account.dart';
+import '../../features/designer/store_setup/data/mock_store_setup_repository.dart';
+import '../../features/designer/store_setup/domain/store_setup_repository.dart';
+import '../../features/designer/support/data/mock_support_repository.dart';
+import '../../features/designer/support/domain/support_content.dart';
+import '../../features/user/bookings/data/mock_booking_repository.dart';
+import '../../features/user/bookings/domain/booking_repository.dart';
+import '../../features/user/profile/data/mock_profile_repository.dart';
+import '../../features/user/profile/domain/profile_repository.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/user/booking_flow/data/mock_availability_repository.dart';
 import '../../features/user/booking_flow/domain/availability_repository.dart';
@@ -52,6 +77,19 @@ class Services {
     this.designerPortfolio = const MockDesignerPortfolioRepository(),
     this.userAccount = const MockUserAccountRepository(),
     this.designerAvailability = const MockDesignerAvailabilityRepository(),
+    this.bookings = const MockBookingRepository(),
+    this.profile = const MockProfileRepository(),
+    this.designerAuth = const MockDesignerAuthRepository(),
+    this.designerCatalog = const MockDesignerCatalogRepository(),
+    this.designerAccount = const MockDesignerAccountRepository(),
+    this.designerDashboard = const MockDesignerDashboardRepository(),
+    this.designerBookings = const MockDesignerBookingRepository(),
+    this.designerServices = const MockDesignerServiceRepository(),
+    this.designerProfile = const MockDesignerProfileRepository(),
+    this.accountSettings = const MockAccountSettingsRepository(),
+    this.storeSetup = const MockStoreSetupRepository(),
+    this.support = const MockSupportRepository(),
+    this.banners = const MockBannerRepository(),
     DesignerNotificationRepository notifications =
         const MockDesignerNotificationRepository(),
     required FollowRepository follows,
@@ -112,6 +150,45 @@ class Services {
 
   /// User side: profile details, location, notifications, help, security.
   final UserAccountRepository userAccount;
+
+  /// User side: the Bookings tab.
+  final BookingRepository bookings;
+
+  /// User side: the Profile tab header and tiles.
+  final ProfileRepository profile;
+
+  /// Designer sign-up and verification status.
+  final DesignerAuthRepository designerAuth;
+
+  /// Designer side: pick lists (categories, professions, delivery times).
+  final DesignerCatalogRepository designerCatalog;
+
+  /// Designer side: who is signed in (shell header, own store).
+  final DesignerAccountRepository designerAccount;
+
+  /// Designer side: the dashboard.
+  final DesignerDashboardRepository designerDashboard;
+
+  /// Designer side: bookings (history, details, calendar).
+  final DesignerBookingRepository designerBookings;
+
+  /// Designer side: the services they offer.
+  final DesignerServiceRepository designerServices;
+
+  /// Designer side: My Profile / Edit Profile.
+  final DesignerProfileRepository designerProfile;
+
+  /// Designer side: password, notification settings, delete account.
+  final AccountSettingsRepository accountSettings;
+
+  /// Designer onboarding: publishing the store.
+  final StoreSetupRepository storeSetup;
+
+  /// Designer side: help topics, FAQs and contact details.
+  final SupportRepository support;
+
+  /// Banner pictures the backend may replace.
+  final BannerRepository banners;
 
   /// Designer side: their portfolio pictures (My Portfolio).
   final DesignerPortfolioRepository designerPortfolio;

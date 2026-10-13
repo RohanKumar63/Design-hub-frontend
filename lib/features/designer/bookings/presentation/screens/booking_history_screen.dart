@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -10,7 +11,6 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
-import '../../data/mock_designer_booking_repository.dart';
 import '../../domain/designer_booking.dart';
 import '../../domain/designer_booking_repository.dart';
 import '../widgets/booking_status_style.dart';
@@ -36,18 +36,19 @@ enum _Filter {
 /// DESIGNER bookings tab: every client booking with filters, search and
 /// totals (Figma 124:2032).
 class BookingHistoryScreen extends StatefulWidget {
-  const BookingHistoryScreen({
-    super.key,
-    this.repository = const MockDesignerBookingRepository(),
-  });
+  const BookingHistoryScreen({super.key, this.repository});
 
-  final DesignerBookingRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerBookingRepository? repository;
 
   @override
   State<BookingHistoryScreen> createState() => _BookingHistoryScreenState();
 }
 
 class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
+  DesignerBookingRepository get _repository =>
+      widget.repository ?? Services.instance.designerBookings;
+
   final _search = TextEditingController();
   _Filter _filter = _Filter.all;
   List<DesignerBooking> _bookings = const [];
@@ -75,8 +76,8 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
     });
     try {
       final results = await Future.wait([
-        widget.repository.loadBookings(),
-        widget.repository.loadStats(),
+        _repository.loadBookings(),
+        _repository.loadStats(),
       ]);
       if (!mounted) return;
       setState(() {
