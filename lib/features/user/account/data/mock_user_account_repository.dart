@@ -383,15 +383,6 @@ class MockUserAccountRepository implements UserAccountRepository {
               'their new posts in your feed.',
         ),
         HelpFaq(
-          id: 'reschedule',
-          icon: 'reschedule',
-          question: 'How can I reschedule a booking?',
-          answer:
-              'Open the booking under the Bookings tab and tap Reschedule. '
-              'Bookings cannot be cancelled from the app; contact the '
-              'designer or our support team if you can no longer attend.',
-        ),
-        HelpFaq(
           id: 'profile',
           icon: 'profile',
           question: 'How do I update my profile and saved addresses?',

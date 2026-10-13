@@ -75,7 +75,7 @@ void main() {
   });
 
   group('Bookings', () {
-    testWidgets('section counts follow the data; customers cannot cancel', (
+    testWidgets('section counts follow the data; no cancel or reschedule', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(402, 1400);
@@ -86,10 +86,9 @@ void main() {
       expect(find.text('Upcoming Bookings (2)'), findsOneWidget);
       expect(find.text('Past Bookings (1)'), findsOneWidget);
 
-      // One of the two upcoming bookings cannot be rescheduled; neither
-      // offers Cancel.
       expect(find.text('Cancel'), findsNothing);
-      expect(find.text('Reschedule'), findsOneWidget);
+      expect(find.text('Cancelled'), findsNothing);
+      expect(find.text('Reschedule'), findsNothing);
       expect(find.text('View Details'), findsNWidgets(2));
     });
 

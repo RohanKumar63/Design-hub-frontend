@@ -20,8 +20,7 @@ import '../../../../../core/content/app_banners.dart';
 enum _Filter {
   all('All'),
   upcoming('Upcoming'),
-  completed('Completed'),
-  cancelled('Cancelled');
+  completed('Completed');
 
   const _Filter(this.label);
 
@@ -87,9 +86,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
     final completed = _bookings
         .where((b) => b.status == BookingStatus.completed)
         .toList();
-    final cancelled = _bookings
-        .where((b) => b.status == BookingStatus.cancelled)
-        .toList();
 
     return ColoredBox(
       color: AppColors.pageBg,
@@ -122,7 +118,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
                     emptyText: 'No upcoming bookings',
                     itemBuilder: (b) => BookingCard(
                       booking: b,
-                      onReschedule: () => _comingSoon('Rescheduling'),
                       onViewDetails: () => _comingSoon('Booking details'),
                     ),
                   ),
@@ -131,16 +126,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
                     title: 'Past Bookings',
                     items: completed,
                     emptyText: 'No past bookings',
-                    itemBuilder: (b) => BookingCard(
-                      booking: b,
-                      onBookAgain: () => context.go(AppRoutes.home),
-                    ),
-                  ),
-                if (_filter == _Filter.cancelled)
-                  _Section(
-                    title: 'Cancelled Bookings',
-                    items: cancelled,
-                    emptyText: 'No cancelled bookings',
                     itemBuilder: (b) => BookingCard(
                       booking: b,
                       onBookAgain: () => context.go(AppRoutes.home),

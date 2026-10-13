@@ -397,7 +397,7 @@ class _HelpLink extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'If you need to reschedule, visit your bookings.',
+                      'See this appointment any time in your bookings.',
                       style: AppText.body(
                         size: 11,
                         color: AppColors.stormDust,

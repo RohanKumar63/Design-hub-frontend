@@ -2,8 +2,6 @@
 enum BookingStatus {
   requested('Requested'),
   confirmed('Confirmed'),
-  rescheduled('Rescheduled'),
-  cancelled('Cancelled'),
   completed('Completed');
 
   const BookingStatus(this.label);
@@ -11,8 +9,7 @@ enum BookingStatus {
   final String label;
 
   /// Still ahead of the user (shown under "Upcoming Bookings").
-  bool get isUpcoming =>
-      this == requested || this == confirmed || this == rescheduled;
+  bool get isUpcoming => this == requested || this == confirmed;
 }
 
 /// One appointment with a designer.
@@ -26,7 +23,6 @@ class Booking {
     required this.location,
     required this.status,
     required this.thumbnailUrl,
-    this.canReschedule = true,
   });
 
   final String id;
@@ -42,9 +38,6 @@ class Booking {
   /// Picture URL from the backend (mock data may use a bundled asset path).
   final String? thumbnailUrl;
 
-  /// When false the card has no "Reschedule" button.
-  final bool canReschedule;
-
   Booking copyWith({BookingStatus? status}) => Booking(
     id: id,
     designerName: designerName,
@@ -54,6 +47,5 @@ class Booking {
     location: location,
     status: status ?? this.status,
     thumbnailUrl: thumbnailUrl,
-    canReschedule: canReschedule,
   );
 }

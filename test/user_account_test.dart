@@ -213,7 +213,7 @@ void main() {
           isTrue,
         );
         final distances = [for (final d in here) d.distanceKm];
-      expect(distances, [...distances]..sort());
+        expect(distances, [...distances]..sort());
 
         // The phone moves to Mumbai: only Mumbai studios are near now.
         const inMumbai = MockUserAccountRepository(
@@ -495,11 +495,12 @@ void main() {
       await _pump(tester, const UserHelpScreen());
       expect(tester.takeException(), isNull);
       expect(find.text('How do I book an appointment?'), findsOneWidget);
-      expect(find.text('How do I pay for a booking?'), findsNothing);
+      const last = 'How do I change my password or delete my account?';
+      expect(find.text(last), findsNothing);
 
       await tester.tap(find.text('View All'));
       await tester.pumpAndSettle();
-      await _reveal(tester, find.text('How do I pay for a booking?'));
+      await _reveal(tester, find.text(last));
 
       await tester.enterText(find.byType(TextField), 'password');
       await tester.pumpAndSettle();

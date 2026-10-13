@@ -18,7 +18,6 @@ String helpFaqIcon(String? key) => switch (key) {
   'store' => AppIcons.store,
   'location' => AppIcons.mapPin,
   'star' => AppIcons.star,
-  'reschedule' => AppIcons.calendarClock,
   'profile' => AppIcons.user,
   'payment' => AppIcons.creditCard,
   'security' => AppIcons.shieldCheck,

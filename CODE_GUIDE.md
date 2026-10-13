@@ -341,10 +341,10 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 - Tests: `test/services_test.dart`.
 
 ### Bookings tab (Figma 55:625) — `features/user/bookings/`
-- `domain/booking.dart`: `Booking` + `BookingStatus` (requested, confirmed, rescheduled, cancelled, completed; `isUpcoming`). `canReschedule == false` hides the **Reschedule** button (the card then shows only View Details).
+- `domain/booking.dart`: `Booking` + `BookingStatus` (requested, confirmed, completed; `isUpcoming`).
 - `BookingRepository` (interface) → `MockBookingRepository` (fake delay, `simulateError`/`simulateEmpty`).
-- `BookingsScreen`: header + bell with dot, filter pills (All / Upcoming / Completed / Cancelled, working), promo banner (Explore Designers → `/home`), then sections. States: loading skeleton, error + Retry, per-section empty text.
-- Customers cannot cancel a booking from the app (no Cancel button); the Cancelled filter stays for bookings cancelled by the designer. Reschedule / View Details / Book Again are `// TODO(confirm)` placeholders (Book Again goes to Home).
+- `BookingsScreen`: header + bell with dot, filter pills (All / Upcoming / Completed, working), promo banner (Explore Designers → `/home`), then sections. States: loading skeleton, error + Retry, per-section empty text.
+- The user side has no cancel or reschedule: no buttons, no Cancelled filter or status. An upcoming card has only View Details. View Details / Book Again are `// TODO(confirm)` placeholders (Book Again goes to Home).
 - `BookingCard` (`presentation/widgets/booking_card.dart`) is reusable for the future designer-side list.
 
 ### Profile tab (Figma 55:853) — `features/user/profile/presentation/screens/profile_screen.dart`
@@ -397,7 +397,7 @@ Nothing that comes from the backend is hard-coded in a widget.
 - **Conditional UI follows data**: "Complete your profile" banner only while `UserProfile.profileCompletion < 1`; notification dot only while unread count > 0 (`NotificationBell`); "See all" only when a section has items; empty-text per section; sections on Home hide when their list is empty.
 - **Layout is not fixed-height around text** (promo banner grows with content; titles ellipsize), so longer backend strings or larger text scale do not overflow.
 - Profile data now comes through `ProfileRepository` → `MockProfileRepository` (`fullyPopulated` / `simulateError` flags), like bookings and home.
-- Tests: `test/dynamic_data_test.dart` covers formatters, `AppImage` source switching, bookings counts (incl. empty/error, no Cancel button) and profile (new vs populated account).
+- Tests: `test/dynamic_data_test.dart` covers formatters, `AppImage` source switching, bookings counts (incl. empty/error, no cancel / reschedule) and profile (new vs populated account).
 
 ## Images: three kinds, three rules
 

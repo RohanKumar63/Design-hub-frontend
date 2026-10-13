@@ -129,7 +129,7 @@ enum NotificationSetting {
   ),
   bookingUpdates(
     'Booking Updates',
-    'Get notified about rescheduling or cancellations.',
+    'Get notified when a designer updates your booking.',
   ),
   newCollections(
     'New Collections',

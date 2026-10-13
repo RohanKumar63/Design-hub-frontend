@@ -8,21 +8,18 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../domain/booking.dart';
 
-/// Bookings list card. Upcoming bookings get Reschedule (when allowed) +
-/// View Details; finished ones get Book Again. Customers cannot cancel.
+/// Bookings list card. Upcoming bookings get View Details; finished ones
+/// get Book Again.
 class BookingCard extends StatelessWidget {
   const BookingCard({
     super.key,
     required this.booking,
-    this.onReschedule,
     this.onViewDetails,
     this.onBookAgain,
   });
 
   final Booking booking;
 
-  /// Shown only when [Booking.canReschedule].
-  final VoidCallback? onReschedule;
   final VoidCallback? onViewDetails;
   final VoidCallback? onBookAgain;
 
@@ -62,25 +59,13 @@ class BookingCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (booking.status.isUpcoming)
-            Row(
-              children: [
-                if (booking.canReschedule) ...[
-                  Expanded(
-                    child: _ActionButton(
-                      label: 'Reschedule',
-                      outlined: true,
-                      onTap: onReschedule,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(
-                  child: _ActionButton(
-                    label: 'View Details',
-                    onTap: onViewDetails,
-                  ),
-                ),
-              ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: _ActionButton(
+                label: 'View Details',
+                horizontalPadding: 20,
+                onTap: onViewDetails,
+              ),
             )
           else
             Align(
@@ -181,11 +166,10 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cancelled = status == BookingStatus.cancelled;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: cancelled ? const Color(0xFFFBEAE8) : AppColors.statusBg,
+        color: AppColors.statusBg,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
@@ -193,7 +177,7 @@ class _StatusBadge extends StatelessWidget {
         style: AppText.body(
           size: 11,
           weight: FontWeight.w600,
-          color: cancelled ? AppColors.danger : AppColors.statusText,
+          color: AppColors.statusText,
         ),
       ),
     );
@@ -204,13 +188,11 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.label,
     required this.onTap,
-    this.outlined = false,
     this.horizontalPadding = 0,
   });
 
   final String label;
   final VoidCallback? onTap;
-  final bool outlined;
   final double horizontalPadding;
 
   @override
@@ -220,11 +202,7 @@ class _ActionButton extends StatelessWidget {
       color: Colors.transparent,
       child: Ink(
         height: 40,
-        decoration: BoxDecoration(
-          color: outlined ? Colors.transparent : AppColors.pine,
-          borderRadius: shape,
-          border: outlined ? Border.all(color: AppColors.pine) : null,
-        ),
+        decoration: BoxDecoration(color: AppColors.pine, borderRadius: shape),
         child: InkWell(
           onTap: onTap,
           borderRadius: shape,
@@ -237,7 +215,7 @@ class _ActionButton extends StatelessWidget {
                 style: AppText.body(
                   size: 13,
                   weight: FontWeight.w600,
-                  color: outlined ? AppColors.pine : Colors.white,
+                  color: Colors.white,
                 ),
               ),
             ),

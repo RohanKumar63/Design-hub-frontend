@@ -44,7 +44,6 @@ class MockBookingRepository implements BookingRepository {
       location: 'Mumbai, India',
       status: BookingStatus.confirmed,
       thumbnailUrl: 'assets/mock/booking_2.png',
-      canReschedule: false,
     ),
     Booking(
       id: 'b3',
