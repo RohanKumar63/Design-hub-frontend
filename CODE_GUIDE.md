@@ -341,10 +341,10 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 - Tests: `test/services_test.dart`.
 
 ### Bookings tab (Figma 55:625) — `features/user/bookings/`
-- `domain/booking.dart`: `Booking` + `BookingStatus` (requested, confirmed, rescheduled, cancelled, completed; `isUpcoming`). `canReschedule == false` makes the card show **Cancel** instead of **Reschedule**.
+- `domain/booking.dart`: `Booking` + `BookingStatus` (requested, confirmed, rescheduled, cancelled, completed; `isUpcoming`). `canReschedule == false` hides the **Reschedule** button (the card then shows only View Details).
 - `BookingRepository` (interface) → `MockBookingRepository` (fake delay, `simulateError`/`simulateEmpty`).
 - `BookingsScreen`: header + bell with dot, filter pills (All / Upcoming / Completed / Cancelled, working), promo banner (Explore Designers → `/home`), then sections. States: loading skeleton, error + Retry, per-section empty text.
-- Cancel opens `showConfirmDialog` and then flips the booking to Cancelled locally. Reschedule / View Details / Book Again are `// TODO(confirm)` placeholders (Book Again goes to Home).
+- Customers cannot cancel a booking from the app (no Cancel button); the Cancelled filter stays for bookings cancelled by the designer. Reschedule / View Details / Book Again are `// TODO(confirm)` placeholders (Book Again goes to Home).
 - `BookingCard` (`presentation/widgets/booking_card.dart`) is reusable for the future designer-side list.
 
 ### Profile tab (Figma 55:853) — `features/user/profile/presentation/screens/profile_screen.dart`
@@ -378,6 +378,7 @@ Screen ──asks──▶ Repository interface (domain/)
 - **Screens never create mocks.** Each user screen takes an optional repository (`final FeedRepository? repository;`) and uses `widget.repository ?? Services.instance.feed`. Tests pass their own; the app uses `Services`.
 - **Sample dates are relative to today.** The user's bookings (`MockBookingRepository`) and the designer's bookings (`MockDesignerBookingRepository`, also used by the dashboard, notifications and the calendar) are dated around the day the app is opened, so "Upcoming" is always ahead. Tests that expect fixed dates pin `MockDesignerBookingRepository.clock` before the first booking is read. The user Profile "Bookings" tile counts the same bookings as the Bookings tab.
 - **Unknown address:** `NotFoundScreen` (`core/widgets/not_found_screen.dart`) is the router's `errorBuilder`; its button goes to the signed-in side's home.
+- **Add to Calendar** (Appointment Confirmed page): `CalendarLauncher` (`core/utils/calendar_launcher.dart`, real one = `DeviceCalendarLauncher` on the `add_2_calendar` package) opens the phone's calendar with a new event filled in from the `BookingRequest` (service + store name, date and slot, store address, the customer's note); the customer saves it there. Screens take the launcher as a parameter so tests pass a fake. Needs the `INSERT` event query in `AndroidManifest.xml` and the calendar usage texts in `Info.plist` (both added). The "confirmed via … Email" note on the Book Appointment form was removed.
 - **One mock database.** `MockBackend` holds every designer once (id, name, handle, photos, hours, services, collections, reels, posts). Home, search, feed, store page, portfolio and booking slots are all built from it, so **one id = the same designer on every screen**. Only `Mock…Repository` classes import it. To add mock content, add/edit a `MockDesigner` row there.
 - **Shared state** that several screens must agree on lives in an app-wide `ChangeNotifier` store owned by `Services` (`FollowStore` today). Screens listen with `ListenableBuilder` / `addListener`. Changes are optimistic with rollback.
 - **Following:** `features/user/following/` — `FollowRepository` (load / set), `MockFollowRepository` (in memory, starts from `MockBackend.initialFollowing`), `FollowStore`. The feed reads the same follow data, so "Designers You Follow" and the Following filter match the Follow buttons; the feed refreshes quietly when follows change.
@@ -392,11 +393,11 @@ Screen ──asks──▶ Repository interface (domain/)
 Nothing that comes from the backend is hard-coded in a widget.
 - **Pictures** (reel thumbnails, designer photos, booking thumbnails, avatar, reels-button thumbnail): every model holds a plain `…Url` string and the UI renders it through `AppImage` (`core/widgets/app_image.dart`). `http(s)://` → `CachedNetworkImage` (disk cache, placeholder, error fallback). `assets/…` → bundled file, which only the mock repositories use. Switching to the real backend therefore needs **no screen change**: the repository just returns real URLs. Static brand art (welcome photo, wave, leaves, promo banner, profile header backdrop) stays as bundled assets.
 - **Numbers and dates** are stored raw in the models (`views`, `rating`, `reviewCount`, `distanceKm`, `walletBalance`, `wishlistCount`, `bookingCount`, `startAt`/`endAt`) and turned into text only by `core/utils/formatters.dart` (`compactCount`, `reviews` with singular/plural, `distance`, `date`, `timeRange`, `rupees`, `countOrEmpty`, `titleWithCount`).
-- **Counts in titles** like "Upcoming Bookings (2)" are `items.length` of the list actually shown, so they change when data changes (e.g. after cancelling a booking, or an empty response gives "(0)").
+- **Counts in titles** like "Upcoming Bookings (2)" are `items.length` of the list actually shown, so they change when data changes (e.g. an empty response gives "(0)").
 - **Conditional UI follows data**: "Complete your profile" banner only while `UserProfile.profileCompletion < 1`; notification dot only while unread count > 0 (`NotificationBell`); "See all" only when a section has items; empty-text per section; sections on Home hide when their list is empty.
 - **Layout is not fixed-height around text** (promo banner grows with content; titles ellipsize), so longer backend strings or larger text scale do not overflow.
 - Profile data now comes through `ProfileRepository` → `MockProfileRepository` (`fullyPopulated` / `simulateError` flags), like bookings and home.
-- Tests: `test/dynamic_data_test.dart` covers formatters, `AppImage` source switching, bookings counts (incl. empty/error/cancel) and profile (new vs populated account).
+- Tests: `test/dynamic_data_test.dart` covers formatters, `AppImage` source switching, bookings counts (incl. empty/error, no Cancel button) and profile (new vs populated account).
 
 ## Images: three kinds, three rules
 

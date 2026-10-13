@@ -42,7 +42,7 @@ class Booking {
   /// Picture URL from the backend (mock data may use a bundled asset path).
   final String? thumbnailUrl;
 
-  /// When false the card offers "Cancel" instead of "Reschedule".
+  /// When false the card has no "Reschedule" button.
   final bool canReschedule;
 
   Booking copyWith({BookingStatus? status}) => Booking(

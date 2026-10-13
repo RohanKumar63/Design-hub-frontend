@@ -384,8 +384,6 @@ class _Form extends StatelessWidget {
           const _SectionTitle('Additional Information'),
           const SizedBox(height: 10),
           _NoteField(controller: note),
-          const SizedBox(height: 12),
-          const _InfoBanner(),
         ],
       ),
     );
@@ -787,38 +785,6 @@ class _NoteField extends StatelessWidget {
     borderRadius: BorderRadius.circular(10),
     borderSide: BorderSide(color: color),
   );
-}
-
-class _InfoBanner extends StatelessWidget {
-  const _InfoBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.grayNurse,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          AppIcon(AppIcons.calendar, size: 20, color: AppColors.bush),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              // The design reads "confirmed via and Email" (a word is missing).
-              'Your appointment will be confirmed by email.',
-              style: AppText.body(
-                size: 11,
-                color: AppColors.greenInk,
-                height: 15 / 11,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _Footer extends StatelessWidget {

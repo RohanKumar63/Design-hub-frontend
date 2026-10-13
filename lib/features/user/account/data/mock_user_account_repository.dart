@@ -385,11 +385,11 @@ class MockUserAccountRepository implements UserAccountRepository {
         HelpFaq(
           id: 'reschedule',
           icon: 'reschedule',
-          question: 'How can I reschedule or cancel a booking?',
+          question: 'How can I reschedule a booking?',
           answer:
-              'Open the booking under the Bookings tab. Upcoming bookings '
-              'can be cancelled there; to move one, cancel it and book a new '
-              'slot with the designer.',
+              'Open the booking under the Bookings tab and tap Reschedule. '
+              'Bookings cannot be cancelled from the app; contact the '
+              'designer or our support team if you can no longer attend.',
         ),
         HelpFaq(
           id: 'profile',

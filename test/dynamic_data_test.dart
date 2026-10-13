@@ -75,7 +75,7 @@ void main() {
   });
 
   group('Bookings', () {
-    testWidgets('section counts follow the data and update on cancel', (
+    testWidgets('section counts follow the data; customers cannot cancel', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(402, 1400);
@@ -86,11 +86,11 @@ void main() {
       expect(find.text('Upcoming Bookings (2)'), findsOneWidget);
       expect(find.text('Past Bookings (1)'), findsOneWidget);
 
-      await tester.tap(find.text('Cancel')); // 2nd card has no reschedule
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel booking'));
-      await tester.pumpAndSettle();
-      expect(find.text('Upcoming Bookings (1)'), findsOneWidget);
+      // One of the two upcoming bookings cannot be rescheduled; neither
+      // offers Cancel.
+      expect(find.text('Cancel'), findsNothing);
+      expect(find.text('Reschedule'), findsOneWidget);
+      expect(find.text('View Details'), findsNWidgets(2));
     });
 
     testWidgets('empty data shows zero counts, not a hard-coded number', (

@@ -6,6 +6,7 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/utils/calendar_launcher.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../domain/booking_request.dart';
@@ -14,9 +15,37 @@ import '../widgets/designer_summary_card.dart';
 /// Appointment Confirmed page (Figma 182:2048), opened after the user
 /// confirms on the Book Appointment page.
 class BookingConfirmedScreen extends StatelessWidget {
-  const BookingConfirmedScreen({super.key, required this.request});
+  const BookingConfirmedScreen({
+    super.key,
+    required this.request,
+    this.calendar = const DeviceCalendarLauncher(),
+  });
 
   final BookingRequest request;
+  final CalendarLauncher calendar;
+
+  /// The appointment as a calendar event: when, where and what for.
+  CalendarEntry get _calendarEntry {
+    final r = request;
+    final day = DateTime(r.date.year, r.date.month, r.date.day);
+    final service = r.service?.title;
+    return CalendarEntry(
+      title: service == null
+          ? 'Appointment at ${r.designer.name}'
+          : '$service at ${r.designer.name}',
+      start: day.add(r.slot.start),
+      end: day.add(r.slot.end),
+      location: r.designer.address,
+      notes: r.note,
+    );
+  }
+
+  Future<void> _addToCalendar(BuildContext context) async {
+    final opened = await calendar.add(_calendarEntry);
+    if (!opened && context.mounted) {
+      _message(context, 'Could not open your calendar.');
+    }
+  }
 
   void _message(BuildContext context, String text) {
     ScaffoldMessenger.of(context)
@@ -125,8 +154,7 @@ class BookingConfirmedScreen extends StatelessWidget {
                       label: 'Add to Calendar',
                       icon: AppIcons.calendar,
                       filled: true,
-                      // TODO(confirm): add the event to the device calendar.
-                      onTap: () => _message(context, 'Calendar coming soon'),
+                      onTap: () => _addToCalendar(context),
                     ),
                   ),
                 ],
@@ -369,7 +397,7 @@ class _HelpLink extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'If you need to reschedule or cancel, visit your bookings.',
+                      'If you need to reschedule, visit your bookings.',
                       style: AppText.body(
                         size: 11,
                         color: AppColors.stormDust,

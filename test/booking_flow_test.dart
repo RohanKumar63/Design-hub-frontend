@@ -7,6 +7,7 @@ import 'package:design_hub/features/user/booking_flow/presentation/screens/booki
 import 'package:design_hub/features/user/booking_flow/domain/booking_request.dart';
 import 'package:design_hub/app/di/services.dart';
 import 'package:design_hub/core/mock/mock_backend.dart';
+import 'package:design_hub/core/utils/calendar_launcher.dart';
 import 'package:design_hub/features/user/booking_flow/data/mock_availability_repository.dart';
 import 'package:design_hub/features/user/feed/data/mock_feed_repository.dart';
 import 'package:design_hub/features/user/following/data/mock_follow_repository.dart';
@@ -14,7 +15,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-GoRouter _router() => GoRouter(
+/// Records what would be added to the phone's calendar.
+class _Calendar implements CalendarLauncher {
+  _Calendar({this.opens = true});
+
+  final bool opens;
+  CalendarEntry? added;
+
+  @override
+  Future<bool> add(CalendarEntry entry) async {
+    added = entry;
+    return opens;
+  }
+}
+
+GoRouter _router([CalendarLauncher? calendar]) => GoRouter(
   initialLocation: AppRoutes.bookAppointment('aarna-couture'),
   routes: [
     GoRoute(
@@ -24,19 +39,21 @@ GoRouter _router() => GoRouter(
       routes: [
         GoRoute(
           path: 'confirmed',
-          builder: (_, state) =>
-              BookingConfirmedScreen(request: state.extra! as BookingRequest),
+          builder: (_, state) => BookingConfirmedScreen(
+            request: state.extra! as BookingRequest,
+            calendar: calendar ?? const DeviceCalendarLauncher(),
+          ),
         ),
       ],
     ),
   ],
 );
 
-Future<void> _pump(WidgetTester tester) async {
+Future<void> _pump(WidgetTester tester, [CalendarLauncher? calendar]) async {
   tester.view.physicalSize = const Size(402 * 3, 874 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp.router(routerConfig: _router()));
+  await tester.pumpWidget(MaterialApp.router(routerConfig: _router(calendar)));
   await tester.pumpAndSettle(const Duration(seconds: 1));
 }
 
@@ -111,5 +128,47 @@ void main() {
     expect(find.text('Wedding outfits'), findsOneWidget);
     expect(find.text('Add to Calendar'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Add to Calendar hands the appointment to the phone calendar', (
+    tester,
+  ) async {
+    final calendar = _Calendar();
+    await _pump(tester, calendar);
+    // No "confirmed by email" note on the booking form any more.
+    expect(find.textContaining('will be confirmed'), findsNothing);
+
+    await tester.tap(find.text('12:00 - 1:00 PM'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'Wedding outfits');
+    await tester.tap(find.text('Confirm Appointment'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    await tester.tap(find.text('Add to Calendar'));
+    await tester.pump();
+    final entry = calendar.added!;
+    final store = MockBackend.designer('aarna-couture')!;
+    expect(entry.title, contains(store.name));
+    expect(entry.location, store.address);
+    expect(entry.notes, 'Wedding outfits');
+    expect(entry.start.hour, 12);
+    expect(entry.end.difference(entry.start), const Duration(hours: 1));
+    expect(
+      entry.start.isAfter(DateTime.now().subtract(const Duration(days: 1))),
+      isTrue,
+    );
+    expect(find.text('Could not open your calendar.'), findsNothing);
+  });
+
+  testWidgets('says so when no calendar app opens', (tester) async {
+    await _pump(tester, _Calendar(opens: false));
+    await tester.tap(find.text('12:00 - 1:00 PM'));
+    await tester.pump();
+    await tester.tap(find.text('Confirm Appointment'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await tester.tap(find.text('Add to Calendar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Could not open your calendar.'), findsOneWidget);
   });
 }

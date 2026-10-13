@@ -10,7 +10,6 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/notification_bell.dart';
 
-import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../data/mock_booking_repository.dart';
 import '../../domain/booking.dart';
 import '../../domain/booking_repository.dart';
@@ -81,28 +80,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
         .showSnackBar(SnackBar(content: Text('$what is coming soon')));
   }
 
-  Future<void> _cancel(Booking booking) async {
-    final ok = await showConfirmDialog(
-      context,
-      title: 'Cancel booking?',
-      message:
-          'Your appointment with ${booking.designerName} will be cancelled.',
-      confirmLabel: 'Cancel booking',
-      cancelLabel: 'Keep it',
-      destructive: true,
-    );
-    if (!ok || !mounted) return;
-    setState(() {
-      _bookings = [
-        for (final b in _bookings)
-          if (b.id == booking.id)
-            b.copyWith(status: BookingStatus.cancelled)
-          else
-            b,
-      ];
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -145,9 +122,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                     emptyText: 'No upcoming bookings',
                     itemBuilder: (b) => BookingCard(
                       booking: b,
-                      onSecondary: () => b.canReschedule
-                          ? _comingSoon('Rescheduling')
-                          : _cancel(b),
+                      onReschedule: () => _comingSoon('Rescheduling'),
                       onViewDetails: () => _comingSoon('Booking details'),
                     ),
                   ),

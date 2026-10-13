@@ -8,21 +8,21 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../domain/booking.dart';
 
-/// Bookings list card. Upcoming bookings get Reschedule/Cancel + View Details;
-/// finished ones get Book Again.
+/// Bookings list card. Upcoming bookings get Reschedule (when allowed) +
+/// View Details; finished ones get Book Again. Customers cannot cancel.
 class BookingCard extends StatelessWidget {
   const BookingCard({
     super.key,
     required this.booking,
-    this.onSecondary,
+    this.onReschedule,
     this.onViewDetails,
     this.onBookAgain,
   });
 
   final Booking booking;
 
-  /// "Reschedule" or "Cancel" depending on [Booking.status].
-  final VoidCallback? onSecondary;
+  /// Shown only when [Booking.canReschedule].
+  final VoidCallback? onReschedule;
   final VoidCallback? onViewDetails;
   final VoidCallback? onBookAgain;
 
@@ -64,14 +64,16 @@ class BookingCard extends StatelessWidget {
           if (booking.status.isUpcoming)
             Row(
               children: [
-                Expanded(
-                  child: _ActionButton(
-                    label: booking.canReschedule ? 'Reschedule' : 'Cancel',
-                    outlined: true,
-                    onTap: onSecondary,
+                if (booking.canReschedule) ...[
+                  Expanded(
+                    child: _ActionButton(
+                      label: 'Reschedule',
+                      outlined: true,
+                      onTap: onReschedule,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
+                  const SizedBox(width: 10),
+                ],
                 Expanded(
                   child: _ActionButton(
                     label: 'View Details',

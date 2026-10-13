@@ -24,6 +24,12 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Design Hub adds your appointments to your calendar.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Design Hub adds your appointments to your calendar.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Used by the calendar to suggest a location for your appointment.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Design Hub uses your location to show designers near you.</string>
 	<key>LSRequiresIPhoneOS</key>
