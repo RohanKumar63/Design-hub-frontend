@@ -432,13 +432,18 @@ class _LoadingState extends StatelessWidget {
         children: [
           bar(140, 18),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              for (var i = 0; i < 3; i++) ...[
-                bar(100, 150),
-                const SizedBox(width: 12),
+          // Runs off the edge like the real reel row; never overflows.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const NeverScrollableScrollPhysics(),
+            child: Row(
+              children: [
+                for (var i = 0; i < 3; i++) ...[
+                  bar(100, 150),
+                  const SizedBox(width: 12),
+                ],
               ],
-            ],
+            ),
           ),
           const SizedBox(height: 28),
           bar(140, 18),

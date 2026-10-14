@@ -124,6 +124,14 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Flexible + scale-down: on phones narrower than the design (360 and
+    // below) the four tabs shrink a little instead of overflowing.
+    return Flexible(
+      child: FittedBox(fit: BoxFit.scaleDown, child: _tab()),
+    );
+  }
+
+  Widget _tab() {
     return Semantics(
       button: true,
       selected: selected,

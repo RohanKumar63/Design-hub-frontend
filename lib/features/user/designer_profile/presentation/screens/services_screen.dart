@@ -212,41 +212,50 @@ class _Hero extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(left: 18, right: 8),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'OUR SERVICES',
-                        style: AppText.body(
-                          size: 9,
-                          weight: FontWeight.w500,
-                          color: AppColors.fuscous,
-                          letterSpacing: 2,
-                          height: 12 / 9,
-                        ),
+                  // Laid out at the design width and scaled down on narrow
+                  // phones, so the text never grows taller than the card.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      width: 196,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'OUR SERVICES',
+                            style: AppText.body(
+                              size: 9,
+                              weight: FontWeight.w500,
+                              color: AppColors.fuscous,
+                              letterSpacing: 2,
+                              height: 12 / 9,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Crafted for\nEvery Occasion',
+                            style: AppText.heading(
+                              size: 24,
+                              weight: FontWeight.w600,
+                              color: AppColors.greenInk,
+                              height: 28 / 24,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Explore our range of premium services to create '
+                            'your perfect look.',
+                            style: AppText.body(
+                              size: 11,
+                              color: AppColors.fuscous,
+                              height: 15 / 11,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Crafted for\nEvery Occasion',
-                        style: AppText.heading(
-                          size: 24,
-                          weight: FontWeight.w600,
-                          color: AppColors.greenInk,
-                          height: 28 / 24,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Explore our range of premium services to create '
-                        'your perfect look.',
-                        style: AppText.body(
-                          size: 11,
-                          color: AppColors.fuscous,
-                          height: 15 / 11,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),

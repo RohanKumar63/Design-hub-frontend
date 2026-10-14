@@ -89,9 +89,11 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
-  void _toast(String message) =>
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+  // Replaces the message on screen: a second try shows its own error at
+  // once instead of waiting behind the previous one.
+  void _toast(String message) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
 
   @override
   Widget build(BuildContext context) {

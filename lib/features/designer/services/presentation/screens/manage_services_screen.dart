@@ -488,25 +488,35 @@ class _ServiceCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: badgeBg,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            s.status.label,
-                            style: AppText.body(
-                              size: 11,
-                              weight: FontWeight.w700,
-                              color: badgeFg,
+                        // Takes the free space; on narrow phones the badge
+                        // shrinks instead of pushing the switch off the card.
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: badgeBg,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  s.status.label,
+                                  style: AppText.body(
+                                    size: 11,
+                                    weight: FontWeight.w700,
+                                    color: badgeFg,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 6),
                         // Drafts must be completed before they can go live.
                         _Toggle(
                           value: s.status == ServiceStatus.active,
