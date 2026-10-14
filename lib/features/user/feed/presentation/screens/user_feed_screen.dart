@@ -1,3 +1,4 @@
+import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 
 import 'package:flutter/foundation.dart';
@@ -121,7 +122,7 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
         bottom: false,
         child: Column(
           children: [
-            const _Header(),
+            const HideOnScrollHeader(child: _Header()),
             Expanded(
               child: RefreshIndicator(
                 color: AppColors.bush,

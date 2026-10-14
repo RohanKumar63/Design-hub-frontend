@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -56,11 +57,13 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
         bottom: false,
         child: Column(
           children: [
-            DesignerTopBar(
-              leading: AppLogo.inline(subtitle: 'Designer Panel'),
-              padding: const EdgeInsets.fromLTRB(25, 8, 25, 8),
-              showCountBadge: false,
-              avatarSize: 38,
+            HideOnScrollHeader(
+              child: DesignerTopBar(
+                leading: AppLogo.inline(subtitle: 'Designer Panel'),
+                padding: const EdgeInsets.fromLTRB(25, 8, 25, 8),
+                showCountBadge: false,
+                avatarSize: 38,
+              ),
             ),
             Expanded(
               child: RefreshIndicator(

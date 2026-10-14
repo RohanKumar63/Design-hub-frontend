@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 
@@ -198,7 +199,9 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
         bottom: false,
         child: Column(
           children: [
-            const DesignerTopBar(padding: EdgeInsets.fromLTRB(24, 8, 24, 8)),
+            const HideOnScrollHeader(
+              child: DesignerTopBar(padding: EdgeInsets.fromLTRB(24, 8, 24, 8)),
+            ),
             Expanded(
               child: RefreshIndicator(
                 color: AppColors.servicesGreen,

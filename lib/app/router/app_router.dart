@@ -218,7 +218,8 @@ final GoRouter appRouter = GoRouter(
     // Every designer page after setup lives in this shell so the bottom nav
     // is shared. Branch order must match the DesignerTab enum.
     StatefulShellRoute.indexedStack(
-      builder: (_, _, shell) => DesignerShell(navigationShell: shell),
+      builder: (_, state, shell) =>
+          DesignerShell(navigationShell: shell, location: state.uri.toString()),
       branches: [
         StatefulShellBranch(
           routes: [
@@ -426,7 +427,8 @@ final GoRouter appRouter = GoRouter(
     // Every user-section page lives in this shell so the bottom nav is shared.
     // Branch order must match the UserTab enum.
     StatefulShellRoute.indexedStack(
-      builder: (_, _, shell) => UserShell(navigationShell: shell),
+      builder: (_, state, shell) =>
+          UserShell(navigationShell: shell, location: state.uri.toString()),
       branches: [
         StatefulShellBranch(
           routes: [

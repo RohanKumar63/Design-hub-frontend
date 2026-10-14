@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -151,7 +152,7 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
         bottom: false,
         child: Column(
           children: [
-            const DesignerTopBar(),
+            const HideOnScrollHeader(child: DesignerTopBar()),
             Expanded(
               child: RefreshIndicator(
                 color: AppColors.historyGreen,

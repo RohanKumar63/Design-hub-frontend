@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -150,13 +151,15 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
         bottom: false,
         child: Column(
           children: [
-            DesignerTopBar(
-              leading: DesignerBackLink(
-                onTap: () => context.go(AppRoutes.designerHome),
-                color: AppColors.portfolioTeal,
+            HideOnScrollHeader(
+              child: DesignerTopBar(
+                leading: DesignerBackLink(
+                  onTap: () => context.go(AppRoutes.designerHome),
+                  color: AppColors.portfolioTeal,
+                ),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                avatarSize: 32,
               ),
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-              avatarSize: 32,
             ),
             Expanded(
               child: RefreshIndicator(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../../../../core/session/session.dart';
@@ -183,13 +184,15 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         bottom: false,
         child: Column(
           children: [
-            DesignerTopBar(
-              leading: DesignerBackLink(
-                onTap: () => context.go(AppRoutes.designerHome),
-                color: const Color(0xFF024C43),
+            HideOnScrollHeader(
+              child: DesignerTopBar(
+                leading: DesignerBackLink(
+                  onTap: () => context.go(AppRoutes.designerHome),
+                  color: const Color(0xFF024C43),
+                ),
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 4),
+                avatarSize: 32,
               ),
-              padding: const EdgeInsets.fromLTRB(24, 4, 24, 4),
-              avatarSize: 32,
             ),
             Expanded(
               child: RefreshIndicator(
