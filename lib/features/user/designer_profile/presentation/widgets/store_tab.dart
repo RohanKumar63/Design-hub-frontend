@@ -341,7 +341,7 @@ class _ServicesHeader extends StatelessWidget {
               style: AppText.body(
                 size: 12,
                 weight: FontWeight.w600,
-                color: AppColors.twine,
+                color: AppColors.goldText,
               ),
             ),
           ),

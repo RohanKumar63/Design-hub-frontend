@@ -226,7 +226,7 @@ class _Hero extends StatelessWidget {
                           Text(
                             'OUR SERVICES',
                             style: AppText.body(
-                              size: 9,
+                              size: 10,
                               weight: FontWeight.w500,
                               color: AppColors.fuscous,
                               letterSpacing: 2,

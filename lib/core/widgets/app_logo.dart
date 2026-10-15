@@ -39,7 +39,7 @@ class AppLogo extends StatelessWidget {
     emblemSize: 50,
     gap: 0,
     titleStyle: AppText.heading(size: 20, color: AppColors.forestDeep),
-    taglineStyle: AppText.body(size: 9, color: AppColors.mutedSage),
+    taglineStyle: AppText.body(size: 10, color: AppColors.mutedSage),
   );
 
   /// Mid-size version used on the password-recovery screens.
@@ -47,7 +47,7 @@ class AppLogo extends StatelessWidget {
     emblemSize: 52,
     gap: 4,
     titleStyle: AppText.heading(size: 25, color: AppColors.forestDeep),
-    taglineStyle: AppText.body(size: 9, color: AppColors.mutedSage),
+    taglineStyle: AppText.body(size: 10, color: AppColors.mutedSage),
   );
 
   /// One-row header version (user search screen, designer pages).
@@ -65,7 +65,7 @@ class AppLogo extends StatelessWidget {
       height: 22 / 19,
     ),
     taglineStyle: AppText.body(
-      size: 8,
+      size: 10,
       color: AppColors.ironside,
       height: 10 / 8,
     ),
@@ -87,6 +87,15 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The logo is artwork: it follows the system text size only a little,
+    // so headers keep room for their buttons.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.15,
+      child: Builder(builder: _build),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     if (horizontal) {
       return Semantics(
         label: name,

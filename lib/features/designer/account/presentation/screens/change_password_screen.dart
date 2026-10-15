@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/discard_guard.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -47,6 +48,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   void _back() => popOr(context, () => context.go(AppRoutes.designerAccount));
 
+  /// Saved: leaving no longer asks about unsaved changes.
+  bool _done = false;
+
+  bool get _dirty =>
+      !_done && [_current, _new, _confirm].any((c) => c.text.isNotEmpty);
+
+  void _leave() => leaveForm(context, isDirty: _dirty, onLeave: _back);
+
   bool _validate() {
     final e = <String, String>{};
     if (_current.text.isEmpty) e['current'] = 'Enter your current password';
@@ -74,6 +83,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(const SnackBar(content: Text('Password updated')));
+      _done = true;
       _back();
     } on AccountException catch (e) {
       // A wrong current password is shown on that field.
@@ -121,103 +131,107 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.panelBg,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            SettingsHeader(onBack: _back, color: AppColors.passwordGreen),
-            Expanded(
-              child: AutofillGroup(
-                child: ListView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(
-                    24,
-                    16,
-                    24,
-                    designerNavClearance(context),
-                  ),
-                  children: [
-                    const SettingsTitle(
-                      title: 'Change Password',
-                      subtitle:
-                          'Keep your account secure with a strong password.',
-                      titleColor: AppColors.passwordGreen,
-                      subtitleColor: AppColors.passwordMuted,
-                      subtitleSize: 14,
+    return DiscardGuard(
+      isDirty: () => _dirty,
+      onLeave: _back,
+      child: ColoredBox(
+        color: AppColors.panelBg,
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              SettingsHeader(onBack: _leave, color: AppColors.passwordGreen),
+              Expanded(
+                child: AutofillGroup(
+                  child: ListView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(
+                      24,
+                      16,
+                      24,
+                      designerNavClearance(context),
                     ),
-                    const SizedBox(height: 20),
-                    const _InfoPanel(
-                      icon: AppIcons.shieldUser,
-                      iconSize: 38,
-                      title: 'Your Security Matters',
-                      body:
-                          'Use a strong and unique password to protect your '
-                          'account and personal information.',
-                    ),
-                    const SizedBox(height: 20),
-                    _field(
-                      'current',
-                      'Current Password',
-                      'Enter your current password',
-                      _current,
-                    ),
-                    const SizedBox(height: 18),
-                    _field(
-                      'new',
-                      'New Password',
-                      'Enter your new password',
-                      _new,
-                    ),
-                    const SizedBox(height: 18),
-                    _field(
-                      'confirm',
-                      'Confirm New Password',
-                      'Confirm your new password',
-                      _confirm,
-                    ),
-                    const SizedBox(height: 18),
-                    _SignOutOthers(
-                      value: _signOutOthers,
-                      onChanged: (v) => setState(() => _signOutOthers = v),
-                    ),
-                    const SizedBox(height: 18),
-                    if (_errors['form'] != null) ...[
-                      Text(
-                        _errors['form']!,
-                        textAlign: TextAlign.center,
-                        style: AppText.body(
-                          size: 12.5,
-                          color: AppColors.errorRed,
+                    children: [
+                      const SettingsTitle(
+                        title: 'Change Password',
+                        subtitle:
+                            'Keep your account secure with a strong password.',
+                        titleColor: AppColors.passwordGreen,
+                        subtitleColor: AppColors.passwordMuted,
+                        subtitleSize: 14,
+                      ),
+                      const SizedBox(height: 20),
+                      const _InfoPanel(
+                        icon: AppIcons.shieldUser,
+                        iconSize: 38,
+                        title: 'Your Security Matters',
+                        body:
+                            'Use a strong and unique password to protect your '
+                            'account and personal information.',
+                      ),
+                      const SizedBox(height: 20),
+                      _field(
+                        'current',
+                        'Current Password',
+                        'Enter your current password',
+                        _current,
+                      ),
+                      const SizedBox(height: 18),
+                      _field(
+                        'new',
+                        'New Password',
+                        'Enter your new password',
+                        _new,
+                      ),
+                      const SizedBox(height: 18),
+                      _field(
+                        'confirm',
+                        'Confirm New Password',
+                        'Confirm your new password',
+                        _confirm,
+                      ),
+                      const SizedBox(height: 18),
+                      _SignOutOthers(
+                        value: _signOutOthers,
+                        onChanged: (v) => setState(() => _signOutOthers = v),
+                      ),
+                      const SizedBox(height: 18),
+                      if (_errors['form'] != null) ...[
+                        Text(
+                          _errors['form']!,
+                          textAlign: TextAlign.center,
+                          style: AppText.body(
+                            size: 12.5,
+                            color: AppColors.errorRed,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      SettingsButton(
+                        label: 'Update Password',
+                        color: AppColors.passwordGreen,
+                        loading: _saving,
+                        onPressed: _submit,
+                      ),
+                      const SizedBox(height: 20),
+                      _InfoPanel(
+                        icon: AppIcons.shieldAlert,
+                        iconSize: 34,
+                        title: 'Need Help?',
+                        body:
+                            "If you're having trouble changing your password, "
+                            'please contact our support team.',
+                        action: _SupportButton(
+                          onTap: () => context.push(AppRoutes.designerSupport),
                         ),
                       ),
-                      const SizedBox(height: 12),
                     ],
-                    SettingsButton(
-                      label: 'Update Password',
-                      color: AppColors.passwordGreen,
-                      loading: _saving,
-                      onPressed: _submit,
-                    ),
-                    const SizedBox(height: 20),
-                    _InfoPanel(
-                      icon: AppIcons.shieldAlert,
-                      iconSize: 34,
-                      title: 'Need Help?',
-                      body:
-                          "If you're having trouble changing your password, "
-                          'please contact our support team.',
-                      action: _SupportButton(
-                        onTap: () => context.push(AppRoutes.designerSupport),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

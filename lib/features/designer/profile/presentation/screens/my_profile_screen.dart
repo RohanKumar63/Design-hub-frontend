@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/soon_badge.dart';
+import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
@@ -309,24 +311,30 @@ class _Pill extends StatelessWidget {
       ),
     );
     final glyph = AppIcon(icon, size: 12, color: AppColors.profileInk);
-    return Material(
-      color: filled ? Colors.white : Colors.transparent,
-      shape: StadiumBorder(
-        side: const BorderSide(color: AppColors.profileLine),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: filled ? 10 : 12,
-            vertical: 6,
+    // The touch area is 48 px tall; the pill itself keeps its size.
+    return InkWell(
+      onTap: onTap,
+      customBorder: const StadiumBorder(),
+      child: MinTapArea(
+        minWidth: 0,
+        child: Ink(
+          decoration: ShapeDecoration(
+            color: filled ? Colors.white : Colors.transparent,
+            shape: const StadiumBorder(
+              side: BorderSide(color: AppColors.profileLine),
+            ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: iconAfter
-                ? [text, const SizedBox(width: 4), glyph]
-                : [glyph, SizedBox(width: filled ? 4 : 6), text],
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: filled ? 10 : 12,
+              vertical: 6,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: iconAfter
+                  ? [text, const SizedBox(width: 4), glyph]
+                  : [glyph, SizedBox(width: filled ? 4 : 6), text],
+            ),
           ),
         ),
       ),
@@ -376,8 +384,9 @@ class _ProfileCard extends StatelessWidget {
                   Expanded(child: _Details(profile: p)),
                 ],
               ),
+              // Same spot as before: the pill sits in a 48 px touch area.
               Positioned(
-                top: -5,
+                top: -14,
                 right: -5,
                 child: _Pill(
                   label: 'Edit Profile',
@@ -435,23 +444,32 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 78,
-      height: 78,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          ClipOval(
-            child: AppImage(url, width: 78, height: 78, semanticLabel: name),
-          ),
-          Positioned(
-            right: -2,
-            bottom: 2,
-            child: Semantics(
-              button: true,
-              label: 'Change photo',
-              child: GestureDetector(
-                onTap: onTap,
+    // The whole photo is the "Change photo" button (the camera badge alone
+    // was a 22 px target).
+    return Semantics(
+      button: true,
+      label: 'Change photo',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 78,
+          height: 78,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              ClipOval(
+                child: AppImage(
+                  url,
+                  width: 78,
+                  height: 78,
+                  semanticLabel: name,
+                ),
+              ),
+              Positioned(
+                right: -2,
+                bottom: 2,
                 child: Container(
                   width: 22,
                   height: 22,
@@ -469,9 +487,9 @@ class _Avatar extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -541,7 +559,7 @@ class _Details extends StatelessWidget {
                 Text(
                   'VERIFIED',
                   style: AppText.body(
-                    size: 9,
+                    size: 10,
                     weight: FontWeight.w700,
                     color: AppColors.verifiedText,
                   ),
@@ -614,15 +632,25 @@ class _MenuRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      item.title,
-                      style: AppText.body(
-                        size: 14,
-                        weight: FontWeight.w600,
-                        color: d
-                            ? AppColors.deleteText
-                            : AppColors.profileRowInk,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            item.title,
+                            style: AppText.body(
+                              size: 14,
+                              weight: FontWeight.w600,
+                              color: d
+                                  ? AppColors.deleteText
+                                  : AppColors.profileRowInk,
+                            ),
+                          ),
+                        ),
+                        if (item.route == null && !item.isLogout) ...[
+                          const SizedBox(width: 8),
+                          const SoonBadge(),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(

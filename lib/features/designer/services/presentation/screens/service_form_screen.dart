@@ -502,18 +502,40 @@ class _ImagesSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            for (var i = 0; i < maxServiceImages; i++)
-              i < images.length
-                  ? _FilledSlot(
-                      media: images[i],
-                      isCover: i == 0,
-                      onRemove: () => onRemove(i),
-                    )
-                  : _EmptySlot(onTap: onAdd),
-          ],
+        // Spread across the width; on narrow phones the 64 px slots shrink a
+        // little instead of running off the edge.
+        LayoutBuilder(
+          builder: (context, box) {
+            final slots = [
+              for (var i = 0; i < maxServiceImages; i++)
+                i < images.length
+                    ? _FilledSlot(
+                        media: images[i],
+                        isCover: i == 0,
+                        onRemove: () => onRemove(i),
+                      )
+                    : _EmptySlot(onTap: onAdd),
+            ];
+            const gap = 8.0;
+            if (box.maxWidth >= maxServiceImages * (64 + gap)) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: slots,
+              );
+            }
+            return FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                children: [
+                  for (final (i, slot) in slots.indexed) ...[
+                    if (i > 0) const SizedBox(width: gap),
+                    slot,
+                  ],
+                ],
+              ),
+            );
+          },
         ),
       ],
     );
@@ -612,7 +634,7 @@ class _FilledSlot extends StatelessWidget {
                 ),
                 child: Text(
                   'Cover',
-                  style: AppText.body(size: 8, color: Colors.white),
+                  style: AppText.body(size: 10, color: Colors.white),
                 ),
               ),
             ),

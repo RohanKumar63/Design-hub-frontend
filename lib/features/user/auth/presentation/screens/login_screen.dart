@@ -129,6 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           iconAsset: AppIcons.mail,
                           controller: _email,
                           keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
                         ),
                         const SizedBox(height: 10),
                         LabeledField(
@@ -137,6 +138,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           iconAsset: AppIcons.lock,
                           controller: _password,
                           obscure: _obscure,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _busy ? null : _logIn(),
+                          autofillHints: const [AutofillHints.password],
                           onToggleObscure: () =>
                               setState(() => _obscure = !_obscure),
                         ),
@@ -154,7 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               style: AppText.body(
                                 size: 12,
                                 weight: FontWeight.w600,
-                                color: AppColors.gold,
+                                color: AppColors.goldText,
                               ),
                             ),
                           ),
@@ -174,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         AppButton(
                           label: 'Log In',
                           iconAsset: AppIcons.arrowRight,
-                          height: 46,
+                          height: 48,
                           radius: 12,
                           loading: _busy,
                           onPressed: _busy ? null : _logIn,
@@ -196,12 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        GoogleButton(
-                          onPressed: () {},
-                          height: 44,
-                          radius: 12,
-                          iconSize: 16,
-                        ),
+                        GoogleButton(height: 48, radius: 12, iconSize: 16),
                         const SizedBox(height: 8),
                         Center(
                           child: AuthSwitchPrompt(

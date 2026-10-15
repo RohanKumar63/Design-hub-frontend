@@ -103,6 +103,8 @@ abstract final class AppIcons {
   static const String locateFixed = '$_dir/locate-fixed.svg';
   static const String messageCircle = '$_dir/message-circle.svg';
   static const String calendarClock = '$_dir/calendar-clock.svg';
+  static const String circleAlert = '$_dir/circle-alert.svg';
+  static const String inbox = '$_dir/inbox.svg';
   static const String crown = '$_dir/crown.svg';
   static const String ribbon = '$_dir/ribbon.svg';
   static const String flower2 = '$_dir/flower-2.svg';

@@ -22,6 +22,7 @@ import 'package:design_hub/features/user/auth/presentation/screens/login_screen.
 import 'package:design_hub/features/user/auth/presentation/screens/profile_setup_screen.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/signup_screen.dart';
 import 'package:design_hub/features/user/bookings/presentation/screens/bookings_screen.dart';
+import 'package:design_hub/features/user/designer_profile/presentation/screens/designer_profile_screen.dart';
 import 'package:design_hub/features/user/discovery/presentation/screens/user_home_screen.dart';
 import 'package:design_hub/features/user/feed/presentation/screens/user_feed_screen.dart';
 import 'package:design_hub/features/user/profile/presentation/screens/profile_screen.dart';
@@ -287,6 +288,31 @@ void main() {
       await _settle(tester);
       expect(Session.isSignedIn, isFalse);
       expect(find.byType(DesignerLoginScreen), findsOneWidget);
+    });
+
+    testWidgets('a store page has no bottom bar; Back brings it back', (
+      tester,
+    ) async {
+      await _open(tester, AppRoutes.home);
+      expect(find.byType(UserBottomNav), findsOneWidget);
+
+      appRouter.push(AppRoutes.designerProfile('aarna-couture'));
+      await _settle(tester);
+      expect(find.byType(DesignerProfileScreen), findsOneWidget);
+      expect(find.byType(UserBottomNav).hitTestable(), findsNothing);
+
+      appRouter.pop();
+      await _settle(tester);
+      expect(find.byType(UserHomeScreen), findsOneWidget);
+      expect(find.byType(UserBottomNav).hitTestable(), findsOneWidget);
+
+      // Same from the Reels tab's "View Store".
+      appRouter.go(AppRoutes.reels);
+      await _settle(tester);
+      appRouter.push('/reels/designer/aarna-couture');
+      await _settle(tester);
+      expect(find.byType(DesignerProfileScreen), findsOneWidget);
+      expect(find.byType(UserBottomNav).hitTestable(), findsNothing);
     });
 
     testWidgets('signed out, a protected page sends you to login', (

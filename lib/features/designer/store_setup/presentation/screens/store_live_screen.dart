@@ -357,7 +357,7 @@ class _WhatsNextHeader extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppText.body(
-              size: 8,
+              size: 10,
               weight: FontWeight.w500,
               color: AppColors.lemon,
               letterSpacing: 1.4,

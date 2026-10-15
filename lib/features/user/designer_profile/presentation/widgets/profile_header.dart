@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
@@ -75,8 +76,8 @@ class _IconButton extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           child: Center(child: AppIcon(icon, size: 26, color: AppColors.bush)),
         ),
       ),
@@ -245,6 +246,7 @@ class DesignerLogo extends StatelessWidget {
     TextStyle gold(double fontSize, double height, [double spacing = 0]) =>
         AppText.heading(
           size: fontSize * k,
+          // Light gold on the dark green circle (logo monogram).
           color: AppColors.diSerria,
           height: height / fontSize,
         ).copyWith(letterSpacing: spacing * k);
@@ -291,7 +293,7 @@ class _EditProfileButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 40,
+          height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -371,7 +373,7 @@ class _FollowButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 40,
+          height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -480,7 +482,7 @@ class ProfileTabs extends StatelessWidget {
                   onTap: () => onTap(tab),
                   behavior: HitTestBehavior.opaque,
                   child: Container(
-                    height: 44,
+                    height: 48,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       border: Border(
@@ -607,6 +609,8 @@ class _DirectionsButton extends StatelessWidget {
                     color: AppColors.bush,
                   ),
                 ),
+                const SizedBox(width: 6),
+                const SoonBadge(),
               ],
             ),
           ),

@@ -508,7 +508,7 @@ class _InfoCard extends StatelessWidget {
                           style: AppText.body(
                             size: 12.5,
                             weight: FontWeight.w700,
-                            color: AppColors.brandy,
+                            color: AppColors.goldText,
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -547,7 +547,7 @@ class _ProcessDivider extends StatelessWidget {
           style: AppText.body(
             size: 11,
             weight: FontWeight.w700,
-            color: AppColors.brandy,
+            color: AppColors.goldText,
             letterSpacing: 1.32,
           ),
         ),

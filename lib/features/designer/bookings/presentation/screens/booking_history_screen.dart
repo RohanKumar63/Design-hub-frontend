@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
@@ -306,19 +307,22 @@ class _FilterChip extends StatelessWidget {
       selected: active,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: active ? AppColors.historyGreen : Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: active ? null : Border.all(color: AppColors.historyLine),
-          ),
-          child: Text(
-            label,
-            style: AppText.body(
-              size: 12,
-              weight: active ? FontWeight.w600 : FontWeight.w500,
-              color: active ? Colors.white : AppColors.historyMuted,
+        child: MinTapArea(
+          minWidth: 0,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: active ? AppColors.historyGreen : Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: active ? null : Border.all(color: AppColors.historyLine),
+            ),
+            child: Text(
+              label,
+              style: AppText.body(
+                size: 12,
+                weight: active ? FontWeight.w600 : FontWeight.w500,
+                color: active ? Colors.white : AppColors.historyMuted,
+              ),
             ),
           ),
         ),
@@ -358,7 +362,7 @@ class _SearchField extends StatelessWidget {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 11),
+                contentPadding: const EdgeInsets.symmetric(vertical: 15),
                 hintText: 'Search bookings...',
                 hintStyle: style.copyWith(color: AppColors.historyMuted),
               ),

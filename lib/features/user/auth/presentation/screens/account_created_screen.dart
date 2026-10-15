@@ -141,7 +141,7 @@ class AccountCreatedScreen extends StatelessWidget {
 class _EditorialLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final style = AppText.body(size: 9, color: AppColors.goldLabel);
+    final style = AppText.body(size: 10, color: AppColors.goldText);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [

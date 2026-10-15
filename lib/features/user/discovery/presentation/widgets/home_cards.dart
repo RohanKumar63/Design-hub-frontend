@@ -174,7 +174,7 @@ class TopDesignerCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.body(
-                        size: 9,
+                        size: 10,
                         weight: FontWeight.w500,
                         color: AppColors.metaText,
                       ),
@@ -200,7 +200,7 @@ class TopDesignerCard extends StatelessWidget {
                       child: Text(
                         tag,
                         style: AppText.body(
-                          size: 8,
+                          size: 10,
                           weight: FontWeight.w600,
                           color: AppColors.tagText,
                         ),
@@ -324,7 +324,7 @@ class _NearbyDesignerCardState extends State<NearbyDesignerCard> {
                           child: Text(
                             tag,
                             style: AppText.body(
-                              size: 9,
+                              size: 10,
                               weight: FontWeight.w600,
                               color: AppColors.tagTextStrong,
                             ),
@@ -385,7 +385,7 @@ class SponsoredBadge extends StatelessWidget {
       child: Text(
         'Sponsored',
         style: AppText.body(
-          size: 8,
+          size: 10,
           weight: FontWeight.w700,
           color: Colors.white,
         ),

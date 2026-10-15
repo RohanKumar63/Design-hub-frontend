@@ -287,6 +287,7 @@ class _PreviewCard extends StatelessWidget {
                       style: AppText.heading(
                         size: 22,
                         weight: FontWeight.w700,
+                        // Light gold on the dark circle.
                         color: AppColors.goldMuted,
                       ),
                     ),
@@ -312,7 +313,7 @@ class _PreviewCard extends StatelessWidget {
             style: AppText.body(
               size: 13,
               weight: FontWeight.w500,
-              color: AppColors.goldMuted,
+              color: AppColors.goldText,
             ),
           ),
         ],
@@ -452,7 +453,7 @@ class _SectionHeader extends StatelessWidget {
             style: AppText.body(
               size: 12,
               weight: FontWeight.w600,
-              color: AppColors.goldMuted,
+              color: AppColors.goldText,
             ),
           ),
       ],

@@ -1,3 +1,6 @@
+import '../../../../../core/widgets/state_views.dart';
+import '../../../../../core/widgets/tap_target.dart';
+import '../../../../../core/utils/text_scale.dart';
 import '../../../../../app/di/services.dart';
 
 import 'package:flutter/material.dart';
@@ -134,34 +137,37 @@ class _Header extends StatelessWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => context.push(AppRoutes.homeLocation),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppIcon(
-                        AppIcons.mapPin,
-                        size: 20,
-                        color: AppColors.tealDeep,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          Session.city,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.body(
-                            size: 15,
-                            weight: FontWeight.w600,
-                            color: AppColors.tealDeep,
+                  child: MinTapArea(
+                    minWidth: 0,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppIcon(
+                          AppIcons.mapPin,
+                          size: 20,
+                          color: AppColors.tealDeep,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            Session.city,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body(
+                              size: 15,
+                              weight: FontWeight.w600,
+                              color: AppColors.tealDeep,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      AppIcon(
-                        AppIcons.chevronDown,
-                        size: 14,
-                        color: AppColors.tealDeep,
-                      ),
-                    ],
+                        const SizedBox(width: 6),
+                        AppIcon(
+                          AppIcons.chevronDown,
+                          size: 14,
+                          color: AppColors.tealDeep,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -291,34 +297,41 @@ class _SectionHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: AppText.heading(
-              size: 18,
-              weight: FontWeight.w700,
-              color: AppColors.tealDeep,
+          // Wraps under large system text instead of pushing "See all" off.
+          Flexible(
+            child: Text(
+              title,
+              style: AppText.heading(
+                size: 18,
+                weight: FontWeight.w700,
+                color: AppColors.tealDeep,
+              ),
             ),
           ),
+          const SizedBox(width: 12),
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
-            child: Row(
-              children: [
-                Text(
-                  action,
-                  style: AppText.body(
-                    size: 13,
-                    weight: FontWeight.w600,
-                    color: AppColors.goldBright,
+            child: MinTapArea(
+              minWidth: 0,
+              child: Row(
+                children: [
+                  Text(
+                    action,
+                    style: AppText.body(
+                      size: 13,
+                      weight: FontWeight.w600,
+                      color: AppColors.goldText,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                AppIcon(
-                  AppIcons.chevronRight,
-                  size: 14,
-                  color: AppColors.goldBright,
-                ),
-              ],
+                  const SizedBox(width: 4),
+                  AppIcon(
+                    AppIcons.chevronRight,
+                    size: 14,
+                    color: AppColors.goldText,
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -337,6 +350,8 @@ class _Sections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Caption lines under the pictures grow with the system text size.
+    final grow = textGrowth(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -347,7 +362,7 @@ class _Sections extends StatelessWidget {
             onTap: () => context.go(AppRoutes.reels),
           ),
           SizedBox(
-            height: 190,
+            height: 150 + 40 * grow,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -365,7 +380,7 @@ class _Sections extends StatelessWidget {
           const SizedBox(height: 20),
           const _SectionHeader(title: 'Top Designers', action: 'See all'),
           SizedBox(
-            height: 330,
+            height: 240 + 90 * grow,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -462,15 +477,11 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Center(
-        child: Text(
-          'No designers nearby in $city.\nTry changing your location.',
-          textAlign: TextAlign.center,
-          style: AppText.body(size: 14, color: AppColors.taupe, height: 1.4),
-        ),
-      ),
+    return EmptyState(
+      icon: AppIcons.mapPin,
+      message: 'No designers near $city yet.',
+      actionLabel: 'Change location',
+      onAction: () => context.push(AppRoutes.homeLocation),
     );
   }
 }
@@ -482,30 +493,9 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Center(
-        child: Column(
-          children: [
-            Text(
-              'Something went wrong.',
-              style: AppText.body(size: 14, color: AppColors.taupe),
-            ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: onRetry,
-              child: Text(
-                'Retry',
-                style: AppText.body(
-                  size: 14,
-                  weight: FontWeight.w600,
-                  color: AppColors.goldBright,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return ErrorState(
+      message: 'Could not load designers near you.',
+      onRetry: onRetry,
     );
   }
 }

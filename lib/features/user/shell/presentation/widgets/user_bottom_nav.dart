@@ -30,79 +30,84 @@ class UserBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 11),
-      child: SizedBox(
-        height: 96,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 24,
-              height: 72,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(32),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.tealDeep.withValues(alpha: 0.1),
-                      blurRadius: 24,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _NavItem(
-                      label: 'Home',
-                      iconAsset: AppIcons.house,
-                      selected: currentTab == UserTab.home,
-                      onTap: () => onSelected(UserTab.home),
-                    ),
-                    _NavItem(
-                      label: 'Feed',
-                      iconAsset: AppIcons.newspaper,
-                      selected: currentTab == UserTab.feed,
-                      onTap: () => onSelected(UserTab.feed),
-                    ),
-                    const SizedBox(width: 64),
-                    _NavItem(
-                      label: 'Bookings',
-                      iconAsset: AppIcons.calendarDays,
-                      selected: currentTab == UserTab.bookings,
-                      onTap: () => onSelected(UserTab.bookings),
-                    ),
-                    _NavItem(
-                      label: 'Profile',
-                      iconAsset: AppIcons.user,
-                      selected: currentTab == UserTab.profile,
-                      onTap: () => onSelected(UserTab.profile),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              top: 6,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: _ReelsButton(
-                  thumbnailUrl: reelsThumbnailUrl,
-                  selected: currentTab == UserTab.reels,
-                  onTap: () => onSelected(UserTab.reels),
+    // Labels follow the system text size up to 1.3×; beyond that the bar
+    // would no longer fit its tabs.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        child: SizedBox(
+          height: 96,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 24,
+                height: 72,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(32),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.tealDeep.withValues(alpha: 0.1),
+                        blurRadius: 24,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _NavItem(
+                        label: 'Home',
+                        iconAsset: AppIcons.house,
+                        selected: currentTab == UserTab.home,
+                        onTap: () => onSelected(UserTab.home),
+                      ),
+                      _NavItem(
+                        label: 'Feed',
+                        iconAsset: AppIcons.newspaper,
+                        selected: currentTab == UserTab.feed,
+                        onTap: () => onSelected(UserTab.feed),
+                      ),
+                      const SizedBox(width: 64),
+                      _NavItem(
+                        label: 'Bookings',
+                        iconAsset: AppIcons.calendarDays,
+                        selected: currentTab == UserTab.bookings,
+                        onTap: () => onSelected(UserTab.bookings),
+                      ),
+                      _NavItem(
+                        label: 'Profile',
+                        iconAsset: AppIcons.user,
+                        selected: currentTab == UserTab.profile,
+                        onTap: () => onSelected(UserTab.profile),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+              Positioned(
+                top: 6,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: _ReelsButton(
+                    thumbnailUrl: reelsThumbnailUrl,
+                    selected: currentTab == UserTab.reels,
+                    onTap: () => onSelected(UserTab.reels),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -158,6 +163,8 @@ class _NavItem extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 label,
+                maxLines: 1,
+                softWrap: false,
                 style: AppText.body(
                   size: 10,
                   weight: FontWeight.w600,

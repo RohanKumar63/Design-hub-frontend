@@ -960,7 +960,7 @@ class _UpcomingChip extends StatelessWidget {
                 Text(
                   bookings,
                   style: AppText.body(
-                    size: 9,
+                    size: 10,
                     weight: FontWeight.w500,
                     color: AppColors.calMuted,
                   ),

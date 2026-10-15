@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/discard_guard.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -71,12 +72,14 @@ class UserAccountSettingsScreen extends StatelessWidget {
               title: 'Two-step Verification',
               subtitle: 'Add an extra layer of security to your account.',
               onTap: () => soon('Two-step verification'),
+              soon: true,
             ),
             AccountRow(
               icon: AppIcons.clock,
               title: 'Login Activity',
               subtitle: 'Review your recent sign-ins and active devices.',
               onTap: () => soon('Login activity'),
+              soon: true,
             ),
           ],
         ),
@@ -89,6 +92,7 @@ class UserAccountSettingsScreen extends StatelessWidget {
               title: 'Data & Privacy',
               subtitle: 'Manage your data, permissions and app usage.',
               onTap: () => soon('Data & privacy'),
+              soon: true,
             ),
             AccountRow(
               icon: AppIcons.eyeOff,
@@ -304,6 +308,7 @@ class _UserChangePasswordScreenState extends State<UserChangePasswordScreen> {
       );
       if (!mounted) return;
       accountToast(context, 'Password updated');
+      _done = true;
       accountBack(context);
     } on AccountException catch (e) {
       if (mounted) setState(() => _serverError = e.message);
@@ -316,44 +321,62 @@ class _UserChangePasswordScreenState extends State<UserChangePasswordScreen> {
     }
   }
 
+  /// Saved: leaving no longer asks about unsaved changes.
+  bool _done = false;
+
+  bool get _dirty =>
+      !_done && [_current, _next, _confirm].any((c) => c.text.isNotEmpty);
+
+  void _leave() =>
+      leaveForm(context, isDirty: _dirty, onLeave: () => accountBack(context));
+
   @override
   Widget build(BuildContext context) {
     String? show(String? e) => _submitted ? e : null;
-    return AccountPage(
-      children: [
-        const AccountTitle(
-          title: 'Change Password',
-          subtitle: 'Choose a strong password you do not use elsewhere.',
-        ),
-        const SizedBox(height: 22),
-        _PasswordField(
-          label: 'Current Password',
-          controller: _current,
-          error: show(_currentError) ?? _serverError,
-          onChanged: () => setState(() => _serverError = null),
-        ),
-        const SizedBox(height: 12),
-        _PasswordField(
-          label: 'New Password',
-          controller: _next,
-          error: show(_nextError),
-          onChanged: () => setState(() {}),
-        ),
-        const SizedBox(height: 12),
-        _PasswordField(
-          label: 'Confirm New Password',
-          controller: _confirm,
-          error: show(_confirmError),
-          onChanged: () => setState(() {}),
-        ),
-        const SizedBox(height: 20),
-        AccountButton(
-          label: 'Update Password',
-          arrow: true,
-          busy: _busy,
-          onTap: _save,
-        ),
-      ],
+    return DiscardGuard(
+      isDirty: () => _dirty,
+      onLeave: () => accountBack(context),
+      child: AccountPage(
+        onBack: _leave,
+        children: [
+          const AccountTitle(
+            title: 'Change Password',
+            subtitle: 'Choose a strong password you do not use elsewhere.',
+          ),
+          const SizedBox(height: 22),
+          _PasswordField(
+            label: 'Current Password',
+            controller: _current,
+            autofill: AutofillHints.password,
+            error: show(_currentError) ?? _serverError,
+            onChanged: () => setState(() => _serverError = null),
+          ),
+          const SizedBox(height: 12),
+          _PasswordField(
+            label: 'New Password',
+            controller: _next,
+            autofill: AutofillHints.newPassword,
+            error: show(_nextError),
+            onChanged: () => setState(() {}),
+          ),
+          const SizedBox(height: 12),
+          _PasswordField(
+            label: 'Confirm New Password',
+            controller: _confirm,
+            autofill: AutofillHints.newPassword,
+            onDone: _busy ? null : _save,
+            error: show(_confirmError),
+            onChanged: () => setState(() {}),
+          ),
+          const SizedBox(height: 20),
+          AccountButton(
+            label: 'Update Password',
+            arrow: true,
+            busy: _busy,
+            onTap: _save,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -364,12 +387,18 @@ class _PasswordField extends StatefulWidget {
     required this.controller,
     required this.error,
     required this.onChanged,
+    required this.autofill,
+    this.onDone,
   });
 
   final String label;
   final TextEditingController controller;
   final String? error;
   final VoidCallback onChanged;
+  final String autofill;
+
+  /// Set on the last field: the keyboard's Done key saves.
+  final VoidCallback? onDone;
 
   @override
   State<_PasswordField> createState() => _PasswordFieldState();
@@ -383,6 +412,11 @@ class _PasswordFieldState extends State<_PasswordField> {
     return TextField(
       controller: widget.controller,
       obscureText: _hidden,
+      autofillHints: [widget.autofill],
+      textInputAction: widget.onDone == null
+          ? TextInputAction.next
+          : TextInputAction.done,
+      onSubmitted: widget.onDone == null ? null : (_) => widget.onDone!(),
       onChanged: (_) => widget.onChanged(),
       style: AppText.body(size: 13.5, color: AppColors.acctInk),
       decoration: InputDecoration(

@@ -2,6 +2,19 @@ import 'package:flutter/material.dart';
 
 /// Colour tokens taken from the Figma designs.
 abstract final class AppColors {
+  /// Gold for text and links on the light backgrounds (5.0:1 on the page,
+  /// WCAG AA). The lighter golds stay for fills, stars and badges only.
+  static const Color goldText = Color(0xFF8A6420);
+
+  /// Background of the "Soon" tag on features that are not built yet.
+  static const Color soonBg = Color(0xFFF3EAD8);
+
+  /// Around the centred page column on tablets / landscape (`AppFrame`).
+  static const Color frameBg = Color(0xFFECE6DC);
+
+  /// Circle behind the icon of an empty / error state.
+  static const Color stateIconBg = Color(0xFFEAF0EC);
+
   static const Color forest = Color(0xFF0C2219);
   static const Color forestDeep = Color(0xFF0E2F24);
   static const Color ink = Color(0xFF0C231C);
@@ -21,8 +34,8 @@ abstract final class AppColors {
   static const Color borderSoft = Color(0x1F0C2219); // forest @ 12%
   static const Color borderCard = Color(0xFFECE7E2);
 
-  static const Color mutedGrey = Color(0xFF6B7280);
-  static const Color mutedWarm = Color(0xFF7C786E);
+  static const Color mutedGrey = Color(0xFF69707D);
+  static const Color mutedWarm = Color(0xFF726E65);
   static const Color mutedGreen = Color(0xFF5A6B62);
   static const Color mutedSage = Color(0xFF606F69);
 
@@ -32,7 +45,7 @@ abstract final class AppColors {
 
   // User home
   static const Color tealDeep = Color(0xFF062F29);
-  static const Color taupe = Color(0xFF8C857B);
+  static const Color taupe = Color(0xFF746E66);
   static const Color goldBright = Color(0xFFC29B38);
   static const Color borderWarm = Color(0xFFE6E2D8);
   static const Color borderBell = Color(0xFFF0EBE4);
@@ -48,7 +61,7 @@ abstract final class AppColors {
 
   // Bookings + Profile
   static const Color pine = Color(0xFF0A2D27);
-  static const Color slate = Color(0xFF6E7A77);
+  static const Color slate = Color(0xFF66716F);
   static const Color borderCool = Color(0xFFE6EAE8);
   static const Color chipInactive = Color(0xFFF0EFEA);
   static const Color promoBg = Color(0xFFE8EDE9);
@@ -71,9 +84,9 @@ abstract final class AppColors {
   static const Color bone = Color(0xFFE7DDC8);
   static const Color boneDark = Color(0xFFE2D8BF);
   static const Color mist = Color(0xFFEEF4F0);
-  static const Color eyebrow = Color(0xFF8C9186);
+  static const Color eyebrow = Color(0xFF6D7169);
   static const Color flint = Color(0xFF6D6A5C);
-  static const Color lemon = Color(0xFF9A988C);
+  static const Color lemon = Color(0xFF727068);
   static const Color brandy = Color(0xFFC8912F);
   static const Color blobGreen = Color(0xFFDBE6DE);
   static const Color blobSand = Color(0xFFE7DCC0);
@@ -82,8 +95,8 @@ abstract final class AppColors {
   static const Color fieldBorderWarm = Color(0xFFE5E1DB);
   static const Color graySage = Color(0xFF606C66);
   static const Color inkDeep = Color(0xFF092C1F);
-  static const Color mutedStone = Color(0xFF6E7672);
-  static const Color placeholderSage = Color(0xFF9BA4A0);
+  static const Color mutedStone = Color(0xFF6A716D);
+  static const Color placeholderSage = Color(0xFF6B716E);
   static const Color borderStone = Color(0xFFE2E5E1);
   static const Color requiredRed = Color(0xFFD94A38);
   static const Color stepIdle = Color(0xFFEBEFEA);
@@ -92,7 +105,7 @@ abstract final class AppColors {
   static const Color borderMoss = Color(0xFFDCE3DF);
   static const Color inkMoss = Color(0xFF182421);
   static const Color chipMoss = Color(0xFFEBF1EE);
-  static const Color errorRed = Color(0xFFD34343);
+  static const Color errorRed = Color(0xFFC63F3F);
   static const Color dashedMoss = Color(0xFFA3B3AE);
   static const Color stepLine = Color(0xFFE4ECE9);
   static const Color citrine = Color(0xFFFBF3E2);
@@ -122,7 +135,7 @@ abstract final class AppColors {
   // User search screen
   static const Color springWood = Color(0xFFF8F6F1);
   static const Color ironside = Color(0xFF6F6F6A);
-  static const Color boulder = Color(0xFF757575);
+  static const Color boulder = Color(0xFF6F6F6F);
   static const Color heavyMetal = Color(0xFF1B1B1A);
   static const Color fuscous = Color(0xFF4A4A48);
   static const Color cararra = Color(0xFFECEBE8);
@@ -146,7 +159,7 @@ abstract final class AppColors {
   static const Color panelBg = Color(0xFFFAF9F6);
   static const Color panelTeal = Color(0xFF004F48);
   static const Color panelNavy = Color(0xFF111C30);
-  static const Color panelMuted = Color(0xFF617780);
+  static const Color panelMuted = Color(0xFF5E737C);
   static const Color panelBanner = Color(0xFF7B4B2E);
   static const Color panelCardLine = Color(0xFFF0EEEA);
   static const Color tileMint = Color(0xFFF0F6F3);
@@ -229,7 +242,7 @@ abstract final class AppColors {
   static const Color editBg = Color(0xFFFAF8F5);
   static const Color editGreen = Color(0xFF063D32);
   static const Color editInk = Color(0xFF1E2D27);
-  static const Color editMuted = Color(0xFF6E7A75);
+  static const Color editMuted = Color(0xFF66716D);
   static const Color editLine = Color(0xFFE2DDD5);
   static const Color editChip = Color(0xFFEFECE5);
   static const Color requiredStar = Color(0xFFD32F2F);
@@ -238,7 +251,7 @@ abstract final class AppColors {
   // (124:891), delete account (124:1070), account deleted (124:1250)
   static const Color settingsGreen = Color(0xFF073E31);
   static const Color settingsInk = Color(0xFF0A251C);
-  static const Color settingsMuted = Color(0xFF64748B);
+  static const Color settingsMuted = Color(0xFF617187);
   static const Color settingsLine = Color(0xFFE8E6E0);
   static const Color settingsTint = Color(0xFFEDF5F2);
   static const Color switchOff = Color(0xFFCBD5E1);
@@ -256,12 +269,12 @@ abstract final class AppColors {
   static const Color warnLine = Color(0xFFFDE8E8);
   static const Color warnIconBg = Color(0xFFFDE2E2);
   static const Color warnTitle = Color(0xFF990000);
-  static const Color deleteRed = Color(0xFFD25450);
+  static const Color deleteRed = Color(0xFFBB4B47);
   static const Color altPanel = Color(0xFFF4F1EA);
   static const Color altIconBg = Color(0xFFE8F1EC);
   static const Color deletedGreen = Color(0xFF044238);
   static const Color deletedMuted = Color(0xFF5E706A);
-  static const Color deletedSoft = Color(0xFF8D9E98);
+  static const Color deletedSoft = Color(0xFF66726D);
   static const Color deletedCircle = Color(0xFFE1EFEA);
   static const Color deletedCloud = Color(0xFFE2ECE9);
   static const Color deletedBadge = Color(0xFF097969);
@@ -275,7 +288,7 @@ abstract final class AppColors {
   static const Color supportInk = Color(0xFF0F3730);
   static const Color supportDark = Color(0xFF1A202C);
   static const Color supportBody = Color(0xFF4A5568);
-  static const Color supportMuted = Color(0xFF718096);
+  static const Color supportMuted = Color(0xFF637184);
   static const Color supportLine = Color(0xFFE2E8F0);
   static const Color supportCallCard = Color(0xFFF1F1F1);
   static const Color supportPhoneBg = Color(0xFFD1F5EC);
@@ -286,7 +299,7 @@ abstract final class AppColors {
   static const Color articleInk = Color(0xFF0F2D20);
   static const Color articleGreen = Color(0xFF0F5234);
   static const Color articleBody = Color(0xFF4A5D54);
-  static const Color articleMuted = Color(0xFF869990);
+  static const Color articleMuted = Color(0xFF64736C);
   static const Color articleLine = Color(0xFFE5EBE5);
   static const Color articleTint = Color(0xFFE8F5EE);
   static const Color articleTintStrong = Color(0xFFD1F2E5);
@@ -302,8 +315,8 @@ abstract final class AppColors {
 
   // Feed
   static const Color feedInk = Color(0xFF101816);
-  static const Color feedMuted = Color(0xFF768187);
-  static const Color feedHint = Color(0xFFA4ADB2);
+  static const Color feedMuted = Color(0xFF677075);
+  static const Color feedHint = Color(0xFF6B7074);
   static const Color feedBorder = Color(0xFFE8E6E2);
   static const Color feedDivider = Color(0xFFEDEDEB);
   static const Color copper = Color(0xFFB46A17);
@@ -317,8 +330,8 @@ abstract final class AppColors {
   static const Color portfolioInk = Color(0xFF082D30);
   static const Color galleryInk = Color(0xFF103438);
   static const Color portfolioSubtitle = Color(0xFF43475A);
-  static const Color photoCount = Color(0xFF8A8B97);
-  static const Color galleryCount = Color(0xFF85858F);
+  static const Color photoCount = Color(0xFF6E6F79);
+  static const Color galleryCount = Color(0xFF6E6E77);
   static const Color openButton = Color(0xFFF6F1E8);
   static const Color copperChevron = Color(0xFFA86A10);
   static const Color sheetBackdrop = Color(0xFF7C7D7A);
@@ -346,23 +359,23 @@ abstract final class AppColors {
   static const Color editorField = Color(0xFFFFFDFC);
   static const Color editorBorder = Color(0xFFE6E8E8);
   static const Color editorInk = Color(0xFF12384A);
-  static const Color editorMuted = Color(0xFF8393AC);
+  static const Color editorMuted = Color(0xFF647083);
   static const Color editorChip = Color(0xFFF2F5F7);
-  static const Color editorDanger = Color(0xFFFF3044);
+  static const Color editorDanger = Color(0xFFD62839);
   static const Color sheetInk = Color(0xFF11252A);
   static const Color sheetMuted = Color(0xFF66706E);
   static const Color sheetBorder = Color(0xFFE8ECEA);
   static const Color sheetClose = Color(0xFFF0F3F2);
   static const Color sheetHandle = Color(0xFFB7BCBA);
   static const Color sheetDangerBg = Color(0xFFFDE5E7);
-  static const Color sheetDanger = Color(0xFFF01624);
+  static const Color sheetDanger = Color(0xFFDD1421);
   static const Color toolSelected = Color(0xFFE6F0EF);
 
   // Designer: Add / Edit Service (Figma 125:811)
   static const Color serviceFormBg = Color(0xFFFAF9F5);
   static const Color serviceFormLine = Color(0xFFE2E8F0);
   static const Color serviceFormInk = Color(0xFF091E1A);
-  static const Color serviceFormMuted = Color(0xFF627A75);
+  static const Color serviceFormMuted = Color(0xFF5D746F);
   static const Color serviceFormStar = Color(0xFFE11D48);
   static const Color serviceFormTitle = Color(0xFF053E32);
   static const Color uploadZone = Color(0xFFF7FAFC);
@@ -382,7 +395,7 @@ abstract final class AppColors {
   // Designer: Notifications (Figma 128:6)
   static const Color notifInk = Color(0xFF16352B);
   static const Color notifMuted = Color(0xFF5F6B66);
-  static const Color notifTime = Color(0xFF7C8682);
+  static const Color notifTime = Color(0xFF69726E);
   static const Color notifDivider = Color(0xFFEFEDE7);
   static const Color notifChip = Color(0xFFEDEBE5);
   static const Color notifGreen = Color(0xFF2E8B57);
@@ -403,7 +416,7 @@ abstract final class AppColors {
   static const Color availButtonLine = Color(0xFFCFDCD3);
   static const Color availChip = Color(0xFFE6EFE9);
   static const Color availSlotBg = Color(0xFFF6FAF7);
-  static const Color availSlotLabel = Color(0xFF7A807C);
+  static const Color availSlotLabel = Color(0xFF6B716D);
   static const Color availOff = Color(0xFF8C918D);
   static const Color availOffChip = Color(0xFFF1F2F1);
   static const Color availOffLine = Color(0xFFE3E6E3);
@@ -422,13 +435,13 @@ abstract final class AppColors {
   static const Color unavTint = Color(0xFFE6F4F0);
   static const Color unavLine = Color(0xFFE5E7EB);
   static const Color unavInk = Color(0xFF1F2937);
-  static const Color unavMuted = Color(0xFF6B7280);
+  static const Color unavMuted = Color(0xFF69707D);
   static const Color unavFaint = Color(0xFF9CA3AF);
 
   // User account pages (Figma 788:21195 … 788:22875)
   static const Color acctBg = Color(0xFFFCFAF6);
   static const Color acctInk = Color(0xFF0C192A);
-  static const Color acctMuted = Color(0xFF657589);
+  static const Color acctMuted = Color(0xFF627185);
   static const Color acctGreen = Color(0xFF00543D);
   static const Color acctTint = Color(0xFFEDF2EB);
   static const Color acctTintStrong = Color(0xFFE1EBDE);
@@ -438,7 +451,7 @@ abstract final class AppColors {
   static const Color acctBody = Color(0xFF283D4B);
   static const Color acctMapBg = Color(0xFFEFF3EC);
   static const Color acctAllowBg = Color(0xFFF1F3EC);
-  static const Color acctDanger = Color(0xFFE90000);
+  static const Color acctDanger = Color(0xFFE20000);
   static const Color acctDangerBg = Color(0xFFFDECE9);
   static const Color acctDangerTint = Color(0xFFFCDEDA);
 

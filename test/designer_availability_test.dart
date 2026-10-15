@@ -355,8 +355,11 @@ void main() {
       expect(find.text('Priya Sharma'), findsOneWidget);
       expect(find.text('Upcoming This Week'), findsOneWidget);
 
-      // Another day of the week.
-      await tester.tap(find.bySemanticsLabel(RegExp('^24 Sep, ')));
+      // Another day of the week (scrolled into view on short screens).
+      final day = find.bySemanticsLabel(RegExp('^24 Sep, '));
+      await tester.ensureVisible(day);
+      await tester.pumpAndSettle();
+      await tester.tap(day);
       await tester.pumpAndSettle();
       expect(find.text('Bookings for Wed, 24 Sep 2025'), findsOneWidget);
       expect(find.text('Neha Verma'), findsOneWidget);

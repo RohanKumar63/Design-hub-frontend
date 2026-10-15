@@ -1,3 +1,4 @@
+import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../app/di/services.dart';
 
 import 'package:flutter/material.dart';
@@ -465,6 +466,8 @@ class _TitleRow extends StatelessWidget {
                       color: AppColors.greenInk,
                     ),
                   ),
+                  const SizedBox(width: 6),
+                  const SoonBadge(),
                 ],
               ),
             ),
@@ -550,7 +553,7 @@ class _ErrorState extends StatelessWidget {
                 style: AppText.body(
                   size: 14,
                   weight: FontWeight.w600,
-                  color: AppColors.goldBright,
+                  color: AppColors.goldText,
                 ),
               ),
             ),

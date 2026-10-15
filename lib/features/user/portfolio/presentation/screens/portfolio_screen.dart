@@ -396,7 +396,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.goldBright,
+                color: AppColors.goldText,
               ),
             ),
           ),

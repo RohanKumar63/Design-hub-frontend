@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -299,8 +300,8 @@ class _Header extends StatelessWidget {
               onTap: onBack,
               behavior: HitTestBehavior.opaque,
               child: SizedBox(
-                width: 36,
-                height: 44,
+                width: 48,
+                height: 48,
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: AppIcon(
@@ -322,7 +323,7 @@ class _Header extends StatelessWidget {
                   onTap: onCity,
                   behavior: HitTestBehavior.opaque,
                   child: SizedBox(
-                    height: 44,
+                    height: 48,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -422,7 +423,9 @@ class _SearchRow extends StatelessWidget {
                     cursorColor: AppColors.tealDeep,
                     style: AppText.body(size: 15, color: AppColors.fuscous),
                     decoration: InputDecoration(
-                      isCollapsed: true,
+                      // Fills the 48 px box, so the whole box is the field.
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
                       filled: false,
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
@@ -528,7 +531,7 @@ class _SuggestionList extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
-                    vertical: 9,
+                    vertical: 14,
                   ),
                   child: Row(
                     children: [
@@ -592,7 +595,7 @@ class _ResultsTitle extends StatelessWidget {
               onTap: onSeeAll,
               behavior: HitTestBehavior.opaque,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: 15),
                 child: Row(
                   children: [
                     Text(
@@ -600,14 +603,14 @@ class _ResultsTitle extends StatelessWidget {
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w500,
-                        color: AppColors.goldBright,
+                        color: AppColors.goldText,
                       ),
                     ),
                     const SizedBox(width: 6),
                     AppIcon(
                       AppIcons.chevronRight,
                       size: 14,
-                      color: AppColors.goldBright,
+                      color: AppColors.goldText,
                     ),
                   ],
                 ),
@@ -751,18 +754,20 @@ class _DesignerTile extends StatelessWidget {
                   child: GestureDetector(
                     onTap: onSave,
                     behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: AppColors.pageBg,
-                        shape: BoxShape.circle,
-                      ),
-                      child: AppIcon(
-                        saved ? AppIcons.heartFilled : AppIcons.heart,
-                        size: 18,
-                        color: AppColors.tealDeep,
+                    child: MinTapArea(
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
+                          color: AppColors.pageBg,
+                          shape: BoxShape.circle,
+                        ),
+                        child: AppIcon(
+                          saved ? AppIcons.heartFilled : AppIcons.heart,
+                          size: 18,
+                          color: AppColors.tealDeep,
+                        ),
                       ),
                     ),
                   ),
@@ -860,7 +865,7 @@ class _Message extends StatelessWidget {
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w600,
-                    color: AppColors.goldBright,
+                    color: AppColors.goldText,
                   ),
                 ),
               ),

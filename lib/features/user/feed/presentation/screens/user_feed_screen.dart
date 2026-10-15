@@ -1,3 +1,6 @@
+import '../../../../../core/widgets/state_views.dart';
+import '../../../../../core/widgets/tap_target.dart';
+import '../../../../../core/utils/text_scale.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 
@@ -257,12 +260,14 @@ class _Header extends StatelessWidget {
               label: 'Profile',
               child: GestureDetector(
                 onTap: () => context.go(AppRoutes.profile),
-                child: ClipOval(
-                  child: AppImage(
-                    Session.avatarUrl,
-                    width: 32,
-                    height: 32,
-                    semanticLabel: 'Your profile picture',
+                child: MinTapArea(
+                  child: ClipOval(
+                    child: AppImage(
+                      Session.avatarUrl,
+                      width: 32,
+                      height: 32,
+                      semanticLabel: 'Your profile picture',
+                    ),
                   ),
                 ),
               ),
@@ -307,7 +312,7 @@ class _SearchBar extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.body(
-                      size: 8,
+                      size: 10,
                       color: AppColors.feedHint,
                       height: 10 / 8,
                     ),
@@ -387,10 +392,11 @@ class _FollowedHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Same height as before; "See All" now has a 48 px touch area.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 13, 14, 6),
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
       child: SizedBox(
-        height: 22,
+        height: 48,
         child: Row(
           children: [
             Expanded(
@@ -409,23 +415,26 @@ class _FollowedHeader extends StatelessWidget {
               child: GestureDetector(
                 onTap: onSeeAll,
                 behavior: HitTestBehavior.opaque,
-                child: Row(
-                  children: [
-                    Text(
-                      'See All',
-                      style: AppText.body(
-                        size: 12,
-                        weight: FontWeight.w500,
-                        color: AppColors.copper,
+                child: MinTapArea(
+                  minWidth: 0,
+                  child: Row(
+                    children: [
+                      Text(
+                        'See All',
+                        style: AppText.body(
+                          size: 12,
+                          weight: FontWeight.w500,
+                          color: AppColors.goldText,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    AppIcon(
-                      AppIcons.arrowRight,
-                      size: 12,
-                      color: AppColors.copper,
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      AppIcon(
+                        AppIcons.arrowRight,
+                        size: 12,
+                        color: AppColors.goldText,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -445,7 +454,8 @@ class _FollowedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 72,
+      // 54 px avatar + its name, which grows with the system text size.
+      height: 54 + 18 * textGrowth(context),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -483,7 +493,7 @@ class _FollowedRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: AppText.body(
-                        size: 8,
+                        size: 10,
                         color: AppColors.feedInk,
                         height: 10 / 8,
                       ),
@@ -513,14 +523,10 @@ class _EmptyState extends StatelessWidget {
   const _EmptyState();
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(32),
-    child: Center(
-      child: Text(
-        'No posts here yet.',
-        style: AppText.body(size: 14, color: AppColors.taupe),
-      ),
-    ),
+  Widget build(BuildContext context) => EmptyState(
+    message: 'No posts here yet.',
+    actionLabel: 'Discover designers',
+    onAction: () => context.go(AppRoutes.search),
   );
 }
 
@@ -547,7 +553,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.goldBright,
+                color: AppColors.goldText,
               ),
             ),
           ),

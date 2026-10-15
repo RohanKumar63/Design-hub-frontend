@@ -263,83 +263,100 @@ class DesignerField extends StatelessWidget {
           asteriskColor: style.asteriskColor,
         ),
         SizedBox(height: style.labelGap),
-        GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            height: style.height,
-            padding: EdgeInsets.symmetric(horizontal: style.horizontalPadding),
-            decoration: BoxDecoration(
-              color: style.fillColor,
-              borderRadius: BorderRadius.circular(style.radius),
-              border: Border.all(
-                color: hasError ? AppColors.errorRed : style.borderColor,
+        // A picker opens a list: screen readers hear its name and choice.
+        Semantics(
+          button: isPicker,
+          label: isPicker
+              ? '$label, ${controller.text.isEmpty ? hint : controller.text}'
+              : null,
+          excludeSemantics: isPicker,
+          child: GestureDetector(
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              // At least 48 px (touch target); grows with large system text.
+              constraints: BoxConstraints(
+                minHeight: style.height < 48 ? 48 : style.height,
               ),
-            ),
-            child: Row(
-              children: [
-                if (iconAsset != null) ...[
-                  AppIcon(
-                    iconAsset!,
-                    size: style.iconSize,
-                    color: style.iconColor,
-                  ),
-                  SizedBox(width: style.iconGap),
-                ] else if (leadingText != null) ...[
-                  Text(
-                    leadingText!,
-                    style: style.textStyle.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  SizedBox(width: style.iconGap),
-                ],
-                Expanded(
-                  child: IgnorePointer(
-                    ignoring: isPicker,
-                    child: TextField(
-                      controller: controller,
-                      readOnly: isPicker,
-                      obscureText: obscure,
-                      keyboardType: keyboardType,
-                      textInputAction: textInputAction,
-                      autofillHints: autofillHints,
-                      maxLength: maxLength,
-                      inputFormatters: inputFormatters,
-                      onChanged: onChanged,
-                      onSubmitted: onSubmitted,
-                      style: style.textStyle,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        counterText: '',
-                        border: InputBorder.none,
-                        hintText: hint,
-                        hintStyle: style.hintStyle,
-                      ),
-                    ),
-                  ),
+              padding: EdgeInsets.symmetric(
+                horizontal: style.horizontalPadding,
+              ),
+              decoration: BoxDecoration(
+                color: style.fillColor,
+                borderRadius: BorderRadius.circular(style.radius),
+                border: Border.all(
+                  color: hasError ? AppColors.errorRed : style.borderColor,
                 ),
-                if (onToggleObscure != null)
-                  InkResponse(
-                    onTap: onToggleObscure,
-                    radius: 20,
-                    child: Semantics(
-                      button: true,
-                      label: obscure ? 'Show password' : 'Hide password',
-                      child: AppIcon(
-                        obscure ? AppIcons.eye : AppIcons.eyeOff,
-                        size: style.iconSize,
-                        color: style.iconColor,
+              ),
+              child: Row(
+                children: [
+                  if (iconAsset != null) ...[
+                    AppIcon(
+                      iconAsset!,
+                      size: style.iconSize,
+                      color: style.iconColor,
+                    ),
+                    SizedBox(width: style.iconGap),
+                  ] else if (leadingText != null) ...[
+                    Text(
+                      leadingText!,
+                      style: style.textStyle.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(width: style.iconGap),
+                  ],
+                  Expanded(
+                    child: IgnorePointer(
+                      ignoring: isPicker,
+                      child: TextField(
+                        controller: controller,
+                        readOnly: isPicker,
+                        obscureText: obscure,
+                        keyboardType: keyboardType,
+                        textInputAction: textInputAction,
+                        autofillHints: autofillHints,
+                        maxLength: maxLength,
+                        inputFormatters: inputFormatters,
+                        onChanged: onChanged,
+                        onSubmitted: onSubmitted,
+                        style: style.textStyle,
+                        decoration: InputDecoration(
+                          isDense: true,
+                          // The input fills the box, so it is the tap target.
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 15,
+                          ),
+                          counterText: '',
+                          border: InputBorder.none,
+                          hintText: hint,
+                          hintStyle: style.hintStyle,
+                        ),
                       ),
                     ),
                   ),
-                if (showChevron)
-                  AppIcon(
-                    AppIcons.chevronDown,
-                    size: 14,
-                    color: style.iconColor,
-                  ),
-              ],
+                  if (onToggleObscure != null)
+                    InkResponse(
+                      onTap: onToggleObscure,
+                      radius: 20,
+                      child: Semantics(
+                        button: true,
+                        label: obscure ? 'Show password' : 'Hide password',
+                        child: AppIcon(
+                          obscure ? AppIcons.eye : AppIcons.eyeOff,
+                          size: style.iconSize,
+                          color: style.iconColor,
+                        ),
+                      ),
+                    ),
+                  if (showChevron)
+                    AppIcon(
+                      AppIcons.chevronDown,
+                      size: 14,
+                      color: style.iconColor,
+                    ),
+                ],
+              ),
             ),
           ),
         ),

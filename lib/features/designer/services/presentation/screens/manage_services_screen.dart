@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/soon_badge.dart';
+import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
@@ -378,54 +380,57 @@ class _Filters extends StatelessWidget {
               selected: f == selected,
               child: GestureDetector(
                 onTap: () => onChanged(f),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: f == selected
-                        ? AppColors.servicesGreen
-                        : AppColors.chipStone,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        f.label,
-                        style: AppText.body(
-                          size: 12,
-                          weight: f == selected
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                          color: f == selected
-                              ? Colors.white
-                              : AppColors.chipStoneText,
+                child: MinTapArea(
+                  minWidth: 0,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: f == selected
+                          ? AppColors.servicesGreen
+                          : AppColors.chipStone,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          f.label,
+                          style: AppText.body(
+                            size: 12,
+                            weight: f == selected
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                            color: f == selected
+                                ? Colors.white
+                                : AppColors.chipStoneText,
+                          ),
                         ),
-                      ),
-                      if (f.status != null) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _badgeColors(f.status!).$1,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            '${counts[f] ?? 0}',
-                            style: AppText.body(
-                              size: 10,
-                              weight: FontWeight.w700,
-                              color: _badgeColors(f.status!).$2,
+                        if (f.status != null) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _badgeColors(f.status!).$1,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              '${counts[f] ?? 0}',
+                              style: AppText.body(
+                                size: 10,
+                                weight: FontWeight.w700,
+                                color: _badgeColors(f.status!).$2,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -531,11 +536,10 @@ class _ServiceCard extends StatelessWidget {
                         IconButton(
                           onPressed: busy ? null : onMore,
                           tooltip: 'More options',
-                          visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(
-                            minWidth: 32,
-                            minHeight: 32,
+                            minWidth: 48,
+                            minHeight: 48,
                           ),
                           icon: const AppIcon(
                             AppIcons.ellipsis,
@@ -613,6 +617,7 @@ class _ServiceCard extends StatelessWidget {
                 child: _CardButton(
                   icon: AppIcons.eye,
                   label: 'View',
+                  soon: true,
                   outlined: false,
                   onTap: onView,
                 ),
@@ -649,22 +654,24 @@ class _Toggle extends StatelessWidget {
         onTap: enabled ? () => onChanged(!value) : null,
         child: Opacity(
           opacity: enabled ? 1 : 0.5,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            width: 36,
-            height: 20,
-            padding: const EdgeInsets.all(2),
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            decoration: BoxDecoration(
-              color: value ? AppColors.servicesGreen : AppColors.toggleOff,
-              borderRadius: BorderRadius.circular(100),
-            ),
-            child: Container(
-              width: 16,
-              height: 16,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
+          child: MinTapArea(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 36,
+              height: 20,
+              padding: const EdgeInsets.all(2),
+              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+              decoration: BoxDecoration(
+                color: value ? AppColors.servicesGreen : AppColors.toggleOff,
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: Container(
+                width: 16,
+                height: 16,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
           ),
@@ -708,9 +715,14 @@ class _CardButton extends StatelessWidget {
     required this.label,
     required this.outlined,
     required this.onTap,
+    this.soon = false,
   });
 
   final String icon;
+
+  /// Feature not built yet: shows a "Soon" tag.
+  final bool soon;
+
   final String label;
   final bool outlined;
   final VoidCallback onTap;
@@ -729,7 +741,7 @@ class _CardButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 15),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -743,6 +755,7 @@ class _CardButton extends StatelessWidget {
                   color: AppColors.servicesGreen,
                 ),
               ),
+              if (soon) ...[const SizedBox(width: 6), const SoonBadge()],
             ],
           ),
         ),

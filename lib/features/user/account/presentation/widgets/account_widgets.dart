@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -241,7 +242,11 @@ class AccountRow extends StatelessWidget {
     this.trailing,
     this.danger = false,
     this.headingTitle = false,
+    this.soon = false,
   });
+
+  /// Feature not built yet: shows a "Soon" tag after the title.
+  final bool soon;
 
   final String icon;
   final String title;
@@ -276,19 +281,29 @@ class AccountRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: headingTitle
-                        ? AppText.heading(
-                            size: 14.5,
-                            weight: FontWeight.w600,
-                            color: ink,
-                          )
-                        : AppText.body(
-                            size: 13,
-                            weight: FontWeight.w600,
-                            color: ink,
-                          ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: headingTitle
+                              ? AppText.heading(
+                                  size: 14.5,
+                                  weight: FontWeight.w600,
+                                  color: ink,
+                                )
+                              : AppText.body(
+                                  size: 13,
+                                  weight: FontWeight.w600,
+                                  color: ink,
+                                ),
+                        ),
+                      ),
+                      if (soon) ...[
+                        const SizedBox(width: 8),
+                        const SoonBadge(),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 3),
                   Text(

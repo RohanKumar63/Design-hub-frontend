@@ -100,7 +100,7 @@ class _SignupScreenState extends State<SignupScreen> {
     final linkStyle = AppText.body(
       size: 11,
       weight: FontWeight.w600,
-      color: AppColors.gold,
+      color: AppColors.goldText,
     );
     final bodyStyle = AppText.body(
       size: 11,
@@ -151,6 +151,8 @@ class _SignupScreenState extends State<SignupScreen> {
                           hint: 'e.g. Rohan Kumar',
                           iconAsset: AppIcons.user,
                           controller: _name,
+                          keyboardType: TextInputType.name,
+                          autofillHints: const [AutofillHints.name],
                         ),
                         const SizedBox(height: 12),
                         StackedField(
@@ -159,6 +161,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           iconAsset: AppIcons.mail,
                           controller: _email,
                           keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
                         ),
                         const SizedBox(height: 12),
                         StackedField(
@@ -167,6 +170,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           iconAsset: AppIcons.lock,
                           controller: _password,
                           obscure: _hidePassword,
+                          autofillHints: const [AutofillHints.newPassword],
                           onToggleObscure: () =>
                               setState(() => _hidePassword = !_hidePassword),
                         ),
@@ -177,6 +181,8 @@ class _SignupScreenState extends State<SignupScreen> {
                           iconAsset: AppIcons.lock,
                           controller: _confirm,
                           obscure: _hideConfirm,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _busy ? null : _signUp(),
                           onToggleObscure: () =>
                               setState(() => _hideConfirm = !_hideConfirm),
                         ),
@@ -185,6 +191,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           children: [
                             AppCheckbox(
                               value: _agreed,
+                              semanticLabel: 'Accept the Terms of Service and Privacy Policy',
                               onChanged: (v) => setState(() => _agreed = v),
                             ),
                             const SizedBox(width: 8),
@@ -225,7 +232,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-                        GoogleButton(onPressed: () {}),
+                        GoogleButton(),
                         const SizedBox(height: 6),
                         Center(
                           child: AuthSwitchPrompt(

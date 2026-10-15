@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -309,6 +310,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
                 lines: const ['Get quick help', 'from our team'],
                 // TODO(confirm): in-app chat is not designed yet.
                 onTap: () => accountToast(context, 'Chat is coming soon'),
+                soon: true,
               ),
             ),
             if (content.email.isNotEmpty) ...[
@@ -466,7 +468,11 @@ class _ContactCard extends StatelessWidget {
     required this.title,
     required this.lines,
     required this.onTap,
+    this.soon = false,
   });
+
+  /// Feature not built yet: shows a "Soon" tag after the title.
+  final bool soon;
 
   final String icon;
   final String title;
@@ -495,13 +501,20 @@ class _ContactCard extends StatelessWidget {
               children: [
                 IconBox(icon, size: 34, iconSize: 18),
                 const SizedBox(height: 8),
-                Text(
-                  title,
-                  style: AppText.heading(
-                    size: 12,
-                    weight: FontWeight.w600,
-                    color: AppColors.acctInk,
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title,
+                        style: AppText.heading(
+                          size: 12,
+                          weight: FontWeight.w600,
+                          color: AppColors.acctInk,
+                        ),
+                      ),
+                    ),
+                    if (soon) ...[const SizedBox(width: 8), const SoonBadge()],
+                  ],
                 ),
                 const SizedBox(height: 3),
                 for (final line in lines)

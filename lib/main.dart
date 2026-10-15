@@ -6,6 +6,7 @@ import 'app/router/app_router.dart';
 import 'app/theme/app_theme.dart';
 import 'core/content/app_banners.dart';
 import 'core/location/device_location.dart';
+import 'core/widgets/app_frame.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,6 +54,8 @@ class DesignHubApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: appRouter,
+      // Phone-width column on tablets and in landscape.
+      builder: (context, child) => AppFrame(child: child!),
     );
   }
 }

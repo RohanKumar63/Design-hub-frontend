@@ -101,7 +101,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                       Text(
                         Formatters.compactCount(_likeCount),
                         style: AppText.body(
-                          size: 8,
+                          size: 10,
                           color: AppColors.feedInk,
                           height: 10 / 8,
                         ),
@@ -133,7 +133,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 Text(
                   p.caption,
                   style: AppText.body(
-                    size: 8,
+                    size: 10,
                     color: AppColors.feedInk,
                     height: 10 / 8,
                   ),
@@ -213,7 +213,7 @@ class _Header extends StatelessWidget {
                               Formatters.timeAgo(post.createdAt),
                               maxLines: 1,
                               style: AppText.body(
-                                size: 8,
+                                size: 10,
                                 color: AppColors.feedMuted,
                                 height: 10 / 8,
                               ),
@@ -354,7 +354,7 @@ class _Tag extends StatelessWidget {
       ),
       child: Text(
         '#$text',
-        style: AppText.body(size: 8, color: AppColors.tagTeal, height: 10 / 8),
+        style: AppText.body(size: 10, color: AppColors.tagTeal, height: 10 / 8),
       ),
     );
   }

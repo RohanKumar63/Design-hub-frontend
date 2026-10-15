@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/utils/text_scale.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
@@ -368,12 +369,13 @@ class _Grid extends StatelessWidget {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      // 136 px picture + a caption that grows with the system text size.
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
         // Same card as the store's Portfolio page.
-        childAspectRatio: 178 / 185,
+        childAspectRatio: 178 / (136 + 49 * textGrowth(context)),
       ),
       itemCount: categories.length + 1,
       itemBuilder: (_, i) => i == categories.length
@@ -424,7 +426,7 @@ class _CategoryCard extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: 49,
+            height: 49 * textGrowth(context),
             child: Row(
               children: [
                 Expanded(

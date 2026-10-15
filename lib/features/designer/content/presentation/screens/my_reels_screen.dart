@@ -252,7 +252,7 @@ class ReelManageTile extends StatelessWidget {
                               child: Text(
                                 Formatters.clock(reel.duration!),
                                 style: AppText.body(
-                                  size: 9,
+                                  size: 10,
                                   weight: FontWeight.w500,
                                   color: Colors.white,
                                 ),
@@ -296,7 +296,7 @@ class ReelManageTile extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           Formatters.dateShortUs(reel.createdAt),
-          style: AppText.body(size: 9, color: AppColors.editorMuted),
+          style: AppText.body(size: 10, color: AppColors.editorMuted),
         ),
       ],
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/utils/text_scale.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -706,7 +707,8 @@ class _DayTile extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Container(
-              height: 82,
+              // Three lines of text; taller with larger system text.
+              height: 82 * textGrowth(context).clamp(1.0, 1.6),
               decoration: BoxDecoration(
                 color: selected ? AppColors.bush : AppColors.paper,
                 borderRadius: BorderRadius.circular(14),
@@ -759,7 +761,7 @@ class _DayTile extends StatelessWidget {
                         status,
                         maxLines: 1,
                         style: AppText.body(
-                          size: 9.5,
+                          size: 10,
                           weight: FontWeight.w600,
                           color: ink,
                           height: 14 / 9.5,
@@ -787,7 +789,7 @@ class _DayTile extends StatelessWidget {
                     child: Text(
                       'TODAY',
                       style: AppText.body(
-                        size: 8.5,
+                        size: 10,
                         weight: FontWeight.w700,
                         color: AppColors.bush,
                         height: 12 / 8.5,

@@ -425,7 +425,10 @@ class _LoadingState extends StatelessWidget {
         borderRadius: BorderRadius.circular(r),
       ),
     );
-    return Padding(
+    // Skeleton never overflows a short screen (landscape): it runs off the
+    // bottom like the page it stands in for.
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -493,7 +496,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.goldBright,
+                color: AppColors.goldText,
               ),
             ),
           ),

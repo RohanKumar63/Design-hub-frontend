@@ -208,7 +208,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
   static TextStyle _linkStyle(double size) => AppText.body(
     size: size,
     weight: FontWeight.w700,
-    color: AppColors.brandy,
+    color: AppColors.goldText,
   ).copyWith(decoration: TextDecoration.underline);
 }
 

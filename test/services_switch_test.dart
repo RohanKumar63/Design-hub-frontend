@@ -72,12 +72,21 @@ void main() {
     Session.signIn(MockAccounts.designer.user);
     swap();
     await _pump(tester, const DesignerDashboardScreen());
-    expect(find.text('Could not load your dashboard.'), findsOneWidget);
+    expect(
+      find.textContaining('Could not load your dashboard.'),
+      findsOneWidget,
+    );
 
     await _pump(tester, const BookingHistoryScreen());
-    expect(find.text('Could not load your bookings.'), findsOneWidget);
+    expect(
+      find.textContaining('Could not load your bookings.'),
+      findsOneWidget,
+    );
 
     await _pump(tester, const ManageServicesScreen());
-    expect(find.text('Could not load your services.'), findsOneWidget);
+    expect(
+      find.textContaining('Could not load your services.'),
+      findsOneWidget,
+    );
   });
 }

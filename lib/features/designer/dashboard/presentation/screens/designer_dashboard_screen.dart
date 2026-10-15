@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
@@ -11,6 +12,7 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_logo.dart';
+import '../../../../../core/widgets/soon_badge.dart';
 import '../../../bookings/domain/designer_booking.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
@@ -196,7 +198,11 @@ class _Content extends StatelessWidget {
         ),
         const SizedBox(height: 9),
         if (bookings.isEmpty)
-          const DesignerMessage(text: 'No upcoming bookings yet.')
+          DesignerMessage(
+            text: 'No upcoming bookings yet.',
+            actionLabel: 'Set your availability',
+            onAction: () => context.push(AppRoutes.designerAvailability),
+          )
         else
           for (final b in bookings) ...[
             _BookingTile(booking: b, onTap: () => onBooking(b)),
@@ -241,7 +247,7 @@ class _ViewAll extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: 17),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -349,34 +355,38 @@ class _StoreBanner extends StatelessWidget {
                       button: true,
                       child: GestureDetector(
                         onTap: onViewStore,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 15,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.panelTeal,
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: Colors.white),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'View Store',
-                                style: AppText.body(
-                                  size: 10,
-                                  weight: FontWeight.w500,
+                        behavior: HitTestBehavior.opaque,
+                        child: MinTapArea(
+                          minWidth: 0,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.panelTeal,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(color: Colors.white),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'View Store',
+                                  style: AppText.body(
+                                    size: 10,
+                                    weight: FontWeight.w500,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                const AppIcon(
+                                  AppIcons.arrowRight,
+                                  size: 13,
                                   color: Colors.white,
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              const AppIcon(
-                                AppIcons.arrowRight,
-                                size: 13,
-                                color: Colors.white,
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -482,7 +492,7 @@ class _StatsRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.body(
-                            size: 9,
+                            size: 10,
                             color: AppColors.panelMuted,
                           ),
                         ),
@@ -533,9 +543,12 @@ class _ActionTile extends StatelessWidget {
     // The first tile is the primary action and is filled.
     final primary = action == _QuickAction.createPost;
     final fg = primary ? Colors.white : AppColors.panelTeal;
+    // Analytics is not built yet.
+    final soon = action == _QuickAction.viewAnalytics;
     return Semantics(
       button: true,
       label: action.label,
+      hint: soon ? 'Coming soon' : null,
       excludeSemantics: true,
       child: Container(
         decoration: BoxDecoration(
@@ -572,6 +585,7 @@ class _ActionTile extends StatelessWidget {
                       height: 1.35,
                     ),
                   ),
+                  if (soon) ...[const SizedBox(height: 4), const SoonBadge()],
                 ],
               ),
             ),
@@ -590,7 +604,7 @@ class _BookingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final meta = AppText.body(size: 9, color: AppColors.panelMuted);
+    final meta = AppText.body(size: 10, color: AppColors.panelMuted);
     return Material(
       color: Colors.white.withValues(alpha: 0.6),
       shape: RoundedRectangleBorder(

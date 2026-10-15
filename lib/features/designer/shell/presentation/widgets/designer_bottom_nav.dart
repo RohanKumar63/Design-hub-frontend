@@ -33,32 +33,37 @@ class DesignerBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 72,
-      margin: const EdgeInsets.symmetric(horizontal: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 8,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          for (final tab in DesignerTab.values)
-            Expanded(
-              child: _NavItem(
-                tab: tab,
-                selected: tab == currentTab,
-                onTap: () => onSelected(tab),
-              ),
+    // Labels follow the system text size up to 1.3×; beyond that the bar
+    // would no longer fit five tabs.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Container(
+        height: 72,
+        margin: const EdgeInsets.symmetric(horizontal: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 8,
+              offset: Offset(0, 4),
             ),
-        ],
+          ],
+        ),
+        child: Row(
+          children: [
+            for (final tab in DesignerTab.values)
+              Expanded(
+                child: _NavItem(
+                  tab: tab,
+                  selected: tab == currentTab,
+                  onTap: () => onSelected(tab),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -97,14 +102,18 @@ class _NavItem extends StatelessWidget {
               children: [
                 AppIcon(tab.icon, size: 20, color: color),
                 const SizedBox(height: 4),
-                Text(
-                  tab.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.body(
-                    size: 9,
-                    weight: FontWeight.w700,
-                    color: color,
+                // Shrinks to fit rather than cutting the word ("Booki…").
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    tab.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: AppText.body(
+                      size: 10,
+                      weight: FontWeight.w700,
+                      color: color,
+                    ),
                   ),
                 ),
               ],

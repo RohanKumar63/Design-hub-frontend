@@ -549,7 +549,7 @@ class _AddressCard extends StatelessWidget {
                         child: Text(
                           'Default',
                           style: AppText.body(
-                            size: 9.5,
+                            size: 10,
                             weight: FontWeight.w600,
                             color: AppColors.acctGreen,
                           ),

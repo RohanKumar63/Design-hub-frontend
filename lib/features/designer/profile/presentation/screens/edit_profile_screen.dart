@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/discard_guard.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -236,6 +237,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       );
       if (!mounted) return;
       _snack('Profile updated');
+      _done = true;
       _back();
     } on ProfileException catch (e) {
       if (mounted) setState(() => _formError = e.message);
@@ -248,6 +250,30 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
+  /// Saved: leaving no longer asks about unsaved changes.
+  bool _done = false;
+
+  /// Something differs from the loaded profile.
+  bool get _dirty {
+    final p = _original;
+    if (_done || p == null) return false;
+    if (_newAvatar != null || _newBanner != null) return true;
+    final links = {
+      for (final n in SocialNetwork.values) n: p.socialLinks[n] ?? '',
+    };
+    return _name.text != p.fullName ||
+        _display.text != p.displayName ||
+        _profession.text != p.profession ||
+        _location.text != p.location ||
+        _phone.text != p.phone ||
+        _email.text != p.email ||
+        _website.text != (p.website ?? '') ||
+        _bio.text != p.bio ||
+        SocialNetwork.values.any((n) => _social[n]!.text != links[n]);
+  }
+
+  void _leave() => leaveForm(context, isDirty: _dirty, onLeave: _back);
+
   void _back() {
     if (context.canPop()) {
       context.pop();
@@ -258,63 +284,70 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.editBg,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: DesignerBackLink(onTap: _back, color: AppColors.editInk),
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(
-                  24,
-                  12,
-                  24,
-                  designerNavClearance(context) + 8,
+    return DiscardGuard(
+      isDirty: () => _dirty,
+      onLeave: _back,
+      child: ColoredBox(
+        color: AppColors.editBg,
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: DesignerBackLink(
+                    onTap: _leave,
+                    color: AppColors.editInk,
+                  ),
                 ),
-                children: [
-                  Text(
-                    'Edit Profile',
-                    style: AppText.heading(
-                      size: 32,
-                      weight: FontWeight.w700,
-                      color: AppColors.editGreen,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Update your information to showcase yourself better.',
-                    style: AppText.body(
-                      size: 14,
-                      weight: FontWeight.w500,
-                      color: AppColors.editMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  if (_loading)
-                    const DesignerLoading(color: AppColors.editGreen)
-                  else if (_failed)
-                    DesignerMessage(
-                      text: 'Could not load your profile.',
-                      actionLabel: 'Retry',
-                      onAction: _load,
-                      color: AppColors.editGreen,
-                    )
-                  else
-                    ..._form(),
-                ],
               ),
-            ),
-          ],
+              Expanded(
+                child: ListView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    12,
+                    24,
+                    designerNavClearance(context) + 8,
+                  ),
+                  children: [
+                    Text(
+                      'Edit Profile',
+                      style: AppText.heading(
+                        size: 32,
+                        weight: FontWeight.w700,
+                        color: AppColors.editGreen,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Update your information to showcase yourself better.',
+                      style: AppText.body(
+                        size: 14,
+                        weight: FontWeight.w500,
+                        color: AppColors.editMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    if (_loading)
+                      const DesignerLoading(color: AppColors.editGreen)
+                    else if (_failed)
+                      DesignerMessage(
+                        text: 'Could not load your profile.',
+                        actionLabel: 'Retry',
+                        onAction: _load,
+                        color: AppColors.editGreen,
+                      )
+                    else
+                      ..._form(),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

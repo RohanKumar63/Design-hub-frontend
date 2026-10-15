@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
@@ -63,6 +64,7 @@ class BookingCard extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: _ActionButton(
                 label: 'View Details',
+                soon: true,
                 horizontalPadding: 20,
                 onTap: onViewDetails,
               ),
@@ -189,7 +191,11 @@ class _ActionButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.horizontalPadding = 0,
+    this.soon = false,
   });
+
+  /// Feature not built yet: shows a "Soon" tag.
+  final bool soon;
 
   final String label;
   final VoidCallback? onTap;
@@ -201,7 +207,7 @@ class _ActionButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: Ink(
-        height: 40,
+        height: 48,
         decoration: BoxDecoration(color: AppColors.pine, borderRadius: shape),
         child: InkWell(
           onTap: onTap,
@@ -210,13 +216,22 @@ class _ActionButton extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             child: Center(
               widthFactor: horizontalPadding > 0 ? 1 : null,
-              child: Text(
-                label,
-                style: AppText.body(
-                  size: 13,
-                  weight: FontWeight.w600,
-                  color: Colors.white,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: AppText.body(
+                      size: 13,
+                      weight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                  if (soon) ...[
+                    const SizedBox(width: 6),
+                    const SoonBadge(onDark: true),
+                  ],
+                ],
               ),
             ),
           ),

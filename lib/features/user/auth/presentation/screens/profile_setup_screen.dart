@@ -144,7 +144,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       style: AppText.body(
                         size: 14,
                         weight: FontWeight.w600,
-                        color: AppColors.gold,
+                        color: AppColors.goldText,
                       ),
                     ),
                   ),
@@ -188,6 +188,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           Expanded(
                             child: TextField(
                               controller: _name,
+                              keyboardType: TextInputType.name,
+                              textCapitalization: TextCapitalization.words,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.name],
                               style: AppText.body(
                                 size: 14,
                                 color: AppColors.mutedGreen,

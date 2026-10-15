@@ -1,3 +1,4 @@
+import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../app/di/services.dart';
 
 import 'package:flutter/material.dart';
@@ -210,8 +211,8 @@ class _Header extends StatelessWidget {
                 onTap: onBack,
                 behavior: HitTestBehavior.opaque,
                 child: SizedBox(
-                  width: 44,
-                  height: 44,
+                  width: 48,
+                  height: 48,
                   child: Center(
                     child: AppIcon(
                       AppIcons.chevronLeft,
@@ -314,7 +315,7 @@ class _Form extends StatelessWidget {
                     onTap: onViewAll,
                     behavior: HitTestBehavior.opaque,
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 44),
+                      constraints: const BoxConstraints(minHeight: 48),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -536,8 +537,8 @@ class _ArrowButton extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           child: Center(
             child: AppIcon(
               icon,
@@ -634,11 +635,19 @@ class _DayCell extends StatelessWidget {
                   ),
                   child: Text(
                     '${date.day}',
-                    style: AppText.body(
-                      size: 14,
-                      weight: FontWeight.w500,
-                      color: selected ? AppColors.paper : AppColors.heavyMetal,
-                    ),
+                    // Past days are crossed out, not only faded.
+                    style:
+                        AppText.body(
+                          size: 14,
+                          weight: FontWeight.w500,
+                          color: selected
+                              ? AppColors.paper
+                              : AppColors.heavyMetal,
+                        ).copyWith(
+                          decoration: enabled
+                              ? null
+                              : TextDecoration.lineThrough,
+                        ),
                   ),
                 ),
               ],
@@ -726,7 +735,7 @@ class _SlotChip extends StatelessWidget {
         onTap: onTap,
         child: Container(
           width: 115,
-          height: 44,
+          height: 48,
           alignment: Alignment.center,
           // Keeps a long range off the border when it is scaled to fit.
           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -811,6 +820,7 @@ class _Footer extends StatelessWidget {
         children: [
           _ActionButton(
             label: 'Get Directions',
+            soon: true,
             icon: AppIcons.navigation,
             filled: false,
             onTap: onDirections,
@@ -836,7 +846,11 @@ class _ActionButton extends StatelessWidget {
     required this.icon,
     required this.filled,
     required this.onTap,
+    this.soon = false,
   });
+
+  /// Feature not built yet: shows a "Soon" tag.
+  final bool soon;
 
   final String label;
   final String icon;
@@ -875,6 +889,10 @@ class _ActionButton extends StatelessWidget {
                     color: color,
                   ),
                 ),
+                if (soon) ...[
+                  const SizedBox(width: 6),
+                  SoonBadge(onDark: filled),
+                ],
               ],
             ),
           ),
@@ -915,7 +933,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.goldBright,
+                color: AppColors.goldText,
               ),
             ),
           ),

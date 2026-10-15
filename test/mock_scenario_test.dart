@@ -105,12 +105,18 @@ void main() {
     Session.signIn(MockAccounts.user.user);
     Services.instance = Services.mock(scenario: MockScenario.error);
     await _pump(tester, const UserHomeScreen());
-    expect(find.text('Something went wrong.'), findsOneWidget);
+    expect(
+      find.textContaining('Could not load designers near you.'),
+      findsOneWidget,
+    );
     expect(find.text('Retry'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await _pump(tester, const BookingsScreen());
-    expect(find.text('Something went wrong.'), findsOneWidget);
+    expect(
+      find.textContaining('Could not load your bookings.'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -128,7 +134,7 @@ void main() {
     Session.signIn(MockAccounts.designer.user);
     Services.instance = Services.mock(scenario: MockScenario.empty);
     await _pump(tester, const MyPortfolioScreen());
-    expect(find.text('Could not load your portfolio.'), findsNothing);
+    expect(find.textContaining('Could not load your portfolio.'), findsNothing);
     expect(tester.takeException(), isNull);
 
     await _pump(tester, const DesignerNotificationsScreen());

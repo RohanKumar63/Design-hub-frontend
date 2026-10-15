@@ -66,9 +66,14 @@ class DesignerTopBar extends StatelessWidget {
       child: Row(
         children: [
           Flexible(
+            // Shrinks on narrow phones instead of pushing the bell off.
             child: Align(
               alignment: Alignment.centerLeft,
-              child: leading ?? AppLogo.inline(),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: leading ?? AppLogo.inline(),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -88,7 +93,8 @@ class DesignerTopBar extends StatelessWidget {
                   : null,
             ),
           ),
-          const SizedBox(width: 14),
+          // The bell's touch area already adds space around it.
+          const SizedBox(width: 4),
           Semantics(
             button: true,
             label: 'My profile',
@@ -125,11 +131,13 @@ class DesignerBackLink extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Back',
+      // The visible word is the label; don't read "Back" twice.
+      excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

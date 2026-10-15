@@ -171,7 +171,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     final linkStyle = AppText.body(
       size: 11,
       weight: FontWeight.w600,
-      color: AppColors.goldLabel,
+      color: AppColors.goldText,
     ).copyWith(decoration: TextDecoration.underline);
     final bodyStyle = AppText.body(
       size: 11,
@@ -345,6 +345,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                 children: [
                   AppCheckbox(
                     value: _agreed,
+                    semanticLabel: 'Accept the Terms & Conditions',
                     tickSize: 12,
                     onChanged: (v) => setState(() {
                       _agreed = v;
@@ -428,7 +429,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                             style: AppText.body(
                               size: 12,
                               weight: FontWeight.w700,
-                              color: AppColors.goldLabel,
+                              color: AppColors.goldText,
                               height: 1.4,
                             ).copyWith(decoration: TextDecoration.underline),
                           ),

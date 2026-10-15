@@ -72,7 +72,11 @@ import '../../features/user/account/presentation/screens/user_notification_setti
 import 'app_routes.dart';
 import 'auth_guard.dart';
 
+/// The top-level navigator. Pages placed on it cover the bottom nav.
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
 final GoRouter appRouter = GoRouter(
+  navigatorKey: _rootNavigatorKey,
   initialLocation: AppRoutes.welcome,
   // Login required, and each role stays on its own side (auth_guard.dart).
   redirect: (_, state) => authRedirect(state.uri.path),
@@ -459,8 +463,11 @@ final GoRouter appRouter = GoRouter(
                     ),
                   ],
                 ),
+                // A store page covers the bottom nav (full screen); Back
+                // returns to the tab it was opened from.
                 GoRoute(
                   path: 'designer/:id',
+                  parentNavigatorKey: _rootNavigatorKey,
                   builder: (_, state) => DesignerProfileScreen(
                     designerId: state.pathParameters['id']!,
                     initialTab: DesignerTab.values.firstWhere(
@@ -491,9 +498,11 @@ final GoRouter appRouter = GoRouter(
                 startReelId: state.uri.queryParameters['start'],
               ),
               routes: [
-                // "View Store" from a reel; Back returns to the reel.
+                // "View Store" from a reel; Back returns to the reel. Full
+                // screen, like every store page.
                 GoRoute(
                   path: 'designer/:id',
+                  parentNavigatorKey: _rootNavigatorKey,
                   builder: (_, state) => DesignerProfileScreen(
                     designerId: state.pathParameters['id']!,
                   ),
@@ -552,10 +561,12 @@ final GoRouter appRouter = GoRouter(
   ],
 );
 
-/// "Our Services" under a store page (Home and Reels tabs), so the bottom
-/// nav stays and Back returns to the store.
+/// "Our Services" under a store page (Home and Reels tabs). Full screen like
+/// the store; Back returns to the store.
 final GoRoute _servicesRoute = GoRoute(
   path: 'services',
+  // Sub-routes default to the tab's navigator, which sits under the store.
+  parentNavigatorKey: _rootNavigatorKey,
   builder: (_, state) =>
       ServicesScreen(designerId: state.pathParameters['id']!),
 );

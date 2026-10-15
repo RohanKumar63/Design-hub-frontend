@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/state_views.dart';
+import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -106,10 +108,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
               if (_loading)
                 const _Loading()
               else if (_failed)
-                _Message(
-                  text: 'Something went wrong.',
-                  actionLabel: 'Retry',
-                  onAction: _load,
+                ErrorState(
+                  message: 'Could not load your bookings.',
+                  onRetry: _load,
                 )
               else ...[
                 if (_filter == _Filter.all || _filter == _Filter.upcoming)
@@ -117,6 +118,8 @@ class _BookingsScreenState extends State<BookingsScreen> {
                     title: 'Upcoming Bookings',
                     items: upcoming,
                     emptyText: 'No upcoming bookings',
+                    emptyAction: 'Explore designers',
+                    onEmptyAction: () => context.go(AppRoutes.search),
                     itemBuilder: (b) => BookingCard(
                       booking: b,
                       onViewDetails: () => _comingSoon('Booking details'),
@@ -278,37 +281,40 @@ class _PromoBanner extends StatelessWidget {
                     const SizedBox(height: 12),
                     GestureDetector(
                       onTap: onExplore,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.pine,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                'Explore Designers',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.body(
-                                  size: 11,
-                                  weight: FontWeight.w600,
-                                  color: Colors.white,
+                      behavior: HitTestBehavior.opaque,
+                      child: MinTapArea(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.pine,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'Explore Designers',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.body(
+                                    size: 11,
+                                    weight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            const AppIcon(
-                              AppIcons.arrowRight,
-                              size: 10,
-                              color: Colors.white,
-                            ),
-                          ],
+                              const SizedBox(width: 6),
+                              const AppIcon(
+                                AppIcons.arrowRight,
+                                size: 10,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -339,11 +345,15 @@ class _Section extends StatelessWidget {
     required this.items,
     required this.emptyText,
     required this.itemBuilder,
+    this.emptyAction,
+    this.onEmptyAction,
   });
 
   final String title;
   final List<Booking> items;
   final String emptyText;
+  final String? emptyAction;
+  final VoidCallback? onEmptyAction;
   final Widget Function(Booking) itemBuilder;
 
   @override
@@ -377,14 +387,14 @@ class _Section extends StatelessWidget {
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w600,
-                        color: AppColors.goldSoft,
+                        color: AppColors.goldText,
                       ),
                     ),
                     const SizedBox(width: 4),
                     const AppIcon(
                       AppIcons.chevronRight,
                       size: 12,
-                      color: AppColors.goldSoft,
+                      color: AppColors.goldText,
                     ),
                   ],
                 ),
@@ -392,14 +402,12 @@ class _Section extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: Text(
-                  emptyText,
-                  style: AppText.body(size: 14, color: AppColors.slate),
-                ),
-              ),
+            EmptyState(
+              icon: AppIcons.calendarDays,
+              message: emptyText,
+              actionLabel: emptyAction,
+              onAction: onEmptyAction,
+              padding: const EdgeInsets.symmetric(vertical: 16),
             )
           else
             for (final booking in items) ...[
@@ -432,43 +440,6 @@ class _Loading extends StatelessWidget {
             const SizedBox(height: 16),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({
-    required this.text,
-    required this.actionLabel,
-    required this.onAction,
-  });
-
-  final String text;
-  final String actionLabel;
-  final VoidCallback onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Center(
-        child: Column(
-          children: [
-            Text(text, style: AppText.body(size: 14, color: AppColors.slate)),
-            TextButton(
-              onPressed: onAction,
-              child: Text(
-                actionLabel,
-                style: AppText.body(
-                  size: 14,
-                  weight: FontWeight.w600,
-                  color: AppColors.pine,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

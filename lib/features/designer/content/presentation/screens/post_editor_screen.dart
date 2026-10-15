@@ -528,7 +528,7 @@ class _Thumb extends StatelessWidget {
                       ),
                       child: Text(
                         'Cover',
-                        style: AppText.body(size: 8, color: Colors.white),
+                        style: AppText.body(size: 10, color: Colors.white),
                       ),
                     ),
                   ),

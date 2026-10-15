@@ -20,6 +20,9 @@ import 'support/test_session.dart';
 /// phone, a normal phone and a tablet, and with the mock data in its normal,
 /// empty and error states. A page passes when it builds, lays out without
 /// overflowing and throws nothing, both while loading and once loaded.
+/// It is also opened with large system text (1.3× and 1.5×), in landscape
+/// and on a landscape tablet, and the main screens are checked against
+/// Android's 48 px tap-target and labelled-control guidelines.
 
 const _store = 'aarna-couture';
 
@@ -116,9 +119,11 @@ Future<List<String>> _open(
   String route,
   Size size, {
   bool signedIn = true,
+  double textScale = 1,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
   if (signedIn) {
     signInFor(route);
   } else {
@@ -174,11 +179,19 @@ void main() {
     List<String> routes,
     Size size, {
     bool signedIn = true,
+    double textScale = 1,
   }) async {
     addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final failures = <String>[];
     for (final route in routes) {
-      final problems = await _open(tester, route, size, signedIn: signedIn);
+      final problems = await _open(
+        tester,
+        route,
+        size,
+        signedIn: signedIn,
+        textScale: textScale,
+      );
       if (problems.isNotEmpty) {
         failures.add('$route\n    ${problems.toSet().join('\n    ')}');
       }
@@ -215,4 +228,89 @@ void main() {
       });
     });
   }
+
+  // Phone text-size settings ("Large", "Largest") on a small phone.
+  for (final scale in [1.3, 1.5]) {
+    group('large text $scale× at 360 px', () {
+      const size = Size(360, 780);
+      testWidgets('sign-in and onboarding pages', (tester) async {
+        await sweep(tester, _public, size, signedIn: false, textScale: scale);
+      });
+      testWidgets('user pages', (tester) async {
+        await sweep(tester, _user, size, textScale: scale);
+      });
+      testWidgets('designer pages', (tester) async {
+        MockDesignerBookingRepository.clock = DateTime.now;
+        await sweep(tester, _designer, size, textScale: scale);
+      });
+    });
+  }
+
+  for (final MapEntry(key: name, value: size) in {
+    'phone landscape': const Size(874, 402),
+    'tablet landscape': const Size(1280, 800),
+  }.entries) {
+    testWidgets('main screens in $name', (tester) async {
+      MockDesignerBookingRepository.clock = DateTime.now;
+      await sweep(tester, _mainSignedOut, size, signedIn: false);
+      await sweep(tester, _main, size);
+    });
+  }
+
+  testWidgets('main screens: 48 px tap targets, labelled controls', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    addTearDown(tester.view.reset);
+    final failures = <String>[];
+    for (final route in [..._mainSignedOut, ..._main]) {
+      reset();
+      tester.view.physicalSize = const Size(402, 874);
+      tester.view.devicePixelRatio = 1;
+      _mainSignedOut.contains(route) ? Session.signOut() : signInFor(route);
+      appRouter.go(route);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          key: UniqueKey(),
+          theme: buildAppTheme(),
+          routerConfig: appRouter,
+        ),
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      for (final guideline in [
+        androidTapTargetGuideline,
+        labeledTapTargetGuideline,
+      ]) {
+        final result = await guideline.evaluate(tester);
+        if (!result.passed) failures.add('$route: ${result.reason}');
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 4));
+      _drain(tester);
+    }
+    semantics.dispose();
+    expect(failures, isEmpty, reason: failures.join('\n'));
+  });
 }
+
+/// Sign-in screens checked in landscape and for accessibility.
+const _mainSignedOut = ['/', '/login', '/signup'];
+
+/// Main signed-in screens checked in landscape and for accessibility.
+const _main = [
+  '/home',
+  '/home/search',
+  '/home/designer/$_store',
+  '/book/$_store',
+  '/bookings',
+  '/profile',
+  '/feed',
+  '/designer/home',
+  '/designer/bookings',
+  '/designer/services',
+  '/designer/portfolio',
+  '/designer/profile',
+  '/designer/service/new',
+];

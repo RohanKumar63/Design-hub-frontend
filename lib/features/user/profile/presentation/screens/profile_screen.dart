@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/soon_badge.dart';
+import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../core/session/session.dart';
 
@@ -145,6 +147,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         title: 'My Gift Cards',
                         subtitle: 'Redeem and add money to your wallet',
                         onTap: () => _comingSoon('Gift cards'),
+                        soon: true,
                       ),
                       _MenuRow(
                         icon: AppIcons.bell,
@@ -242,59 +245,65 @@ class _Header extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-                child: ClipOval(
-                  child: AppImage(
-                    profile.avatarUrl,
+          // The whole photo is the "Change photo" button (the camera badge
+          // alone was a 26 px target).
+          Semantics(
+            button: true,
+            label: 'Change photo',
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: onEdit,
+              behavior: HitTestBehavior.opaque,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
                     width: 80,
                     height: 80,
-                    semanticLabel: profile.fullName,
-                  ),
-                ),
-              ),
-              Positioned(
-                right: -2,
-                bottom: -2,
-                child: Semantics(
-                  button: true,
-                  label: 'Change photo',
-                  child: GestureDetector(
-                    onTap: onEdit,
-                    child: Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.13),
-                            blurRadius: 2,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: ClipOval(
+                      child: AppImage(
+                        profile.avatarUrl,
+                        width: 80,
+                        height: 80,
+                        semanticLabel: profile.fullName,
                       ),
-                      child: const Center(
-                        child: AppIcon(
-                          AppIcons.camera,
-                          size: 14,
-                          color: AppColors.profileHeader,
+                    ),
+                  ),
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: ExcludeSemantics(
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.13),
+                              blurRadius: 2,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: const Center(
+                          child: AppIcon(
+                            AppIcons.camera,
+                            size: 14,
+                            color: AppColors.profileHeader,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
           const SizedBox(width: 18),
           Expanded(
@@ -315,17 +324,20 @@ class _Header extends StatelessWidget {
                 GestureDetector(
                   onTap: onEdit,
                   behavior: HitTestBehavior.opaque,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('Edit profile', style: subtle),
-                      const SizedBox(width: 4),
-                      AppIcon(
-                        AppIcons.chevronRight,
-                        size: 12,
-                        color: Colors.white.withValues(alpha: 0.63),
-                      ),
-                    ],
+                  child: MinTapArea(
+                    minWidth: 0,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Edit profile', style: subtle),
+                        const SizedBox(width: 4),
+                        AppIcon(
+                          AppIcons.chevronRight,
+                          size: 12,
+                          color: Colors.white.withValues(alpha: 0.63),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -538,7 +550,11 @@ class _MenuRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.soon = false,
   });
+
+  /// Feature not built yet: shows a "Soon" tag after the title.
+  final bool soon;
 
   final String icon;
   final String title;
@@ -565,13 +581,23 @@ class _MenuRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: AppText.body(
-                        size: 15,
-                        weight: FontWeight.w600,
-                        color: AppColors.textStrong,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            style: AppText.body(
+                              size: 15,
+                              weight: FontWeight.w600,
+                              color: AppColors.textStrong,
+                            ),
+                          ),
+                        ),
+                        if (soon) ...[
+                          const SizedBox(width: 8),
+                          const SoonBadge(),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(
