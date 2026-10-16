@@ -16,7 +16,9 @@ class SoonBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: onDark ? Colors.white.withValues(alpha: 0.2) : AppColors.soonBg,
+        color: onDark
+            ? AppColors.onPrimary.withValues(alpha: 0.2)
+            : AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -24,7 +26,7 @@ class SoonBadge extends StatelessWidget {
         style: AppText.body(
           size: 10,
           weight: FontWeight.w700,
-          color: onDark ? Colors.white : AppColors.goldText,
+          color: onDark ? AppColors.surface : AppColors.secondary,
           height: 1.2,
         ),
       ),

@@ -8,15 +8,15 @@ import '../../domain/designer_booking.dart';
 /// details page.
 extension BookingStatusStyle on DesignerBookingStatus {
   Color get background => switch (this) {
-    DesignerBookingStatus.confirmed => AppColors.upcomingBg,
-    DesignerBookingStatus.completed => AppColors.completedBg,
-    DesignerBookingStatus.cancelled => AppColors.cancelledBg,
+    DesignerBookingStatus.confirmed => AppColors.infoBg,
+    DesignerBookingStatus.completed => AppColors.successBg,
+    DesignerBookingStatus.cancelled => AppColors.errorBg,
   };
 
   Color get foreground => switch (this) {
-    DesignerBookingStatus.confirmed => AppColors.upcomingText,
-    DesignerBookingStatus.completed => AppColors.completedText,
-    DesignerBookingStatus.cancelled => AppColors.cancelledText,
+    DesignerBookingStatus.confirmed => AppColors.info,
+    DesignerBookingStatus.completed => AppColors.success,
+    DesignerBookingStatus.cancelled => AppColors.error,
   };
 
   String get icon => switch (this) {
@@ -27,12 +27,11 @@ extension BookingStatusStyle on DesignerBookingStatus {
 
   /// The details page shows "Confirmed" in green (Figma 125:5).
   Color get detailBackground => this == DesignerBookingStatus.confirmed
-      ? AppColors.confirmedBg
+      ? AppColors.successBg
       : background;
 
-  Color get detailForeground => this == DesignerBookingStatus.confirmed
-      ? AppColors.confirmedText
-      : foreground;
+  Color get detailForeground =>
+      this == DesignerBookingStatus.confirmed ? AppColors.success : foreground;
 
   String get detailIcon =>
       this == DesignerBookingStatus.confirmed ? AppIcons.circleCheck : icon;

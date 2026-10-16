@@ -41,7 +41,7 @@ class EditorTopBar extends StatelessWidget {
             style: AppText.heading(
               size: 19,
               weight: FontWeight.w600,
-              color: AppColors.bush,
+              color: AppColors.primary,
               height: 22 / 19,
             ),
           ),
@@ -53,7 +53,7 @@ class EditorTopBar extends StatelessWidget {
               icon: const AppIcon(
                 AppIcons.chevronLeft,
                 size: 25,
-                color: AppColors.editorInk,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -66,8 +66,8 @@ class EditorTopBar extends StatelessWidget {
               excludeSemantics: true,
               child: Material(
                 color: onAction == null
-                    ? AppColors.bush.withValues(alpha: 0.4)
-                    : AppColors.bush,
+                    ? AppColors.primary.withValues(alpha: 0.4)
+                    : AppColors.primary,
                 borderRadius: BorderRadius.circular(10),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -82,7 +82,7 @@ class EditorTopBar extends StatelessWidget {
                               height: 16,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: AppColors.surface,
                               ),
                             )
                           : Text(
@@ -90,7 +90,7 @@ class EditorTopBar extends StatelessWidget {
                               style: AppText.body(
                                 size: 12,
                                 weight: FontWeight.w600,
-                                color: Colors.white,
+                                color: AppColors.surface,
                               ),
                             ),
                     ),
@@ -123,7 +123,7 @@ class EditorLabel extends StatelessWidget {
     final style = AppText.body(
       size: 13,
       weight: FontWeight.w700,
-      color: AppColors.editorInk,
+      color: AppColors.primary,
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 0, 2, 6),
@@ -138,7 +138,7 @@ class EditorLabel extends StatelessWidget {
                   if (required)
                     TextSpan(
                       text: ' *',
-                      style: style.copyWith(color: AppColors.editorDanger),
+                      style: style.copyWith(color: AppColors.error),
                     ),
                 ],
               ),
@@ -147,7 +147,7 @@ class EditorLabel extends StatelessWidget {
           if (trailing != null)
             Text(
               trailing!,
-              style: AppText.body(size: 11, color: AppColors.editorMuted),
+              style: AppText.body(size: 11, color: AppColors.textSecondary),
             ),
         ],
       ),
@@ -156,9 +156,9 @@ class EditorLabel extends StatelessWidget {
 }
 
 BoxDecoration editorBox() => BoxDecoration(
-  color: AppColors.editorField,
+  color: AppColors.surface,
   borderRadius: BorderRadius.circular(11),
-  border: Border.all(color: AppColors.editorBorder),
+  border: Border.all(color: AppColors.border),
 );
 
 /// Multi-line caption box (76 tall in the design, grows with the text).
@@ -180,13 +180,13 @@ class CaptionField extends StatelessWidget {
         maxLength: captionMaxLength,
         keyboardType: TextInputType.multiline,
         textCapitalization: TextCapitalization.sentences,
-        style: AppText.body(size: 12, color: AppColors.editorInk),
+        style: AppText.body(size: 12, color: AppColors.primary),
         decoration: InputDecoration(
           isCollapsed: true,
           border: InputBorder.none,
           counterText: '',
           hintText: 'Write a caption...',
-          hintStyle: AppText.body(size: 12, color: AppColors.editorMuted),
+          hintStyle: AppText.body(size: 12, color: AppColors.textSecondary),
         ),
       ),
     );
@@ -256,7 +256,7 @@ class _HashtagFieldState extends State<HashtagField> {
                 onChanged: _onText,
                 onSubmitted: _commit,
                 textInputAction: TextInputAction.done,
-                style: AppText.body(size: 12, color: AppColors.editorInk),
+                style: AppText.body(size: 12, color: AppColors.primary),
                 decoration: InputDecoration(
                   isCollapsed: true,
                   border: InputBorder.none,
@@ -265,7 +265,7 @@ class _HashtagFieldState extends State<HashtagField> {
                       : 'Add more',
                   hintStyle: AppText.body(
                     size: 12,
-                    color: AppColors.editorMuted,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -289,7 +289,7 @@ class _Chip extends StatelessWidget {
       height: 26,
       padding: const EdgeInsets.only(left: 9, right: 4),
       decoration: BoxDecoration(
-        color: AppColors.editorChip,
+        color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
@@ -297,7 +297,7 @@ class _Chip extends StatelessWidget {
         children: [
           Text(
             '#$tag',
-            style: AppText.body(size: 11, color: AppColors.editorInk),
+            style: AppText.body(size: 11, color: AppColors.primary),
           ),
           Semantics(
             button: true,
@@ -308,11 +308,7 @@ class _Chip extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               child: const Padding(
                 padding: EdgeInsets.all(3),
-                child: AppIcon(
-                  AppIcons.x,
-                  size: 11,
-                  color: AppColors.editorInk,
-                ),
+                child: AppIcon(AppIcons.x, size: 11, color: AppColors.primary),
               ),
             ),
           ),
@@ -344,10 +340,10 @@ class SettingRow extends StatelessWidget {
       label: '$label, $value',
       excludeSemantics: true,
       child: Material(
-        color: AppColors.editorField,
+        color: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(11),
-          side: const BorderSide(color: AppColors.editorBorder),
+          side: const BorderSide(color: AppColors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -358,14 +354,14 @@ class SettingRow extends StatelessWidget {
               padding: const EdgeInsets.only(left: 16, right: 12),
               child: Row(
                 children: [
-                  AppIcon(icon, size: 24, color: AppColors.editorInk),
+                  AppIcon(icon, size: 24, color: AppColors.primary),
                   const SizedBox(width: 12),
                   Text(
                     label,
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w500,
-                      color: AppColors.editorInk,
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -377,7 +373,7 @@ class SettingRow extends StatelessWidget {
                       textAlign: TextAlign.right,
                       style: AppText.body(
                         size: 11,
-                        color: AppColors.editorMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -385,7 +381,7 @@ class SettingRow extends StatelessWidget {
                   const AppIcon(
                     AppIcons.chevronRight,
                     size: 18,
-                    color: AppColors.editorMuted,
+                    color: AppColors.textSecondary,
                   ),
                 ],
               ),
@@ -418,7 +414,7 @@ class DeleteOutlineButton extends StatelessWidget {
         color: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.editorDanger),
+          side: const BorderSide(color: AppColors.error),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -431,7 +427,7 @@ class DeleteOutlineButton extends StatelessWidget {
                 const AppIcon(
                   AppIcons.trash2,
                   size: 20,
-                  color: AppColors.editorDanger,
+                  color: AppColors.error,
                 ),
                 const SizedBox(width: 11),
                 Text(
@@ -439,7 +435,7 @@ class DeleteOutlineButton extends StatelessWidget {
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w600,
-                    color: AppColors.editorDanger,
+                    color: AppColors.error,
                   ),
                 ),
               ],
@@ -494,7 +490,7 @@ class AddMediaTile extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: AppColors.editorField,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(6),
         child: InkWell(
           onTap: onTap,
@@ -508,7 +504,7 @@ class AddMediaTile extends StatelessWidget {
                 const AppIcon(
                   AppIcons.plus,
                   size: 20,
-                  color: AppColors.editorInk,
+                  color: AppColors.primary,
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -516,7 +512,7 @@ class AddMediaTile extends StatelessWidget {
                   style: AppText.body(
                     size: 10,
                     weight: FontWeight.w500,
-                    color: AppColors.editorInk,
+                    color: AppColors.primary,
                   ),
                 ),
               ],
@@ -536,7 +532,7 @@ Future<List<String>?> showProductPicker(
 }) {
   return showModalBottomSheet<List<String>>(
     context: context,
-    backgroundColor: AppColors.paper,
+    backgroundColor: AppColors.background,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -556,7 +552,7 @@ Future<List<String>?> showProductPicker(
                   style: AppText.heading(
                     size: 20,
                     weight: FontWeight.w700,
-                    color: AppColors.bush,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -565,7 +561,7 @@ Future<List<String>?> showProductPicker(
                   padding: const EdgeInsets.all(24),
                   child: Text(
                     'Add services to your store to tag them here.',
-                    style: AppText.body(size: 13, color: AppColors.taupe),
+                    style: AppText.body(size: 13, color: AppColors.textHint),
                   ),
                 ),
               Flexible(
@@ -575,12 +571,12 @@ Future<List<String>?> showProductPicker(
                     for (final p in products)
                       CheckboxListTile(
                         value: picked.contains(p.id),
-                        activeColor: AppColors.bush,
+                        activeColor: AppColors.primary,
                         title: Text(
                           p.title,
                           style: AppText.body(
                             size: 14,
-                            color: AppColors.editorInk,
+                            color: AppColors.primary,
                           ),
                         ),
                         onChanged: (on) => setSheet(
@@ -599,7 +595,7 @@ Future<List<String>?> showProductPicker(
                   height: 48,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.bush,
+                      backgroundColor: AppColors.primary,
                     ),
                     onPressed: () => Navigator.pop(context, [
                       for (final p in products)
@@ -633,7 +629,7 @@ Future<bool> confirmDiscard(BuildContext context) async {
           onPressed: () => Navigator.pop(context, true),
           child: const Text(
             'Discard',
-            style: TextStyle(color: AppColors.editorDanger),
+            style: TextStyle(color: AppColors.error),
           ),
         ),
       ],
@@ -658,10 +654,7 @@ Future<bool> confirmDelete(BuildContext context, String what) async {
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text(
-            'Delete',
-            style: TextStyle(color: AppColors.editorDanger),
-          ),
+          child: const Text('Delete', style: TextStyle(color: AppColors.error)),
         ),
       ],
     ),

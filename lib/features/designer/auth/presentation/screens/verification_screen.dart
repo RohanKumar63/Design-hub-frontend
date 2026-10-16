@@ -111,7 +111,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.paper,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           Positioned(
@@ -121,12 +121,15 @@ class _VerificationScreenState extends State<VerificationScreen> {
               child: Container(
                 width: 220,
                 height: 220,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
-                    center: Alignment(-0.2, -0.2),
+                    center: const Alignment(-0.2, -0.2),
                     radius: 0.85,
-                    colors: [AppColors.haze, Color(0x00EEF0E6)],
+                    colors: [
+                      AppColors.surfaceVariant,
+                      AppColors.surfaceVariant.withValues(alpha: 0),
+                    ],
                     stops: [0, 0.7],
                   ),
                 ),
@@ -147,7 +150,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
                       children: [
                         Text(
                           'Could not load your verification status.',
-                          style: AppText.body(size: 14, color: AppColors.flint),
+                          style: AppText.body(
+                            size: 14,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                         TextButton(
                           onPressed: _retry,
@@ -156,7 +162,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                             style: AppText.body(
                               size: 14,
                               weight: FontWeight.w700,
-                              color: AppColors.bush,
+                              color: AppColors.primary,
                             ),
                           ),
                         ),
@@ -229,7 +235,7 @@ class _Content extends StatelessWidget {
                             const AppIcon(
                               AppIcons.chevronLeft,
                               size: 20,
-                              color: AppColors.greenInk,
+                              color: AppColors.primary,
                             ),
                             const SizedBox(width: 6),
                             Text(
@@ -237,7 +243,7 @@ class _Content extends StatelessWidget {
                               style: AppText.body(
                                 size: 15,
                                 weight: FontWeight.w600,
-                                color: AppColors.greenInk,
+                                color: AppColors.primary,
                               ),
                             ),
                           ],
@@ -256,14 +262,14 @@ class _Content extends StatelessWidget {
                     style: AppText.heading(
                       size: 27,
                       weight: FontWeight.w700,
-                      color: AppColors.bush,
+                      color: AppColors.primary,
                       height: 34 / 27,
                     ),
                     children: const [
                       TextSpan(text: 'Verification '),
                       TextSpan(
                         text: 'Submitted!',
-                        style: TextStyle(color: AppColors.brandy),
+                        style: TextStyle(color: AppColors.secondary),
                       ),
                     ],
                   ),
@@ -278,7 +284,7 @@ class _Content extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: AppText.body(
                       size: 13.5,
-                      color: AppColors.flint,
+                      color: AppColors.textSecondary,
                       height: 20 / 13.5,
                     ),
                   ),
@@ -329,11 +335,11 @@ class _Content extends StatelessWidget {
                     height: 45,
                     radius: 28,
                     gap: 10,
-                    background: AppColors.bush,
+                    background: AppColors.primary,
                     labelStyle: AppText.body(
                       size: 15.5,
                       weight: FontWeight.w700,
-                      color: AppColors.paper,
+                      color: AppColors.background,
                     ),
                     onPressed: onPrimary,
                   ),
@@ -360,14 +366,14 @@ class _StatusIllustration extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 radius: 0.707,
                 colors: [
-                  Color(0xFFEEF4F0),
-                  Color(0xFFEEF4F0),
-                  Color(0x00EEF4F0),
+                  AppColors.primaryLight,
+                  AppColors.primaryLight,
+                  AppColors.primaryLight.withValues(alpha: 0),
                 ],
                 stops: [0, 0.62, 0.72],
               ),
@@ -378,11 +384,11 @@ class _StatusIllustration extends StatelessWidget {
             width: 82,
             height: 82,
             decoration: BoxDecoration(
-              color: AppColors.paper,
+              color: AppColors.background,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.bush.withValues(alpha: 0.10),
+                  color: AppColors.primary.withValues(alpha: 0.10),
                   blurRadius: 9,
                   offset: const Offset(0, 6),
                 ),
@@ -392,7 +398,7 @@ class _StatusIllustration extends StatelessWidget {
               child: AppIcon(
                 AppIcons.fileText,
                 size: 34,
-                color: AppColors.bush,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -403,12 +409,16 @@ class _StatusIllustration extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppColors.brandy,
+                color: AppColors.secondary,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.paper, width: 3),
+                border: Border.all(color: AppColors.background, width: 3),
               ),
               child: const Center(
-                child: AppIcon(AppIcons.check, size: 16, color: Colors.white),
+                child: AppIcon(
+                  AppIcons.check,
+                  size: 16,
+                  color: AppColors.onPrimary,
+                ),
               ),
             ),
           ),
@@ -422,7 +432,7 @@ class _RaysPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.brandy.withValues(alpha: 0.55)
+      ..color = AppColors.secondaryFill.withValues(alpha: 0.55)
       ..strokeWidth = 2;
     final center = size.center(Offset.zero);
     for (var i = 0; i < 8; i++) {
@@ -456,7 +466,7 @@ class _InfoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.mist,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -466,11 +476,11 @@ class _InfoCard extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: const BoxDecoration(
-              color: AppColors.paper,
+              color: AppColors.background,
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: AppIcon(icon, size: 19, color: AppColors.greenInk),
+              child: AppIcon(icon, size: 19, color: AppColors.primary),
             ),
           ),
           const SizedBox(width: 12),
@@ -483,7 +493,7 @@ class _InfoCard extends StatelessWidget {
                   style: AppText.body(
                     size: 13.5,
                     weight: FontWeight.w700,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -491,7 +501,7 @@ class _InfoCard extends StatelessWidget {
                   body,
                   style: AppText.body(
                     size: 12,
-                    color: AppColors.flint,
+                    color: AppColors.textSecondary,
                     height: 17 / 12,
                   ),
                 ),
@@ -508,14 +518,14 @@ class _InfoCard extends StatelessWidget {
                           style: AppText.body(
                             size: 12.5,
                             weight: FontWeight.w700,
-                            color: AppColors.goldText,
+                            color: AppColors.secondary,
                           ),
                         ),
                         const SizedBox(width: 6),
                         const AppIcon(
                           AppIcons.arrowRight,
                           size: 13,
-                          color: AppColors.brandy,
+                          color: AppColors.secondary,
                         ),
                       ],
                     ),
@@ -536,7 +546,7 @@ class _ProcessDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const line = Expanded(
-      child: Divider(height: 1, thickness: 1, color: AppColors.satinLinen),
+      child: Divider(height: 1, thickness: 1, color: AppColors.divider),
     );
     return Row(
       children: [
@@ -547,7 +557,7 @@ class _ProcessDivider extends StatelessWidget {
           style: AppText.body(
             size: 11,
             weight: FontWeight.w700,
-            color: AppColors.goldText,
+            color: AppColors.secondary,
             letterSpacing: 1.32,
           ),
         ),
@@ -571,34 +581,34 @@ class _StepColumn extends StatelessWidget {
         width: 52,
         height: 52,
         decoration: const BoxDecoration(
-          color: AppColors.bush,
+          color: AppColors.primary,
           shape: BoxShape.circle,
         ),
         child: const Center(
-          child: AppIcon(AppIcons.check, size: 24, color: Colors.white),
+          child: AppIcon(AppIcons.check, size: 24, color: AppColors.onPrimary),
         ),
       ),
       _StepState.current => Container(
         width: 54,
         height: 54,
         decoration: BoxDecoration(
-          color: AppColors.citrine,
+          color: AppColors.warningBg,
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.zombie),
+          border: Border.all(color: AppColors.secondaryLight),
         ),
         child: const Center(
-          child: AppIcon(AppIcons.clock, size: 22, color: AppColors.brandy),
+          child: AppIcon(AppIcons.clock, size: 22, color: AppColors.secondary),
         ),
       ),
       _StepState.locked => Container(
         width: 52,
         height: 52,
         decoration: const BoxDecoration(
-          color: AppColors.stepLocked,
+          color: AppColors.primaryLight,
           shape: BoxShape.circle,
         ),
         child: const Center(
-          child: AppIcon(AppIcons.house, size: 22, color: AppColors.lemon),
+          child: AppIcon(AppIcons.house, size: 22, color: AppColors.textHint),
         ),
       ),
     };
@@ -612,7 +622,7 @@ class _StepColumn extends StatelessWidget {
           style: AppText.body(
             size: 12.5,
             weight: FontWeight.w700,
-            color: AppColors.greenInk,
+            color: AppColors.primary,
           ),
         ),
         const SizedBox(height: 8),
@@ -621,7 +631,7 @@ class _StepColumn extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppText.body(
             size: 10.5,
-            color: AppColors.flint,
+            color: AppColors.textSecondary,
             height: 14 / 10.5,
           ),
         ),

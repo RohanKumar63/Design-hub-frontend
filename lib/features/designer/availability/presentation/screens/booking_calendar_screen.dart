@@ -188,7 +188,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.calBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -198,14 +198,14 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
                 onTap: () => context.canPop()
                     ? context.pop()
                     : context.go(AppRoutes.designerBookings),
-                color: AppColors.calGreen,
+                color: AppColors.primary,
               ),
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
               avatarSize: 32,
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.calGreen,
+                color: AppColors.primary,
                 onRefresh: _load,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -268,7 +268,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
               style: AppText.heading(
                 size: 18,
                 weight: FontWeight.w800,
-                color: AppColors.calInk,
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -277,7 +277,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
             style: AppText.body(
               size: 12,
               weight: FontWeight.w600,
-              color: AppColors.calMuted,
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -293,7 +293,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
           child: Text(
             'No bookings on this day.',
             textAlign: TextAlign.center,
-            style: AppText.body(size: 13, color: AppColors.calMuted),
+            style: AppText.body(size: 13, color: AppColors.textSecondary),
           ),
         ),
       for (final b in bookings) ...[
@@ -313,7 +313,7 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
                 style: AppText.heading(
                   size: 18,
                   weight: FontWeight.w800,
-                  color: AppColors.calInk,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -332,14 +332,14 @@ class _BookingCalendarScreenState extends State<BookingCalendarScreen> {
                         style: AppText.body(
                           size: 12,
                           weight: FontWeight.w700,
-                          color: AppColors.calGreen,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(width: 4),
                       const AppIcon(
                         AppIcons.arrowRight,
                         size: 14,
-                        color: AppColors.calGreen,
+                        color: AppColors.primary,
                       ),
                     ],
                   ),
@@ -388,7 +388,7 @@ class _Title extends StatelessWidget {
                 style: AppText.heading(
                   size: 28,
                   weight: FontWeight.w800,
-                  color: AppColors.calGreen,
+                  color: AppColors.primary,
                   height: 1.15,
                 ),
               ),
@@ -398,7 +398,7 @@ class _Title extends StatelessWidget {
                 style: AppText.body(
                   size: 13,
                   weight: FontWeight.w500,
-                  color: AppColors.calMuted,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
@@ -410,7 +410,7 @@ class _Title extends StatelessWidget {
           label: 'Add Unavailable Time',
           excludeSemantics: true,
           child: Material(
-            color: AppColors.calGreen,
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(12),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -423,14 +423,18 @@ class _Title extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const AppIcon(AppIcons.plus, size: 14, color: Colors.white),
+                    const AppIcon(
+                      AppIcons.plus,
+                      size: 14,
+                      color: AppColors.onPrimary,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Add Unavailable Time',
                       style: AppText.body(
                         size: 11,
                         weight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     ),
                   ],
@@ -479,11 +483,11 @@ class _CalendarCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.calLine),
+            border: Border.all(color: AppColors.border),
           ),
-          child: AppIcon(icon, size: 14, color: AppColors.calInk),
+          child: AppIcon(icon, size: 14, color: AppColors.textPrimary),
         ),
       ),
     );
@@ -495,9 +499,9 @@ class _CalendarCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.calLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -513,7 +517,7 @@ class _CalendarCard extends StatelessWidget {
                     style: AppText.heading(
                       size: 16,
                       weight: FontWeight.w700,
-                      color: AppColors.calInk,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -530,7 +534,7 @@ class _CalendarCard extends StatelessWidget {
               style: AppText.body(
                 size: 12,
                 weight: FontWeight.w600,
-                color: AppColors.calFaint,
+                color: AppColors.textDisabled,
               ),
             ),
             const SizedBox(height: 16),
@@ -548,13 +552,13 @@ class _CalendarCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 16),
-          const Divider(height: 1, color: AppColors.calLine),
+          const Divider(height: 1, color: AppColors.divider),
           const SizedBox(height: 16),
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _Legend(color: AppColors.calBooked, label: 'Booked'),
-              _Legend(color: AppColors.calBlocked, label: 'Unavailable'),
+              _Legend(color: AppColors.success, label: 'Booked'),
+              _Legend(color: AppColors.textDisabled, label: 'Unavailable'),
             ],
           ),
         ],
@@ -574,7 +578,7 @@ class _Segments extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: AppColors.calBg,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -595,7 +599,7 @@ class _Segments extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: v == view ? AppColors.calGreen : null,
+                    color: v == view ? AppColors.primary : null,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -603,7 +607,9 @@ class _Segments extends StatelessWidget {
                     style: AppText.body(
                       size: 11,
                       weight: v == view ? FontWeight.w700 : FontWeight.w600,
-                      color: v == view ? Colors.white : AppColors.calMuted,
+                      color: v == view
+                          ? AppColors.surface
+                          : AppColors.textSecondary,
                     ),
                   ),
                 ),
@@ -639,9 +645,9 @@ class _DayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dot = booked
-        ? (selected ? Colors.white : AppColors.calBooked)
+        ? (selected ? AppColors.surface : AppColors.success)
         : blocked
-        ? (selected ? Colors.white : AppColors.calBlocked)
+        ? (selected ? AppColors.surface : AppColors.textDisabled)
         : Colors.transparent;
     return Semantics(
       button: true,
@@ -658,10 +664,10 @@ class _DayCell extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: selected ? AppColors.calGreen : null,
+            color: selected ? AppColors.primary : null,
             shape: BoxShape.circle,
             border: isToday && !selected
-                ? Border.all(color: AppColors.calGreen)
+                ? Border.all(color: AppColors.primary)
                 : null,
           ),
           child: Column(
@@ -673,10 +679,10 @@ class _DayCell extends StatelessWidget {
                   size: 13,
                   weight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected
-                      ? Colors.white
+                      ? AppColors.surface
                       : faded
-                      ? AppColors.calFaint
-                      : AppColors.calInk,
+                      ? AppColors.textDisabled
+                      : AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -714,7 +720,7 @@ class _Legend extends StatelessWidget {
           style: AppText.body(
             size: 11,
             weight: FontWeight.w600,
-            color: AppColors.calMuted,
+            color: AppColors.textSecondary,
           ),
         ),
       ],
@@ -738,13 +744,17 @@ class _BlockRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
       decoration: BoxDecoration(
-        color: AppColors.availOffChip,
+        color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.calLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
-          const AppIcon(AppIcons.circleX, size: 20, color: AppColors.calMuted),
+          const AppIcon(
+            AppIcons.circleX,
+            size: 20,
+            color: AppColors.textSecondary,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -755,7 +765,7 @@ class _BlockRow extends StatelessWidget {
                   style: AppText.body(
                     size: 13,
                     weight: FontWeight.w700,
-                    color: AppColors.calInk,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 Text(
@@ -764,7 +774,7 @@ class _BlockRow extends StatelessWidget {
                       : '${block.reason.label} · ${block.note}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.body(size: 11, color: AppColors.calMuted),
+                  style: AppText.body(size: 11, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -775,7 +785,7 @@ class _BlockRow extends StatelessWidget {
             icon: const AppIcon(
               AppIcons.trash2,
               size: 18,
-              color: AppColors.calMuted,
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -796,7 +806,7 @@ class _BookingCard extends StatelessWidget {
     final meta = AppText.body(
       size: 10,
       weight: FontWeight.w500,
-      color: AppColors.calFaint,
+      color: AppColors.textDisabled,
     );
     final place = b.mode == BookingMode.online
         ? 'Online'
@@ -808,10 +818,10 @@ class _BookingCard extends StatelessWidget {
           '${Formatters.timeRange(b.startAt, b.endAt)}',
       excludeSemantics: true,
       child: Material(
-        color: Colors.white,
+        color: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.calLine),
+          side: const BorderSide(color: AppColors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -836,7 +846,7 @@ class _BookingCard extends StatelessWidget {
                         style: AppText.body(
                           size: 14,
                           weight: FontWeight.w700,
-                          color: AppColors.calInk,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -847,7 +857,7 @@ class _BookingCard extends StatelessWidget {
                         style: AppText.body(
                           size: 11,
                           weight: FontWeight.w500,
-                          color: AppColors.calMuted,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -861,7 +871,7 @@ class _BookingCard extends StatelessWidget {
                               const AppIcon(
                                 AppIcons.clock,
                                 size: 12,
-                                color: AppColors.calFaint,
+                                color: AppColors.textDisabled,
                               ),
                               const SizedBox(width: 4),
                               Text(
@@ -876,7 +886,7 @@ class _BookingCard extends StatelessWidget {
                               const AppIcon(
                                 AppIcons.mapPin,
                                 size: 12,
-                                color: AppColors.calFaint,
+                                color: AppColors.textDisabled,
                               ),
                               const SizedBox(width: 4),
                               Text(place, style: meta),
@@ -890,7 +900,7 @@ class _BookingCard extends StatelessWidget {
                 const AppIcon(
                   AppIcons.chevronRight,
                   size: 16,
-                  color: AppColors.calMuted,
+                  color: AppColors.textSecondary,
                 ),
               ],
             ),
@@ -920,10 +930,10 @@ class _UpcomingChip extends StatelessWidget {
       label: '${Formatters.dayMonth(date)}, $bookings',
       excludeSemantics: true,
       child: Material(
-        color: Colors.white,
+        color: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.calLine),
+          side: const BorderSide(color: AppColors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -941,7 +951,7 @@ class _UpcomingChip extends StatelessWidget {
                       width: 6,
                       height: 6,
                       decoration: const BoxDecoration(
-                        color: AppColors.calBooked,
+                        color: AppColors.success,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -951,7 +961,7 @@ class _UpcomingChip extends StatelessWidget {
                       style: AppText.body(
                         size: 12,
                         weight: FontWeight.w700,
-                        color: AppColors.calInk,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -962,7 +972,7 @@ class _UpcomingChip extends StatelessWidget {
                   style: AppText.body(
                     size: 10,
                     weight: FontWeight.w500,
-                    color: AppColors.calMuted,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],

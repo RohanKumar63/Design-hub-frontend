@@ -25,9 +25,9 @@ class PortfolioUploadZone extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: DashedBorder(
-          color: AppColors.portfolioFormMuted,
+          color: AppColors.textSecondary,
           radius: 14,
-          fill: AppColors.portfolioTint,
+          fill: AppColors.primaryLight,
           child: SizedBox(
             height: 110,
             width: double.infinity,
@@ -37,7 +37,7 @@ class PortfolioUploadZone extends StatelessWidget {
                 const AppIcon(
                   AppIcons.upload,
                   size: 26,
-                  color: AppColors.portfolioTeal,
+                  color: AppColors.primary,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -45,16 +45,13 @@ class PortfolioUploadZone extends StatelessWidget {
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w700,
-                    color: AppColors.portfolioFormInk,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'You can choose several at once',
-                  style: AppText.body(
-                    size: 11,
-                    color: AppColors.portfolioFormMuted,
-                  ),
+                  style: AppText.body(size: 11, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -119,17 +116,17 @@ class PortfolioImageGrid extends StatelessWidget {
                   width: 22,
                   height: 22,
                   decoration: const BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     shape: BoxShape.circle,
                     boxShadow: [
-                      BoxShadow(color: Colors.black12, blurRadius: 2),
+                      BoxShadow(color: AppColors.shadow, blurRadius: 2),
                     ],
                   ),
                   child: const Center(
                     child: AppIcon(
                       AppIcons.x,
                       size: 14,
-                      color: AppColors.portfolioFormInk,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),

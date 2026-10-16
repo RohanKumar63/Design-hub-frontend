@@ -28,7 +28,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           SafeArea(
@@ -47,7 +47,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                           style: AppText.heading(
                             size: 35,
                             weight: FontWeight.w600,
-                            color: AppColors.forest,
+                            color: AppColors.primaryDark,
                             height: 1.05,
                           ),
                         ),
@@ -57,7 +57,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                           textAlign: TextAlign.center,
                           style: AppText.body(
                             size: 14,
-                            color: AppColors.mutedGrey,
+                            color: AppColors.textSecondary,
                             height: 1.4,
                           ),
                         ),
@@ -101,7 +101,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                           labelStyle: AppText.body(
                             size: 16,
                             weight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppColors.surface,
                           ),
                           onPressed: () {
                             Session.role = _role;
@@ -152,10 +152,10 @@ class _RoleCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(6, 6, 6, 20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: selected ? AppColors.forest : const Color(0xFFF9F5EF),
+                color: selected ? AppColors.primary : AppColors.background,
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -182,14 +182,17 @@ class _RoleCard extends StatelessWidget {
                             height: 48,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: AppColors.forest,
+                              color: AppColors.primaryDark,
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
+                              border: Border.all(
+                                color: AppColors.onPrimary,
+                                width: 2,
+                              ),
                             ),
                             child: AppIcon(
                               iconAsset,
                               size: 20,
-                              color: Colors.white,
+                              color: AppColors.surface,
                             ),
                           ),
                         ),
@@ -200,7 +203,10 @@ class _RoleCard extends StatelessWidget {
                 const SizedBox(height: 28),
                 Text(
                   title,
-                  style: AppText.heading(size: 26, color: AppColors.forest),
+                  style: AppText.heading(
+                    size: 26,
+                    color: AppColors.primaryDark,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Padding(
@@ -210,7 +216,7 @@ class _RoleCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: AppText.body(
                       size: 12,
-                      color: AppColors.mutedGrey,
+                      color: AppColors.textSecondary,
                       height: 1.3,
                     ),
                   ),

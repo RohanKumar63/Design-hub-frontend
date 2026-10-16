@@ -225,7 +225,7 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
         if (!didPop) _back();
       },
       child: Scaffold(
-        backgroundColor: AppColors.editorBg,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             children: [
@@ -242,7 +242,9 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState != ConnectionState.done) {
                       return const Center(
-                        child: CircularProgressIndicator(color: AppColors.bush),
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
                       );
                     }
                     if (snapshot.hasError) {
@@ -251,7 +253,10 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
                           snapshot.error is ContentNotFoundException
                               ? 'This post no longer exists.'
                               : 'Could not load the post.',
-                          style: AppText.body(size: 14, color: AppColors.taupe),
+                          style: AppText.body(
+                            size: 14,
+                            color: AppColors.textHint,
+                          ),
                         ),
                       );
                     }
@@ -377,7 +382,7 @@ class _MediaPreview extends StatelessWidget {
                 const AppIcon(
                   AppIcons.imagePlus,
                   size: 36,
-                  color: AppColors.editorMuted,
+                  color: AppColors.textSecondary,
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -385,7 +390,7 @@ class _MediaPreview extends StatelessWidget {
                   style: AppText.body(
                     size: 13,
                     weight: FontWeight.w500,
-                    color: AppColors.editorInk,
+                    color: AppColors.primary,
                   ),
                 ),
               ],
@@ -409,7 +414,7 @@ class _MediaPreview extends StatelessWidget {
                 child: Tooltip(
                   message: 'Remove photo',
                   child: Material(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
@@ -421,7 +426,7 @@ class _MediaPreview extends StatelessWidget {
                           child: AppIcon(
                             AppIcons.x,
                             size: 16,
-                            color: AppColors.editorInk,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -434,9 +439,9 @@ class _MediaPreview extends StatelessWidget {
                 right: 6,
                 bottom: 14,
                 child: Material(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   elevation: 2,
-                  shadowColor: Colors.black26,
+                  shadowColor: AppColors.shadow,
                   borderRadius: BorderRadius.circular(10),
                   child: InkWell(
                     onTap: onCover,
@@ -451,7 +456,7 @@ class _MediaPreview extends StatelessWidget {
                             const AppIcon(
                               AppIcons.camera,
                               size: 18,
-                              color: AppColors.editorInk,
+                              color: AppColors.primary,
                             ),
                             const SizedBox(width: 6),
                             Text(
@@ -459,7 +464,7 @@ class _MediaPreview extends StatelessWidget {
                               style: AppText.body(
                                 size: 10,
                                 weight: FontWeight.w500,
-                                color: AppColors.editorInk,
+                                color: AppColors.primary,
                               ),
                             ),
                           ],
@@ -504,7 +509,7 @@ class _Thumb extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6),
             border: selected
-                ? Border.all(color: AppColors.bush, width: 2)
+                ? Border.all(color: AppColors.primary, width: 2)
                 : null,
           ),
           child: ClipRRect(
@@ -523,12 +528,15 @@ class _Thumb extends StatelessWidget {
                         vertical: 1,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.bush,
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         'Cover',
-                        style: AppText.body(size: 10, color: Colors.white),
+                        style: AppText.body(
+                          size: 10,
+                          color: AppColors.onPrimary,
+                        ),
                       ),
                     ),
                   ),

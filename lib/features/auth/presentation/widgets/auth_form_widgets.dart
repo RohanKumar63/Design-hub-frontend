@@ -30,7 +30,7 @@ class AuthBackButton extends StatelessWidget {
             child: AppIcon(
               AppIcons.arrowLeft,
               size: size,
-              color: AppColors.forest,
+              color: AppColors.primaryDark,
             ),
           ),
         ),
@@ -52,7 +52,7 @@ class StepLabel extends StatelessWidget {
     style: AppText.body(
       size: size,
       weight: FontWeight.w600,
-      color: AppColors.goldText,
+      color: AppColors.secondary,
     ),
   );
 }
@@ -82,7 +82,7 @@ class PasswordToggle extends StatelessWidget {
           child: AppIcon(
             obscured ? AppIcons.eyeOff : AppIcons.eye,
             size: size,
-            color: AppColors.mutedGrey,
+            color: AppColors.textSecondary,
           ),
         ),
       ),
@@ -130,7 +130,7 @@ class LabeledField extends StatelessWidget {
           style: AppText.body(
             size: 12,
             weight: FontWeight.w600,
-            color: AppColors.inkSoft,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 6),
@@ -139,13 +139,13 @@ class LabeledField extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
-              AppIcon(iconAsset, size: 16, color: AppColors.mutedGrey),
+              AppIcon(iconAsset, size: 16, color: AppColors.textSecondary),
               const SizedBox(width: 10),
               Expanded(
                 child: TextField(
@@ -155,7 +155,7 @@ class LabeledField extends StatelessWidget {
                   textInputAction: textInputAction,
                   onSubmitted: onSubmitted,
                   autofillHints: autofillHints,
-                  style: AppText.body(size: 13, color: AppColors.forest),
+                  style: AppText.body(size: 13, color: AppColors.primaryDark),
                   decoration: InputDecoration(
                     isDense: true,
                     // The field itself is the full 48 px tap target.
@@ -164,7 +164,7 @@ class LabeledField extends StatelessWidget {
                     hintText: hint,
                     hintStyle: AppText.body(
                       size: 13,
-                      color: AppColors.mutedGrey,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
@@ -214,7 +214,7 @@ class StackedField extends StatelessWidget {
     final caption = AppText.body(
       size: 10,
       weight: FontWeight.w500,
-      color: AppColors.mutedWarm,
+      color: AppColors.textHint,
     );
     // The caption is the field's own label, so the whole box is the input:
     // a tap anywhere focuses it and it grows with large system text.
@@ -222,13 +222,13 @@ class StackedField extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 54),
       padding: const EdgeInsets.only(left: 16, right: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
-          AppIcon(iconAsset, size: 18, color: AppColors.mutedWarm),
+          AppIcon(iconAsset, size: 18, color: AppColors.textHint),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
@@ -238,7 +238,7 @@ class StackedField extends StatelessWidget {
               textInputAction: textInputAction,
               onSubmitted: onSubmitted,
               autofillHints: autofillHints,
-              style: AppText.body(size: 13, color: AppColors.forest),
+              style: AppText.body(size: 13, color: AppColors.primaryDark),
               decoration: InputDecoration(
                 isDense: true,
                 contentPadding: const EdgeInsets.only(top: 8, bottom: 10),
@@ -250,7 +250,7 @@ class StackedField extends StatelessWidget {
                 hintText: hint,
                 // Was the same colour as typed text, so an empty field
                 // looked filled in.
-                hintStyle: AppText.body(size: 13, color: AppColors.mutedWarm),
+                hintStyle: AppText.body(size: 13, color: AppColors.textHint),
               ),
             ),
           ),
@@ -275,7 +275,7 @@ class AppCheckbox extends StatelessWidget {
     this.size = 18,
     this.tickAsset = AppIcons.check,
     this.tickSize = 10,
-    this.color = AppColors.forest,
+    this.color = AppColors.primary,
     this.fillColor = Colors.transparent,
     this.semanticLabel,
   });
@@ -314,7 +314,7 @@ class AppCheckbox extends StatelessWidget {
               border: Border.all(color: color, width: 1.2),
             ),
             child: value
-                ? AppIcon(tickAsset, size: tickSize, color: Colors.white)
+                ? AppIcon(tickAsset, size: tickSize, color: AppColors.onPrimary)
                 : null,
           ),
         ),
@@ -332,7 +332,7 @@ class OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const line = Expanded(
-      child: Divider(height: 1, thickness: 1, color: AppColors.border),
+      child: Divider(height: 1, thickness: 1, color: AppColors.divider),
     );
     return Row(
       children: [
@@ -376,7 +376,7 @@ class GoogleButton extends StatelessWidget {
         // The 1 px border sits inside; the tappable part keeps [height].
         height: height + 2,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: shape,
           border: Border.all(color: AppColors.border),
         ),
@@ -394,7 +394,7 @@ class GoogleButton extends StatelessWidget {
                     AppIcon(
                       AppIcons.google,
                       size: iconSize,
-                      color: AppColors.forest,
+                      color: AppColors.primaryDark,
                     ),
                     const SizedBox(width: 10),
                     Text(
@@ -402,7 +402,7 @@ class GoogleButton extends StatelessWidget {
                       style: AppText.body(
                         size: fontSize,
                         weight: FontWeight.w600,
-                        color: AppColors.forest,
+                        color: AppColors.primaryDark,
                       ),
                     ),
                   ],
@@ -445,14 +445,14 @@ class AuthSwitchPrompt extends StatelessWidget {
         child: Text.rich(
           TextSpan(
             text: '$prompt ',
-            style: AppText.body(size: size, color: AppColors.mutedWarm),
+            style: AppText.body(size: size, color: AppColors.textHint),
             children: [
               TextSpan(
                 text: action,
                 style: AppText.body(
                   size: size,
                   weight: FontWeight.w600,
-                  color: AppColors.goldText,
+                  color: AppColors.secondary,
                 ),
               ),
             ],

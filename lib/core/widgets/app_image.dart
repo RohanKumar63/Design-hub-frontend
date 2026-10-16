@@ -128,7 +128,7 @@ class AppImage extends StatelessWidget {
     child: const Icon(
       Icons.image_not_supported_outlined,
       size: 20,
-      color: AppColors.taupe,
+      color: AppColors.textHint,
     ),
   );
 }

@@ -27,7 +27,7 @@ class ServiceIconBadge extends StatelessWidget {
     required this.iconKey,
     this.size = 34,
     this.iconSize = 20,
-    this.color = AppColors.mintCircle,
+    this.color = AppColors.primaryLight,
   });
 
   final String? iconKey;
@@ -45,7 +45,7 @@ class ServiceIconBadge extends StatelessWidget {
       child: AppIcon(
         serviceIcon(iconKey),
         size: iconSize,
-        color: AppColors.greenInk,
+        color: AppColors.primary,
       ),
     );
   }
@@ -73,10 +73,10 @@ class ServiceListCard extends StatelessWidget {
           '${Formatters.days(s.turnaroundDays)}',
       excludeSemantics: true,
       child: Material(
-        color: AppColors.cardBg,
+        color: AppColors.background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.whiteRock),
+          side: const BorderSide(color: AppColors.surfaceVariant),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -110,7 +110,7 @@ class ServiceListCard extends StatelessWidget {
                               style: AppText.heading(
                                 size: 17,
                                 weight: FontWeight.w600,
-                                color: AppColors.greenInk,
+                                color: AppColors.primary,
                                 height: 22 / 17,
                               ),
                             ),
@@ -122,7 +122,7 @@ class ServiceListCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: AppText.body(
                                   size: 11,
-                                  color: AppColors.stormDust,
+                                  color: AppColors.textSecondary,
                                   height: 15 / 11,
                                 ),
                               ),
@@ -140,14 +140,14 @@ class ServiceListCard extends StatelessWidget {
                   width: 34,
                   height: 34,
                   decoration: const BoxDecoration(
-                    color: AppColors.grayNurse,
+                    color: AppColors.primaryLight,
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
                   child: const AppIcon(
                     AppIcons.chevronRight,
                     size: 18,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                   ),
                 ),
               ],
@@ -176,21 +176,25 @@ class _PriceDays extends StatelessWidget {
           style: AppText.body(
             size: 14,
             weight: FontWeight.w700,
-            color: AppColors.greenInk,
+            color: AppColors.primary,
             height: 16 / 14,
           ),
         ),
-        Container(width: 1, height: 14, color: AppColors.sisal),
+        Container(width: 1, height: 14, color: AppColors.imagePlaceholder),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const AppIcon(AppIcons.clock, size: 14, color: AppColors.stormDust),
+            const AppIcon(
+              AppIcons.clock,
+              size: 14,
+              color: AppColors.textSecondary,
+            ),
             const SizedBox(width: 8),
             Text(
               Formatters.days(service.turnaroundDays),
               style: AppText.body(
                 size: 12,
-                color: AppColors.stormDust,
+                color: AppColors.textSecondary,
                 height: 16 / 12,
               ),
             ),

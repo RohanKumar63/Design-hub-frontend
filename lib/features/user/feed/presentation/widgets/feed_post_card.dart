@@ -61,11 +61,11 @@ class _FeedPostCardState extends State<FeedPostCard> {
     final p = widget.post;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF18332C).withValues(alpha: 0.06),
+            color: AppColors.shadow,
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -94,7 +94,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                         label: _liked ? 'Unlike' : 'Like',
                         selected: _liked,
                         asset: _liked ? AppIcons.heartFilled : AppIcons.heart,
-                        color: AppColors.likeRed,
+                        color: AppColors.like,
                         onTap: _toggleLike,
                       ),
                       const SizedBox(width: 4),
@@ -102,7 +102,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                         Formatters.compactCount(_likeCount),
                         style: AppText.body(
                           size: 10,
-                          color: AppColors.feedInk,
+                          color: AppColors.textPrimary,
                           height: 10 / 8,
                         ),
                       ),
@@ -113,7 +113,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                         asset: _saved
                             ? AppIcons.bookmarkFilled
                             : AppIcons.bookmark,
-                        color: AppColors.tagTeal,
+                        color: AppColors.primary,
                         onTap: _toggleSave,
                       ),
                     ],
@@ -125,7 +125,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   style: AppText.heading(
                     size: 16,
                     weight: FontWeight.w600,
-                    color: AppColors.feedInk,
+                    color: AppColors.textPrimary,
                     height: 20 / 16,
                   ),
                 ),
@@ -134,7 +134,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   p.caption,
                   style: AppText.body(
                     size: 10,
-                    color: AppColors.feedInk,
+                    color: AppColors.textPrimary,
                     height: 10 / 8,
                   ),
                 ),
@@ -204,7 +204,7 @@ class _Header extends StatelessWidget {
                               style: AppText.body(
                                 size: 10,
                                 weight: FontWeight.w500,
-                                color: AppColors.feedInk,
+                                color: AppColors.textPrimary,
                                 height: 14 / 10,
                               ),
                             ),
@@ -214,7 +214,7 @@ class _Header extends StatelessWidget {
                               maxLines: 1,
                               style: AppText.body(
                                 size: 10,
-                                color: AppColors.feedMuted,
+                                color: AppColors.textSecondary,
                                 height: 10 / 8,
                               ),
                             ),
@@ -240,7 +240,7 @@ class _Header extends StatelessWidget {
                     child: AppIcon(
                       AppIcons.ellipsisVertical,
                       size: 18,
-                      color: AppColors.feedHint,
+                      color: AppColors.textHint,
                     ),
                   ),
                 ),
@@ -288,7 +288,7 @@ class _Media extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF111111).withValues(alpha: 0.85),
+                    color: AppColors.scrimStrong,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
@@ -296,7 +296,7 @@ class _Media extends StatelessWidget {
                     style: AppText.body(
                       size: 10,
                       weight: FontWeight.w500,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ),
                 ),
@@ -349,12 +349,12 @@ class _Tag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.tagMint,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         '#$text',
-        style: AppText.body(size: 10, color: AppColors.tagTeal, height: 10 / 8),
+        style: AppText.body(size: 10, color: AppColors.primary, height: 10 / 8),
       ),
     );
   }

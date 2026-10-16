@@ -20,9 +20,9 @@ class DesignerFieldStyle {
     required this.labelStyle,
     required this.textStyle,
     required this.hintStyle,
-    this.fillColor = Colors.white,
+    this.fillColor = AppColors.surface,
     this.labelGap = 6,
-    this.asteriskColor = AppColors.requiredRed,
+    this.asteriskColor = AppColors.error,
   });
 
   final double height;
@@ -43,25 +43,25 @@ class DesignerFieldStyle {
   static final DesignerFieldStyle signup = DesignerFieldStyle(
     height: 44,
     radius: 8,
-    borderColor: AppColors.fieldBorderWarm,
+    borderColor: AppColors.border,
     iconSize: 16,
-    iconColor: AppColors.graySage,
+    iconColor: AppColors.textSecondary,
     horizontalPadding: 14,
     iconGap: 10,
     labelStyle: AppText.body(
       size: 12,
       weight: FontWeight.w700,
-      color: AppColors.forest,
+      color: AppColors.primaryDark,
     ),
     textStyle: AppText.body(
       size: 13,
       weight: FontWeight.w500,
-      color: AppColors.forest,
+      color: AppColors.primaryDark,
     ),
     hintStyle: AppText.body(
       size: 13,
       weight: FontWeight.w500,
-      color: AppColors.graySage,
+      color: AppColors.textSecondary,
     ),
   );
 
@@ -69,26 +69,26 @@ class DesignerFieldStyle {
   static final DesignerFieldStyle editProfile = DesignerFieldStyle(
     height: 46,
     radius: 8,
-    borderColor: AppColors.editLine,
+    borderColor: AppColors.border,
     iconSize: 18,
-    iconColor: AppColors.editInk,
+    iconColor: AppColors.textPrimary,
     horizontalPadding: 16,
     iconGap: 10,
-    asteriskColor: AppColors.requiredStar,
+    asteriskColor: AppColors.error,
     labelStyle: AppText.body(
       size: 13,
       weight: FontWeight.w600,
-      color: AppColors.editInk,
+      color: AppColors.textPrimary,
     ),
     textStyle: AppText.body(
       size: 14,
       weight: FontWeight.w500,
-      color: AppColors.editInk,
+      color: AppColors.textPrimary,
     ),
     hintStyle: AppText.body(
       size: 14,
       weight: FontWeight.w500,
-      color: AppColors.editMuted,
+      color: AppColors.textSecondary,
     ),
   );
 
@@ -96,29 +96,29 @@ class DesignerFieldStyle {
   static final DesignerFieldStyle password = DesignerFieldStyle(
     height: 48,
     radius: 10,
-    borderColor: AppColors.passwordLine,
+    borderColor: AppColors.border,
     iconSize: 18,
-    iconColor: AppColors.passwordMuted,
+    iconColor: AppColors.textSecondary,
     horizontalPadding: 16,
     iconGap: 12,
     labelGap: 8,
-    asteriskColor: AppColors.requiredStar,
+    asteriskColor: AppColors.error,
     labelStyle: AppText.body(
       size: 14,
       weight: FontWeight.w600,
-      color: AppColors.passwordInk,
+      color: AppColors.textPrimary,
     ),
-    textStyle: AppText.body(size: 14, color: AppColors.passwordInk),
-    hintStyle: AppText.body(size: 14, color: AppColors.passwordMuted),
+    textStyle: AppText.body(size: 14, color: AppColors.textPrimary),
+    hintStyle: AppText.body(size: 14, color: AppColors.textSecondary),
   );
 
   /// Store setup, step 1 (Figma 55:1696).
   static final DesignerFieldStyle storeBasic = DesignerFieldStyle(
     height: 48,
     radius: 10,
-    borderColor: AppColors.borderStone,
+    borderColor: AppColors.border,
     iconSize: 20,
-    iconColor: AppColors.inkDeep,
+    iconColor: AppColors.textPrimary,
     horizontalPadding: 16,
     iconGap: 12,
     fillColor: Colors.transparent,
@@ -126,69 +126,69 @@ class DesignerFieldStyle {
     labelStyle: AppText.body(
       size: 13,
       weight: FontWeight.w600,
-      color: AppColors.inkDeep,
+      color: AppColors.textPrimary,
     ),
-    textStyle: AppText.body(size: 13, color: AppColors.inkDeep),
-    hintStyle: AppText.body(size: 13, color: AppColors.placeholderSage),
+    textStyle: AppText.body(size: 13, color: AppColors.textPrimary),
+    hintStyle: AppText.body(size: 13, color: AppColors.textHint),
   );
 
   /// Add / Edit Service (Figma 125:811).
   static final DesignerFieldStyle serviceForm = DesignerFieldStyle(
     height: 48,
     radius: 12,
-    borderColor: AppColors.serviceFormLine,
+    borderColor: AppColors.border,
     iconSize: 18,
-    iconColor: AppColors.serviceFormMuted,
+    iconColor: AppColors.textSecondary,
     horizontalPadding: 16,
     iconGap: 10,
     labelGap: 8,
-    asteriskColor: AppColors.serviceFormStar,
+    asteriskColor: AppColors.error,
     labelStyle: AppText.body(
       size: 14,
       weight: FontWeight.w700,
-      color: AppColors.serviceFormInk,
+      color: AppColors.textPrimary,
     ),
-    textStyle: AppText.body(size: 14, color: AppColors.serviceFormInk),
-    hintStyle: AppText.body(size: 14, color: AppColors.serviceFormMuted),
+    textStyle: AppText.body(size: 14, color: AppColors.textPrimary),
+    hintStyle: AppText.body(size: 14, color: AppColors.textSecondary),
   );
 
   /// Edit Portfolio Image (Figma 108:4).
   static final DesignerFieldStyle portfolioForm = DesignerFieldStyle(
     height: 44,
     radius: 10,
-    borderColor: AppColors.portfolioFormLine,
+    borderColor: AppColors.border,
     iconSize: 16,
-    iconColor: AppColors.portfolioFormInk,
+    iconColor: AppColors.textPrimary,
     horizontalPadding: 14,
     iconGap: 8,
     labelGap: 6,
-    asteriskColor: AppColors.portfolioFormStar,
+    asteriskColor: AppColors.error,
     labelStyle: AppText.body(
       size: 13,
       weight: FontWeight.w700,
-      color: AppColors.portfolioFormInk,
+      color: AppColors.textPrimary,
     ),
-    textStyle: AppText.body(size: 13, color: AppColors.portfolioFormInk),
-    hintStyle: AppText.body(size: 13, color: AppColors.portfolioFormMuted),
+    textStyle: AppText.body(size: 13, color: AppColors.textPrimary),
+    hintStyle: AppText.body(size: 13, color: AppColors.textSecondary),
   );
 
   /// Store setup, step 2 (Figma 55:1824).
   static final DesignerFieldStyle services = DesignerFieldStyle(
     height: 44,
     radius: 8,
-    borderColor: AppColors.borderMoss,
+    borderColor: AppColors.border,
     iconSize: 18,
-    iconColor: AppColors.emeraldDeep,
+    iconColor: AppColors.primary,
     horizontalPadding: 12,
     iconGap: 8,
-    asteriskColor: AppColors.errorRed,
+    asteriskColor: AppColors.error,
     labelStyle: AppText.body(
       size: 13,
       weight: FontWeight.w600,
-      color: AppColors.inkMoss,
+      color: AppColors.textPrimary,
     ),
-    textStyle: AppText.body(size: 14, color: AppColors.inkMoss),
-    hintStyle: AppText.body(size: 14, color: AppColors.mutedMoss),
+    textStyle: AppText.body(size: 14, color: AppColors.textPrimary),
+    hintStyle: AppText.body(size: 14, color: AppColors.textSecondary),
   );
 }
 
@@ -285,7 +285,7 @@ class DesignerField extends StatelessWidget {
                 color: style.fillColor,
                 borderRadius: BorderRadius.circular(style.radius),
                 border: Border.all(
-                  color: hasError ? AppColors.errorRed : style.borderColor,
+                  color: hasError ? AppColors.error : style.borderColor,
                 ),
               ),
               child: Row(
@@ -365,7 +365,7 @@ class DesignerField extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4, top: 6),
             child: Text(
               errorText!,
-              style: AppText.body(size: 11.5, color: AppColors.errorRed),
+              style: AppText.body(size: 11.5, color: AppColors.error),
             ),
           ),
       ],
@@ -381,7 +381,7 @@ class FieldLabel extends StatelessWidget {
     required this.style,
     this.isRequired = false,
     this.isOptional = false,
-    this.asteriskColor = AppColors.requiredRed,
+    this.asteriskColor = AppColors.error,
   });
 
   final String text;
@@ -405,7 +405,7 @@ class FieldLabel extends StatelessWidget {
           if (isOptional)
             TextSpan(
               text: ' (Optional)',
-              style: AppText.body(size: 12, color: AppColors.mutedStone),
+              style: AppText.body(size: 12, color: AppColors.textSecondary),
             ),
         ],
       ),
@@ -489,7 +489,7 @@ class DesignerTextArea extends StatelessWidget {
             color: style.fillColor,
             borderRadius: BorderRadius.circular(style.radius),
             border: Border.all(
-              color: errorText != null ? AppColors.errorRed : style.borderColor,
+              color: errorText != null ? AppColors.error : style.borderColor,
             ),
           ),
           child: TextField(
@@ -514,13 +514,14 @@ class DesignerTextArea extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4, top: 6),
             child: Text(
               errorText!,
-              style: AppText.body(size: 11.5, color: AppColors.errorRed),
+              style: AppText.body(size: 11.5, color: AppColors.error),
             ),
           ),
         FieldCounter(
           controller: controller,
           max: maxLength,
-          color: counterColor ?? style.hintStyle.color ?? AppColors.mutedGrey,
+          color:
+              counterColor ?? style.hintStyle.color ?? AppColors.textSecondary,
         ),
       ],
     );

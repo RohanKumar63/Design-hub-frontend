@@ -78,7 +78,7 @@ class _DesignerPostsScreenState extends State<DesignerPostsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
         child: FutureBuilder<List<FeedPost>>(
@@ -105,7 +105,7 @@ class _DesignerPostsScreenState extends State<DesignerPostsScreen> {
   Widget _body(AsyncSnapshot<List<FeedPost>> snapshot) {
     if (snapshot.connectionState != ConnectionState.done) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.bush),
+        child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
     if (snapshot.hasError) {
@@ -121,7 +121,7 @@ class _DesignerPostsScreenState extends State<DesignerPostsScreen> {
       return Center(
         child: Text(
           'No posts yet.',
-          style: AppText.body(size: 14, color: AppColors.taupe),
+          style: AppText.body(size: 14, color: AppColors.textHint),
         ),
       );
     }
@@ -177,7 +177,7 @@ class _TopBar extends StatelessWidget {
             icon: const AppIcon(
               AppIcons.chevronLeft,
               size: 24,
-              color: AppColors.feedInk,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(width: 4),
@@ -190,14 +190,17 @@ class _TopBar extends StatelessWidget {
                     handle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.body(size: 12, color: AppColors.feedMuted),
+                    style: AppText.body(
+                      size: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 Text(
                   'Posts',
                   style: AppText.heading(
                     size: 20,
                     weight: FontWeight.w600,
-                    color: AppColors.feedInk,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],

@@ -54,7 +54,7 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.panelBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -69,7 +69,7 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.panelTeal,
+                color: AppColors.primary,
                 onRefresh: () async {
                   _retry();
                   try {
@@ -227,7 +227,7 @@ class _SectionTitle extends StatelessWidget {
       style: AppText.heading(
         size: 19,
         weight: FontWeight.w600,
-        color: AppColors.panelNavy,
+        color: AppColors.textPrimary,
         height: 22 / 19,
       ),
     );
@@ -256,14 +256,14 @@ class _ViewAll extends StatelessWidget {
                 style: AppText.body(
                   size: 10,
                   weight: FontWeight.w500,
-                  color: AppColors.panelTeal,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(width: 5),
               const AppIcon(
                 AppIcons.arrowRight,
                 size: 13,
-                color: AppColors.panelTeal,
+                color: AppColors.primary,
               ),
             ],
           ),
@@ -284,7 +284,7 @@ class _StoreBanner extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(11),
       child: Container(
-        color: AppColors.panelBanner,
+        color: AppColors.bannerBrown,
         constraints: const BoxConstraints(minHeight: 144),
         child: Stack(
           children: [
@@ -312,9 +312,9 @@ class _StoreBanner extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Color(0xB0513422),
-                        Color(0x875C3B2C),
-                        Color(0x00201409),
+                        AppColors.bannerShadeStart,
+                        AppColors.bannerShadeMid,
+                        AppColors.bannerShadeEnd,
                       ],
                       stops: [0, 0.75, 1],
                     ),
@@ -337,7 +337,7 @@ class _StoreBanner extends StatelessWidget {
                       style: AppText.heading(
                         size: 25,
                         weight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.surface,
                         height: 1.2,
                       ),
                     ),
@@ -347,7 +347,10 @@ class _StoreBanner extends StatelessWidget {
                         store.tagline!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.body(size: 12, color: Colors.white),
+                        style: AppText.body(
+                          size: 12,
+                          color: AppColors.onPrimary,
+                        ),
                       ),
                     ],
                     const SizedBox(height: 8),
@@ -364,9 +367,9 @@ class _StoreBanner extends StatelessWidget {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.panelTeal,
+                              color: AppColors.primary,
                               borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: Colors.white),
+                              border: Border.all(color: AppColors.onPrimary),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -376,14 +379,14 @@ class _StoreBanner extends StatelessWidget {
                                   style: AppText.body(
                                     size: 10,
                                     weight: FontWeight.w500,
-                                    color: Colors.white,
+                                    color: AppColors.surface,
                                   ),
                                 ),
                                 const SizedBox(width: 10),
                                 const AppIcon(
                                   AppIcons.arrowRight,
                                   size: 13,
-                                  color: Colors.white,
+                                  color: AppColors.surface,
                                 ),
                               ],
                             ),
@@ -418,29 +421,29 @@ class _StatsRow extends StatelessWidget {
     final tiles = [
       (
         AppIcons.image,
-        AppColors.panelTeal,
-        AppColors.tileMint,
+        AppColors.primary,
+        AppColors.primaryLight,
         stats.posts,
         'Posts',
       ),
       (
         AppIcons.circlePlay,
-        AppColors.iconOrange,
-        AppColors.tilePeach,
+        AppColors.warning,
+        AppColors.warningBg,
         stats.reels,
         'Reels',
       ),
       (
         AppIcons.eye,
-        AppColors.iconViolet,
-        AppColors.tileLavender,
+        AppColors.accent,
+        AppColors.accentBg,
         stats.totalViews,
         'Total Views',
       ),
       (
         AppIcons.users,
-        AppColors.iconRose,
-        AppColors.tileBlush,
+        AppColors.like,
+        AppColors.background,
         stats.followers,
         'Followers',
       ),
@@ -483,7 +486,7 @@ class _StatsRow extends StatelessWidget {
                           style: AppText.heading(
                             size: 17,
                             weight: FontWeight.w600,
-                            color: AppColors.panelNavy,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -493,7 +496,7 @@ class _StatsRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppText.body(
                             size: 10,
-                            color: AppColors.panelMuted,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -542,7 +545,7 @@ class _ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     // The first tile is the primary action and is filled.
     final primary = action == _QuickAction.createPost;
-    final fg = primary ? Colors.white : AppColors.panelTeal;
+    final fg = primary ? AppColors.onPrimary : AppColors.primary;
     // Analytics is not built yet.
     final soon = action == _QuickAction.viewAnalytics;
     return Semantics(
@@ -552,11 +555,11 @@ class _ActionTile extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         decoration: BoxDecoration(
-          color: primary ? AppColors.panelTeal : AppColors.panelBg,
+          color: primary ? AppColors.primary : AppColors.background,
           borderRadius: BorderRadius.circular(9),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x0A2F352C),
+              color: AppColors.shadow,
               blurRadius: 14,
               offset: Offset(0, 3),
             ),
@@ -604,12 +607,12 @@ class _BookingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final meta = AppText.body(size: 10, color: AppColors.panelMuted);
+    final meta = AppText.body(size: 10, color: AppColors.textSecondary);
     return Material(
-      color: Colors.white.withValues(alpha: 0.6),
+      color: AppColors.onPrimary.withValues(alpha: 0.6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(11),
-        side: const BorderSide(color: AppColors.panelCardLine),
+        side: const BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -634,7 +637,7 @@ class _BookingTile extends StatelessWidget {
                       style: AppText.heading(
                         size: 13,
                         weight: FontWeight.w600,
-                        color: AppColors.panelNavy,
+                        color: AppColors.textPrimary,
                         height: 16 / 13,
                       ),
                     ),
@@ -645,7 +648,7 @@ class _BookingTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppText.body(
                         size: 10,
-                        color: AppColors.panelMuted,
+                        color: AppColors.textSecondary,
                         height: 13 / 10,
                       ),
                     ),
@@ -673,7 +676,7 @@ class _BookingTile extends StatelessWidget {
               const AppIcon(
                 AppIcons.chevronRight,
                 size: 16,
-                color: AppColors.panelMuted,
+                color: AppColors.textSecondary,
               ),
             ],
           ),
@@ -695,7 +698,7 @@ class _Meta extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppIcon(icon, size: 11, color: AppColors.panelMuted),
+        AppIcon(icon, size: 11, color: AppColors.textSecondary),
         const SizedBox(width: 4),
         Text(text, style: style),
       ],

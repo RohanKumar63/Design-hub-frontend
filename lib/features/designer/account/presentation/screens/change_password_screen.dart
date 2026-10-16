@@ -135,12 +135,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       isDirty: () => _dirty,
       onLeave: _back,
       child: ColoredBox(
-        color: AppColors.panelBg,
+        color: AppColors.background,
         child: SafeArea(
           bottom: false,
           child: Column(
             children: [
-              SettingsHeader(onBack: _leave, color: AppColors.passwordGreen),
+              SettingsHeader(onBack: _leave, color: AppColors.primary),
               Expanded(
                 child: AutofillGroup(
                   child: ListView(
@@ -157,8 +157,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         title: 'Change Password',
                         subtitle:
                             'Keep your account secure with a strong password.',
-                        titleColor: AppColors.passwordGreen,
-                        subtitleColor: AppColors.passwordMuted,
+                        titleColor: AppColors.primary,
+                        subtitleColor: AppColors.textSecondary,
                         subtitleSize: 14,
                       ),
                       const SizedBox(height: 20),
@@ -203,14 +203,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           textAlign: TextAlign.center,
                           style: AppText.body(
                             size: 12.5,
-                            color: AppColors.errorRed,
+                            color: AppColors.error,
                           ),
                         ),
                         const SizedBox(height: 12),
                       ],
                       SettingsButton(
                         label: 'Update Password',
-                        color: AppColors.passwordGreen,
+                        color: AppColors.primary,
                         loading: _saving,
                         onPressed: _submit,
                       ),
@@ -258,7 +258,7 @@ class _InfoPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.passwordPanel,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -267,8 +267,8 @@ class _InfoPanel extends StatelessWidget {
             icon: icon,
             size: iconSize,
             iconSize: iconSize > 36 ? 20 : 16,
-            background: AppColors.passwordIconBg,
-            color: AppColors.passwordGreen,
+            background: AppColors.surface,
+            color: AppColors.primary,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -280,7 +280,7 @@ class _InfoPanel extends StatelessWidget {
                   style: AppText.body(
                     size: action == null ? 14 : 13,
                     weight: FontWeight.w700,
-                    color: AppColors.passwordGreen,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -288,7 +288,7 @@ class _InfoPanel extends StatelessWidget {
                   body,
                   style: AppText.body(
                     size: action == null ? 12 : 11,
-                    color: AppColors.passwordMuted,
+                    color: AppColors.textSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -310,10 +310,10 @@ class _SupportButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: const BorderSide(color: AppColors.passwordGreen),
+        side: const BorderSide(color: AppColors.primary),
       ),
       child: InkWell(
         onTap: onTap,
@@ -326,7 +326,7 @@ class _SupportButton extends StatelessWidget {
               const AppIcon(
                 AppIcons.headset,
                 size: 14,
-                color: AppColors.passwordGreen,
+                color: AppColors.primary,
               ),
               const SizedBox(width: 6),
               Text(
@@ -334,7 +334,7 @@ class _SupportButton extends StatelessWidget {
                 style: AppText.body(
                   size: 11,
                   weight: FontWeight.w600,
-                  color: AppColors.passwordGreen,
+                  color: AppColors.primary,
                 ),
               ),
             ],
@@ -359,7 +359,7 @@ class _SignOutOthers extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.passwordCheckBg,
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
@@ -370,8 +370,8 @@ class _SignOutOthers extends StatelessWidget {
               onChanged: onChanged,
               size: 20,
               tickSize: 12,
-              color: AppColors.passwordGreen,
-              fillColor: Colors.white,
+              color: AppColors.primary,
+              fillColor: AppColors.surface,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -383,7 +383,7 @@ class _SignOutOthers extends StatelessWidget {
                     style: AppText.body(
                       size: 13,
                       weight: FontWeight.w600,
-                      color: AppColors.passwordInk,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -392,7 +392,7 @@ class _SignOutOthers extends StatelessWidget {
                     'security reasons.',
                     style: AppText.body(
                       size: 11,
-                      color: AppColors.passwordMuted,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],

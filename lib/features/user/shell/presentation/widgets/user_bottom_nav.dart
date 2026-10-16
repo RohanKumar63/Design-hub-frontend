@@ -52,11 +52,11 @@ class UserBottomNav extends StatelessWidget {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(32),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.tealDeep.withValues(alpha: 0.1),
+                        color: AppColors.primary.withValues(alpha: 0.1),
                         blurRadius: 24,
                         offset: const Offset(0, 12),
                       ),
@@ -155,10 +155,10 @@ class _NavItem extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.navActive : Colors.transparent,
+                  color: selected ? AppColors.primaryLight : Colors.transparent,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: AppIcon(iconAsset, size: 20, color: AppColors.tealDeep),
+                child: AppIcon(iconAsset, size: 20, color: AppColors.primary),
               ),
               const SizedBox(height: 4),
               Text(
@@ -168,7 +168,7 @@ class _NavItem extends StatelessWidget {
                 style: AppText.body(
                   size: 10,
                   weight: FontWeight.w600,
-                  color: AppColors.tealDeep,
+                  color: AppColors.primary,
                 ),
               ),
             ],
@@ -203,10 +203,10 @@ class _ReelsButton extends StatelessWidget {
           height: 72,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white, width: 4),
+            border: Border.all(color: AppColors.onPrimary, width: 4),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x26000000),
+                color: AppColors.shadow,
                 blurRadius: 12,
                 offset: Offset(0, 6),
               ),
@@ -223,12 +223,12 @@ class _ReelsButton extends StatelessWidget {
                         thumbnailUrl,
                         fallbackAsset: BannerSlot.navReels.fallbackAsset,
                       ),
-                const ColoredBox(color: Color(0x33000000)),
+                const ColoredBox(color: AppColors.scrimLight),
                 Center(
                   child: AppIcon(
                     AppIcons.circlePlay,
                     size: 24,
-                    color: Colors.white,
+                    color: AppColors.surface,
                   ),
                 ),
               ],

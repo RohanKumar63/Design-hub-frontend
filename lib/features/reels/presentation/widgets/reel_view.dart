@@ -50,10 +50,10 @@ class ReelView extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  AppColors.reelPill,
+                  AppColors.scrim,
                   Colors.transparent,
                   Colors.transparent,
-                  AppColors.reelScrim,
+                  AppColors.scrimStrong,
                 ],
                 stops: [0, 0.2, 0.5, 1],
               ),
@@ -102,13 +102,13 @@ class _LikeButton extends StatelessWidget {
       style: AppText.body(
         size: 12,
         weight: FontWeight.w600,
-        color: Colors.white,
+        color: AppColors.surface,
       ),
     );
     final icon = AppIcon(
       reel.isLiked ? AppIcons.heartFilled : AppIcons.heart,
       size: 28,
-      color: reel.isLiked ? AppColors.likeRed : Colors.white,
+      color: reel.isLiked ? AppColors.like : AppColors.surface,
     );
     return Semantics(
       button: onTap != null,
@@ -147,7 +147,7 @@ class _DesignerRow extends StatelessWidget {
               height: 52,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.5),
+                border: Border.all(color: AppColors.onPrimary, width: 1.5),
               ),
               child: ClipOval(child: AppImage(reel.designerAvatarUrl)),
             ),
@@ -166,7 +166,7 @@ class _DesignerRow extends StatelessWidget {
                           style: AppText.heading(
                             size: 18,
                             weight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppColors.surface,
                           ),
                         ),
                       ),
@@ -176,14 +176,14 @@ class _DesignerRow extends StatelessWidget {
                           width: 14,
                           height: 14,
                           decoration: const BoxDecoration(
-                            color: AppColors.reelMuted,
+                            color: AppColors.onScrimMuted,
                             shape: BoxShape.circle,
                           ),
                           child: const Center(
                             child: AppIcon(
                               AppIcons.check,
                               size: 10,
-                              color: AppColors.bush,
+                              color: AppColors.primary,
                             ),
                           ),
                         ),
@@ -195,7 +195,10 @@ class _DesignerRow extends StatelessWidget {
                     '@${reel.designerHandle}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.body(size: 12, color: AppColors.reelMuted),
+                    style: AppText.body(
+                      size: 12,
+                      color: AppColors.onScrimMuted,
+                    ),
                   ),
                 ],
               ),
@@ -214,7 +217,11 @@ class _Caption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppText.body(size: 13, color: Colors.white, height: 1.55);
+    final style = AppText.body(
+      size: 13,
+      color: AppColors.onPrimary,
+      height: 1.55,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -248,14 +255,14 @@ class _AudioPill extends StatelessWidget {
       height: 36,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.reelPill,
+        color: AppColors.scrim,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.reelPillBorder),
+        border: Border.all(color: AppColors.onScrimLine),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AppIcon(AppIcons.music, size: 16, color: Colors.white),
+          const AppIcon(AppIcons.music, size: 16, color: AppColors.onPrimary),
           const SizedBox(width: 8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 180),
@@ -266,7 +273,7 @@ class _AudioPill extends StatelessWidget {
               style: AppText.body(
                 size: 12,
                 weight: FontWeight.w500,
-                color: Colors.white,
+                color: AppColors.surface,
               ),
             ),
           ),
@@ -274,9 +281,13 @@ class _AudioPill extends StatelessWidget {
             width: 1,
             height: 18,
             margin: const EdgeInsets.symmetric(horizontal: 9),
-            color: AppColors.reelPillBorder,
+            color: AppColors.onScrimLine,
           ),
-          const AppIcon(AppIcons.audioLines, size: 16, color: Colors.white),
+          const AppIcon(
+            AppIcons.audioLines,
+            size: 16,
+            color: AppColors.onPrimary,
+          ),
         ],
       ),
     );
@@ -295,8 +306,10 @@ class _ViewStoreButton extends StatelessWidget {
       label: 'View Store',
       excludeSemantics: true,
       child: Material(
-        color: AppColors.bush,
-        shape: const StadiumBorder(side: BorderSide(color: Colors.white)),
+        color: AppColors.primary,
+        shape: const StadiumBorder(
+          side: BorderSide(color: AppColors.onPrimary),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -307,21 +320,25 @@ class _ViewStoreButton extends StatelessWidget {
               child: Row(
                 children: [
                   const Spacer(),
-                  const AppIcon(AppIcons.store, size: 18, color: Colors.white),
+                  const AppIcon(
+                    AppIcons.store,
+                    size: 18,
+                    color: AppColors.onPrimary,
+                  ),
                   const SizedBox(width: 12),
                   Text(
                     'View Store',
                     style: AppText.body(
                       size: 14,
                       weight: FontWeight.w500,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ),
                   const Spacer(),
                   const AppIcon(
                     AppIcons.arrowRight,
                     size: 16,
-                    color: Colors.white,
+                    color: AppColors.surface,
                   ),
                 ],
               ),
@@ -399,7 +416,7 @@ class _RoundButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: Colors.white,
+        color: AppColors.surface,
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -408,7 +425,7 @@ class _RoundButton extends StatelessWidget {
             width: 40,
             height: 40,
             child: Center(
-              child: AppIcon(icon, size: 20, color: AppColors.forest),
+              child: AppIcon(icon, size: 20, color: AppColors.primaryDark),
             ),
           ),
         ),
@@ -442,14 +459,14 @@ class _Tab extends StatelessWidget {
                 style: AppText.body(
                   size: 13,
                   weight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: selected ? Colors.white : AppColors.reelMuted,
+                  color: selected ? AppColors.surface : AppColors.onScrimMuted,
                 ),
               ),
               const SizedBox(height: 6),
               Container(
                 width: 68,
                 height: 2,
-                color: selected ? Colors.white : Colors.transparent,
+                color: selected ? AppColors.surface : Colors.transparent,
               ),
             ],
           ),

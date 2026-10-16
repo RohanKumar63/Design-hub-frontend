@@ -36,10 +36,10 @@ class ArticleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.articleLine),
+        side: const BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -51,7 +51,7 @@ class ArticleRow extends StatelessWidget {
               const AppIcon(
                 AppIcons.fileText,
                 size: 16,
-                color: AppColors.articleGreen,
+                color: AppColors.primary,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -62,7 +62,7 @@ class ArticleRow extends StatelessWidget {
                   style: AppText.body(
                     size: 13,
                     weight: FontWeight.w500,
-                    color: AppColors.articleInk,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -70,7 +70,7 @@ class ArticleRow extends StatelessWidget {
               const AppIcon(
                 AppIcons.chevronRight,
                 size: 16,
-                color: AppColors.articleMuted,
+                color: AppColors.textSecondary,
               ),
             ],
           ),

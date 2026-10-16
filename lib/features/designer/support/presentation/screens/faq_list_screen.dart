@@ -65,7 +65,7 @@ class _FaqListScreenState extends State<FaqListScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.editBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -74,29 +74,25 @@ class _FaqListScreenState extends State<FaqListScreen> {
               leading: DesignerBackLink(
                 onTap: () =>
                     popOr(context, () => context.go(AppRoutes.designerSupport)),
-                color: AppColors.supportInk,
+                color: AppColors.primary,
               ),
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               avatarSize: 32,
             ),
-            const Divider(
-              height: 1,
-              thickness: 1,
-              color: AppColors.supportLine,
-            ),
+            const Divider(height: 1, thickness: 1, color: AppColors.divider),
             Expanded(
               child: FutureBuilder<(List<ArticleSummary>, String?)>(
                 future: _data,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return const DesignerLoading(color: AppColors.supportInk);
+                    return const DesignerLoading(color: AppColors.primary);
                   }
                   if (snapshot.hasError) {
                     return DesignerMessage(
                       text: 'Could not load articles.',
                       actionLabel: 'Retry',
                       onAction: () => setState(() => _data = _fetch()),
-                      color: AppColors.supportInk,
+                      color: AppColors.primary,
                     );
                   }
                   final (articles, topicTitle) = snapshot.requireData;
@@ -124,7 +120,7 @@ class _FaqListScreenState extends State<FaqListScreen> {
                             style: AppText.body(
                               size: 11,
                               weight: FontWeight.w700,
-                              color: AppColors.supportMuted,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -133,7 +129,7 @@ class _FaqListScreenState extends State<FaqListScreen> {
                             style: AppText.heading(
                               size: 26,
                               weight: FontWeight.w700,
-                              color: AppColors.supportInk,
+                              color: AppColors.primary,
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -174,28 +170,28 @@ class _SearchBox extends StatelessWidget {
     return TextField(
       controller: controller,
       textInputAction: TextInputAction.search,
-      style: AppText.body(size: 13, color: AppColors.articleInk),
+      style: AppText.body(size: 13, color: AppColors.primary),
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.surface,
         hintText: 'Search articles',
-        hintStyle: AppText.body(size: 13, color: AppColors.articleMuted),
+        hintStyle: AppText.body(size: 13, color: AppColors.textSecondary),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.articleLine),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.articleLine),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.articleGreen),
+          borderSide: const BorderSide(color: AppColors.primary),
         ),
       ),
     );

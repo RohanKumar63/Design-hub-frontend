@@ -177,7 +177,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
     final section = AppText.heading(
       size: 18,
       weight: FontWeight.w700,
-      color: AppColors.unavGreen,
+      color: AppColors.primary,
     );
     return PopScope(
       canPop: !_dirty,
@@ -185,7 +185,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
         if (!didPop) _back();
       },
       child: ColoredBox(
-        color: AppColors.calBg,
+        color: AppColors.background,
         child: SafeArea(
           bottom: false,
           child: Column(
@@ -193,7 +193,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
               DesignerTopBar(
                 leading: DesignerBackLink(
                   onTap: _back,
-                  color: AppColors.unavGreen,
+                  color: AppColors.primary,
                 ),
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                 avatarSize: 32,
@@ -229,7 +229,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                                       AppText.body(
                                         size: 12,
                                         weight: FontWeight.w600,
-                                        color: AppColors.unavGreen,
+                                        color: AppColors.primary,
                                       ).copyWith(
                                         decoration: TextDecoration.underline,
                                       ),
@@ -259,7 +259,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                         '${_dates.length == 1 ? 'date' : 'dates'} selected',
                         style: AppText.body(
                           size: 11,
-                          color: AppColors.unavMuted,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -318,7 +318,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                             text: '(Optional)',
                             style: AppText.heading(
                               size: 13,
-                              color: AppColors.unavMuted,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -329,9 +329,9 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                       constraints: const BoxConstraints(minHeight: 80),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.unavLine),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: TextField(
                         controller: _note,
@@ -339,7 +339,10 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                         maxLines: 5,
                         maxLength: maxUnavailableNote,
                         textCapitalization: TextCapitalization.sentences,
-                        style: AppText.body(size: 12, color: AppColors.unavInk),
+                        style: AppText.body(
+                          size: 12,
+                          color: AppColors.textPrimary,
+                        ),
                         decoration: InputDecoration(
                           isCollapsed: true,
                           counterText: '',
@@ -349,7 +352,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                               'an event, vacation, etc.)',
                           hintStyle: AppText.body(
                             size: 12,
-                            color: AppColors.unavFaint,
+                            color: AppColors.textDisabled,
                           ),
                         ),
                       ),
@@ -361,7 +364,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                         '${_note.text.length}/$maxUnavailableNote',
                         style: AppText.body(
                           size: 11,
-                          color: AppColors.unavFaint,
+                          color: AppColors.textDisabled,
                         ),
                       ),
                     ),
@@ -369,7 +372,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.unavTint,
+                        color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -377,7 +380,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                           const AppIcon(
                             AppIcons.info,
                             size: 18,
-                            color: AppColors.unavGreen,
+                            color: AppColors.primary,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -387,7 +390,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                               'book you during this period.',
                               style: AppText.body(
                                 size: 11,
-                                color: AppColors.unavGreen,
+                                color: AppColors.primary,
                                 height: 1.4,
                               ),
                             ),
@@ -401,11 +404,9 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                       label: 'Save Unavailable Time',
                       excludeSemantics: true,
                       child: Material(
-                        color: AppColors.unavGreen,
+                        color: AppColors.primary,
                         elevation: 6,
-                        shadowColor: AppColors.unavGreen.withValues(
-                          alpha: 0.35,
-                        ),
+                        shadowColor: AppColors.primary.withValues(alpha: 0.35),
                         shape: const StadiumBorder(),
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
@@ -419,7 +420,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                                       height: 20,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2.2,
-                                        color: Colors.white,
+                                        color: AppColors.surface,
                                       ),
                                     )
                                   : Text(
@@ -427,7 +428,7 @@ class _AddUnavailableScreenState extends State<AddUnavailableScreen> {
                                       style: AppText.body(
                                         size: 15,
                                         weight: FontWeight.w700,
-                                        color: Colors.white,
+                                        color: AppColors.surface,
                                       ),
                                     ),
                             ),
@@ -454,7 +455,7 @@ class _Hero extends StatelessWidget {
     final motto = AppText.heading(
       size: 12,
       weight: FontWeight.w700,
-      color: AppColors.unavGreen,
+      color: AppColors.primary,
     ).copyWith(fontStyle: FontStyle.italic);
     return Row(
       children: [
@@ -467,7 +468,7 @@ class _Hero extends StatelessWidget {
                 style: AppText.heading(
                   size: 26,
                   weight: FontWeight.w700,
-                  color: AppColors.unavGreen,
+                  color: AppColors.primary,
                   height: 1.2,
                 ),
               ),
@@ -477,7 +478,7 @@ class _Hero extends StatelessWidget {
                 'bookings.',
                 style: AppText.body(
                   size: 12,
-                  color: AppColors.unavMuted,
+                  color: AppColors.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -489,7 +490,7 @@ class _Hero extends StatelessWidget {
           width: 120,
           height: 90,
           decoration: BoxDecoration(
-            color: AppColors.unavTint,
+            color: AppColors.primaryLight,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -498,7 +499,7 @@ class _Hero extends StatelessWidget {
               const AppIcon(
                 AppIcons.calendar,
                 size: 28,
-                color: AppColors.unavGreen,
+                color: AppColors.primary,
               ),
               const SizedBox(height: 4),
               Text('Your Time', style: motto),
@@ -536,9 +537,9 @@ class _DatePicker extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.unavLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -550,7 +551,7 @@ class _DatePicker extends StatelessWidget {
                 icon: AppIcon(
                   AppIcons.chevronLeft,
                   size: 16,
-                  color: canGoBack ? AppColors.unavGreen : AppColors.unavLine,
+                  color: canGoBack ? AppColors.primary : AppColors.textDisabled,
                 ),
               ),
               Expanded(
@@ -560,7 +561,7 @@ class _DatePicker extends StatelessWidget {
                   style: AppText.heading(
                     size: 16,
                     weight: FontWeight.w700,
-                    color: AppColors.unavGreen,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -570,7 +571,7 @@ class _DatePicker extends StatelessWidget {
                 icon: const AppIcon(
                   AppIcons.chevronRight,
                   size: 16,
-                  color: AppColors.unavGreen,
+                  color: AppColors.primary,
                 ),
               ),
             ],
@@ -580,7 +581,7 @@ class _DatePicker extends StatelessWidget {
             style: AppText.body(
               size: 11,
               weight: FontWeight.w600,
-              color: AppColors.unavFaint,
+              color: AppColors.textDisabled,
             ),
           ),
           const SizedBox(height: 12),
@@ -609,7 +610,7 @@ class _DatePicker extends StatelessWidget {
                         height: 32,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: on ? AppColors.unavGreen : null,
+                          color: on ? AppColors.primary : null,
                           shape: BoxShape.circle,
                         ),
                         child: Text(
@@ -618,10 +619,10 @@ class _DatePicker extends StatelessWidget {
                             size: 12,
                             weight: on ? FontWeight.w700 : FontWeight.w400,
                             color: on
-                                ? Colors.white
+                                ? AppColors.surface
                                 : (outside || past)
-                                ? AppColors.unavFaint
-                                : AppColors.unavInk,
+                                ? AppColors.textDisabled
+                                : AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -658,11 +659,11 @@ class _TimeOption extends StatelessWidget {
       label: '$title, $subtitle',
       excludeSemantics: true,
       child: Material(
-        color: selected ? AppColors.unavTint : Colors.white,
+        color: selected ? AppColors.primaryLight : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: selected ? AppColors.unavGreen : AppColors.unavLine,
+            color: selected ? AppColors.primary : AppColors.border,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -679,8 +680,8 @@ class _TimeOption extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: selected
-                          ? AppColors.unavGreen
-                          : AppColors.unavFaint,
+                          ? AppColors.primary
+                          : AppColors.textDisabled,
                       width: selected ? 5 : 1.5,
                     ),
                   ),
@@ -696,8 +697,8 @@ class _TimeOption extends StatelessWidget {
                           size: 13,
                           weight: FontWeight.w700,
                           color: selected
-                              ? AppColors.unavGreen
-                              : AppColors.unavInk,
+                              ? AppColors.primary
+                              : AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -707,7 +708,7 @@ class _TimeOption extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppText.body(
                           size: 10,
-                          color: AppColors.unavMuted,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -743,18 +744,18 @@ class _ReasonChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.unavGreen : AppColors.unavMuted;
+    final color = selected ? AppColors.primary : AppColors.textSecondary;
     return Semantics(
       button: true,
       selected: selected,
       label: reason.label,
       excludeSemantics: true,
       child: Material(
-        color: selected ? AppColors.unavTint : Colors.white,
+        color: selected ? AppColors.primaryLight : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: selected ? AppColors.unavGreen : AppColors.unavLine,
+            color: selected ? AppColors.primary : AppColors.border,
           ),
         ),
         clipBehavior: Clip.antiAlias,

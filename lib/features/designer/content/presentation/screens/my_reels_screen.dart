@@ -61,7 +61,7 @@ class _MyReelsScreenState extends State<MyReelsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.editorBg,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -76,7 +76,7 @@ class _MyReelsScreenState extends State<MyReelsScreen> {
                     style: AppText.heading(
                       size: 26,
                       weight: FontWeight.w600,
-                      color: AppColors.bush,
+                      color: AppColors.primary,
                     ),
                   ),
                   Positioned(
@@ -89,7 +89,7 @@ class _MyReelsScreenState extends State<MyReelsScreen> {
                       icon: const AppIcon(
                         AppIcons.chevronLeft,
                         size: 25,
-                        color: AppColors.editorInk,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -98,7 +98,7 @@ class _MyReelsScreenState extends State<MyReelsScreen> {
                     child: FilledButton.icon(
                       onPressed: _create,
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.bush,
+                        backgroundColor: AppColors.primary,
                         minimumSize: const Size(0, 38),
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         shape: RoundedRectangleBorder(
@@ -108,14 +108,14 @@ class _MyReelsScreenState extends State<MyReelsScreen> {
                       icon: const AppIcon(
                         AppIcons.plus,
                         size: 16,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                       label: Text(
                         'Create',
                         style: AppText.body(
                           size: 12,
                           weight: FontWeight.w500,
-                          color: Colors.white,
+                          color: AppColors.surface,
                         ),
                       ),
                     ),
@@ -123,14 +123,16 @@ class _MyReelsScreenState extends State<MyReelsScreen> {
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.editorBorder),
+            const Divider(height: 1, color: AppColors.divider),
             Expanded(
               child: FutureBuilder<List<ContentSummary>>(
                 future: _reels,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
                     return const Center(
-                      child: CircularProgressIndicator(color: AppColors.bush),
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                      ),
                     );
                   }
                   if (snapshot.hasError) {
@@ -146,7 +148,10 @@ class _MyReelsScreenState extends State<MyReelsScreen> {
                     return Center(
                       child: Text(
                         'No reels yet. Create your first one.',
-                        style: AppText.body(size: 14, color: AppColors.taupe),
+                        style: AppText.body(
+                          size: 14,
+                          color: AppColors.textHint,
+                        ),
                       ),
                     );
                   }
@@ -220,10 +225,10 @@ class ReelManageTile extends StatelessWidget {
                             width: 30,
                             height: 30,
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.55),
+                              color: AppColors.scrimStrong,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 width: 1.5,
                               ),
                             ),
@@ -231,7 +236,7 @@ class ReelManageTile extends StatelessWidget {
                               child: AppIcon(
                                 AppIcons.play,
                                 size: 14,
-                                color: Colors.white,
+                                color: AppColors.surface,
                               ),
                             ),
                           ),
@@ -246,7 +251,7 @@ class ReelManageTile extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.6),
+                                color: AppColors.scrimStrong,
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
@@ -254,7 +259,7 @@ class ReelManageTile extends StatelessWidget {
                                 style: AppText.body(
                                   size: 10,
                                   weight: FontWeight.w500,
-                                  color: Colors.white,
+                                  color: AppColors.surface,
                                 ),
                               ),
                             ),
@@ -266,7 +271,7 @@ class ReelManageTile extends StatelessWidget {
                             child: AppIcon(
                               AppIcons.pin,
                               size: 14,
-                              color: Colors.white,
+                              color: AppColors.surface,
                             ),
                           ),
                       ],
@@ -290,13 +295,13 @@ class ReelManageTile extends StatelessWidget {
           style: AppText.body(
             size: 11,
             weight: FontWeight.w500,
-            color: AppColors.sheetInk,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           Formatters.dateShortUs(reel.createdAt),
-          style: AppText.body(size: 10, color: AppColors.editorMuted),
+          style: AppText.body(size: 10, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -325,14 +330,14 @@ class MoreButton extends StatelessWidget {
           width: 24,
           height: 24,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(6),
           ),
           child: const Center(
             child: AppIcon(
               AppIcons.ellipsis,
               size: 16,
-              color: AppColors.sheetInk,
+              color: AppColors.textPrimary,
             ),
           ),
         ),
@@ -359,7 +364,7 @@ class CreateContentButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: AppColors.bush,
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -369,14 +374,18 @@ class CreateContentButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const AppIcon(AppIcons.plus, size: 20, color: Colors.white),
+                const AppIcon(
+                  AppIcons.plus,
+                  size: 20,
+                  color: AppColors.onPrimary,
+                ),
                 const SizedBox(width: 10),
                 Text(
                   label,
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w500,
-                    color: Colors.white,
+                    color: AppColors.surface,
                   ),
                 ),
               ],

@@ -39,22 +39,22 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Scaffold(
-            backgroundColor: AppColors.springWood,
+            backgroundColor: AppColors.background,
             body: Center(
-              child: CircularProgressIndicator(color: AppColors.bush),
+              child: CircularProgressIndicator(color: AppColors.primary),
             ),
           );
         }
         if (snapshot.hasError) {
           return Scaffold(
-            backgroundColor: AppColors.springWood,
+            backgroundColor: AppColors.background,
             body: Center(
               child: TextButton(
                 onPressed: () =>
                     setState(() => _account = _accountRepository.loadAccount()),
                 child: Text(
                   'Could not load your store. Retry',
-                  style: AppText.body(size: 14, color: AppColors.bush),
+                  style: AppText.body(size: 14, color: AppColors.primary),
                 ),
               ),
             ),

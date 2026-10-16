@@ -78,7 +78,7 @@ class _DesignerShellState extends State<DesignerShell> {
     return DesignerAccountScope(
       account: _account,
       child: Scaffold(
-        backgroundColor: AppColors.panelBg,
+        backgroundColor: AppColors.background,
         extendBody: true,
         body: HideOnScroll(visibility: _chrome, child: shell),
         bottomNavigationBar: HideOnScrollBar(

@@ -25,12 +25,12 @@ class AppLogo extends StatelessWidget {
     titleStyle: AppText.heading(
       size: 40,
       weight: FontWeight.w500,
-      color: const Color(0xFFFAF5EB),
+      color: AppColors.logoGlow,
     ),
     taglineStyle: AppText.body(
       size: 15,
       weight: FontWeight.w500,
-      color: const Color(0xFFF4F1E6),
+      color: AppColors.logoInner,
     ),
   );
 
@@ -38,16 +38,16 @@ class AppLogo extends StatelessWidget {
   factory AppLogo.compact() => AppLogo._(
     emblemSize: 50,
     gap: 0,
-    titleStyle: AppText.heading(size: 20, color: AppColors.forestDeep),
-    taglineStyle: AppText.body(size: 10, color: AppColors.mutedSage),
+    titleStyle: AppText.heading(size: 20, color: AppColors.primary),
+    taglineStyle: AppText.body(size: 10, color: AppColors.textSecondary),
   );
 
   /// Mid-size version used on the password-recovery screens.
   factory AppLogo.medium() => AppLogo._(
     emblemSize: 52,
     gap: 4,
-    titleStyle: AppText.heading(size: 25, color: AppColors.forestDeep),
-    taglineStyle: AppText.body(size: 10, color: AppColors.mutedSage),
+    titleStyle: AppText.heading(size: 25, color: AppColors.primary),
+    taglineStyle: AppText.body(size: 10, color: AppColors.textSecondary),
   );
 
   /// One-row header version (user search screen, designer pages).
@@ -61,12 +61,12 @@ class AppLogo extends StatelessWidget {
     titleStyle: AppText.heading(
       size: 19,
       weight: FontWeight.w600,
-      color: AppColors.greenInk,
+      color: AppColors.primary,
       height: 22 / 19,
     ),
     taglineStyle: AppText.body(
       size: 10,
-      color: AppColors.ironside,
+      color: AppColors.textSecondary,
       height: 10 / 8,
     ),
   );

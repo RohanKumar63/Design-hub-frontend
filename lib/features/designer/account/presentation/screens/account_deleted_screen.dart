@@ -21,7 +21,7 @@ class AccountDeletedScreen extends StatelessWidget {
       // Going back would land on pages of an account that no longer exists.
       canPop: false,
       child: Scaffold(
-        backgroundColor: AppColors.editBg,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
@@ -40,7 +40,7 @@ class AccountDeletedScreen extends StatelessWidget {
                       style: AppText.heading(
                         size: 34,
                         weight: FontWeight.w700,
-                        color: AppColors.deletedGreen,
+                        color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -50,7 +50,7 @@ class AccountDeletedScreen extends StatelessWidget {
                       style: AppText.body(
                         size: 15,
                         weight: FontWeight.w600,
-                        color: AppColors.deletedMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -62,7 +62,7 @@ class AccountDeletedScreen extends StatelessWidget {
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w500,
-                        color: AppColors.deletedSoft,
+                        color: AppColors.textSecondary,
                         height: 1.5,
                       ),
                     ),
@@ -72,9 +72,9 @@ class AccountDeletedScreen extends StatelessWidget {
               const SizedBox(height: 20),
               const _Card(
                 icon: AppIcons.mail,
-                iconColor: AppColors.deletedGreen,
-                background: AppColors.mailCardBg,
-                iconBackground: AppColors.mailIconBg,
+                iconColor: AppColors.primary,
+                background: AppColors.primaryLight,
+                iconBackground: AppColors.surface,
                 title: 'Confirmation Email Sent',
                 body:
                     "We've sent a confirmation email to your registered email "
@@ -83,9 +83,9 @@ class AccountDeletedScreen extends StatelessWidget {
               const SizedBox(height: 20),
               const _Card(
                 icon: AppIcons.heart,
-                iconColor: AppColors.byeHeart,
-                background: AppColors.byeCardBg,
-                iconBackground: AppColors.byeIconBg,
+                iconColor: AppColors.error,
+                background: AppColors.errorBg,
+                iconBackground: AppColors.surface,
                 title: 'Goodbye!',
                 body:
                     "You'll always be a part of the DesignHub family. Keep "
@@ -98,13 +98,13 @@ class AccountDeletedScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: AppText.heading(
                   size: 24,
-                  color: AppColors.deletedSoft,
+                  color: AppColors.textSecondary,
                 ).copyWith(fontStyle: FontStyle.italic),
               ),
               const SizedBox(height: 24),
               SettingsButton(
                 label: 'Back to Welcome',
-                color: AppColors.deletedGreen,
+                color: AppColors.primary,
                 onPressed: () => context.go(AppRoutes.welcome),
               ),
             ],
@@ -143,14 +143,14 @@ class _Illustration extends StatelessWidget {
               width: 144,
               height: 144,
               decoration: const BoxDecoration(
-                color: AppColors.deletedCircle,
+                color: AppColors.successBg,
                 shape: BoxShape.circle,
               ),
               child: const Center(
                 child: AppIcon(
                   AppIcons.user,
                   size: 64,
-                  color: AppColors.deletedGreen,
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -162,12 +162,16 @@ class _Illustration extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: AppColors.deletedBadge,
+                color: AppColors.success,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.editBg, width: 3),
+                border: Border.all(color: AppColors.background, width: 3),
               ),
               child: const Center(
-                child: AppIcon(AppIcons.check, size: 18, color: Colors.white),
+                child: AppIcon(
+                  AppIcons.check,
+                  size: 18,
+                  color: AppColors.onPrimary,
+                ),
               ),
             ),
           ),
@@ -194,7 +198,7 @@ class _Cloud extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.deletedCloud.withValues(alpha: alpha),
+        color: AppColors.primaryLight.withValues(alpha: alpha),
         borderRadius: BorderRadius.circular(height),
       ),
     );
@@ -245,7 +249,7 @@ class _Card extends StatelessWidget {
                   style: AppText.heading(
                     size: 16,
                     weight: FontWeight.w700,
-                    color: AppColors.deletedGreen,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -254,7 +258,7 @@ class _Card extends StatelessWidget {
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w500,
-                    color: AppColors.deletedMuted,
+                    color: AppColors.textSecondary,
                     height: 1.4,
                   ),
                 ),

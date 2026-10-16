@@ -68,7 +68,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
         child: FutureBuilder<_Data>(
@@ -98,7 +98,9 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       ),
                     ),
                     _ => const Center(
-                      child: CircularProgressIndicator(color: AppColors.bush),
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                      ),
                     ),
                   },
                 ),
@@ -150,7 +152,7 @@ class _TopBar extends StatelessWidget {
               style: AppText.heading(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.portfolioInk,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -192,7 +194,7 @@ class _IconButton extends StatelessWidget {
           width: 52,
           height: 44,
           child: Center(
-            child: AppIcon(icon, size: size, color: AppColors.portfolioInk),
+            child: AppIcon(icon, size: size, color: AppColors.primary),
           ),
         ),
       ),
@@ -215,7 +217,7 @@ class _Intro extends StatelessWidget {
             style: AppText.heading(
               size: 28,
               weight: FontWeight.w700,
-              color: AppColors.portfolioInk,
+              color: AppColors.primary,
               height: 36 / 28,
             ),
           ),
@@ -226,7 +228,7 @@ class _Intro extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppText.body(
               size: 11,
-              color: AppColors.portfolioSubtitle,
+              color: AppColors.textBody,
               height: 15 / 11,
             ),
           ),
@@ -279,11 +281,11 @@ class _CollectionCard extends StatelessWidget {
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF252017).withValues(alpha: 0.03),
+                color: AppColors.shadow,
                 blurRadius: 14,
                 offset: const Offset(0, 5),
               ),
@@ -316,7 +318,7 @@ class _CollectionCard extends StatelessWidget {
                               style: AppText.heading(
                                 size: 14,
                                 weight: FontWeight.w700,
-                                color: AppColors.portfolioInk,
+                                color: AppColors.primary,
                                 height: 17 / 14,
                               ),
                             ),
@@ -325,7 +327,7 @@ class _CollectionCard extends StatelessWidget {
                               '${c.photoCount} Photos',
                               style: AppText.body(
                                 size: 11,
-                                color: AppColors.photoCount,
+                                color: AppColors.textSecondary,
                                 height: 13 / 11,
                               ),
                             ),
@@ -337,13 +339,13 @@ class _CollectionCard extends StatelessWidget {
                         height: 31,
                         alignment: Alignment.center,
                         decoration: const BoxDecoration(
-                          color: AppColors.openButton,
+                          color: AppColors.surfaceVariant,
                           shape: BoxShape.circle,
                         ),
                         child: AppIcon(
                           AppIcons.chevronRight,
                           size: 16,
-                          color: AppColors.copperChevron,
+                          color: AppColors.secondary,
                         ),
                       ),
                     ],
@@ -367,7 +369,7 @@ class _EmptyState extends StatelessWidget {
     child: Center(
       child: Text(
         'No portfolio yet.',
-        style: AppText.body(size: 14, color: AppColors.taupe),
+        style: AppText.body(size: 14, color: AppColors.textHint),
       ),
     ),
   );
@@ -386,7 +388,7 @@ class _ErrorState extends StatelessWidget {
         children: [
           Text(
             'Something went wrong.',
-            style: AppText.body(size: 14, color: AppColors.taupe),
+            style: AppText.body(size: 14, color: AppColors.textHint),
           ),
           const SizedBox(height: 12),
           TextButton(
@@ -396,7 +398,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.goldText,
+                color: AppColors.secondary,
               ),
             ),
           ),

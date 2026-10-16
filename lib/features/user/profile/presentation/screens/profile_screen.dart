@@ -98,7 +98,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return ColoredBox(
-      color: AppColors.pageBg,
+      color: AppColors.background,
       child: FutureBuilder<UserProfile>(
         future: _profile,
         builder: (context, snapshot) {
@@ -194,7 +194,7 @@ class _ErrorState extends StatelessWidget {
         children: [
           Text(
             'Could not load your profile.',
-            style: AppText.body(size: 14, color: AppColors.textMuted),
+            style: AppText.body(size: 14, color: AppColors.textSecondary),
           ),
           TextButton(
             onPressed: onRetry,
@@ -203,7 +203,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.profileHeader,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -225,20 +225,20 @@ class _Header extends StatelessWidget {
     final subtle = AppText.body(
       size: 13,
       weight: FontWeight.w500,
-      color: Colors.white.withValues(alpha: 0.63),
+      color: AppColors.onPrimary.withValues(alpha: 0.63),
     );
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(24, topInset + 36, 24, 36),
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-        color: AppColors.profileHeader,
+        color: AppColors.primary,
         image: DecorationImage(
           image: bannerImageProvider(BannerSlot.profileHeader),
           onError: (_, _) {}, // keep the solid green on failure
           fit: BoxFit.cover,
           colorFilter: ColorFilter.mode(
-            AppColors.profileHeader.withValues(alpha: 0.95),
+            AppColors.primary.withValues(alpha: 0.95),
             BlendMode.srcOver,
           ),
         ),
@@ -262,7 +262,7 @@ class _Header extends StatelessWidget {
                     height: 80,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(color: AppColors.onPrimary, width: 2),
                     ),
                     child: ClipOval(
                       child: AppImage(
@@ -281,11 +281,11 @@ class _Header extends StatelessWidget {
                         width: 26,
                         height: 26,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.surface,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.13),
+                              color: AppColors.shadow,
                               blurRadius: 2,
                               offset: const Offset(0, 2),
                             ),
@@ -295,7 +295,7 @@ class _Header extends StatelessWidget {
                           child: AppIcon(
                             AppIcons.camera,
                             size: 14,
-                            color: AppColors.profileHeader,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -317,7 +317,7 @@ class _Header extends StatelessWidget {
                   style: AppText.heading(
                     size: 24,
                     weight: FontWeight.w700,
-                    color: Colors.white,
+                    color: AppColors.surface,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -334,7 +334,7 @@ class _Header extends StatelessWidget {
                         AppIcon(
                           AppIcons.chevronRight,
                           size: 12,
-                          color: Colors.white.withValues(alpha: 0.63),
+                          color: AppColors.onPrimary.withValues(alpha: 0.63),
                         ),
                       ],
                     ),
@@ -346,7 +346,7 @@ class _Header extends StatelessWidget {
                     AppIcon(
                       AppIcons.mapPin,
                       size: 14,
-                      color: Colors.white.withValues(alpha: 0.63),
+                      color: AppColors.onPrimary.withValues(alpha: 0.63),
                     ),
                     const SizedBox(width: 4),
                     Flexible(
@@ -379,7 +379,7 @@ class _CompleteProfileBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.profileBanner,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -390,7 +390,7 @@ class _CompleteProfileBanner extends StatelessWidget {
             style: AppText.heading(
               size: 18,
               weight: FontWeight.w700,
-              color: AppColors.profileHeader,
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 4),
@@ -398,7 +398,7 @@ class _CompleteProfileBanner extends StatelessWidget {
             'Get better recommendations and a personalized experience',
             style: AppText.body(
               size: 12,
-              color: AppColors.textMuted,
+              color: AppColors.textSecondary,
               height: 1.4,
             ),
           ),
@@ -408,7 +408,7 @@ class _CompleteProfileBanner extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: AppColors.profileHeader,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -419,14 +419,14 @@ class _CompleteProfileBanner extends StatelessWidget {
                     style: AppText.body(
                       size: 11,
                       weight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ),
                   const SizedBox(width: 6),
                   const AppIcon(
                     AppIcons.chevronRight,
                     size: 10,
-                    color: Colors.white,
+                    color: AppColors.surface,
                   ),
                 ],
               ),
@@ -502,12 +502,12 @@ class _MetricCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
       decoration: BoxDecoration(
-        color: AppColors.metricBg,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
-          AppIcon(icon, size: 28, color: AppColors.profileHeader),
+          AppIcon(icon, size: 28, color: AppColors.primary),
           const SizedBox(height: 8),
           // Room for two lines in every tile, so the three labels below
           // stay on one line whatever the values say.
@@ -522,7 +522,7 @@ class _MetricCard extends StatelessWidget {
                 style: AppText.body(
                   size: 12,
                   weight: FontWeight.w500,
-                  color: AppColors.textMuted,
+                  color: AppColors.textSecondary,
                   height: 16 / 12,
                 ),
               ),
@@ -535,7 +535,7 @@ class _MetricCard extends StatelessWidget {
             style: AppText.body(
               size: 13,
               weight: FontWeight.w700,
-              color: AppColors.textStrong,
+              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -571,11 +571,11 @@ class _MenuRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppColors.menuBorder)),
+            border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Row(
             children: [
-              AppIcon(icon, size: 22, color: AppColors.profileHeader),
+              AppIcon(icon, size: 22, color: AppColors.primary),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -589,7 +589,7 @@ class _MenuRow extends StatelessWidget {
                             style: AppText.body(
                               size: 15,
                               weight: FontWeight.w600,
-                              color: AppColors.textStrong,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -602,7 +602,10 @@ class _MenuRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: AppText.body(size: 12, color: AppColors.textMuted),
+                      style: AppText.body(
+                        size: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -610,7 +613,7 @@ class _MenuRow extends StatelessWidget {
               const AppIcon(
                 AppIcons.chevronRight,
                 size: 16,
-                color: AppColors.textMuted,
+                color: AppColors.textSecondary,
               ),
             ],
           ),

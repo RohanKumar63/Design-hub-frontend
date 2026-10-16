@@ -55,7 +55,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.panelBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -70,14 +70,14 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                 future: _booking,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return const DesignerLoading(color: AppColors.detailsGreen);
+                    return const DesignerLoading(color: AppColors.primary);
                   }
                   if (snapshot.hasError) {
                     return DesignerMessage(
                       text: 'Could not load this booking.',
                       actionLabel: 'Retry',
                       onAction: _retry,
-                      color: AppColors.detailsGreen,
+                      color: AppColors.primary,
                     );
                   }
                   final booking = snapshot.data;
@@ -86,7 +86,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                       text: 'This booking no longer exists.',
                       actionLabel: 'Back',
                       onAction: _back,
-                      color: AppColors.detailsGreen,
+                      color: AppColors.primary,
                     );
                   }
                   return ListView(
@@ -142,7 +142,7 @@ class _TitleBlock extends StatelessWidget {
                 style: AppText.heading(
                   size: 28,
                   weight: FontWeight.w700,
-                  color: AppColors.detailsGreen,
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -188,7 +188,7 @@ class _TitleBlock extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           'View and manage your ${status.label.toLowerCase()} booking.',
-          style: AppText.body(size: 13, color: AppColors.mutedGrey),
+          style: AppText.body(size: 13, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -217,9 +217,9 @@ class _Card extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.gray100),
+        border: Border.all(color: AppColors.background),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,16 +234,16 @@ class _Card extends StatelessWidget {
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w700,
-                    color: AppColors.inkSoft,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               Material(
-                color: AppColors.panelBg,
+                color: AppColors.background,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
-                  side: const BorderSide(color: AppColors.gray200),
+                  side: const BorderSide(color: AppColors.surfaceVariant),
                 ),
                 child: InkWell(
                   onTap: onAction,
@@ -256,18 +256,14 @@ class _Card extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        AppIcon(
-                          actionIcon,
-                          size: 13,
-                          color: AppColors.detailsGreen,
-                        ),
+                        AppIcon(actionIcon, size: 13, color: AppColors.primary),
                         const SizedBox(width: 4),
                         Text(
                           actionLabel,
                           style: AppText.body(
                             size: 11,
                             weight: FontWeight.w600,
-                            color: AppColors.detailsGreen,
+                            color: AppColors.primary,
                           ),
                         ),
                       ],
@@ -324,7 +320,7 @@ class _ClientCard extends StatelessWidget {
                       style: AppText.body(
                         size: 15,
                         weight: FontWeight.w700,
-                        color: AppColors.inkSoft,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     if (booking.isReturningClient)
@@ -334,7 +330,7 @@ class _ClientCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.returningBg,
+                          color: AppColors.successBg,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -342,7 +338,7 @@ class _ClientCard extends StatelessWidget {
                           style: AppText.body(
                             size: 10,
                             weight: FontWeight.w600,
-                            color: AppColors.returningText,
+                            color: AppColors.success,
                           ),
                         ),
                       ),
@@ -375,14 +371,14 @@ class _Contact extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        AppIcon(icon, size: 12, color: AppColors.mutedGrey),
+        AppIcon(icon, size: 12, color: AppColors.textSecondary),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppText.body(size: 12, color: AppColors.mutedGrey),
+            style: AppText.body(size: 12, color: AppColors.textSecondary),
           ),
         ),
       ],
@@ -407,50 +403,50 @@ class _DetailsCard extends StatelessWidget {
     final rows = <Widget>[
       _Row(
         icon: AppIcons.star,
-        tint: AppColors.rose,
-        bg: AppColors.roseBg,
+        tint: AppColors.error,
+        bg: AppColors.errorBg,
         label: 'Service',
         value: b.serviceName,
       ),
       _Row(
         icon: AppIcons.calendar,
-        tint: AppColors.emerald,
-        bg: AppColors.emeraldBg,
+        tint: AppColors.success,
+        bg: AppColors.successBg,
         label: 'Date',
         value: Formatters.dateWithWeekday(b.startAt, longWeekday: true),
       ),
       _Row(
         icon: AppIcons.clock,
-        tint: AppColors.blue,
-        bg: AppColors.blueBg,
+        tint: AppColors.info,
+        bg: AppColors.infoBg,
         label: 'Time',
         value: Formatters.timeRangeWithDuration(b.startAt, b.endAt),
       ),
       _Row(
         icon: AppIcons.mapPin,
-        tint: AppColors.indigo,
-        bg: AppColors.indigoBg,
+        tint: AppColors.info,
+        bg: AppColors.infoBg,
         label: 'Mode',
         value: place,
       ),
       if (b.specialRequests?.trim().isNotEmpty ?? false)
         _Row(
           icon: AppIcons.messageSquare,
-          tint: AppColors.purple,
-          bg: AppColors.purpleBg,
+          tint: AppColors.accent,
+          bg: AppColors.accentBg,
           label: 'Special Requests',
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.requestBg,
+              color: AppColors.accentBg,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               '"${b.specialRequests!.trim()}"',
               style: AppText.body(
                 size: 12,
-                color: AppColors.requestText,
+                color: AppColors.accentText,
                 height: 1.4,
               ).copyWith(fontStyle: FontStyle.italic),
             ),
@@ -459,16 +455,16 @@ class _DetailsCard extends StatelessWidget {
       if (b.peopleCount != null)
         _Row(
           icon: AppIcons.users,
-          tint: AppColors.emerald,
-          bg: AppColors.emeraldBg,
+          tint: AppColors.success,
+          bg: AppColors.successBg,
           label: 'Number of People',
           value: '${b.peopleCount}',
         ),
       if (b.occasion?.isNotEmpty ?? false)
         _Row(
           icon: AppIcons.tag,
-          tint: AppColors.teal,
-          bg: AppColors.tealBg,
+          tint: AppColors.success,
+          bg: AppColors.successBg,
           label: 'Occasion',
           value: b.occasion!,
         ),
@@ -529,7 +525,7 @@ class _Row extends StatelessWidget {
                 style: AppText.body(
                   size: 11,
                   weight: FontWeight.w600,
-                  color: AppColors.mutedGrey,
+                  color: AppColors.textSecondary,
                 ),
               ),
               SizedBox(height: child != null ? 4 : 2),
@@ -539,7 +535,7 @@ class _Row extends StatelessWidget {
                     style: AppText.body(
                       size: 13,
                       weight: FontWeight.w500,
-                      color: AppColors.inkSoft,
+                      color: AppColors.textPrimary,
                     ),
                   ),
             ],

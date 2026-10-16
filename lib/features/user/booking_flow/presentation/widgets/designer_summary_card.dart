@@ -35,14 +35,14 @@ class DesignerSummaryCard extends StatelessWidget {
     final p = profile;
     final locationStyle = AppText.body(
       size: 10,
-      color: AppColors.stormDust,
+      color: AppColors.textSecondary,
       height: 13 / 10,
     );
     return Container(
       height: height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.sandCard,
+        color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -65,7 +65,7 @@ class DesignerSummaryCard extends StatelessWidget {
                         style: AppText.heading(
                           size: 16,
                           weight: FontWeight.w600,
-                          color: AppColors.greenInk,
+                          color: AppColors.primary,
                           height: 20 / 16,
                         ),
                       ),
@@ -87,7 +87,7 @@ class DesignerSummaryCard extends StatelessWidget {
                     AppIcon(
                       AppIcons.starFilled,
                       size: 13,
-                      color: AppColors.brandy,
+                      color: AppColors.secondaryFill,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -95,7 +95,7 @@ class DesignerSummaryCard extends StatelessWidget {
                       style: AppText.body(
                         size: 11,
                         weight: FontWeight.w600,
-                        color: AppColors.greenInk,
+                        color: AppColors.primary,
                         height: 14 / 11,
                       ),
                     ),
@@ -107,7 +107,7 @@ class DesignerSummaryCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppText.body(
                           size: 11,
-                          color: AppColors.stormDust,
+                          color: AppColors.textSecondary,
                           height: 14 / 11,
                         ),
                       ),
@@ -120,7 +120,7 @@ class DesignerSummaryCard extends StatelessWidget {
                     AppIcon(
                       AppIcons.mapPin,
                       size: 12,
-                      color: AppColors.stormDust,
+                      color: AppColors.textSecondary,
                     ),
                     const SizedBox(width: 4),
                     // The area gives way first; the distance always shows.

@@ -1,3 +1,5 @@
+import '../../../../../app/theme/app_colors.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -15,10 +17,10 @@ extension SocialNetworkStyle on SocialNetwork {
   };
 
   Color get brandColor => switch (this) {
-    SocialNetwork.instagram => const Color(0xFFE1306C),
-    SocialNetwork.facebook => const Color(0xFF1877F2),
-    SocialNetwork.pinterest => const Color(0xFFE60023),
-    SocialNetwork.other => const Color(0xFF171515),
+    SocialNetwork.instagram => AppColors.instagram,
+    SocialNetwork.facebook => AppColors.facebook,
+    SocialNetwork.pinterest => AppColors.pinterest,
+    SocialNetwork.other => AppColors.socialOther,
   };
 }
 

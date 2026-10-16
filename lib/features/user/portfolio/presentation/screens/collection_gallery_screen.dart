@@ -61,7 +61,7 @@ class _CollectionGalleryScreenState extends State<CollectionGalleryScreen> {
         child: ClipRRect(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
           child: ColoredBox(
-            color: Colors.white,
+            color: AppColors.surface,
             child: FutureBuilder<PortfolioCollection>(
               future: _collection,
               builder: (context, snapshot) {
@@ -81,7 +81,7 @@ class _CollectionGalleryScreenState extends State<CollectionGalleryScreen> {
                         ConnectionState.done => _Gallery(collection: c!),
                         _ => const Center(
                           child: CircularProgressIndicator(
-                            color: AppColors.bush,
+                            color: AppColors.primary,
                           ),
                         ),
                       },
@@ -149,7 +149,7 @@ class _Header extends StatelessWidget {
                   style: AppText.heading(
                     size: 22,
                     weight: FontWeight.w700,
-                    color: AppColors.galleryInk,
+                    color: AppColors.primary,
                     height: 28 / 22,
                   ),
                 ),
@@ -158,7 +158,7 @@ class _Header extends StatelessWidget {
                   subtitle,
                   style: AppText.body(
                     size: 13,
-                    color: AppColors.galleryCount,
+                    color: AppColors.textSecondary,
                     height: 19 / 13,
                   ),
                 ),
@@ -197,7 +197,7 @@ class _IconButton extends StatelessWidget {
           width: 44,
           height: 44,
           child: Center(
-            child: AppIcon(icon, size: size, color: AppColors.galleryInk),
+            child: AppIcon(icon, size: size, color: AppColors.primary),
           ),
         ),
       ),
@@ -218,7 +218,7 @@ class _Gallery extends StatelessWidget {
       return Center(
         child: Text(
           'No photos yet.',
-          style: AppText.body(size: 14, color: AppColors.taupe),
+          style: AppText.body(size: 14, color: AppColors.textHint),
         ),
       );
     }
@@ -256,7 +256,7 @@ class _ErrorState extends StatelessWidget {
         children: [
           Text(
             'Something went wrong.',
-            style: AppText.body(size: 14, color: AppColors.taupe),
+            style: AppText.body(size: 14, color: AppColors.textHint),
           ),
           const SizedBox(height: 12),
           TextButton(
@@ -266,7 +266,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.goldText,
+                color: AppColors.secondary,
               ),
             ),
           ),

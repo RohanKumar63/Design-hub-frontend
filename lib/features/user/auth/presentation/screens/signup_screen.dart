@@ -100,16 +100,16 @@ class _SignupScreenState extends State<SignupScreen> {
     final linkStyle = AppText.body(
       size: 11,
       weight: FontWeight.w600,
-      color: AppColors.goldText,
+      color: AppColors.secondary,
     );
     final bodyStyle = AppText.body(
       size: 11,
-      color: AppColors.mutedWarm,
+      color: AppColors.textHint,
       height: 1.4,
     );
 
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           const AuthWaveFooter(height: 204),
@@ -132,7 +132,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           'Create Your Account',
                           style: AppText.heading(
                             size: 34,
-                            color: AppColors.forest,
+                            color: AppColors.primaryDark,
                             height: 1.15,
                           ),
                         ),
@@ -141,7 +141,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           'Join DesignHub and discover amazing designers.',
                           style: AppText.body(
                             size: 13,
-                            color: AppColors.mutedWarm,
+                            color: AppColors.textHint,
                             height: 1.4,
                           ),
                         ),
@@ -228,7 +228,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           textStyle: AppText.body(
                             size: 11,
                             weight: FontWeight.w500,
-                            color: AppColors.mutedWarm,
+                            color: AppColors.textHint,
                           ),
                         ),
                         const SizedBox(height: 14),

@@ -78,7 +78,9 @@ class _IconButton extends StatelessWidget {
         child: SizedBox(
           width: 48,
           height: 48,
-          child: Center(child: AppIcon(icon, size: 26, color: AppColors.bush)),
+          child: Center(
+            child: AppIcon(icon, size: 26, color: AppColors.primary),
+          ),
         ),
       ),
     );
@@ -106,7 +108,7 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = profile;
-    final muted = AppText.body(size: 12, color: AppColors.stormDust);
+    final muted = AppText.body(size: 12, color: AppColors.textSecondary);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -129,7 +131,7 @@ class ProfileHeader extends StatelessWidget {
                             style: AppText.heading(
                               size: 20,
                               weight: FontWeight.w600,
-                              color: AppColors.greenInk,
+                              color: AppColors.primary,
                               height: 26 / 20,
                             ),
                           ),
@@ -159,7 +161,7 @@ class ProfileHeader extends StatelessWidget {
                   AppIcon(
                     AppIcons.starFilled,
                     size: 15,
-                    color: AppColors.brandy,
+                    color: AppColors.secondaryFill,
                   ),
                   const SizedBox(width: 5),
                   Text(
@@ -167,7 +169,7 @@ class ProfileHeader extends StatelessWidget {
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w600,
-                      color: AppColors.greenInk,
+                      color: AppColors.primary,
                       height: 16 / 12,
                     ),
                   ),
@@ -181,7 +183,7 @@ class ProfileHeader extends StatelessWidget {
                   AppIcon(
                     AppIcons.mapPin,
                     size: 14,
-                    color: AppColors.stormDust,
+                    color: AppColors.textSecondary,
                   ),
                   const SizedBox(width: 5),
                   Expanded(
@@ -191,7 +193,7 @@ class ProfileHeader extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppText.body(
                         size: 11,
-                        color: AppColors.stormDust,
+                        color: AppColors.textSecondary,
                         height: 15 / 11,
                       ),
                     ),
@@ -247,7 +249,7 @@ class DesignerLogo extends StatelessWidget {
         AppText.heading(
           size: fontSize * k,
           // Light gold on the dark green circle (logo monogram).
-          color: AppColors.diSerria,
+          color: AppColors.secondaryFill,
           height: height / fontSize,
         ).copyWith(letterSpacing: spacing * k);
     return Semantics(
@@ -258,7 +260,7 @@ class DesignerLogo extends StatelessWidget {
         width: size,
         height: size,
         decoration: const BoxDecoration(
-          color: AppColors.bush,
+          color: AppColors.primary,
           shape: BoxShape.circle,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -297,21 +299,25 @@ class _EditProfileButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.paper,
+            color: AppColors.background,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.bush),
+            border: Border.all(color: AppColors.primary),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const AppIcon(AppIcons.pencil, size: 14, color: AppColors.bush),
+              const AppIcon(
+                AppIcons.pencil,
+                size: 14,
+                color: AppColors.primary,
+              ),
               const SizedBox(width: 6),
               Text(
                 'Edit Profile',
                 style: AppText.body(
                   size: 12,
                   weight: FontWeight.w500,
-                  color: AppColors.bush,
+                  color: AppColors.primary,
                 ),
               ),
             ],
@@ -338,10 +344,13 @@ class _OwnerStats extends StatelessWidget {
           style: AppText.heading(
             size: 17,
             weight: FontWeight.w600,
-            color: AppColors.greenInk,
+            color: AppColors.primary,
           ),
         ),
-        Text(label, style: AppText.body(size: 11, color: AppColors.stormDust)),
+        Text(
+          label,
+          style: AppText.body(size: 11, color: AppColors.textSecondary),
+        ),
       ],
     );
     return Row(
@@ -351,7 +360,7 @@ class _OwnerStats extends StatelessWidget {
           width: 1,
           height: 28,
           margin: const EdgeInsets.symmetric(horizontal: 18),
-          color: AppColors.satinLinen,
+          color: AppColors.border,
         ),
         stat(profile.followerCount, 'Followers'),
       ],
@@ -377,16 +386,16 @@ class _FollowButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: following ? AppColors.paper : AppColors.bush,
+            color: following ? AppColors.background : AppColors.primary,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.bush),
+            border: Border.all(color: AppColors.primary),
           ),
           child: Text(
             following ? 'Following' : 'Follow',
             style: AppText.body(
               size: 13,
               weight: FontWeight.w500,
-              color: following ? AppColors.bush : AppColors.paper,
+              color: following ? AppColors.primary : AppColors.background,
             ),
           ),
         ),
@@ -426,10 +435,14 @@ class ProfileCategories extends StatelessWidget {
                   height: 46,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    color: AppColors.grayNurse,
+                    color: AppColors.primaryLight,
                     shape: BoxShape.circle,
                   ),
-                  child: AppIcon(iconFor(c), size: 24, color: AppColors.bush),
+                  child: AppIcon(
+                    iconFor(c),
+                    size: 24,
+                    color: AppColors.primary,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -439,7 +452,7 @@ class ProfileCategories extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppText.body(
                     size: 11,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                     height: 14 / 11,
                   ),
                 ),
@@ -469,7 +482,7 @@ class ProfileTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.satinLinen)),
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: [
@@ -488,7 +501,7 @@ class ProfileTabs extends StatelessWidget {
                       border: Border(
                         bottom: BorderSide(
                           color: tab == current
-                              ? AppColors.bush
+                              ? AppColors.primary
                               : Colors.transparent,
                           width: 3,
                         ),
@@ -502,8 +515,8 @@ class ProfileTabs extends StatelessWidget {
                             ? FontWeight.w600
                             : FontWeight.w400,
                         color: tab == current
-                            ? AppColors.bush
-                            : AppColors.stormDust,
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -534,7 +547,7 @@ class ProfileFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return ColoredBox(
-      color: AppColors.springWood,
+      color: AppColors.background,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           16,
@@ -592,21 +605,25 @@ class _DirectionsButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.bush),
+            border: Border.all(color: AppColors.primary),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppIcon(AppIcons.navigation, size: 18, color: AppColors.bush),
+                AppIcon(
+                  AppIcons.navigation,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   'Get Directions',
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w600,
-                    color: AppColors.bush,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -649,7 +666,7 @@ class _BookButton extends StatelessWidget {
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
-            color: AppColors.bush,
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(radius),
           ),
           child: FittedBox(
@@ -660,7 +677,7 @@ class _BookButton extends StatelessWidget {
                 AppIcon(
                   AppIcons.calendar,
                   size: iconSize,
-                  color: AppColors.paper,
+                  color: AppColors.background,
                 ),
                 SizedBox(width: gap),
                 Text(
@@ -668,14 +685,14 @@ class _BookButton extends StatelessWidget {
                   style: AppText.body(
                     size: fontSize,
                     weight: FontWeight.w600,
-                    color: AppColors.paper,
+                    color: AppColors.background,
                   ),
                 ),
                 SizedBox(width: gap),
                 AppIcon(
                   AppIcons.arrowRight,
                   size: iconSize,
-                  color: AppColors.paper,
+                  color: AppColors.background,
                 ),
               ],
             ),

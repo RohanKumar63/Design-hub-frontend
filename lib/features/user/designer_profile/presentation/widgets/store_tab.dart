@@ -32,7 +32,7 @@ class StoreTab extends StatelessWidget {
     final h18 = AppText.heading(
       size: 18,
       weight: FontWeight.w600,
-      color: AppColors.greenInk,
+      color: AppColors.primary,
       height: 24 / 18,
     );
     return Padding(
@@ -90,7 +90,7 @@ class StoreTab extends StatelessWidget {
               style: AppText.heading(
                 size: 20,
                 weight: FontWeight.w600,
-                color: AppColors.greenInk,
+                color: AppColors.primary,
                 height: 26 / 20,
               ),
               onTap: () => onViewAll('Portfolio'),
@@ -136,14 +136,14 @@ class _LinkHeader extends StatelessWidget {
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w500,
-                      color: AppColors.greenInk,
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(width: 2),
                   AppIcon(
                     AppIcons.chevronRight,
                     size: 14,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                   ),
                 ],
               ),
@@ -202,12 +202,12 @@ class _StoreInfo extends StatelessWidget {
     final strong = AppText.body(
       size: 11,
       weight: FontWeight.w500,
-      color: AppColors.heavyMetal,
+      color: AppColors.textPrimary,
       height: 16 / 11,
     );
     final muted = AppText.body(
       size: 11,
-      color: AppColors.stormDust,
+      color: AppColors.textSecondary,
       height: 16 / 11,
     );
     return IntrinsicHeight(
@@ -220,7 +220,7 @@ class _StoreInfo extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    AppIcon(AppIcons.clock, size: 24, color: AppColors.bush),
+                    AppIcon(AppIcons.clock, size: 24, color: AppColors.primary),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -230,7 +230,7 @@ class _StoreInfo extends StatelessWidget {
                             p.isOpenToday ? 'Open Today' : 'Closed Today',
                             style: AppText.body(
                               size: 12,
-                              color: AppColors.heavyMetal,
+                              color: AppColors.textPrimary,
                               height: 16 / 12,
                             ),
                           ),
@@ -240,7 +240,7 @@ class _StoreInfo extends StatelessWidget {
                               Formatters.hoursRange(p.opensAt!, p.closesAt!),
                               style: AppText.body(
                                 size: 12,
-                                color: AppColors.stormDust,
+                                color: AppColors.textSecondary,
                                 height: 16 / 12,
                               ),
                             ),
@@ -254,7 +254,7 @@ class _StoreInfo extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppIcon(AppIcons.car, size: 18, color: AppColors.bush),
+                    AppIcon(AppIcons.car, size: 18, color: AppColors.primary),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -281,7 +281,7 @@ class _StoreInfo extends StatelessWidget {
             child: SizedBox(
               width: 1,
               height: 32,
-              child: ColoredBox(color: AppColors.satinLinen),
+              child: ColoredBox(color: AppColors.border),
             ),
           ),
           Expanded(
@@ -290,7 +290,7 @@ class _StoreInfo extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppIcon(AppIcons.mapPin, size: 18, color: AppColors.bush),
+                  AppIcon(AppIcons.mapPin, size: 18, color: AppColors.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
@@ -326,7 +326,7 @@ class _ServicesHeader extends StatelessWidget {
             style: AppText.heading(
               size: 16,
               weight: FontWeight.w700,
-              color: AppColors.deepFir,
+              color: AppColors.primary,
             ),
           ),
         ),
@@ -341,7 +341,7 @@ class _ServicesHeader extends StatelessWidget {
               style: AppText.body(
                 size: 12,
                 weight: FontWeight.w600,
-                color: AppColors.goldText,
+                color: AppColors.secondary,
               ),
             ),
           ),
@@ -368,9 +368,9 @@ class _ServiceCard extends StatelessWidget {
           width: 120,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.serviceBorder),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,7 +388,7 @@ class _ServiceCard extends StatelessWidget {
                       style: AppText.body(
                         size: 11,
                         weight: FontWeight.w600,
-                        color: AppColors.mineShaft,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -397,7 +397,7 @@ class _ServiceCard extends StatelessWidget {
                       style: AppText.body(
                         size: 12,
                         weight: FontWeight.w700,
-                        color: AppColors.deepFir,
+                        color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -406,12 +406,15 @@ class _ServiceCard extends StatelessWidget {
                         AppIcon(
                           AppIcons.clock,
                           size: 10,
-                          color: AppColors.dove,
+                          color: AppColors.textSecondary,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           Formatters.days(s.turnaroundDays),
-                          style: AppText.body(size: 10, color: AppColors.dove),
+                          style: AppText.body(
+                            size: 10,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),

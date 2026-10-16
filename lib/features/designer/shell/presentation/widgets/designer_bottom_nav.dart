@@ -42,11 +42,11 @@ class DesignerBottomNav extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 6),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(24),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x14000000),
+              color: AppColors.shadow,
               blurRadius: 8,
               offset: Offset(0, 4),
             ),
@@ -82,7 +82,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.navLabelActive : AppColors.navLabel;
+    final color = selected ? AppColors.primary : AppColors.textSecondary;
     return Semantics(
       button: true,
       selected: selected,
@@ -94,7 +94,7 @@ class _NavItem extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: selected ? AppColors.navActiveMint : Colors.transparent,
+              color: selected ? AppColors.primaryLight : Colors.transparent,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(

@@ -1,0 +1,91 @@
+/// Every page of the app, for the sweep, contrast and golden tests.
+library;
+
+const storeSlug = 'aarna-couture';
+
+/// Pages anyone can open.
+const publicRoutes = [
+  '/',
+  '/role',
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/designer/login',
+  '/designer/signup',
+  '/designer/verification',
+  '/designer/store-setup/basic-info',
+  '/designer/account-deleted',
+];
+
+/// Customer pages.
+const userRoutes = [
+  '/home',
+  '/home/search',
+  '/home/search/results',
+  '/home/location',
+  '/home/designer/$storeSlug',
+  '/home/designer/$storeSlug?tab=reels',
+  '/home/designer/$storeSlug/services',
+  '/feed',
+  '/reels',
+  '/bookings',
+  '/profile',
+  '/profile/edit',
+  '/profile/location',
+  '/profile/help',
+  '/profile/notifications',
+  '/profile/account',
+  '/profile/account/password',
+  '/book/$storeSlug',
+  '/portfolio/$storeSlug',
+  '/store/$storeSlug/posts',
+  '/store/$storeSlug/reels',
+];
+
+/// Designer pages.
+const designerRoutes = [
+  '/designer/home',
+  '/designer/home/notifications',
+  '/designer/bookings',
+  '/designer/bookings/db1',
+  '/designer/bookings/calendar',
+  '/designer/bookings/calendar/unavailable',
+  '/designer/services',
+  '/designer/service/new',
+  '/designer/portfolio',
+  '/designer/portfolio-category/new',
+  '/designer/profile',
+  '/designer/profile/edit',
+  '/designer/profile/availability',
+  '/designer/profile/calendar',
+  '/designer/profile/notifications',
+  '/designer/profile/password',
+  '/designer/profile/delete',
+  '/designer/profile/support',
+  '/designer/profile/support/faqs',
+  '/designer/store',
+  '/designer/my-reels',
+  '/designer/reels',
+  '/designer/content/post/new',
+  '/designer/content/reel/new',
+];
+
+/// Sign-in screens checked in landscape and for accessibility.
+const mainSignedOutRoutes = ['/', '/login', '/signup'];
+
+/// Main signed-in screens checked in landscape and for accessibility.
+const mainRoutes = [
+  '/home',
+  '/home/search',
+  '/home/designer/$storeSlug',
+  '/book/$storeSlug',
+  '/bookings',
+  '/profile',
+  '/feed',
+  '/designer/home',
+  '/designer/bookings',
+  '/designer/services',
+  '/designer/portfolio',
+  '/designer/profile',
+  '/designer/service/new',
+];

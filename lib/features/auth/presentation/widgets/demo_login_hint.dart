@@ -31,9 +31,9 @@ class DemoLoginHint extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: AppColors.successCircle,
+            color: AppColors.successBg,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.borderSoft),
+            border: Border.all(color: AppColors.border),
           ),
           child: Text.rich(
             TextSpan(
@@ -41,12 +41,12 @@ class DemoLoginHint extends StatelessWidget {
               style: AppText.body(
                 size: 11,
                 weight: FontWeight.w600,
-                color: AppColors.forest,
+                color: AppColors.primaryDark,
               ),
               children: [
                 TextSpan(
                   text: '${account.email}  ·  ${account.password}',
-                  style: AppText.body(size: 11, color: AppColors.mutedGreen),
+                  style: AppText.body(size: 11, color: AppColors.textSecondary),
                 ),
               ],
             ),

@@ -15,7 +15,7 @@ Future<String?> showOptionPicker(
 }) {
   return showModalBottomSheet<String>(
     context: context,
-    backgroundColor: AppColors.paper,
+    backgroundColor: AppColors.background,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -36,7 +36,7 @@ Future<String?> showOptionPicker(
                 style: AppText.heading(
                   size: 20,
                   weight: FontWeight.w700,
-                  color: AppColors.bush,
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -45,7 +45,7 @@ Future<String?> showOptionPicker(
                 padding: const EdgeInsets.all(24),
                 child: Text(
                   'No options available.',
-                  style: AppText.body(size: 14, color: AppColors.flint),
+                  style: AppText.body(size: 14, color: AppColors.textSecondary),
                 ),
               )
             else
@@ -62,14 +62,14 @@ Future<String?> showOptionPicker(
                             weight: option == selected
                                 ? FontWeight.w700
                                 : FontWeight.w500,
-                            color: AppColors.greenInk,
+                            color: AppColors.primary,
                           ),
                         ),
                         trailing: option == selected
                             ? const AppIcon(
                                 AppIcons.check,
                                 size: 18,
-                                color: AppColors.bush,
+                                color: AppColors.primary,
                               )
                             : null,
                         onTap: () => Navigator.of(context).pop(option),

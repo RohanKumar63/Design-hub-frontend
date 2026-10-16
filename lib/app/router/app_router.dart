@@ -1,3 +1,5 @@
+import '../theme/app_colors.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -409,7 +411,7 @@ final GoRouter appRouter = GoRouter(
           pageBuilder: (_, state) => CustomTransitionPage<void>(
             key: state.pageKey,
             opaque: false,
-            barrierColor: Colors.black.withValues(alpha: 0.45),
+            barrierColor: AppColors.scrim,
             transitionDuration: const Duration(milliseconds: 280),
             reverseTransitionDuration: const Duration(milliseconds: 220),
             child: CollectionGalleryScreen(

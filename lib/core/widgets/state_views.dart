@@ -35,11 +35,11 @@ class EmptyState extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: const BoxDecoration(
-                color: AppColors.stateIconBg,
+                color: AppColors.primaryLight,
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: AppIcon(icon, size: 26, color: AppColors.forest),
+              child: AppIcon(icon, size: 26, color: AppColors.primaryDark),
             ),
             const SizedBox(height: 14),
             Text(
@@ -47,7 +47,7 @@ class EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: AppText.body(
                 size: 14,
-                color: AppColors.slate,
+                color: AppColors.textSecondary,
                 height: 1.45,
               ),
             ),
@@ -101,13 +101,13 @@ class StateAction extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, 48),
         padding: const EdgeInsets.symmetric(horizontal: 22),
-        foregroundColor: AppColors.forest,
-        side: const BorderSide(color: AppColors.forest),
+        foregroundColor: AppColors.primary,
+        side: const BorderSide(color: AppColors.primary),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         textStyle: AppText.body(
           size: 14,
           weight: FontWeight.w600,
-          color: AppColors.forest,
+          color: AppColors.primaryDark,
         ),
       ),
       child: Text(label),

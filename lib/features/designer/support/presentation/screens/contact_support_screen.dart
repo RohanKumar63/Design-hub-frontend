@@ -62,7 +62,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.editBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -71,19 +71,15 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
               leading: DesignerBackLink(
                 onTap: () =>
                     popOr(context, () => context.go(AppRoutes.designerAccount)),
-                color: AppColors.supportInk,
+                color: AppColors.primary,
               ),
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               avatarSize: 32,
             ),
-            const Divider(
-              height: 1,
-              thickness: 1,
-              color: AppColors.supportLine,
-            ),
+            const Divider(height: 1, thickness: 1, color: AppColors.divider),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.supportInk,
+                color: AppColors.primary,
                 onRefresh: () async {
                   _retry();
                   try {
@@ -97,13 +93,13 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                   builder: (context, snapshot) {
                     final Widget body;
                     if (snapshot.connectionState != ConnectionState.done) {
-                      body = const DesignerLoading(color: AppColors.supportInk);
+                      body = const DesignerLoading(color: AppColors.primary);
                     } else if (snapshot.hasError) {
                       body = DesignerMessage(
                         text: 'Could not load support details.',
                         actionLabel: 'Retry',
                         onAction: _retry,
-                        color: AppColors.supportInk,
+                        color: AppColors.primary,
                       );
                     } else {
                       body = _Content(
@@ -151,7 +147,7 @@ class _Title extends StatelessWidget {
           style: AppText.body(
             size: 11,
             weight: FontWeight.w700,
-            color: AppColors.supportMuted,
+            color: AppColors.textSecondary,
           ),
         ),
         const SizedBox(height: 4),
@@ -160,17 +156,13 @@ class _Title extends StatelessWidget {
           style: AppText.heading(
             size: 28,
             weight: FontWeight.w700,
-            color: AppColors.supportInk,
+            color: AppColors.primary,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           'Need help? Our support team is here to assist you.',
-          style: AppText.body(
-            size: 13,
-            color: AppColors.supportBody,
-            height: 1.4,
-          ),
+          style: AppText.body(size: 13, color: AppColors.textBody, height: 1.4),
         ),
       ],
     );
@@ -249,7 +241,7 @@ class _SectionTitle extends StatelessWidget {
       style: AppText.heading(
         size: 18,
         weight: FontWeight.w700,
-        color: AppColors.supportInk,
+        color: AppColors.primary,
       ),
     );
   }
@@ -277,14 +269,14 @@ class _ViewAll extends StatelessWidget {
                 style: AppText.body(
                   size: 11,
                   weight: FontWeight.w600,
-                  color: AppColors.articleGreen,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(width: 4),
               const AppIcon(
                 AppIcons.arrowRight,
                 size: 12,
-                color: AppColors.articleGreen,
+                color: AppColors.primary,
               ),
             ],
           ),
@@ -306,7 +298,7 @@ class _CallCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.supportCallCard,
+        color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -318,14 +310,14 @@ class _CallCard extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: const BoxDecoration(
-                  color: AppColors.supportPhoneBg,
+                  color: AppColors.primaryLight,
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
                   child: AppIcon(
                     AppIcons.phone,
                     size: 18,
-                    color: AppColors.supportInk,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -339,7 +331,7 @@ class _CallCard extends StatelessWidget {
                       style: AppText.heading(
                         size: 16,
                         weight: FontWeight.w700,
-                        color: AppColors.supportInk,
+                        color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -348,7 +340,7 @@ class _CallCard extends StatelessWidget {
                       'assistance.',
                       style: AppText.body(
                         size: 11,
-                        color: AppColors.supportBody,
+                        color: AppColors.textBody,
                         height: 1.3,
                       ),
                     ),
@@ -363,10 +355,10 @@ class _CallCard extends StatelessWidget {
             label: 'Call ${c.phone}',
             excludeSemantics: true,
             child: Material(
-              color: Colors.white,
+              color: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: AppColors.supportNumberLine),
+                side: const BorderSide(color: AppColors.border),
               ),
               child: InkWell(
                 onTap: onCall,
@@ -381,7 +373,7 @@ class _CallCard extends StatelessWidget {
                       const AppIcon(
                         AppIcons.phoneCall,
                         size: 16,
-                        color: AppColors.supportInk,
+                        color: AppColors.primary,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -393,7 +385,7 @@ class _CallCard extends StatelessWidget {
                               style: AppText.body(
                                 size: 15,
                                 weight: FontWeight.w700,
-                                color: AppColors.supportInk,
+                                color: AppColors.primary,
                               ),
                             ),
                             if (c.phoneLabel.isNotEmpty) ...[
@@ -402,7 +394,7 @@ class _CallCard extends StatelessWidget {
                                 c.phoneLabel,
                                 style: AppText.body(
                                   size: 10,
-                                  color: AppColors.supportMuted,
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ],
@@ -423,7 +415,7 @@ class _CallCard extends StatelessWidget {
                 const AppIcon(
                   AppIcons.clock,
                   size: 16,
-                  color: AppColors.supportInk,
+                  color: AppColors.primary,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -435,7 +427,7 @@ class _CallCard extends StatelessWidget {
                         style: AppText.body(
                           size: 12,
                           weight: FontWeight.w600,
-                          color: AppColors.supportDark,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -443,7 +435,7 @@ class _CallCard extends StatelessWidget {
                         c.hours,
                         style: AppText.body(
                           size: 11,
-                          color: AppColors.supportBody,
+                          color: AppColors.textBody,
                         ),
                       ),
                       if (c.hoursNote.isNotEmpty) ...[
@@ -452,7 +444,7 @@ class _CallCard extends StatelessWidget {
                           c.hoursNote,
                           style: AppText.body(
                             size: 10,
-                            color: AppColors.supportMuted,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -476,11 +468,11 @@ class _Checklist extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = AppText.body(size: 11, color: AppColors.supportBody);
+    final body = AppText.body(size: 11, color: AppColors.textBody);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.supportInfoBg,
+        color: AppColors.errorBg,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -492,7 +484,7 @@ class _Checklist extends StatelessWidget {
                 width: 24,
                 height: 24,
                 decoration: const BoxDecoration(
-                  color: AppColors.supportInfoIconBg,
+                  color: AppColors.surface,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
@@ -501,7 +493,7 @@ class _Checklist extends StatelessWidget {
                     style: AppText.body(
                       size: 14,
                       weight: FontWeight.w700,
-                      color: AppColors.supportInfoRed,
+                      color: AppColors.error,
                     ),
                   ),
                 ),
@@ -513,7 +505,7 @@ class _Checklist extends StatelessWidget {
                   style: AppText.body(
                     size: 13,
                     weight: FontWeight.w700,
-                    color: AppColors.supportInfoRed,
+                    color: AppColors.error,
                   ),
                 ),
               ),
@@ -534,7 +526,7 @@ class _Checklist extends StatelessWidget {
                   width: 5,
                   height: 5,
                   decoration: const BoxDecoration(
-                    color: AppColors.supportInfoRed,
+                    color: AppColors.error,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -558,10 +550,10 @@ class _TopicRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.supportLine),
+        side: const BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -573,7 +565,7 @@ class _TopicRow extends StatelessWidget {
               AppIcon(
                 supportTopicIcon(topic.icon),
                 size: 18,
-                color: AppColors.supportInk,
+                color: AppColors.primary,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -585,7 +577,7 @@ class _TopicRow extends StatelessWidget {
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w600,
-                        color: AppColors.supportDark,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     if (topic.subtitle.isNotEmpty) ...[
@@ -594,7 +586,7 @@ class _TopicRow extends StatelessWidget {
                         topic.subtitle,
                         style: AppText.body(
                           size: 10,
-                          color: AppColors.supportMuted,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -605,7 +597,7 @@ class _TopicRow extends StatelessWidget {
               const AppIcon(
                 AppIcons.chevronRight,
                 size: 14,
-                color: AppColors.supportInk,
+                color: AppColors.primary,
               ),
             ],
           ),
@@ -625,7 +617,7 @@ class _StillNeedHelp extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.articleTint,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -634,14 +626,14 @@ class _StillNeedHelp extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: const BoxDecoration(
-              color: AppColors.articleTintStrong,
+              color: AppColors.primaryLight,
               shape: BoxShape.circle,
             ),
             child: const Center(
               child: AppIcon(
                 AppIcons.circleHelp,
                 size: 18,
-                color: AppColors.articleGreen,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -655,20 +647,20 @@ class _StillNeedHelp extends StatelessWidget {
                   style: AppText.heading(
                     size: 14,
                     weight: FontWeight.w800,
-                    color: AppColors.articleGreen,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'Our support team is here for you.',
-                  style: AppText.body(size: 11, color: AppColors.articleBody),
+                  style: AppText.body(size: 11, color: AppColors.textBody),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           Material(
-            color: AppColors.articleGreen,
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               onTap: onContact,
@@ -681,14 +673,18 @@ class _StillNeedHelp extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const AppIcon(AppIcons.mail, size: 14, color: Colors.white),
+                    const AppIcon(
+                      AppIcons.mail,
+                      size: 14,
+                      color: AppColors.onPrimary,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Contact Support',
                       style: AppText.body(
                         size: 12,
                         weight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     ),
                   ],

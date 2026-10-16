@@ -241,7 +241,7 @@ class _MyAvailabilityScreenState extends State<MyAvailabilityScreen> {
         if (!didPop) _back();
       },
       child: ColoredBox(
-        color: AppColors.availBg,
+        color: AppColors.background,
         child: SafeArea(
           bottom: false,
           child: Column(
@@ -255,14 +255,14 @@ class _MyAvailabilityScreenState extends State<MyAvailabilityScreen> {
                     icon: const AppIcon(
                       AppIcons.chevronLeft,
                       size: 22,
-                      color: AppColors.greenInk,
+                      color: AppColors.primary,
                     ),
                     label: Text(
                       'Back',
                       style: AppText.body(
                         size: 14,
                         weight: FontWeight.w500,
-                        color: AppColors.greenInk,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -306,7 +306,7 @@ class _MyAvailabilityScreenState extends State<MyAvailabilityScreen> {
           style: AppText.heading(
             size: 27,
             weight: FontWeight.w700,
-            color: AppColors.bush,
+            color: AppColors.primary,
             height: 34 / 27,
           ),
         ),
@@ -315,7 +315,7 @@ class _MyAvailabilityScreenState extends State<MyAvailabilityScreen> {
           'Pick a day, then add the time slots clients can book.',
           style: AppText.body(
             size: 12.5,
-            color: AppColors.availMuted,
+            color: AppColors.textSecondary,
             height: 18 / 12.5,
           ),
         ),
@@ -390,7 +390,7 @@ class _MyAvailabilityScreenState extends State<MyAvailabilityScreen> {
           style: AppText.body(
             size: 11,
             weight: FontWeight.w600,
-            color: AppColors.availMuted,
+            color: AppColors.textSecondary,
             letterSpacing: 0.88,
           ),
         ),
@@ -429,9 +429,9 @@ class _AcceptingCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
       decoration: BoxDecoration(
-        color: AppColors.paper,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.availLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -439,7 +439,7 @@ class _AcceptingCard extends StatelessWidget {
             width: 10,
             height: 10,
             decoration: BoxDecoration(
-              color: accepting ? AppColors.bush : AppColors.availOff,
+              color: accepting ? AppColors.primary : AppColors.textDisabled,
               shape: BoxShape.circle,
             ),
           ),
@@ -453,7 +453,7 @@ class _AcceptingCard extends StatelessWidget {
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w600,
-                    color: AppColors.bush,
+                    color: AppColors.primary,
                     height: 20 / 14,
                   ),
                 ),
@@ -463,7 +463,7 @@ class _AcceptingCard extends StatelessWidget {
                       : 'Clients cannot book you right now.',
                   style: AppText.body(
                     size: 11.5,
-                    color: AppColors.availMuted,
+                    color: AppColors.textSecondary,
                     height: 16 / 11.5,
                   ),
                 ),
@@ -495,7 +495,7 @@ class _Stat extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.bush,
+          color: AppColors.primary,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -505,7 +505,7 @@ class _Stat extends StatelessWidget {
               value,
               style: AppText.body(
                 size: 20,
-                color: AppColors.paper,
+                color: AppColors.background,
                 height: 26 / 20,
               ),
             ),
@@ -515,7 +515,7 @@ class _Stat extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppText.body(
                 size: 10.5,
-                color: AppColors.paper.withValues(alpha: 0.85),
+                color: AppColors.background.withValues(alpha: 0.85),
                 height: 14 / 10.5,
               ),
             ),
@@ -557,11 +557,13 @@ class _WeekBar extends StatelessWidget {
           width: 30,
           height: 30,
           decoration: BoxDecoration(
-            color: AppColors.paper,
+            color: AppColors.background,
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.availButtonLine),
+            border: Border.all(color: AppColors.border),
           ),
-          child: Center(child: AppIcon(icon, size: 16, color: AppColors.bush)),
+          child: Center(
+            child: AppIcon(icon, size: 16, color: AppColors.primary),
+          ),
         ),
       ),
     );
@@ -591,7 +593,7 @@ class _WeekBar extends StatelessWidget {
                             style: AppText.heading(
                               size: 17,
                               weight: FontWeight.w600,
-                              color: AppColors.bush,
+                              color: AppColors.primary,
                               height: 22 / 17,
                             ),
                           ),
@@ -600,7 +602,7 @@ class _WeekBar extends StatelessWidget {
                         const AppIcon(
                           AppIcons.chevronDown,
                           size: 13,
-                          color: AppColors.bush,
+                          color: AppColors.primary,
                         ),
                       ],
                     ),
@@ -609,7 +611,7 @@ class _WeekBar extends StatelessWidget {
                       '${Formatters.dayMonth(week.last)}',
                       style: AppText.body(
                         size: 10.5,
-                        color: AppColors.availMuted,
+                        color: AppColors.textSecondary,
                         height: 14 / 10.5,
                       ),
                     ),
@@ -629,7 +631,7 @@ class _WeekBar extends StatelessWidget {
           child: Opacity(
             opacity: onToday == null ? 0.5 : 1,
             child: Material(
-              color: AppColors.bush,
+              color: AppColors.primary,
               shape: const StadiumBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -643,7 +645,7 @@ class _WeekBar extends StatelessWidget {
                         const AppIcon(
                           AppIcons.calendar,
                           size: 14,
-                          color: AppColors.paper,
+                          color: AppColors.background,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -651,7 +653,7 @@ class _WeekBar extends StatelessWidget {
                           style: AppText.body(
                             size: 12.5,
                             weight: FontWeight.w700,
-                            color: AppColors.paper,
+                            color: AppColors.background,
                           ),
                         ),
                       ],
@@ -692,10 +694,10 @@ class _DayTile extends StatelessWidget {
     final off = count == 0;
     final status = off ? 'Off' : '$count ${count == 1 ? 'slot' : 'slots'}';
     final ink = selected
-        ? AppColors.paper
+        ? AppColors.background
         : off
-        ? AppColors.availOff
-        : AppColors.bush;
+        ? AppColors.textDisabled
+        : AppColors.primary;
     return Semantics(
       button: true,
       selected: selected,
@@ -710,14 +712,14 @@ class _DayTile extends StatelessWidget {
               // Three lines of text; taller with larger system text.
               height: 82 * textGrowth(context).clamp(1.0, 1.6),
               decoration: BoxDecoration(
-                color: selected ? AppColors.bush : AppColors.paper,
+                color: selected ? AppColors.primary : AppColors.background,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: selected
-                      ? AppColors.bush
+                      ? AppColors.primary
                       : off
-                      ? AppColors.availOffLine
-                      : AppColors.availButtonLine,
+                      ? AppColors.border
+                      : AppColors.border,
                   width: selected ? 2 : 1,
                 ),
               ),
@@ -749,10 +751,10 @@ class _DayTile extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
                       color: selected
-                          ? Colors.white.withValues(alpha: 0.18)
+                          ? AppColors.onPrimary.withValues(alpha: 0.18)
                           : off
-                          ? AppColors.availOffChip
-                          : AppColors.availChip,
+                          ? AppColors.surfaceVariant
+                          : AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: FittedBox(
@@ -780,9 +782,9 @@ class _DayTile extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   decoration: BoxDecoration(
-                    color: AppColors.paper,
+                    color: AppColors.background,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.bush),
+                    border: Border.all(color: AppColors.primary),
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -791,7 +793,7 @@ class _DayTile extends StatelessWidget {
                       style: AppText.body(
                         size: 10,
                         weight: FontWeight.w700,
-                        color: AppColors.bush,
+                        color: AppColors.primary,
                         height: 12 / 8.5,
                         letterSpacing: 0.4,
                       ),
@@ -843,9 +845,9 @@ class _DayCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(17, 20, 17, 17),
       decoration: BoxDecoration(
-        color: AppColors.paper,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.availLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -854,7 +856,7 @@ class _DayCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.bush,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -862,7 +864,7 @@ class _DayCard extends StatelessWidget {
                 style: AppText.body(
                   size: 10,
                   weight: FontWeight.w700,
-                  color: AppColors.paper,
+                  color: AppColors.background,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -880,7 +882,7 @@ class _DayCard extends StatelessWidget {
                       style: AppText.heading(
                         size: 21,
                         weight: FontWeight.w600,
-                        color: AppColors.bush,
+                        color: AppColors.primary,
                         height: 28 / 21,
                       ),
                     ),
@@ -891,7 +893,7 @@ class _DayCard extends StatelessWidget {
                           : 'Day off',
                       style: AppText.body(
                         size: 11.5,
-                        color: AppColors.availMuted,
+                        color: AppColors.textSecondary,
                         height: 16 / 11.5,
                       ),
                     ),
@@ -903,7 +905,7 @@ class _DayCard extends StatelessWidget {
                 style: AppText.body(
                   size: 12,
                   weight: FontWeight.w600,
-                  color: AppColors.bush,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(width: 8),
@@ -918,14 +920,14 @@ class _DayCard extends StatelessWidget {
           Text(
             // The schedule repeats weekly.
             'Applies to every $weekday.',
-            style: AppText.body(size: 10.5, color: AppColors.availSlotLabel),
+            style: AppText.body(size: 10.5, color: AppColors.textSecondary),
           ),
           if (blocked) ...[
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.availOffChip,
+                color: AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
@@ -933,7 +935,7 @@ class _DayCard extends StatelessWidget {
                   const AppIcon(
                     AppIcons.info,
                     size: 16,
-                    color: AppColors.availMuted,
+                    color: AppColors.textSecondary,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -942,7 +944,7 @@ class _DayCard extends StatelessWidget {
                       'unavailable, so clients cannot book this date.',
                       style: AppText.body(
                         size: 11,
-                        color: AppColors.availMuted,
+                        color: AppColors.textSecondary,
                         height: 1.35,
                       ),
                     ),
@@ -972,7 +974,7 @@ class _DayCard extends StatelessWidget {
                       'No time slots yet. Add one below.',
                       style: AppText.body(
                         size: 12,
-                        color: AppColors.availMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -985,7 +987,7 @@ class _DayCard extends StatelessWidget {
             style: AppText.body(
               size: 11,
               weight: FontWeight.w600,
-              color: AppColors.availMuted,
+              color: AppColors.textSecondary,
               letterSpacing: 0.88,
             ),
           ),
@@ -1005,7 +1007,7 @@ class _DayCard extends StatelessWidget {
               label: 'Add custom time slot',
               excludeSemantics: true,
               child: Material(
-                color: AppColors.bush,
+                color: AppColors.primary,
                 shape: const StadiumBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -1019,7 +1021,7 @@ class _DayCard extends StatelessWidget {
                         const AppIcon(
                           AppIcons.plus,
                           size: 18,
-                          color: AppColors.paper,
+                          color: AppColors.background,
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -1027,7 +1029,7 @@ class _DayCard extends StatelessWidget {
                           style: AppText.body(
                             size: 14,
                             weight: FontWeight.w600,
-                            color: AppColors.paper,
+                            color: AppColors.background,
                           ),
                         ),
                       ],
@@ -1072,19 +1074,21 @@ class _SlotCard extends StatelessWidget {
           width: 35,
           height: 35,
           decoration: const BoxDecoration(
-            color: AppColors.availChip,
+            color: AppColors.primaryLight,
             shape: BoxShape.circle,
           ),
-          child: Center(child: AppIcon(icon, size: 18, color: AppColors.bush)),
+          child: Center(
+            child: AppIcon(icon, size: 18, color: AppColors.primary),
+          ),
         ),
       ),
     );
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: AppColors.availSlotBg,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.availLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -1094,7 +1098,7 @@ class _SlotCard extends StatelessWidget {
                 Container(
                   width: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.bush,
+                    color: AppColors.primary,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1108,7 +1112,7 @@ class _SlotCard extends StatelessWidget {
                         style: AppText.body(
                           size: 11,
                           weight: FontWeight.w600,
-                          color: AppColors.availSlotLabel,
+                          color: AppColors.textSecondary,
                           height: 14 / 11,
                         ),
                       ),
@@ -1117,7 +1121,7 @@ class _SlotCard extends StatelessWidget {
                         style: AppText.body(
                           size: 15,
                           weight: FontWeight.w700,
-                          color: AppColors.greenInk,
+                          color: AppColors.primary,
                           height: 22 / 15,
                         ),
                       ),
@@ -1125,7 +1129,7 @@ class _SlotCard extends StatelessWidget {
                         Formatters.hoursShort(slot.length),
                         style: AppText.body(
                           size: 11,
-                          color: AppColors.availMuted,
+                          color: AppColors.textSecondary,
                           height: 15 / 11,
                         ),
                       ),
@@ -1142,13 +1146,17 @@ class _SlotCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(13, 5, 5, 5),
             decoration: BoxDecoration(
-              color: AppColors.paper,
+              color: AppColors.background,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.availLine),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
-                const AppIcon(AppIcons.users, size: 20, color: AppColors.bush),
+                const AppIcon(
+                  AppIcons.users,
+                  size: 20,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -1159,7 +1167,7 @@ class _SlotCard extends StatelessWidget {
                         style: AppText.body(
                           size: 12,
                           weight: FontWeight.w600,
-                          color: AppColors.greenInk,
+                          color: AppColors.primary,
                           height: 16 / 12,
                         ),
                       ),
@@ -1167,7 +1175,7 @@ class _SlotCard extends StatelessWidget {
                         'Max people who can book this time',
                         style: AppText.body(
                           size: 10.5,
-                          color: AppColors.availMuted,
+                          color: AppColors.textSecondary,
                           height: 14 / 10.5,
                         ),
                       ),
@@ -1189,7 +1197,7 @@ class _SlotCard extends StatelessWidget {
                     style: AppText.body(
                       size: 18,
                       weight: FontWeight.w700,
-                      color: AppColors.bush,
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -1228,10 +1236,8 @@ class _QuickChip extends StatelessWidget {
       child: Opacity(
         opacity: onTap == null ? 0.45 : 1,
         child: Material(
-          color: AppColors.paper,
-          shape: const StadiumBorder(
-            side: BorderSide(color: AppColors.availButtonLine),
-          ),
+          color: AppColors.background,
+          shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -1240,14 +1246,18 @@ class _QuickChip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const AppIcon(AppIcons.plus, size: 13, color: AppColors.bush),
+                  const AppIcon(
+                    AppIcons.plus,
+                    size: 13,
+                    color: AppColors.primary,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     label,
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w600,
-                      color: AppColors.bush,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -1290,12 +1300,12 @@ class _RulesCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           border: divider
-              ? const Border(bottom: BorderSide(color: AppColors.availDivider))
+              ? const Border(bottom: BorderSide(color: AppColors.divider))
               : null,
         ),
         child: Row(
           children: [
-            AppIcon(icon, size: 22, color: AppColors.bush),
+            AppIcon(icon, size: 22, color: AppColors.primary),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -1306,7 +1316,7 @@ class _RulesCard extends StatelessWidget {
                     style: AppText.body(
                       size: 13,
                       weight: FontWeight.w600,
-                      color: AppColors.greenInk,
+                      color: AppColors.primary,
                       height: 18 / 13,
                     ),
                   ),
@@ -1314,7 +1324,7 @@ class _RulesCard extends StatelessWidget {
                     subtitle,
                     style: AppText.body(
                       size: 11,
-                      color: AppColors.availMuted,
+                      color: AppColors.textSecondary,
                       height: 15 / 11,
                     ),
                   ),
@@ -1329,9 +1339,9 @@ class _RulesCard extends StatelessWidget {
     );
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.paper,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.availLine),
+        border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -1357,7 +1367,7 @@ class _RulesCard extends StatelessWidget {
                     style: AppText.body(
                       size: 13,
                       weight: FontWeight.w700,
-                      color: AppColors.bush,
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -1412,8 +1422,8 @@ class _SaveBar extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(20, 11, 20, bottom),
       decoration: const BoxDecoration(
-        color: AppColors.paper,
-        border: Border(top: BorderSide(color: AppColors.availLine)),
+        color: AppColors.background,
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: Semantics(
         button: true,
@@ -1421,7 +1431,7 @@ class _SaveBar extends StatelessWidget {
         label: label,
         excludeSemantics: true,
         child: Material(
-          color: AppColors.bush,
+          color: AppColors.primary,
           shape: const StadiumBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -1436,7 +1446,7 @@ class _SaveBar extends StatelessWidget {
                     style: AppText.body(
                       size: 15,
                       weight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ),
                   // The tick is an icon: the app font has no "✓" glyph.
@@ -1445,7 +1455,7 @@ class _SaveBar extends StatelessWidget {
                     const AppIcon(
                       AppIcons.check,
                       size: 16,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ],
                 ],

@@ -216,7 +216,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
     final reel = _reels[_current.clamp(0, _reels.length - 1)];
     final action = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: AppColors.paper,
+      backgroundColor: AppColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -230,7 +230,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
                 _SheetAction(
                   icon: AppIcons.trash2,
                   label: 'Delete reel',
-                  color: AppColors.danger,
+                  color: AppColors.error,
                   onTap: () => Navigator.pop(context, 'delete'),
                 )
               else ...[
@@ -242,7 +242,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
                 _SheetAction(
                   icon: AppIcons.shieldAlert,
                   label: 'Report reel',
-                  color: AppColors.danger,
+                  color: AppColors.error,
                   onTap: () => Navigator.pop(context, 'report'),
                 ),
               ],
@@ -286,7 +286,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
             onPressed: () => Navigator.pop(context, true),
             child: const Text(
               'Delete',
-              style: TextStyle(color: AppColors.danger),
+              style: TextStyle(color: AppColors.error),
             ),
           ),
         ],
@@ -314,7 +314,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.reelBackground,
+        backgroundColor: AppColors.mediaBackground,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -341,7 +341,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
   Widget _body(double bottomInset) {
     if (_loading) {
       return const Center(
-        child: CircularProgressIndicator(color: Colors.white),
+        child: CircularProgressIndicator(color: AppColors.surface),
       );
     }
     if (_error != null) {
@@ -395,15 +395,15 @@ class _Message extends StatelessWidget {
             Text(
               text,
               textAlign: TextAlign.center,
-              style: AppText.body(size: 14, color: AppColors.reelMuted),
+              style: AppText.body(size: 14, color: AppColors.onScrimMuted),
             ),
             if (actionLabel != null) ...[
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: onAction,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.white),
+                  foregroundColor: AppColors.onPrimary,
+                  side: const BorderSide(color: AppColors.onPrimary),
                 ),
                 child: Text(actionLabel!),
               ),
@@ -420,7 +420,7 @@ class _SheetAction extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.color = AppColors.forest,
+    this.color = AppColors.primaryDark,
   });
 
   final String icon;

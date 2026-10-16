@@ -80,7 +80,7 @@ class _DesignerNotificationsScreenState
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.panelBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -94,7 +94,7 @@ class _DesignerNotificationsScreenState
               child: ListenableBuilder(
                 listenable: _center,
                 builder: (context, _) => RefreshIndicator(
-                  color: AppColors.bush,
+                  color: AppColors.primary,
                   onRefresh: _center.refresh,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -163,7 +163,7 @@ class _DesignerNotificationsScreenState
             style: AppText.heading(
               size: 18,
               weight: FontWeight.w700,
-              color: AppColors.notifInk,
+              color: AppColors.primary,
             ),
           ),
         ),
@@ -205,13 +205,13 @@ class _Header extends StatelessWidget {
                 style: AppText.heading(
                   size: 30,
                   weight: FontWeight.w700,
-                  color: AppColors.notifInk,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 'Stay updated with your bookings, messages and more.',
-                style: AppText.body(size: 12, color: AppColors.notifMuted),
+                style: AppText.body(size: 12, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -234,7 +234,7 @@ class _Header extends StatelessWidget {
                     const AppIcon(
                       AppIcons.check,
                       size: 14,
-                      color: AppColors.bush,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -242,7 +242,7 @@ class _Header extends StatelessWidget {
                       style: AppText.body(
                         size: 11,
                         weight: FontWeight.w600,
-                        color: AppColors.bush,
+                        color: AppColors.primary,
                       ),
                     ),
                   ],
@@ -284,7 +284,9 @@ class _Filters extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.bush : AppColors.notifChip,
+                  color: selected
+                      ? AppColors.primary
+                      : AppColors.surfaceVariant,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
@@ -292,7 +294,9 @@ class _Filters extends StatelessWidget {
                   style: AppText.body(
                     size: 12,
                     weight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: selected ? Colors.white : AppColors.notifMuted,
+                    color: selected
+                        ? AppColors.surface
+                        : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -314,14 +318,14 @@ class _GroupCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: AppColors.notifDivider),
+            if (i > 0) const Divider(height: 1, color: AppColors.divider),
             _Row(item: items[i], onTap: () => onTap(items[i])),
           ],
         ],
@@ -339,48 +343,48 @@ class _Row extends StatelessWidget {
   static (String, Color, Color) _look(NotificationType t) => switch (t) {
     NotificationType.bookingRequest || NotificationType.bookingConfirmed => (
       AppIcons.calendar,
-      AppColors.notifGreen,
-      AppColors.notifGreenBg,
+      AppColors.success,
+      AppColors.successBg,
     ),
     NotificationType.message => (
       AppIcons.messageSquare,
-      AppColors.notifBlue,
-      AppColors.notifBlueBg,
+      AppColors.info,
+      AppColors.infoBg,
     ),
     NotificationType.review => (
       AppIcons.star,
-      AppColors.notifOrange,
-      AppColors.notifOrangeBg,
+      AppColors.warning,
+      AppColors.warningBg,
     ),
     NotificationType.payment => (
       AppIcons.creditCard,
-      AppColors.notifRed,
-      AppColors.notifRedBg,
+      AppColors.error,
+      AppColors.errorBg,
     ),
     NotificationType.portfolio => (
       AppIcons.image,
-      AppColors.notifViolet,
-      AppColors.notifVioletBg,
+      AppColors.accent,
+      AppColors.accentBg,
     ),
     NotificationType.feature => (
       AppIcons.megaphone,
-      AppColors.notifGreen,
-      AppColors.notifGreenBg,
+      AppColors.success,
+      AppColors.successBg,
     ),
     NotificationType.weeklySummary => (
       AppIcons.trendingUp,
-      AppColors.notifOrange,
-      AppColors.notifOrangeBg,
+      AppColors.warning,
+      AppColors.warningBg,
     ),
     NotificationType.system => (
       AppIcons.bell,
-      AppColors.notifRed,
-      AppColors.notifRedBg,
+      AppColors.error,
+      AppColors.errorBg,
     ),
     NotificationType.offer => (
       AppIcons.gift,
-      AppColors.notifViolet,
-      AppColors.notifVioletBg,
+      AppColors.accent,
+      AppColors.accentBg,
     ),
   };
 
@@ -415,7 +419,7 @@ class _Row extends StatelessWidget {
                       style: AppText.body(
                         size: 14,
                         weight: item.read ? FontWeight.w600 : FontWeight.w700,
-                        color: AppColors.notifInk,
+                        color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -425,7 +429,7 @@ class _Row extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppText.body(
                         size: 12,
-                        color: AppColors.notifMuted,
+                        color: AppColors.textSecondary,
                         height: 1.4,
                       ),
                     ),
@@ -438,7 +442,10 @@ class _Row extends StatelessWidget {
                 child: Text(
                   Formatters.notificationTime(item.createdAt),
                   textAlign: TextAlign.right,
-                  style: AppText.body(size: 10.5, color: AppColors.notifTime),
+                  style: AppText.body(
+                    size: 10.5,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
               if (!item.read) ...[
@@ -447,7 +454,7 @@ class _Row extends StatelessWidget {
                   width: 7,
                   height: 7,
                   decoration: const BoxDecoration(
-                    color: AppColors.badgeRed,
+                    color: AppColors.error,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -456,7 +463,7 @@ class _Row extends StatelessWidget {
               const AppIcon(
                 AppIcons.chevronRight,
                 size: 16,
-                color: AppColors.notifTime,
+                color: AppColors.textSecondary,
               ),
             ],
           ),

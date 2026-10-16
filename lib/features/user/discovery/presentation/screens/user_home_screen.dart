@@ -68,7 +68,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return ColoredBox(
-      color: AppColors.pageBg,
+      color: AppColors.background,
       child: Stack(
         children: [
           const Positioned.fill(
@@ -145,7 +145,7 @@ class _Header extends StatelessWidget {
                         AppIcon(
                           AppIcons.mapPin,
                           size: 20,
-                          color: AppColors.tealDeep,
+                          color: AppColors.primary,
                         ),
                         const SizedBox(width: 6),
                         Flexible(
@@ -156,7 +156,7 @@ class _Header extends StatelessWidget {
                             style: AppText.body(
                               size: 15,
                               weight: FontWeight.w600,
-                              color: AppColors.tealDeep,
+                              color: AppColors.primary,
                             ),
                           ),
                         ),
@@ -164,7 +164,7 @@ class _Header extends StatelessWidget {
                         AppIcon(
                           AppIcons.chevronDown,
                           size: 14,
-                          color: AppColors.tealDeep,
+                          color: AppColors.primary,
                         ),
                       ],
                     ),
@@ -196,13 +196,13 @@ class _Welcome extends StatelessWidget {
             style: AppText.heading(
               size: 32,
               weight: FontWeight.w700,
-              color: AppColors.tealDeep,
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'Discover. Connect. Design.',
-            style: AppText.body(size: 15, color: AppColors.taupe),
+            style: AppText.body(size: 15, color: AppColors.textHint),
           ),
         ],
       ),
@@ -232,16 +232,16 @@ class _SearchRow extends StatelessWidget {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.borderWarm),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Row(
                     children: [
                       AppIcon(
                         AppIcons.search,
                         size: 18,
-                        color: AppColors.taupe,
+                        color: AppColors.textHint,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -249,7 +249,10 @@ class _SearchRow extends StatelessWidget {
                           'Search designers, outfits, styles...',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppText.body(size: 14, color: AppColors.taupe),
+                          style: AppText.body(
+                            size: 14,
+                            color: AppColors.textHint,
+                          ),
                         ),
                       ),
                     ],
@@ -267,13 +270,13 @@ class _SearchRow extends StatelessWidget {
               height: 48,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.tealDeep,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: AppIcon(
                 AppIcons.slidersHorizontal,
                 size: 20,
-                color: Colors.white,
+                color: AppColors.surface,
               ),
             ),
           ),
@@ -304,7 +307,7 @@ class _SectionHeader extends StatelessWidget {
               style: AppText.heading(
                 size: 18,
                 weight: FontWeight.w700,
-                color: AppColors.tealDeep,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -321,14 +324,14 @@ class _SectionHeader extends StatelessWidget {
                     style: AppText.body(
                       size: 13,
                       weight: FontWeight.w600,
-                      color: AppColors.goldText,
+                      color: AppColors.secondary,
                     ),
                   ),
                   const SizedBox(width: 4),
                   AppIcon(
                     AppIcons.chevronRight,
                     size: 14,
-                    color: AppColors.goldText,
+                    color: AppColors.secondary,
                   ),
                 ],
               ),
@@ -417,7 +420,7 @@ class _Sections extends StatelessWidget {
               'No designers near ${Session.city} yet.',
               style: AppText.body(
                 size: 14,
-                color: AppColors.taupe,
+                color: AppColors.textHint,
                 height: 1.4,
               ),
             ),
@@ -436,7 +439,7 @@ class _LoadingState extends StatelessWidget {
       width: w,
       height: h,
       decoration: BoxDecoration(
-        color: const Color(0xFFE9E2D8),
+        color: AppColors.imagePlaceholder,
         borderRadius: BorderRadius.circular(12),
       ),
     );

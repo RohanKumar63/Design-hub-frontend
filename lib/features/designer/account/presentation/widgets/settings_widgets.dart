@@ -145,14 +145,14 @@ class SettingsSwitch extends StatelessWidget {
           padding: const EdgeInsets.all(2),
           alignment: value ? Alignment.centerRight : Alignment.centerLeft,
           decoration: BoxDecoration(
-            color: value ? AppColors.settingsGreen : AppColors.switchOff,
+            color: value ? AppColors.primary : AppColors.borderStrong,
             borderRadius: BorderRadius.circular(100),
           ),
           child: Container(
             width: 20,
             height: 20,
             decoration: const BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               shape: BoxShape.circle,
             ),
           ),
@@ -202,14 +202,14 @@ class SettingsButton extends StatelessWidget {
                       height: 22,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.5,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     )
                   : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (icon != null) ...[
-                          AppIcon(icon!, size: 16, color: Colors.white),
+                          AppIcon(icon!, size: 16, color: AppColors.onPrimary),
                           const SizedBox(width: 8),
                         ],
                         Text(
@@ -217,7 +217,7 @@ class SettingsButton extends StatelessWidget {
                           style: AppText.body(
                             size: 15,
                             weight: FontWeight.w700,
-                            color: Colors.white,
+                            color: AppColors.surface,
                           ),
                         ),
                       ],

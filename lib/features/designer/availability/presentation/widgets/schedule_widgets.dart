@@ -126,18 +126,18 @@ class PillSwitch extends StatelessWidget {
           padding: const EdgeInsets.all(3),
           alignment: value ? Alignment.centerRight : Alignment.centerLeft,
           decoration: BoxDecoration(
-            color: value ? AppColors.bush : AppColors.availButtonLine,
+            color: value ? AppColors.primary : AppColors.border,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Container(
             width: knob,
             height: knob,
             decoration: const BoxDecoration(
-              color: AppColors.paper,
+              color: AppColors.background,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Color(0x40000000),
+                  color: AppColors.scrim,
                   blurRadius: 3,
                   offset: Offset(0, 1),
                 ),
@@ -187,17 +187,15 @@ class StepButton extends StatelessWidget {
               width: size,
               height: size,
               decoration: BoxDecoration(
-                color: filled ? AppColors.bush : AppColors.paper,
+                color: filled ? AppColors.primary : AppColors.background,
                 shape: BoxShape.circle,
-                border: filled
-                    ? null
-                    : Border.all(color: AppColors.availButtonLine),
+                border: filled ? null : Border.all(color: AppColors.border),
               ),
               child: Center(
                 child: AppIcon(
                   icon,
                   size: 14,
-                  color: filled ? AppColors.paper : AppColors.bush,
+                  color: filled ? AppColors.background : AppColors.primary,
                 ),
               ),
             ),
@@ -221,7 +219,7 @@ Future<({int start, int end})?> pickTimeRange(
 }) {
   return showModalBottomSheet<({int start, int end})>(
     context: context,
-    backgroundColor: AppColors.paper,
+    backgroundColor: AppColors.background,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -312,16 +310,16 @@ class _TimeRangeSheetState extends State<_TimeRangeSheet> {
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.availButtonLine),
+              border: Border.all(color: AppColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   label,
-                  style: AppText.body(size: 11, color: AppColors.availMuted),
+                  style: AppText.body(size: 11, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 4),
                 Row(
@@ -329,7 +327,7 @@ class _TimeRangeSheetState extends State<_TimeRangeSheet> {
                     const AppIcon(
                       AppIcons.clock,
                       size: 16,
-                      color: AppColors.bush,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -337,7 +335,7 @@ class _TimeRangeSheetState extends State<_TimeRangeSheet> {
                       style: AppText.body(
                         size: 15,
                         weight: FontWeight.w700,
-                        color: AppColors.greenInk,
+                        color: AppColors.primary,
                       ),
                     ),
                   ],
@@ -360,7 +358,7 @@ class _TimeRangeSheetState extends State<_TimeRangeSheet> {
               style: AppText.heading(
                 size: 20,
                 weight: FontWeight.w700,
-                color: AppColors.bush,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 14),
@@ -376,7 +374,7 @@ class _TimeRangeSheetState extends State<_TimeRangeSheet> {
               _message,
               style: AppText.body(
                 size: 12,
-                color: _valid ? AppColors.availMuted : AppColors.danger,
+                color: _valid ? AppColors.textSecondary : AppColors.error,
               ),
             ),
             const SizedBox(height: 14),
@@ -384,7 +382,9 @@ class _TimeRangeSheetState extends State<_TimeRangeSheet> {
               width: double.infinity,
               height: 48,
               child: FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: AppColors.bush),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                ),
                 onPressed: _valid
                     ? () => Navigator.pop(context, (start: _start, end: _end))
                     : null,

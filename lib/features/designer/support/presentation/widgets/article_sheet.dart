@@ -16,7 +16,7 @@ Future<void> showArticle(
 }) {
   return showDialog<void>(
     context: context,
-    barrierColor: Colors.black.withValues(alpha: 0.55),
+    barrierColor: AppColors.scrim,
     builder: (_) => ArticleDialog(articleId: articleId, repository: repository),
   );
 }
@@ -61,24 +61,24 @@ class _ArticleDialogState extends State<ArticleDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: AppColors.articleLine),
+        side: const BorderSide(color: AppColors.border),
       ),
       child: FutureBuilder<SupportArticle?>(
         future: _article,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const DesignerLoading(color: AppColors.articleGreen);
+            return const DesignerLoading(color: AppColors.primary);
           }
           if (snapshot.hasError) {
             return DesignerMessage(
               text: 'Could not load this article.',
               actionLabel: 'Retry',
               onAction: () => setState(() => _article = _fetch()),
-              color: AppColors.articleGreen,
+              color: AppColors.primary,
             );
           }
           final a = snapshot.data;
@@ -87,7 +87,7 @@ class _ArticleDialogState extends State<ArticleDialog> {
               text: 'This article is no longer available.',
               actionLabel: 'Close',
               onAction: () => Navigator.of(context).pop(),
-              color: AppColors.articleGreen,
+              color: AppColors.primary,
             );
           }
           return _Body(article: a, helpful: _helpful, onAnswer: _answer);
@@ -111,11 +111,7 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = article;
-    const divider = Divider(
-      height: 1,
-      thickness: 1,
-      color: AppColors.articleLine,
-    );
+    const divider = Divider(height: 1, thickness: 1, color: AppColors.divider);
     return Stack(
       children: [
         SingleChildScrollView(
@@ -131,7 +127,7 @@ class _Body extends StatelessWidget {
                   style: AppText.heading(
                     size: 22,
                     weight: FontWeight.w900,
-                    color: AppColors.articleInk,
+                    color: AppColors.primary,
                     height: 1.3,
                   ),
                 ),
@@ -142,7 +138,7 @@ class _Body extends StatelessWidget {
                   a.summary,
                   style: AppText.body(
                     size: 13,
-                    color: AppColors.articleBody,
+                    color: AppColors.textBody,
                     height: 1.4,
                   ),
                 ),
@@ -150,7 +146,7 @@ class _Body extends StatelessWidget {
               ],
               Text(
                 'Last updated: ${Formatters.dateMedium(a.updatedAt)}',
-                style: AppText.body(size: 11, color: AppColors.articleMuted),
+                style: AppText.body(size: 11, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 10),
               divider,
@@ -161,7 +157,7 @@ class _Body extends StatelessWidget {
                   style: AppText.heading(
                     size: 18,
                     weight: FontWeight.w800,
-                    color: AppColors.articleGreen,
+                    color: AppColors.primary,
                   ),
                 ),
                 for (var i = 0; i < a.steps.length; i++) ...[
@@ -189,7 +185,7 @@ class _Body extends StatelessWidget {
             icon: const AppIcon(
               AppIcons.x,
               size: 18,
-              color: AppColors.articleMuted,
+              color: AppColors.textSecondary,
             ),
           ),
         ),
@@ -213,7 +209,7 @@ class _Step extends StatelessWidget {
           width: 36,
           height: 36,
           decoration: const BoxDecoration(
-            color: AppColors.articleTint,
+            color: AppColors.primaryLight,
             shape: BoxShape.circle,
           ),
           child: Center(
@@ -222,7 +218,7 @@ class _Step extends StatelessWidget {
               style: AppText.body(
                 size: 15,
                 weight: FontWeight.w700,
-                color: AppColors.articleGreen,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -237,7 +233,7 @@ class _Step extends StatelessWidget {
                 style: AppText.heading(
                   size: 16,
                   weight: FontWeight.w700,
-                  color: AppColors.articleInk,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -245,7 +241,7 @@ class _Step extends StatelessWidget {
                 step.body,
                 style: AppText.body(
                   size: 12,
-                  color: AppColors.articleBody,
+                  color: AppColors.textBody,
                   height: 1.5,
                 ),
               ),
@@ -267,7 +263,7 @@ class _Tip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.articleTint,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -277,14 +273,14 @@ class _Tip extends StatelessWidget {
             width: 28,
             height: 28,
             decoration: const BoxDecoration(
-              color: AppColors.articleTintStrong,
+              color: AppColors.primaryLight,
               shape: BoxShape.circle,
             ),
             child: const Center(
               child: AppIcon(
                 AppIcons.lightbulb,
                 size: 16,
-                color: AppColors.articleGreen,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -298,7 +294,7 @@ class _Tip extends StatelessWidget {
                   style: AppText.heading(
                     size: 14,
                     weight: FontWeight.w800,
-                    color: AppColors.articleGreen,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -306,7 +302,7 @@ class _Tip extends StatelessWidget {
                   text,
                   style: AppText.body(
                     size: 12,
-                    color: AppColors.articleBody,
+                    color: AppColors.textBody,
                     height: 1.5,
                   ),
                 ),
@@ -341,13 +337,13 @@ class _Feedback extends StatelessWidget {
                 style: AppText.heading(
                   size: 14,
                   weight: FontWeight.w800,
-                  color: AppColors.articleInk,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 'Your feedback helps us improve.',
-                style: AppText.body(size: 11, color: AppColors.articleMuted),
+                style: AppText.body(size: 11, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -391,7 +387,7 @@ class _FeedbackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? AppColors.articleGreen : AppColors.articleBody;
+    final fg = selected ? AppColors.primary : AppColors.textBody;
     return Semantics(
       button: true,
       selected: answered && selected,
@@ -402,9 +398,9 @@ class _FeedbackButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.articleTint : Colors.white,
+            color: selected ? AppColors.primaryLight : AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: selected ? null : Border.all(color: AppColors.articleLine),
+            border: selected ? null : Border.all(color: AppColors.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

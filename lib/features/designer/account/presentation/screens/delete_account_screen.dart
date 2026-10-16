@@ -111,7 +111,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.editBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -119,7 +119,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             SettingsHeader(
               onBack: () =>
                   popOr(context, () => context.go(AppRoutes.designerAccount)),
-              color: AppColors.deleteInk,
+              color: AppColors.primary,
               showLogo: true,
             ),
             Expanded(
@@ -139,8 +139,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                         "We're sorry to see you go. Please read the "
                         'information below carefully before deleting your '
                         'account.',
-                    titleColor: AppColors.deleteInk,
-                    subtitleColor: AppColors.deleteMuted,
+                    titleColor: AppColors.primary,
+                    subtitleColor: AppColors.textSecondary,
                     titleSize: 28,
                     subtitleSize: 12,
                   ),
@@ -152,7 +152,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     style: AppText.body(
                       size: 14,
                       weight: FontWeight.w700,
-                      color: AppColors.deleteInk,
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -174,8 +174,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                           onChanged: (v) => setState(() => _understood = v),
                           size: 20,
                           tickSize: 12,
-                          color: AppColors.deleteInk,
-                          fillColor: Colors.white,
+                          color: AppColors.primary,
+                          fillColor: AppColors.surface,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -187,7 +187,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                               style: AppText.body(
                                 size: 11,
                                 weight: FontWeight.w500,
-                                color: AppColors.deleteInk,
+                                color: AppColors.primary,
                                 height: 1.4,
                               ),
                               children: [
@@ -196,7 +196,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                                   style: AppText.body(
                                     size: 11,
                                     weight: FontWeight.w700,
-                                    color: AppColors.deleteRed,
+                                    color: AppColors.error,
                                   ),
                                 ),
                               ],
@@ -212,9 +212,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     alignment: Alignment.centerLeft,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.deleteCardLine),
+                      border: Border.all(color: AppColors.border),
                     ),
                     child: TextField(
                       controller: _confirm,
@@ -225,7 +225,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       style: AppText.body(
                         size: 12,
                         weight: FontWeight.w600,
-                        color: AppColors.deleteInk,
+                        color: AppColors.primary,
                       ),
                       decoration: InputDecoration(
                         isDense: true,
@@ -236,7 +236,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                         hintStyle: AppText.body(
                           size: 12,
                           weight: FontWeight.w500,
-                          color: AppColors.deleteMuted,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -246,10 +246,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     Text(
                       _error!,
                       textAlign: TextAlign.center,
-                      style: AppText.body(
-                        size: 12.5,
-                        color: AppColors.errorRed,
-                      ),
+                      style: AppText.body(size: 12.5, color: AppColors.error),
                     ),
                   ],
                   const SizedBox(height: 12),
@@ -257,7 +254,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   SettingsButton(
                     label: 'Delete My Account',
                     icon: AppIcons.trash2,
-                    color: AppColors.deleteRed,
+                    color: AppColors.error,
                     height: 48,
                     loading: _deleting,
                     onPressed: _canDelete ? _delete : null,
@@ -280,9 +277,9 @@ class _Warning extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.warnBg,
+        color: AppColors.errorBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.warnLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -291,8 +288,8 @@ class _Warning extends StatelessWidget {
             icon: AppIcons.trash2,
             size: 36,
             iconSize: 18,
-            background: AppColors.warnIconBg,
-            color: AppColors.warnTitle,
+            background: AppColors.surface,
+            color: AppColors.error,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -304,7 +301,7 @@ class _Warning extends StatelessWidget {
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w700,
-                    color: AppColors.warnTitle,
+                    color: AppColors.error,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -315,7 +312,7 @@ class _Warning extends StatelessWidget {
                   style: AppText.body(
                     size: 11,
                     weight: FontWeight.w500,
-                    color: AppColors.deleteMuted,
+                    color: AppColors.textSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -335,19 +332,15 @@ class _DeletedList extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.deleteCardLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
           for (var i = 0; i < _deletedItems.length; i++) ...[
             if (i > 0)
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.deleteCardLine,
-              ),
+              const Divider(height: 1, thickness: 1, color: AppColors.divider),
             Padding(
               padding: const EdgeInsets.all(14),
               child: Row(
@@ -356,8 +349,8 @@ class _DeletedList extends StatelessWidget {
                     icon: _deletedItems[i].$1,
                     size: 36,
                     iconSize: 18,
-                    background: AppColors.warnIconBg,
-                    color: AppColors.deleteRed,
+                    background: AppColors.surface,
+                    color: AppColors.error,
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -369,7 +362,7 @@ class _DeletedList extends StatelessWidget {
                           style: AppText.body(
                             size: 14,
                             weight: FontWeight.w700,
-                            color: AppColors.deleteInk,
+                            color: AppColors.primary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -378,7 +371,7 @@ class _DeletedList extends StatelessWidget {
                           style: AppText.body(
                             size: 11,
                             weight: FontWeight.w500,
-                            color: AppColors.deleteMuted,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -405,7 +398,7 @@ class _Alternatives extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.altPanel,
+        color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -416,7 +409,7 @@ class _Alternatives extends StatelessWidget {
             style: AppText.body(
               size: 13,
               weight: FontWeight.w700,
-              color: AppColors.deleteInk,
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 4),
@@ -425,7 +418,7 @@ class _Alternatives extends StatelessWidget {
             style: AppText.body(
               size: 11,
               weight: FontWeight.w500,
-              color: AppColors.deleteMuted,
+              color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 12),
@@ -465,7 +458,7 @@ class _AltRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -478,8 +471,8 @@ class _AltRow extends StatelessWidget {
                 icon: icon,
                 size: 36,
                 iconSize: 18,
-                background: AppColors.altIconBg,
-                color: AppColors.deleteInk,
+                background: AppColors.primaryLight,
+                color: AppColors.primary,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -491,7 +484,7 @@ class _AltRow extends StatelessWidget {
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w700,
-                        color: AppColors.deleteInk,
+                        color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -502,7 +495,7 @@ class _AltRow extends StatelessWidget {
                       style: AppText.body(
                         size: 11,
                         weight: FontWeight.w500,
-                        color: AppColors.deleteMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -512,7 +505,7 @@ class _AltRow extends StatelessWidget {
               const AppIcon(
                 AppIcons.chevronRight,
                 size: 16,
-                color: AppColors.deleteInk,
+                color: AppColors.primary,
               ),
             ],
           ),

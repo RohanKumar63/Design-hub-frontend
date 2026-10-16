@@ -19,7 +19,7 @@ Future<void> showServiceDetail(
 }) async {
   final book = await showDialog<bool>(
     context: context,
-    barrierColor: AppColors.serviceScrim,
+    barrierColor: AppColors.photoScrim,
     barrierLabel: 'Close',
     builder: (_) =>
         ServiceDetailDialog(service: service, canBook: onBook != null),
@@ -68,7 +68,7 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
   Widget build(BuildContext context) {
     final s = widget.service;
     return Dialog(
-      backgroundColor: AppColors.cardBg,
+      backgroundColor: AppColors.background,
       insetPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       clipBehavior: Clip.antiAlias,
@@ -99,7 +99,7 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
                     iconKey: s.iconKey,
                     size: 48,
                     iconSize: 28,
-                    color: AppColors.mintHalo,
+                    color: AppColors.primaryLight,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -111,7 +111,7 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
                           style: AppText.heading(
                             size: 20,
                             weight: FontWeight.w600,
-                            color: AppColors.greenInk,
+                            color: AppColors.primary,
                             height: 26 / 20,
                           ),
                         ),
@@ -121,7 +121,7 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
                             s.description,
                             style: AppText.body(
                               size: 12,
-                              color: AppColors.stormDust,
+                              color: AppColors.textSecondary,
                               height: 16 / 12,
                             ),
                           ),
@@ -140,7 +140,7 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
                   style: AppText.heading(
                     size: 18,
                     weight: FontWeight.w600,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                     height: 24 / 18,
                   ),
                 ),
@@ -149,7 +149,7 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
                   s.about,
                   style: AppText.body(
                     size: 12,
-                    color: AppColors.fuscous,
+                    color: AppColors.textBody,
                     height: 19 / 12,
                   ),
                 ),
@@ -207,8 +207,8 @@ class _Gallery extends StatelessWidget {
               child: _CircleButton(
                 icon: AppIcons.x,
                 tooltip: 'Close',
-                color: AppColors.paper,
-                iconColor: AppColors.greenInk,
+                color: AppColors.background,
+                iconColor: AppColors.primary,
                 iconSize: 18,
                 onTap: () => Navigator.pop(context, false),
               ),
@@ -243,14 +243,14 @@ class _Gallery extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.photoCounter,
+                    color: AppColors.photoScrim,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     '${index + 1}/${photos.length}',
                     style: AppText.body(
                       size: 11,
-                      color: AppColors.paper,
+                      color: AppColors.background,
                       height: 16 / 11,
                     ),
                   ),
@@ -269,8 +269,8 @@ class _CircleButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
-    this.color = AppColors.photoButton,
-    this.iconColor = Colors.white,
+    this.color = AppColors.photoScrim,
+    this.iconColor = AppColors.onPrimary,
     this.iconSize = 20,
   });
 
@@ -339,8 +339,8 @@ class _Thumbnails extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: i == selected
-                          ? AppColors.bush
-                          : AppColors.satinLinen,
+                          ? AppColors.primary
+                          : AppColors.border,
                       width: i == selected ? 2 : 1,
                     ),
                   ),
@@ -370,7 +370,7 @@ class _Facts extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          AppIcon(icon, size: 24, color: AppColors.greenInk),
+          AppIcon(icon, size: 24, color: AppColors.primary),
           const SizedBox(width: 10),
           Flexible(
             child: Column(
@@ -378,7 +378,7 @@ class _Facts extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: AppText.body(size: 11, color: AppColors.stormDust),
+                  style: AppText.body(size: 11, color: AppColors.textSecondary),
                 ),
                 Text(
                   value,
@@ -387,7 +387,7 @@ class _Facts extends StatelessWidget {
                   style: AppText.body(
                     size: 16,
                     weight: FontWeight.w700,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                   ),
                 ),
               ],
@@ -399,9 +399,9 @@ class _Facts extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 13),
       decoration: BoxDecoration(
-        color: AppColors.pampas,
+        color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.pampasBorder),
+        border: Border.all(color: AppColors.border),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -411,7 +411,7 @@ class _Facts extends StatelessWidget {
               'Starting from',
               Formatters.rupees(service.price),
             ),
-            Container(width: 1, color: AppColors.moonMist),
+            Container(width: 1, color: AppColors.imagePlaceholder),
             fact(
               AppIcons.clock,
               'Delivery Time',
@@ -436,7 +436,7 @@ class _BookNowButton extends StatelessWidget {
       label: 'Book Now',
       excludeSemantics: true,
       child: Material(
-        color: AppColors.bush,
+        color: AppColors.primary,
         shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -451,7 +451,7 @@ class _BookNowButton extends StatelessWidget {
                   const AppIcon(
                     AppIcons.calendar,
                     size: 20,
-                    color: AppColors.paper,
+                    color: AppColors.background,
                   ),
                   const SizedBox(width: 10),
                   Text(
@@ -459,14 +459,14 @@ class _BookNowButton extends StatelessWidget {
                     style: AppText.body(
                       size: 15,
                       weight: FontWeight.w600,
-                      color: AppColors.paper,
+                      color: AppColors.background,
                     ),
                   ),
                   const Spacer(),
                   const AppIcon(
                     AppIcons.arrowRight,
                     size: 20,
-                    color: AppColors.paper,
+                    color: AppColors.background,
                   ),
                 ],
               ),

@@ -208,7 +208,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.springWood,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -421,7 +421,7 @@ class _LoadingState extends StatelessWidget {
       width: w,
       height: h,
       decoration: BoxDecoration(
-        color: const Color(0xFFE9E2D8),
+        color: AppColors.imagePlaceholder,
         borderRadius: BorderRadius.circular(r),
       ),
     );
@@ -467,7 +467,7 @@ class _NotFoundState extends StatelessWidget {
       child: Text(
         'This designer is no longer available.',
         textAlign: TextAlign.center,
-        style: AppText.body(size: 14, color: AppColors.taupe),
+        style: AppText.body(size: 14, color: AppColors.textHint),
       ),
     );
   }
@@ -486,7 +486,7 @@ class _ErrorState extends StatelessWidget {
         children: [
           Text(
             'Something went wrong.',
-            style: AppText.body(size: 14, color: AppColors.taupe),
+            style: AppText.body(size: 14, color: AppColors.textHint),
           ),
           const SizedBox(height: 12),
           TextButton(
@@ -496,7 +496,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.goldText,
+                color: AppColors.secondary,
               ),
             ),
           ),

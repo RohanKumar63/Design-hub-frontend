@@ -121,7 +121,7 @@ class _UserNotificationSettingsScreenState
           AccountLoad(failed: _failed, onRetry: _load)
         else ...[
           AccountCard(
-            color: AppColors.acctAllowBg,
+            color: AppColors.surfaceVariant,
             children: [
               AccountRow(
                 icon: AppIcons.bell,
@@ -143,13 +143,13 @@ class _UserNotificationSettingsScreenState
               style: AppText.heading(
                 size: 16.5,
                 weight: FontWeight.w600,
-                color: AppColors.acctInk,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 3),
             Text(
               subtitle,
-              style: AppText.body(size: 11.5, color: AppColors.acctMuted),
+              style: AppText.body(size: 11.5, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 10),
             AccountCard(

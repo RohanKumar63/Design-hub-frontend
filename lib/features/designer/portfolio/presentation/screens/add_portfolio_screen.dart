@@ -113,7 +113,7 @@ class _AddPortfolioScreenState extends State<AddPortfolioScreen> {
         if (!didPop) _back();
       },
       child: Scaffold(
-        backgroundColor: AppColors.portfolioPageBg,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             children: [
@@ -126,14 +126,14 @@ class _AddPortfolioScreenState extends State<AddPortfolioScreen> {
                     icon: const AppIcon(
                       AppIcons.chevronLeft,
                       size: 20,
-                      color: AppColors.portfolioTeal,
+                      color: AppColors.primary,
                     ),
                     label: Text(
                       'Back',
                       style: AppText.body(
                         size: 15,
                         weight: FontWeight.w600,
-                        color: AppColors.portfolioTeal,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -148,7 +148,7 @@ class _AddPortfolioScreenState extends State<AddPortfolioScreen> {
                       style: AppText.heading(
                         size: 28,
                         weight: FontWeight.w700,
-                        color: AppColors.portfolioTeal,
+                        color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -156,7 +156,7 @@ class _AddPortfolioScreenState extends State<AddPortfolioScreen> {
                       'Create a category and add its images.',
                       style: AppText.body(
                         size: 13,
-                        color: AppColors.portfolioFormMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -186,7 +186,7 @@ class _AddPortfolioScreenState extends State<AddPortfolioScreen> {
                             '$count selected',
                             style: AppText.body(
                               size: 12,
-                              color: AppColors.portfolioFormMuted,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                       ],
@@ -196,7 +196,7 @@ class _AddPortfolioScreenState extends State<AddPortfolioScreen> {
                       'Add as many as you like. JPG or PNG, max 5 MB each.',
                       style: AppText.body(
                         size: 11,
-                        color: AppColors.portfolioFormMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -215,7 +215,7 @@ class _AddPortfolioScreenState extends State<AddPortfolioScreen> {
                       onPressed: _busy ? null : _save,
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 52),
-                        backgroundColor: AppColors.portfolioTeal,
+                        backgroundColor: AppColors.primary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -226,7 +226,7 @@ class _AddPortfolioScreenState extends State<AddPortfolioScreen> {
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.2,
-                                color: Colors.white,
+                                color: AppColors.surface,
                               ),
                             )
                           : Text(
@@ -234,7 +234,7 @@ class _AddPortfolioScreenState extends State<AddPortfolioScreen> {
                               style: AppText.body(
                                 size: 14,
                                 weight: FontWeight.w700,
-                                color: Colors.white,
+                                color: AppColors.surface,
                               ),
                             ),
                     ),

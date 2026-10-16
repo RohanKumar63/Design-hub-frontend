@@ -288,7 +288,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       isDirty: () => _dirty,
       onLeave: _back,
       child: ColoredBox(
-        color: AppColors.editBg,
+        color: AppColors.background,
         child: SafeArea(
           bottom: false,
           child: Column(
@@ -299,7 +299,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   alignment: Alignment.centerLeft,
                   child: DesignerBackLink(
                     onTap: _leave,
-                    color: AppColors.editInk,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -319,7 +319,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       style: AppText.heading(
                         size: 32,
                         weight: FontWeight.w700,
-                        color: AppColors.editGreen,
+                        color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -328,18 +328,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       style: AppText.body(
                         size: 14,
                         weight: FontWeight.w500,
-                        color: AppColors.editMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 20),
                     if (_loading)
-                      const DesignerLoading(color: AppColors.editGreen)
+                      const DesignerLoading(color: AppColors.primary)
                     else if (_failed)
                       DesignerMessage(
                         text: 'Could not load your profile.',
                         actionLabel: 'Retry',
                         onAction: _load,
-                        color: AppColors.editGreen,
+                        color: AppColors.primary,
                       )
                     else
                       ..._form(),
@@ -515,14 +515,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       const SizedBox(height: 12),
       Text(
         'JPG or PNG. Recommended size: 1200 x 400 px. Max 5 MB.',
-        style: AppText.body(size: 11, color: AppColors.editMuted),
+        style: AppText.body(size: 11, color: AppColors.textSecondary),
       ),
       const SizedBox(height: 24),
       if (_formError != null) ...[
         Text(
           _formError!,
           textAlign: TextAlign.center,
-          style: AppText.body(size: 12.5, color: AppColors.errorRed),
+          style: AppText.body(size: 12.5, color: AppColors.error),
         ),
         const SizedBox(height: 12),
       ],
@@ -576,15 +576,18 @@ class _AvatarColumn extends StatelessWidget {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: AppColors.editGreen,
+                          color: AppColors.primary,
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.editBg, width: 3),
+                          border: Border.all(
+                            color: AppColors.background,
+                            width: 3,
+                          ),
                         ),
                         child: const Center(
                           child: AppIcon(
                             AppIcons.camera,
                             size: 16,
-                            color: Colors.white,
+                            color: AppColors.surface,
                           ),
                         ),
                       ),
@@ -596,7 +599,7 @@ class _AvatarColumn extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Material(
-            color: AppColors.editChip,
+            color: AppColors.surfaceVariant,
             borderRadius: BorderRadius.circular(20),
             child: InkWell(
               onTap: onChange,
@@ -612,7 +615,7 @@ class _AvatarColumn extends StatelessWidget {
                     const AppIcon(
                       AppIcons.upload,
                       size: 14,
-                      color: AppColors.editGreen,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -623,7 +626,7 @@ class _AvatarColumn extends StatelessWidget {
                         style: AppText.body(
                           size: 11,
                           weight: FontWeight.w600,
-                          color: AppColors.editGreen,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -639,7 +642,7 @@ class _AvatarColumn extends StatelessWidget {
             style: AppText.body(
               size: 10,
               weight: FontWeight.w500,
-              color: AppColors.editMuted,
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -665,7 +668,7 @@ class _Bio extends StatelessWidget {
     final text = AppText.body(
       size: 13,
       weight: FontWeight.w500,
-      color: AppColors.editInk,
+      color: AppColors.textPrimary,
       height: 1.4,
     );
     return Column(
@@ -682,10 +685,10 @@ class _Bio extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 110),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: error != null ? AppColors.errorRed : AppColors.editLine,
+              color: error != null ? AppColors.error : AppColors.border,
             ),
           ),
           child: Column(
@@ -709,7 +712,7 @@ class _Bio extends StatelessWidget {
               Text(
                 '${controller.text.length}/${DesignerConfig.profileBioMaxLength}',
                 textAlign: TextAlign.right,
-                style: AppText.body(size: 11, color: AppColors.editMuted),
+                style: AppText.body(size: 11, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -719,7 +722,7 @@ class _Bio extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4, top: 6),
             child: Text(
               error!,
-              style: AppText.body(size: 11.5, color: AppColors.errorRed),
+              style: AppText.body(size: 11.5, color: AppColors.error),
             ),
           ),
       ],
@@ -743,13 +746,13 @@ class _SectionHeader extends StatelessWidget {
           style: AppText.heading(
             size: 18,
             weight: FontWeight.w700,
-            color: AppColors.editInk,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           subtitle,
-          style: AppText.body(size: 12, color: AppColors.editMuted),
+          style: AppText.body(size: 12, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -776,10 +779,10 @@ class _SocialTile extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: hasError ? AppColors.errorRed : AppColors.editLine,
+          color: hasError ? AppColors.error : AppColors.border,
         ),
       ),
       child: Row(
@@ -803,7 +806,7 @@ class _SocialTile extends StatelessWidget {
                   style: AppText.body(
                     size: 11,
                     weight: FontWeight.w600,
-                    color: AppColors.editInk,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 1),
@@ -815,7 +818,7 @@ class _SocialTile extends StatelessWidget {
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w500,
-                    color: AppColors.editMuted,
+                    color: AppColors.textSecondary,
                   ),
                   decoration: InputDecoration(
                     isDense: true,
@@ -825,7 +828,7 @@ class _SocialTile extends StatelessWidget {
                     hintStyle: AppText.body(
                       size: 12,
                       weight: FontWeight.w500,
-                      color: AppColors.editMuted,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
@@ -866,7 +869,7 @@ class _BannerPreview extends StatelessWidget {
               Image.memory(picked!.bytes, fit: BoxFit.cover)
             else
               AppImage(url),
-            const ColoredBox(color: Color(0x40000000)),
+            const ColoredBox(color: AppColors.scrim),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -882,7 +885,7 @@ class _BannerPreview extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.8),
+                          color: AppColors.onPrimary.withValues(alpha: 0.8),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -890,7 +893,7 @@ class _BannerPreview extends StatelessWidget {
                           style: AppText.body(
                             size: 10,
                             weight: FontWeight.w700,
-                            color: AppColors.editGreen,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -903,14 +906,14 @@ class _BannerPreview extends StatelessWidget {
                             width: 32,
                             height: 32,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.8),
+                              color: AppColors.onPrimary.withValues(alpha: 0.8),
                               shape: BoxShape.circle,
                             ),
                             child: const Center(
                               child: AppIcon(
                                 AppIcons.camera,
                                 size: 14,
-                                color: AppColors.editGreen,
+                                color: AppColors.primary,
                               ),
                             ),
                           ),
@@ -929,7 +932,7 @@ class _BannerPreview extends StatelessWidget {
                           style: AppText.heading(
                             size: 18,
                             weight: FontWeight.w700,
-                            color: Colors.white,
+                            color: AppColors.surface,
                           ).copyWith(fontStyle: FontStyle.italic),
                         ),
                       if (subtitle?.isNotEmpty ?? false) ...[
@@ -941,7 +944,7 @@ class _BannerPreview extends StatelessWidget {
                           style: AppText.body(
                             size: 11,
                             weight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppColors.surface,
                           ),
                         ),
                       ],
@@ -970,14 +973,14 @@ class _SaveButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(27),
         boxShadow: [
           BoxShadow(
-            color: AppColors.editGreen.withValues(alpha: 0.13),
+            color: AppColors.primary.withValues(alpha: 0.13),
             blurRadius: 8,
             offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Material(
-        color: AppColors.editGreen,
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(27),
         child: InkWell(
           onTap: saving ? null : onTap,
@@ -991,7 +994,7 @@ class _SaveButton extends StatelessWidget {
                       height: 22,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.5,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     )
                   : Text(
@@ -999,7 +1002,7 @@ class _SaveButton extends StatelessWidget {
                       style: AppText.body(
                         size: 16,
                         weight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     ),
             ),

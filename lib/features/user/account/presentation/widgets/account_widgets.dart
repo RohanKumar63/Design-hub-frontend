@@ -42,7 +42,7 @@ class AccountPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return ColoredBox(
-      color: AppColors.acctBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Stack(
@@ -61,7 +61,7 @@ class AccountPage extends StatelessWidget {
                       icon: const AppIcon(
                         AppIcons.chevronLeft,
                         size: 24,
-                        color: AppColors.acctGreen,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -103,7 +103,7 @@ class AccountTitle extends StatelessWidget {
             style: AppText.heading(
               size: 26,
               weight: FontWeight.w600,
-              color: AppColors.acctInk,
+              color: AppColors.textPrimary,
               height: 1.3,
             ),
           ),
@@ -112,7 +112,7 @@ class AccountTitle extends StatelessWidget {
             subtitle,
             style: AppText.body(
               size: 13,
-              color: AppColors.acctMuted,
+              color: AppColors.textSecondary,
               height: 1.35,
             ),
           ),
@@ -140,7 +140,7 @@ class AccountSection extends StatelessWidget {
             style: AppText.heading(
               size: 18,
               weight: FontWeight.w600,
-              color: AppColors.acctSection,
+              color: AppColors.primary,
               height: 1.3,
             ),
           ),
@@ -148,7 +148,7 @@ class AccountSection extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               subtitle!,
-              style: AppText.body(size: 11.5, color: AppColors.acctMuted),
+              style: AppText.body(size: 11.5, color: AppColors.textSecondary),
             ),
           ],
         ],
@@ -164,8 +164,8 @@ class IconBox extends StatelessWidget {
     super.key,
     this.size = 40,
     this.iconSize = 21,
-    this.background = AppColors.acctTint,
-    this.color = AppColors.acctGreen,
+    this.background = AppColors.primaryLight,
+    this.color = AppColors.primary,
   });
 
   final String icon;
@@ -194,7 +194,7 @@ class AccountCard extends StatelessWidget {
   const AccountCard({
     super.key,
     required this.children,
-    this.color = AppColors.acctBg,
+    this.color = AppColors.background,
     this.border = true,
   });
 
@@ -209,7 +209,7 @@ class AccountCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: border
-            ? const BorderSide(color: AppColors.acctLine)
+            ? const BorderSide(color: AppColors.border)
             : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
@@ -221,7 +221,7 @@ class AccountCard extends StatelessWidget {
                 height: 1,
                 indent: 10,
                 endIndent: 10,
-                color: AppColors.acctLine,
+                color: AppColors.border,
               ),
             children[i],
           ],
@@ -262,7 +262,7 @@ class AccountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = danger ? AppColors.acctDanger : AppColors.acctInk;
+    final ink = danger ? AppColors.error : AppColors.textPrimary;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -271,10 +271,8 @@ class AccountRow extends StatelessWidget {
           children: [
             IconBox(
               icon,
-              background: danger
-                  ? AppColors.acctDangerTint
-                  : AppColors.acctTint,
-              color: danger ? AppColors.acctDanger : AppColors.acctGreen,
+              background: danger ? AppColors.surface : AppColors.primaryLight,
+              color: danger ? AppColors.error : AppColors.primary,
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -310,7 +308,7 @@ class AccountRow extends StatelessWidget {
                     subtitle,
                     style: AppText.body(
                       size: 11,
-                      color: AppColors.acctMuted,
+                      color: AppColors.textSecondary,
                       height: 1.3,
                     ),
                   ),
@@ -322,7 +320,7 @@ class AccountRow extends StatelessWidget {
                 AppIcon(
                   AppIcons.chevronRight,
                   size: 16,
-                  color: danger ? AppColors.acctDanger : AppColors.acctMuted,
+                  color: danger ? AppColors.error : AppColors.textSecondary,
                 ),
           ],
         ),
@@ -367,14 +365,14 @@ class AccountSwitch extends StatelessWidget {
               padding: const EdgeInsets.all(2.5),
               alignment: value ? Alignment.centerRight : Alignment.centerLeft,
               decoration: BoxDecoration(
-                color: value ? AppColors.acctGreen : AppColors.acctLine,
+                color: value ? AppColors.primary : AppColors.border,
                 borderRadius: BorderRadius.circular(11),
               ),
               child: Container(
                 width: 17,
                 height: 17,
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -400,19 +398,19 @@ class InfoNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.acctTint,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(11),
       ),
       child: Row(
         children: [
-          const AppIcon(AppIcons.info, size: 22, color: AppColors.acctGreen),
+          const AppIcon(AppIcons.info, size: 22, color: AppColors.primary),
           const SizedBox(width: 14),
           Expanded(
             child: Text(
               text,
               style: AppText.body(
                 size: 11.5,
-                color: green ? AppColors.acctGreen : AppColors.acctMuted,
+                color: green ? AppColors.primary : AppColors.textSecondary,
                 height: 1.35,
               ),
             ),
@@ -433,7 +431,7 @@ class AccountButton extends StatelessWidget {
     this.icon,
     this.arrow = false,
     this.pill = false,
-    this.color = AppColors.acctSave,
+    this.color = AppColors.primary,
   });
 
   final String label;
@@ -470,14 +468,14 @@ class AccountButton extends StatelessWidget {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.2,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     )
                   : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (icon != null) ...[
-                          AppIcon(icon!, size: 19, color: Colors.white),
+                          AppIcon(icon!, size: 19, color: AppColors.onPrimary),
                           const SizedBox(width: 8),
                         ],
                         Text(
@@ -487,7 +485,7 @@ class AccountButton extends StatelessWidget {
                             weight: icon != null
                                 ? FontWeight.w600
                                 : FontWeight.w500,
-                            color: Colors.white,
+                            color: AppColors.surface,
                           ),
                         ),
                         if (arrow) ...[
@@ -495,7 +493,7 @@ class AccountButton extends StatelessWidget {
                           const AppIcon(
                             AppIcons.arrowRight,
                             size: 16,
-                            color: Colors.white,
+                            color: AppColors.surface,
                           ),
                         ],
                       ],
@@ -528,11 +526,11 @@ class AccountLoad extends StatelessWidget {
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w600,
-                    color: AppColors.acctGreen,
+                    color: AppColors.primary,
                   ),
                 ),
               )
-            : const CircularProgressIndicator(color: AppColors.acctGreen),
+            : const CircularProgressIndicator(color: AppColors.primary),
       ),
     );
   }

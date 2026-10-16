@@ -231,14 +231,14 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
         if (!didPop) _back();
       },
       child: Scaffold(
-        backgroundColor: AppColors.serviceFormBg,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             children: [
               DesignerTopBar(
                 leading: DesignerBackLink(
                   onTap: _back,
-                  color: AppColors.serviceFormTitle,
+                  color: AppColors.primary,
                 ),
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
                 avatarSize: 32,
@@ -249,7 +249,9 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState != ConnectionState.done) {
                       return const Center(
-                        child: CircularProgressIndicator(color: AppColors.bush),
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
                       );
                     }
                     if (snapshot.hasError) {
@@ -260,7 +262,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                               : 'Could not load the service.',
                           style: AppText.body(
                             size: 14,
-                            color: AppColors.serviceFormMuted,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       );
@@ -286,7 +288,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
           style: AppText.heading(
             size: 30,
             weight: FontWeight.w700,
-            color: AppColors.serviceFormTitle,
+            color: AppColors.primary,
           ),
         ),
         const SizedBox(height: 6),
@@ -294,7 +296,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
           _isEdit
               ? 'Update the details clients see for this service.'
               : 'Showcase your skills and reach more clients.',
-          style: AppText.body(size: 14, color: AppColors.serviceFormMuted),
+          style: AppText.body(size: 14, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 24),
         DesignerField(
@@ -310,7 +312,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
         FieldCounter(
           controller: _title,
           max: maxServiceTitle,
-          color: AppColors.serviceFormMuted,
+          color: AppColors.textSecondary,
         ),
         const SizedBox(height: 12),
         DesignerField(
@@ -408,7 +410,7 @@ class _ImagesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppText.body(size: 11, color: AppColors.serviceFormMuted);
+    final muted = AppText.body(size: 11, color: AppColors.textSecondary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -421,7 +423,7 @@ class _ImagesSection extends StatelessWidget {
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w700,
-                    color: AppColors.serviceFormInk,
+                    color: AppColors.textPrimary,
                   ),
                   children: [
                     TextSpan(
@@ -429,7 +431,7 @@ class _ImagesSection extends StatelessWidget {
                       style: AppText.body(
                         size: 14,
                         weight: FontWeight.w500,
-                        color: AppColors.serviceFormMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -438,7 +440,7 @@ class _ImagesSection extends StatelessWidget {
             ),
             Text(
               '${images.length}/$maxServiceImages uploaded',
-              style: AppText.body(size: 12, color: AppColors.serviceFormMuted),
+              style: AppText.body(size: 12, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -455,10 +457,10 @@ class _ImagesSection extends StatelessWidget {
           child: GestureDetector(
             onTap: onAdd,
             child: DashedBorder(
-              color: AppColors.uploadDash,
+              color: AppColors.borderStrong,
               radius: 16,
               strokeWidth: 1.5,
-              fill: AppColors.uploadZone,
+              fill: AppColors.surfaceVariant,
               child: SizedBox(
                 height: 140,
                 width: double.infinity,
@@ -468,7 +470,7 @@ class _ImagesSection extends StatelessWidget {
                     const AppIcon(
                       AppIcons.upload,
                       size: 28,
-                      color: AppColors.serviceFormTitle,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -476,7 +478,7 @@ class _ImagesSection extends StatelessWidget {
                       style: AppText.body(
                         size: 14,
                         weight: FontWeight.w700,
-                        color: AppColors.serviceFormInk,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -484,7 +486,7 @@ class _ImagesSection extends StatelessWidget {
                       'or drag and drop',
                       style: AppText.body(
                         size: 12,
-                        color: AppColors.serviceFormMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -492,7 +494,7 @@ class _ImagesSection extends StatelessWidget {
                       'Add clear, high-quality images of your work',
                       style: AppText.body(
                         size: 10,
-                        color: AppColors.serviceFormMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -559,9 +561,9 @@ class _EmptySlot extends StatelessWidget {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            color: AppColors.serviceFormLine,
+            color: AppColors.border,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.uploadDash),
+            border: Border.all(color: AppColors.borderStrong),
           ),
           child: Stack(
             children: [
@@ -569,7 +571,7 @@ class _EmptySlot extends StatelessWidget {
                 child: AppIcon(
                   AppIcons.image,
                   size: 18,
-                  color: AppColors.serviceFormMuted,
+                  color: AppColors.textSecondary,
                 ),
               ),
               Positioned(
@@ -579,14 +581,14 @@ class _EmptySlot extends StatelessWidget {
                   width: 14,
                   height: 14,
                   decoration: BoxDecoration(
-                    color: AppColors.serviceFormMuted,
+                    color: AppColors.textSecondary,
                     borderRadius: BorderRadius.circular(7),
                   ),
                   child: const Center(
                     child: AppIcon(
                       AppIcons.plus,
                       size: 10,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ),
                 ),
@@ -629,12 +631,12 @@ class _FilledSlot extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.serviceFormTitle,
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   'Cover',
-                  style: AppText.body(size: 10, color: Colors.white),
+                  style: AppText.body(size: 10, color: AppColors.onPrimary),
                 ),
               ),
             ),
@@ -651,14 +653,14 @@ class _FilledSlot extends StatelessWidget {
                   width: 18,
                   height: 18,
                   decoration: const BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
                     child: AppIcon(
                       AppIcons.x,
                       size: 12,
-                      color: AppColors.serviceFormInk,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -682,9 +684,9 @@ class _PublishCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.uploadZone,
+        color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.serviceFormLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -692,15 +694,11 @@ class _PublishCard extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: const BoxDecoration(
-              color: AppColors.publishTint,
+              color: AppColors.primaryLight,
               shape: BoxShape.circle,
             ),
             child: const Center(
-              child: AppIcon(
-                AppIcons.bell,
-                size: 18,
-                color: AppColors.serviceFormTitle,
-              ),
+              child: AppIcon(AppIcons.bell, size: 18, color: AppColors.primary),
             ),
           ),
           const SizedBox(width: 12),
@@ -713,7 +711,7 @@ class _PublishCard extends StatelessWidget {
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w700,
-                    color: AppColors.serviceFormInk,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -721,10 +719,7 @@ class _PublishCard extends StatelessWidget {
                   value
                       ? 'Make this service visible to clients immediately.'
                       : 'Saved as a draft. Clients will not see it yet.',
-                  style: AppText.body(
-                    size: 11,
-                    color: AppColors.serviceFormMuted,
-                  ),
+                  style: AppText.body(size: 11, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -759,7 +754,7 @@ class _SaveButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: AppColors.serviceFormTitle,
+        color: AppColors.primary,
         shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -773,7 +768,7 @@ class _SaveButton extends StatelessWidget {
                       height: 22,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.4,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     )
                   : Text(
@@ -781,7 +776,7 @@ class _SaveButton extends StatelessWidget {
                       style: AppText.body(
                         size: 16,
                         weight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     ),
             ),

@@ -32,7 +32,7 @@ Future<DesignerFilters?> showSearchFilters(
     context: context,
     isScrollControlled: true,
     useRootNavigator: true,
-    backgroundColor: AppColors.pageBg,
+    backgroundColor: AppColors.background,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
@@ -100,7 +100,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             width: 44,
             height: 5,
             decoration: BoxDecoration(
-              color: const Color(0xFFBDBBB6),
+              color: AppColors.borderStrong,
               borderRadius: BorderRadius.circular(3),
             ),
           ),
@@ -118,7 +118,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                           style: AppText.heading(
                             size: 26,
                             weight: FontWeight.w700,
-                            color: AppColors.tealDeep,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -130,10 +130,10 @@ class _FilterSheetState extends State<_FilterSheet> {
                               AppText.body(
                                 size: 14,
                                 weight: FontWeight.w500,
-                                color: AppColors.rope,
+                                color: AppColors.secondary,
                               ).copyWith(
                                 decoration: TextDecoration.underline,
-                                decorationColor: AppColors.rope,
+                                decorationColor: AppColors.secondary,
                               ),
                         ),
                       ),
@@ -205,7 +205,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                           style: AppText.body(
                             size: 13,
                             weight: FontWeight.w500,
-                            color: AppColors.rope,
+                            color: AppColors.secondary,
                           ),
                         ),
                       ),
@@ -234,8 +234,8 @@ class _FilterSheetState extends State<_FilterSheet> {
           Container(
             padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + media.padding.bottom),
             decoration: const BoxDecoration(
-              color: AppColors.pageBg,
-              border: Border(top: BorderSide(color: Color(0xFFECE8E0))),
+              color: AppColors.background,
+              border: Border(top: BorderSide(color: AppColors.border)),
             ),
             child: Row(
               children: [
@@ -282,7 +282,7 @@ class _SectionTitle extends StatelessWidget {
             style: AppText.heading(
               size: 18,
               weight: FontWeight.w700,
-              color: AppColors.tealDeep,
+              color: AppColors.primary,
             ),
           ),
           if (subtitle != null) ...[
@@ -291,7 +291,7 @@ class _SectionTitle extends StatelessWidget {
               subtitle!,
               style: AppText.body(
                 size: 12.5,
-                color: AppColors.stormDust,
+                color: AppColors.textSecondary,
                 height: 1.35,
               ),
             ),
@@ -308,7 +308,7 @@ class _Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.symmetric(vertical: 18),
-    child: Divider(height: 1, thickness: 1, color: Color(0xFFECE8E0)),
+    child: Divider(height: 1, thickness: 1, color: AppColors.border),
   );
 }
 
@@ -332,7 +332,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : AppColors.tealDeep;
+    final fg = selected ? AppColors.onPrimary : AppColors.primary;
     return Semantics(
       button: true,
       selected: selected,
@@ -345,10 +345,10 @@ class _Pill extends StatelessWidget {
           height: 40,
           padding: EdgeInsets.symmetric(horizontal: icon == null ? 18 : 14),
           decoration: BoxDecoration(
-            color: selected ? AppColors.tealDeep : const Color(0xFFF1EFEA),
+            color: selected ? AppColors.primary : AppColors.surfaceVariant,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected ? AppColors.tealDeep : const Color(0xFFE7E3DB),
+              color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Row(
@@ -373,13 +373,13 @@ class _Pill extends StatelessWidget {
                   height: 16,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     shape: BoxShape.circle,
                   ),
                   child: const AppIcon(
                     AppIcons.check,
                     size: 11,
-                    color: AppColors.tealDeep,
+                    color: AppColors.primary,
                   ),
                 ),
               ],
@@ -407,16 +407,16 @@ class _BudgetSlider extends StatelessWidget {
   Widget build(BuildContext context) {
     final span = options.budgetMax - options.budgetMin;
     final marks = options.budgetMarks;
-    final label = AppText.body(size: 11, color: AppColors.stormDust);
+    final label = AppText.body(size: 11, color: AppColors.textSecondary);
     return Column(
       children: [
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             trackHeight: 5,
-            activeTrackColor: AppColors.tealDeep,
-            inactiveTrackColor: const Color(0xFFECE8E0),
-            thumbColor: Colors.white,
-            overlayColor: AppColors.tealDeep.withValues(alpha: 0.1),
+            activeTrackColor: AppColors.primary,
+            inactiveTrackColor: AppColors.border,
+            thumbColor: AppColors.surface,
+            overlayColor: AppColors.primary.withValues(alpha: 0.1),
             rangeThumbShape: const _RingThumb(),
             showValueIndicator: ShowValueIndicator.never,
             rangeTrackShape: const RoundedRectRangeSliderTrackShape(),
@@ -452,7 +452,7 @@ class _BudgetSlider extends StatelessWidget {
                           Container(
                             width: 1,
                             height: 8,
-                            color: const Color(0xFFD9D5CC),
+                            color: AppColors.borderStrong,
                           ),
                           const SizedBox(height: 6),
                           Text(
@@ -498,8 +498,12 @@ class _RingThumb extends RangeSliderThumbShape {
     bool? isPressed,
   }) {
     final canvas = context.canvas;
-    canvas.drawCircle(center, _radius, Paint()..color = AppColors.tealDeep);
-    canvas.drawCircle(center, _radius - 3.5, Paint()..color = Colors.white);
+    canvas.drawCircle(center, _radius, Paint()..color = AppColors.primary);
+    canvas.drawCircle(
+      center,
+      _radius - 3.5,
+      Paint()..color = AppColors.surface,
+    );
   }
 }
 
@@ -523,9 +527,9 @@ class _SwitchCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFECE8E0)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -534,10 +538,10 @@ class _SwitchCard extends StatelessWidget {
             height: 40,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: Color(0xFFE9EEE9),
+              color: AppColors.primaryLight,
               shape: BoxShape.circle,
             ),
-            child: AppIcon(icon, size: 20, color: AppColors.tealDeep),
+            child: AppIcon(icon, size: 20, color: AppColors.primary),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -549,7 +553,7 @@ class _SwitchCard extends StatelessWidget {
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w500,
-                    color: AppColors.tealDeep,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -557,7 +561,7 @@ class _SwitchCard extends StatelessWidget {
                   subtitle,
                   style: AppText.body(
                     size: 11.5,
-                    color: AppColors.stormDust,
+                    color: AppColors.textSecondary,
                     height: 1.35,
                   ),
                 ),
@@ -570,10 +574,10 @@ class _SwitchCard extends StatelessWidget {
             child: Switch(
               value: value,
               onChanged: onChanged,
-              activeThumbColor: Colors.white,
-              activeTrackColor: AppColors.tealDeep,
-              inactiveThumbColor: Colors.white,
-              inactiveTrackColor: const Color(0xFFCFCBC3),
+              activeThumbColor: AppColors.onPrimary,
+              activeTrackColor: AppColors.primary,
+              inactiveThumbColor: AppColors.onPrimary,
+              inactiveTrackColor: AppColors.borderStrong,
               trackOutlineColor: const WidgetStatePropertyAll(
                 Colors.transparent,
               ),
@@ -608,16 +612,16 @@ class _SheetButton extends StatelessWidget {
           height: 50,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: filled ? AppColors.tealDeep : Colors.white,
+            color: filled ? AppColors.primary : AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.tealDeep, width: 1.2),
+            border: Border.all(color: AppColors.primary, width: 1.2),
           ),
           child: Text(
             label,
             style: AppText.heading(
               size: 16,
               weight: FontWeight.w700,
-              color: filled ? Colors.white : AppColors.tealDeep,
+              color: filled ? AppColors.surface : AppColors.primary,
             ),
           ),
         ),
@@ -650,13 +654,13 @@ class FilterButton extends StatelessWidget {
               height: 48,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.tealDeep,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const AppIcon(
                 AppIcons.slidersHorizontal,
                 size: 22,
-                color: Colors.white,
+                color: AppColors.surface,
               ),
             ),
             if (count > 0)
@@ -668,16 +672,16 @@ class FilterButton extends StatelessWidget {
                   height: 18,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.goldBright,
+                    color: AppColors.secondaryFill,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.pageBg, width: 1.5),
+                    border: Border.all(color: AppColors.background, width: 1.5),
                   ),
                   child: Text(
                     '$count',
                     style: AppText.body(
                       size: 10,
                       weight: FontWeight.w700,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ),
                 ),

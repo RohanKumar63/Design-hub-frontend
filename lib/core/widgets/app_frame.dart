@@ -19,7 +19,7 @@ class AppFrame extends StatelessWidget {
     if (mq.size.width <= maxWidth) return child;
     EdgeInsets inner(EdgeInsets p) => p.copyWith(left: 0, right: 0);
     return ColoredBox(
-      color: AppColors.frameBg,
+      color: AppColors.surfaceVariant,
       child: Center(
         child: SizedBox(
           width: maxWidth,

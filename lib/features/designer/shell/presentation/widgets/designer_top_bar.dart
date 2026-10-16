@@ -85,8 +85,8 @@ class DesignerTopBar extends StatelessWidget {
               outlined: false,
               size: 30,
               iconSize: 22,
-              iconColor: AppColors.navLabelActive,
-              dotColor: AppColors.badgeRed,
+              iconColor: AppColors.primary,
+              dotColor: AppColors.error,
               showCount: showCountBadge,
               onTap: bellOpensNotifications
                   ? () => context.push(AppRoutes.designerNotifications)
@@ -127,7 +127,7 @@ class DesignerBackLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? AppColors.detailsGreen;
+    final c = color ?? AppColors.primary;
     return Semantics(
       button: true,
       label: 'Back',

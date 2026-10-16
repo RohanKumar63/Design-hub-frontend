@@ -217,7 +217,7 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
         if (!didPop) _back();
       },
       child: Scaffold(
-        backgroundColor: AppColors.editorBg,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             children: [
@@ -234,7 +234,9 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState != ConnectionState.done) {
                       return const Center(
-                        child: CircularProgressIndicator(color: AppColors.bush),
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
                       );
                     }
                     if (snapshot.hasError) {
@@ -243,7 +245,10 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
                           snapshot.error is ContentNotFoundException
                               ? 'This reel no longer exists.'
                               : 'Could not load the reel.',
-                          style: AppText.body(size: 14, color: AppColors.taupe),
+                          style: AppText.body(
+                            size: 14,
+                            color: AppColors.textHint,
+                          ),
                         ),
                       );
                     }
@@ -372,7 +377,7 @@ class _VideoPreview extends StatelessWidget {
                 const AppIcon(
                   AppIcons.circlePlay,
                   size: 40,
-                  color: AppColors.editorMuted,
+                  color: AppColors.textSecondary,
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -380,7 +385,7 @@ class _VideoPreview extends StatelessWidget {
                   style: AppText.body(
                     size: 13,
                     weight: FontWeight.w500,
-                    color: AppColors.editorInk,
+                    color: AppColors.primary,
                   ),
                 ),
               ],
@@ -401,7 +406,7 @@ class _VideoPreview extends StatelessWidget {
               DraftMediaImage(cover)
             else
               Container(
-                color: AppColors.reelBackground,
+                color: AppColors.mediaBackground,
                 alignment: Alignment.topCenter,
                 padding: const EdgeInsets.all(12),
                 child: Text(
@@ -409,7 +414,7 @@ class _VideoPreview extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: AppText.body(size: 11, color: AppColors.reelMuted),
+                  style: AppText.body(size: 11, color: AppColors.onScrimMuted),
                 ),
               ),
             Center(
@@ -423,15 +428,18 @@ class _VideoPreview extends StatelessWidget {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.55),
+                      color: AppColors.scrimStrong,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 1.5),
+                      border: Border.all(
+                        color: AppColors.onPrimary,
+                        width: 1.5,
+                      ),
                     ),
                     child: const Center(
                       child: AppIcon(
                         AppIcons.play,
                         size: 16,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     ),
                   ),
@@ -454,7 +462,7 @@ class _VideoPreview extends StatelessWidget {
                   child: const AppIcon(
                     AppIcons.maximize,
                     size: 18,
-                    color: Colors.white,
+                    color: AppColors.surface,
                   ),
                 ),
               ),
@@ -476,7 +484,7 @@ class _Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.6),
+        color: AppColors.scrimStrong,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -484,7 +492,7 @@ class _Pill extends StatelessWidget {
         style: AppText.body(
           size: 10,
           weight: FontWeight.w500,
-          color: Colors.white,
+          color: AppColors.surface,
         ),
       ),
     );
@@ -510,10 +518,10 @@ class _ToolButton extends StatelessWidget {
       label: tool.label,
       excludeSemantics: true,
       child: Material(
-        color: selected ? AppColors.toolSelected : AppColors.editorField,
+        color: selected ? AppColors.primaryLight : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: AppColors.editorBorder),
+          side: const BorderSide(color: AppColors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -523,11 +531,11 @@ class _ToolButton extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AppIcon(tool.icon, size: 18, color: AppColors.editorInk),
+                AppIcon(tool.icon, size: 18, color: AppColors.primary),
                 const SizedBox(height: 4),
                 Text(
                   tool.label,
-                  style: AppText.body(size: 10, color: AppColors.editorInk),
+                  style: AppText.body(size: 10, color: AppColors.primary),
                 ),
               ],
             ),
@@ -559,7 +567,9 @@ class _BottomButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: enabled ? AppColors.bush : AppColors.bush.withValues(alpha: 0.4),
+        color: enabled
+            ? AppColors.primary
+            : AppColors.primary.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -574,14 +584,14 @@ class _BottomButton extends StatelessWidget {
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.surface,
                   ),
                 ),
                 const SizedBox(width: 8),
                 const AppIcon(
                   AppIcons.arrowRight,
                   size: 16,
-                  color: Colors.white,
+                  color: AppColors.surface,
                 ),
               ],
             ),

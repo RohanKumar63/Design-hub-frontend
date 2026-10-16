@@ -29,12 +29,12 @@ class BookingCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.borderCool),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: AppColors.pine.withValues(alpha: 0.02),
+            color: AppColors.primary.withValues(alpha: 0.02),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -104,7 +104,7 @@ class _Info extends StatelessWidget {
                 style: AppText.heading(
                   size: 18,
                   weight: FontWeight.w700,
-                  color: AppColors.pine,
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -117,7 +117,7 @@ class _Info extends StatelessWidget {
           booking.specialties.join(' • '),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: AppText.body(size: 12, color: AppColors.slate),
+          style: AppText.body(size: 12, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 8),
         _MetaRow(
@@ -146,14 +146,14 @@ class _MetaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        AppIcon(icon, size: 13, color: AppColors.slate),
+        AppIcon(icon, size: 13, color: AppColors.textSecondary),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppText.body(size: 12, color: AppColors.slate),
+            style: AppText.body(size: 12, color: AppColors.textSecondary),
           ),
         ),
       ],
@@ -171,7 +171,7 @@ class _StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.statusBg,
+        color: AppColors.successBg,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
@@ -179,7 +179,7 @@ class _StatusBadge extends StatelessWidget {
         style: AppText.body(
           size: 11,
           weight: FontWeight.w600,
-          color: AppColors.statusText,
+          color: AppColors.success,
         ),
       ),
     );
@@ -208,7 +208,10 @@ class _ActionButton extends StatelessWidget {
       color: Colors.transparent,
       child: Ink(
         height: 48,
-        decoration: BoxDecoration(color: AppColors.pine, borderRadius: shape),
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: shape,
+        ),
         child: InkWell(
           onTap: onTap,
           borderRadius: shape,
@@ -224,7 +227,7 @@ class _ActionButton extends StatelessWidget {
                     style: AppText.body(
                       size: 13,
                       weight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ),
                   if (soon) ...[

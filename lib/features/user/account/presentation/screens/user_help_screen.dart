@@ -87,7 +87,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
   void _openFaq(HelpFaq faq) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.acctBg,
+      backgroundColor: AppColors.background,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -110,7 +110,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
                       style: AppText.heading(
                         size: 17,
                         weight: FontWeight.w600,
-                        color: AppColors.acctInk,
+                        color: AppColors.textPrimary,
                         height: 1.3,
                       ),
                     ),
@@ -122,7 +122,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
                 faq.answer,
                 style: AppText.body(
                   size: 13.5,
-                  color: AppColors.acctBody,
+                  color: AppColors.textBody,
                   height: 1.5,
                 ),
               ),
@@ -154,7 +154,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
     final message = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.acctBg,
+      backgroundColor: AppColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -191,20 +191,20 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
                 style: AppText.heading(
                   size: 25,
                   weight: FontWeight.w600,
-                  color: AppColors.acctInk,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 'We’re here to help you.',
-                style: AppText.body(size: 13.5, color: AppColors.acctInk),
+                style: AppText.body(size: 13.5, color: AppColors.textPrimary),
               ),
               const SizedBox(height: 5),
               Text(
                 'Find answers, get support and resolve your queries.',
                 style: AppText.body(
                   size: 11.5,
-                  color: AppColors.acctMuted,
+                  color: AppColors.textSecondary,
                   height: 1.3,
                 ),
               ),
@@ -235,7 +235,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
               style: AppText.heading(
                 size: 17,
                 weight: FontWeight.w600,
-                color: AppColors.acctInk,
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -255,14 +255,14 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
                         style: AppText.body(
                           size: 11,
                           weight: FontWeight.w600,
-                          color: AppColors.acctGreen,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(width: 3),
                       const AppIcon(
                         AppIcons.chevronRight,
                         size: 13,
-                        color: AppColors.acctGreen,
+                        color: AppColors.primary,
                       ),
                     ],
                   ),
@@ -280,7 +280,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
             'contact support below.',
             style: AppText.body(
               size: 12.5,
-              color: AppColors.acctMuted,
+              color: AppColors.textSecondary,
               height: 1.4,
             ),
           ),
@@ -295,7 +295,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
         style: AppText.heading(
           size: 17,
           weight: FontWeight.w600,
-          color: AppColors.acctInk,
+          color: AppColors.textPrimary,
         ),
       ),
       const SizedBox(height: 10),
@@ -344,7 +344,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
         style: AppText.heading(
           size: 17,
           weight: FontWeight.w600,
-          color: AppColors.acctInk,
+          color: AppColors.textPrimary,
         ),
       ),
       const SizedBox(height: 10),
@@ -373,36 +373,32 @@ class _SearchBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Container(
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: AppColors.acctTint,
+          color: AppColors.primaryLight,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Row(
           children: [
-            const AppIcon(
-              AppIcons.search,
-              size: 18,
-              color: AppColors.acctGreen,
-            ),
+            const AppIcon(AppIcons.search, size: 18, color: AppColors.primary),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
                 onChanged: onChanged,
                 textInputAction: TextInputAction.search,
-                style: AppText.body(size: 12.5, color: AppColors.acctInk),
+                style: AppText.body(size: 12.5, color: AppColors.textPrimary),
                 decoration: InputDecoration(
                   isCollapsed: true,
                   border: InputBorder.none,
                   hintText: 'Search for help (e.g. booking, payment, account)',
                   hintStyle: AppText.body(
                     size: 11.5,
-                    color: AppColors.acctMuted,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -427,10 +423,10 @@ class _FaqRow extends StatelessWidget {
       label: faq.question,
       excludeSemantics: true,
       child: Material(
-        color: AppColors.acctBg,
+        color: AppColors.background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: AppColors.acctLine),
+          side: const BorderSide(color: AppColors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -444,14 +440,14 @@ class _FaqRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     faq.question,
-                    style: AppText.body(size: 12, color: AppColors.acctInk),
+                    style: AppText.body(size: 12, color: AppColors.textPrimary),
                   ),
                 ),
                 const SizedBox(width: 6),
                 const AppIcon(
                   AppIcons.chevronRight,
                   size: 15,
-                  color: AppColors.acctMuted,
+                  color: AppColors.textSecondary,
                 ),
               ],
             ),
@@ -486,10 +482,10 @@ class _ContactCard extends StatelessWidget {
       label: '$title, ${lines.join(', ')}',
       excludeSemantics: true,
       child: Material(
-        color: AppColors.acctBg,
+        color: AppColors.background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: AppColors.acctLine),
+          side: const BorderSide(color: AppColors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -509,7 +505,7 @@ class _ContactCard extends StatelessWidget {
                         style: AppText.heading(
                           size: 12,
                           weight: FontWeight.w600,
-                          color: AppColors.acctInk,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -526,7 +522,7 @@ class _ContactCard extends StatelessWidget {
                       line,
                       style: AppText.body(
                         size: 10,
-                        color: AppColors.acctMuted,
+                        color: AppColors.textSecondary,
                         height: 1.35,
                       ),
                     ),
@@ -577,13 +573,13 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
               style: AppText.heading(
                 size: 20,
                 weight: FontWeight.w600,
-                color: AppColors.acctInk,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               'Tell us what is working and what we can do better.',
-              style: AppText.body(size: 12.5, color: AppColors.acctMuted),
+              style: AppText.body(size: 12.5, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -594,7 +590,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
               maxLength: maxFeedbackLength,
               textCapitalization: TextCapitalization.sentences,
               onChanged: (_) => setState(() {}),
-              style: AppText.body(size: 13.5, color: AppColors.acctInk),
+              style: AppText.body(size: 13.5, color: AppColors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Write your feedback...',
                 border: OutlineInputBorder(

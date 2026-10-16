@@ -68,7 +68,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.springWood,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
         child: FutureBuilder<List<DesignerService>>(
@@ -79,7 +79,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
               list = const SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
-                  child: CircularProgressIndicator(color: AppColors.bush),
+                  child: CircularProgressIndicator(color: AppColors.primary),
                 ),
               );
             } else if (snapshot.hasError) {
@@ -171,7 +171,7 @@ class _BackLink extends StatelessWidget {
                     const AppIcon(
                       AppIcons.chevronLeft,
                       size: 20,
-                      color: AppColors.greenInk,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -179,7 +179,7 @@ class _BackLink extends StatelessWidget {
                       style: AppText.body(
                         size: 14,
                         weight: FontWeight.w500,
-                        color: AppColors.greenInk,
+                        color: AppColors.primary,
                       ),
                     ),
                   ],
@@ -205,7 +205,7 @@ class _Hero extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          color: AppColors.whiteRock,
+          color: AppColors.surfaceVariant,
           height: 170,
           child: Row(
             children: [
@@ -228,7 +228,7 @@ class _Hero extends StatelessWidget {
                             style: AppText.body(
                               size: 10,
                               weight: FontWeight.w500,
-                              color: AppColors.fuscous,
+                              color: AppColors.textBody,
                               letterSpacing: 2,
                               height: 12 / 9,
                             ),
@@ -239,7 +239,7 @@ class _Hero extends StatelessWidget {
                             style: AppText.heading(
                               size: 24,
                               weight: FontWeight.w600,
-                              color: AppColors.greenInk,
+                              color: AppColors.primary,
                               height: 28 / 24,
                             ),
                           ),
@@ -249,7 +249,7 @@ class _Hero extends StatelessWidget {
                             'your perfect look.',
                             style: AppText.body(
                               size: 11,
-                              color: AppColors.fuscous,
+                              color: AppColors.textBody,
                               height: 15 / 11,
                             ),
                           ),
@@ -290,24 +290,31 @@ class _SearchField extends StatelessWidget {
         height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: AppColors.searchSand,
+          color: AppColors.surfaceVariant,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.satinLinen),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
-            const AppIcon(AppIcons.search, size: 20, color: AppColors.boulder),
+            const AppIcon(
+              AppIcons.search,
+              size: 20,
+              color: AppColors.textSecondary,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
                 onChanged: onChanged,
                 textInputAction: TextInputAction.search,
-                style: AppText.body(size: 13, color: AppColors.greenInk),
+                style: AppText.body(size: 13, color: AppColors.primary),
                 decoration: InputDecoration(
                   isCollapsed: true,
                   border: InputBorder.none,
                   hintText: 'Search services...',
-                  hintStyle: AppText.body(size: 13, color: AppColors.boulder),
+                  hintStyle: AppText.body(
+                    size: 13,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             ),
@@ -337,14 +344,14 @@ class _ListHeader extends StatelessWidget {
               style: AppText.heading(
                 size: 22,
                 weight: FontWeight.w600,
-                color: AppColors.greenInk,
+                color: AppColors.primary,
                 height: 28 / 22,
               ),
             ),
           ),
           Text(
             '$count ${count == 1 ? 'Service' : 'Services'}',
-            style: AppText.body(size: 12, color: AppColors.stormDust),
+            style: AppText.body(size: 12, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -369,7 +376,7 @@ class _MessageSliver extends StatelessWidget {
             Text(
               text,
               textAlign: TextAlign.center,
-              style: AppText.body(size: 14, color: AppColors.taupe),
+              style: AppText.body(size: 14, color: AppColors.textHint),
             ),
             if (actionLabel != null)
               TextButton(onPressed: onAction, child: Text(actionLabel!)),

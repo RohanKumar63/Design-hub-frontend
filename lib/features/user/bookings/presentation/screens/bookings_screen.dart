@@ -91,7 +91,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
         .toList();
 
     return ColoredBox(
-      color: AppColors.pageBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -162,13 +162,13 @@ class _Header extends StatelessWidget {
                   style: AppText.heading(
                     size: 32,
                     weight: FontWeight.w700,
-                    color: AppColors.pine,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Manage your appointments and stay updated.',
-                  style: AppText.body(size: 14, color: AppColors.slate),
+                  style: AppText.body(size: 14, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -179,8 +179,8 @@ class _Header extends StatelessWidget {
             unreadCount: Session.unreadNotifications,
             size: 44,
             iconSize: 22,
-            borderColor: AppColors.borderCool,
-            iconColor: AppColors.pine,
+            borderColor: AppColors.border,
+            iconColor: AppColors.primary,
           ),
         ],
       ),
@@ -218,7 +218,7 @@ class _FilterTabs extends StatelessWidget {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: active ? AppColors.pine : AppColors.chipInactive,
+                  color: active ? AppColors.primary : AppColors.surfaceVariant,
                   borderRadius: BorderRadius.circular(100),
                 ),
                 child: Text(
@@ -226,7 +226,7 @@ class _FilterTabs extends StatelessWidget {
                   style: AppText.body(
                     size: 13,
                     weight: active ? FontWeight.w600 : FontWeight.w500,
-                    color: active ? Colors.white : AppColors.slate,
+                    color: active ? AppColors.surface : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -250,7 +250,7 @@ class _PromoBanner extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 185),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.promoBg,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(24),
       ),
       child: IntrinsicHeight(
@@ -269,14 +269,17 @@ class _PromoBanner extends StatelessWidget {
                       style: AppText.heading(
                         size: 20,
                         weight: FontWeight.w700,
-                        color: AppColors.pine,
+                        color: AppColors.primary,
                         height: 1.2,
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       'Discover top designers and get personalized styling.',
-                      style: AppText.body(size: 11, color: AppColors.slate),
+                      style: AppText.body(
+                        size: 11,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     GestureDetector(
@@ -289,7 +292,7 @@ class _PromoBanner extends StatelessWidget {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.pine,
+                            color: AppColors.primary,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
@@ -303,7 +306,7 @@ class _PromoBanner extends StatelessWidget {
                                   style: AppText.body(
                                     size: 11,
                                     weight: FontWeight.w600,
-                                    color: Colors.white,
+                                    color: AppColors.surface,
                                   ),
                                 ),
                               ),
@@ -311,7 +314,7 @@ class _PromoBanner extends StatelessWidget {
                               const AppIcon(
                                 AppIcons.arrowRight,
                                 size: 10,
-                                color: Colors.white,
+                                color: AppColors.surface,
                               ),
                             ],
                           ),
@@ -374,7 +377,7 @@ class _Section extends StatelessWidget {
                   style: AppText.heading(
                     size: 20,
                     weight: FontWeight.w700,
-                    color: AppColors.pine,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -387,14 +390,14 @@ class _Section extends StatelessWidget {
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w600,
-                        color: AppColors.goldText,
+                        color: AppColors.secondary,
                       ),
                     ),
                     const SizedBox(width: 4),
                     const AppIcon(
                       AppIcons.chevronRight,
                       size: 12,
-                      color: AppColors.goldText,
+                      color: AppColors.secondary,
                     ),
                   ],
                 ),
@@ -433,7 +436,7 @@ class _Loading extends StatelessWidget {
             Container(
               height: 170,
               decoration: BoxDecoration(
-                color: const Color(0xFFE9E2D8),
+                color: AppColors.imagePlaceholder,
                 borderRadius: BorderRadius.circular(20),
               ),
             ),

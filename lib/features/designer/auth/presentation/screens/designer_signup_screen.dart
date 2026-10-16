@@ -171,16 +171,16 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     final linkStyle = AppText.body(
       size: 11,
       weight: FontWeight.w600,
-      color: AppColors.goldText,
+      color: AppColors.secondary,
     ).copyWith(decoration: TextDecoration.underline);
     final bodyStyle = AppText.body(
       size: 11,
-      color: AppColors.forest,
+      color: AppColors.primaryDark,
       height: 1.4,
     );
 
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: FitScroll(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 25),
@@ -198,7 +198,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                       const AppIcon(
                         AppIcons.arrowLeft,
                         size: 16,
-                        color: AppColors.forest,
+                        color: AppColors.primaryDark,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -206,7 +206,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                         style: AppText.body(
                           size: 13,
                           weight: FontWeight.w600,
-                          color: AppColors.forest,
+                          color: AppColors.primaryDark,
                           height: 1.4,
                         ),
                       ),
@@ -224,7 +224,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                   style: AppText.heading(
                     size: 32,
                     weight: FontWeight.w700,
-                    color: AppColors.forest,
+                    color: AppColors.primaryDark,
                     height: 1.1,
                   ),
                 ),
@@ -236,7 +236,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                   textAlign: TextAlign.center,
                   style: AppText.body(
                     size: 13,
-                    color: AppColors.graySage,
+                    color: AppColors.textSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -390,7 +390,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                   padding: const EdgeInsets.only(top: 10),
                   child: Text(
                     _formError!,
-                    style: AppText.body(size: 12, color: AppColors.errorRed),
+                    style: AppText.body(size: 12, color: AppColors.error),
                   ),
                 ),
               const SizedBox(height: 15),
@@ -399,12 +399,12 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                 iconAsset: AppIcons.arrowRight,
                 height: 45,
                 radius: 24,
-                background: AppColors.forest,
+                background: AppColors.primary,
                 loading: _busy,
                 labelStyle: AppText.body(
                   size: 14,
                   weight: FontWeight.w700,
-                  color: Colors.white,
+                  color: AppColors.surface,
                 ),
                 onPressed: _submit,
               ),
@@ -420,7 +420,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                         text: 'Already have a designer account? ',
                         style: AppText.body(
                           size: 12,
-                          color: AppColors.graySage,
+                          color: AppColors.textSecondary,
                           height: 1.4,
                         ),
                         children: [
@@ -429,7 +429,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                             style: AppText.body(
                               size: 12,
                               weight: FontWeight.w700,
-                              color: AppColors.goldText,
+                              color: AppColors.secondary,
                               height: 1.4,
                             ).copyWith(decoration: TextDecoration.underline),
                           ),

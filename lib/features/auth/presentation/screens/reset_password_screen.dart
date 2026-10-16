@@ -104,7 +104,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 'Your new password must be different from your previous one.',
                 style: AppText.body(
                   size: 13,
-                  color: AppColors.flint,
+                  color: AppColors.textSecondary,
                   height: 19 / 13,
                 ),
               ),

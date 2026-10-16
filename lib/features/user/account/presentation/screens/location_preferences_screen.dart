@@ -109,7 +109,7 @@ class _LocationPreferencesScreenState extends State<LocationPreferencesScreen> {
     final draft = await showModalBottomSheet<_AddressDraft>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.acctBg,
+      backgroundColor: AppColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -130,7 +130,7 @@ class _LocationPreferencesScreenState extends State<LocationPreferencesScreen> {
   Future<void> _addressMenu(SavedAddress a) async {
     final action = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: AppColors.acctBg,
+      backgroundColor: AppColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -155,11 +155,11 @@ class _LocationPreferencesScreenState extends State<LocationPreferencesScreen> {
                 leading: const AppIcon(
                   AppIcons.trash2,
                   size: 20,
-                  color: AppColors.acctDanger,
+                  color: AppColors.error,
                 ),
                 title: const Text(
                   'Delete address',
-                  style: TextStyle(color: AppColors.acctDanger),
+                  style: TextStyle(color: AppColors.error),
                 ),
                 onTap: () => Navigator.pop(sheet, 'delete'),
               ),
@@ -235,7 +235,7 @@ class _LocationPreferencesScreenState extends State<LocationPreferencesScreen> {
                       style: AppText.heading(
                         size: 19,
                         weight: FontWeight.w600,
-                        color: AppColors.acctInk,
+                        color: AppColors.textPrimary,
                       ),
                       children: [
                         TextSpan(
@@ -243,7 +243,7 @@ class _LocationPreferencesScreenState extends State<LocationPreferencesScreen> {
                           style: AppText.heading(
                             size: 12,
                             weight: FontWeight.w600,
-                            color: AppColors.acctInk,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ],
@@ -258,7 +258,7 @@ class _LocationPreferencesScreenState extends State<LocationPreferencesScreen> {
           const SizedBox(height: 4),
           Text(
             'Save your address for your profile details.',
-            style: AppText.body(size: 12, color: AppColors.acctMuted),
+            style: AppText.body(size: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
           if (_addresses.isEmpty)
@@ -266,7 +266,7 @@ class _LocationPreferencesScreenState extends State<LocationPreferencesScreen> {
               padding: const EdgeInsets.symmetric(vertical: 14),
               child: Text(
                 'No saved addresses yet.',
-                style: AppText.body(size: 12.5, color: AppColors.acctMuted),
+                style: AppText.body(size: 12.5, color: AppColors.textSecondary),
               ),
             ),
           for (final a in _addresses) ...[
@@ -305,7 +305,7 @@ class _CurrentLocationCard extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        color: AppColors.acctMapBg,
+        color: AppColors.primaryLight,
         child: Stack(
           children: [
             // Decorative map on the right half.
@@ -338,7 +338,7 @@ class _CurrentLocationCard extends StatelessWidget {
                             style: AppText.heading(
                               size: 18,
                               weight: FontWeight.w600,
-                              color: AppColors.acctInk,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -353,7 +353,9 @@ class _CurrentLocationCard extends StatelessWidget {
                         width: 7,
                         height: 7,
                         decoration: BoxDecoration(
-                          color: on ? AppColors.acctGreen : AppColors.acctMuted,
+                          color: on
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -362,7 +364,7 @@ class _CurrentLocationCard extends StatelessWidget {
                         on ? 'Using your device location' : 'Location is off',
                         style: AppText.body(
                           size: 11.5,
-                          color: AppColors.acctMuted,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -379,7 +381,7 @@ class _CurrentLocationCard extends StatelessWidget {
                           : 'Turn on location to see designers near you.',
                       style: AppText.body(
                         size: 12,
-                        color: AppColors.acctBody,
+                        color: AppColors.textBody,
                         height: 1.35,
                       ),
                     ),
@@ -389,7 +391,7 @@ class _CurrentLocationCard extends StatelessWidget {
                     label: 'Use Current Location',
                     icon: AppIcons.locateFixed,
                     pill: true,
-                    color: AppColors.acctGreen,
+                    color: AppColors.primary,
                     busy: busy,
                     onTap: onUse,
                   ),
@@ -412,13 +414,13 @@ class _LocationPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = on ? 'Location On' : 'Location Off';
-    final color = on ? AppColors.acctGreen : AppColors.acctMuted;
+    final color = on ? AppColors.primary : AppColors.textSecondary;
     return Semantics(
       button: true,
       label: '$label, tap to turn ${on ? 'off' : 'on'}',
       excludeSemantics: true,
       child: Material(
-        color: Colors.white,
+        color: AppColors.surface,
         shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -461,7 +463,7 @@ class _AddAddressButton extends StatelessWidget {
       label: 'Add Address',
       excludeSemantics: true,
       child: Material(
-        color: AppColors.acctTint,
+        color: AppColors.primaryLight,
         shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -474,7 +476,7 @@ class _AddAddressButton extends StatelessWidget {
                 const AppIcon(
                   AppIcons.plus,
                   size: 16,
-                  color: AppColors.acctGreen,
+                  color: AppColors.primary,
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -482,7 +484,7 @@ class _AddAddressButton extends StatelessWidget {
                   style: AppText.body(
                     size: 11,
                     weight: FontWeight.w600,
-                    color: AppColors.acctGreen,
+                    color: AppColors.primary,
                   ),
                 ),
               ],
@@ -512,9 +514,9 @@ class _AddressCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(9, 12, 2, 12),
       decoration: BoxDecoration(
-        color: AppColors.acctBg,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.acctLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -532,7 +534,7 @@ class _AddressCard extends StatelessWidget {
                         style: AppText.heading(
                           size: 14.5,
                           weight: FontWeight.w600,
-                          color: AppColors.acctInk,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -543,7 +545,7 @@ class _AddressCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.acctTint,
+                          color: AppColors.primaryLight,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -551,7 +553,7 @@ class _AddressCard extends StatelessWidget {
                           style: AppText.body(
                             size: 10,
                             weight: FontWeight.w600,
-                            color: AppColors.acctGreen,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -562,7 +564,7 @@ class _AddressCard extends StatelessWidget {
                   a.address,
                   style: AppText.body(
                     size: 11.5,
-                    color: AppColors.acctMuted,
+                    color: AppColors.textSecondary,
                     height: 1.35,
                   ),
                 ),
@@ -575,7 +577,7 @@ class _AddressCard extends StatelessWidget {
             icon: const AppIcon(
               AppIcons.ellipsis,
               size: 20,
-              color: AppColors.acctInk,
+              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -642,7 +644,7 @@ class _AddressSheetState extends State<_AddressSheet> {
               style: AppText.heading(
                 size: 20,
                 weight: FontWeight.w600,
-                color: AppColors.acctInk,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 14),
@@ -653,7 +655,7 @@ class _AddressSheetState extends State<_AddressSheet> {
                   ChoiceChip(
                     label: Text(k.label),
                     selected: k == _kind,
-                    selectedColor: AppColors.acctTint,
+                    selectedColor: AppColors.primaryLight,
                     onSelected: (_) => setState(() => _kind = k),
                   ),
                 ],
@@ -668,7 +670,7 @@ class _AddressSheetState extends State<_AddressSheet> {
               textCapitalization: TextCapitalization.words,
               keyboardType: TextInputType.streetAddress,
               onChanged: (_) => setState(() {}),
-              style: AppText.body(size: 13.5, color: AppColors.acctInk),
+              style: AppText.body(size: 13.5, color: AppColors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'House / flat, street, area, city, PIN code',
                 errorText: missing ? 'Enter your address' : null,
@@ -686,7 +688,7 @@ class _AddressSheetState extends State<_AddressSheet> {
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w500,
-                        color: AppColors.acctInk,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),

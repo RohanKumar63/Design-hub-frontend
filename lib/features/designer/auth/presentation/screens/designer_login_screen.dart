@@ -94,7 +94,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
               style: AppText.heading(
                 size: 33,
                 weight: FontWeight.w700,
-                color: AppColors.bush,
+                color: AppColors.primary,
                 height: 40 / 33,
               ),
             ),
@@ -105,7 +105,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
                 'Welcome back! Please login to access your designer dashboard.',
                 style: AppText.body(
                   size: 13.5,
-                  color: AppColors.flint,
+                  color: AppColors.textSecondary,
                   height: 20 / 13.5,
                 ),
               ),
@@ -165,7 +165,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
                   _formError!,
-                  style: AppText.body(size: 12, color: AppColors.danger),
+                  style: AppText.body(size: 12, color: AppColors.error),
                 ),
               ),
             RecoveryButton(label: 'Log In', loading: _busy, onPressed: _logIn),
@@ -190,7 +190,10 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
                   child: Text.rich(
                     TextSpan(
                       text: "Don't have a designer account? ",
-                      style: AppText.body(size: 12.5, color: AppColors.flint),
+                      style: AppText.body(
+                        size: 12.5,
+                        color: AppColors.textSecondary,
+                      ),
                       children: [
                         TextSpan(text: 'Sign Up', style: _linkStyle(12.5)),
                       ],
@@ -208,7 +211,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
   static TextStyle _linkStyle(double size) => AppText.body(
     size: size,
     weight: FontWeight.w700,
-    color: AppColors.goldText,
+    color: AppColors.secondary,
   ).copyWith(decoration: TextDecoration.underline);
 }
 
@@ -223,7 +226,7 @@ class _FieldLabel extends StatelessWidget {
     style: AppText.body(
       size: 13,
       weight: FontWeight.w700,
-      color: AppColors.greenInk,
+      color: AppColors.primary,
     ),
   );
 }
@@ -234,13 +237,13 @@ class _OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const line = Expanded(
-      child: Divider(height: 1, thickness: 1, color: AppColors.boneDark),
+      child: Divider(height: 1, thickness: 1, color: AppColors.divider),
     );
     return Row(
       children: [
         line,
         const SizedBox(width: 12),
-        Text('or', style: AppText.body(size: 12, color: AppColors.lemon)),
+        Text('or', style: AppText.body(size: 12, color: AppColors.textHint)),
         const SizedBox(width: 12),
         line,
       ],

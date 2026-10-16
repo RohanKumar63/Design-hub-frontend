@@ -39,7 +39,7 @@ Future<bool> manageContent(
 
   final action = await showModalBottomSheet<_Action>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -153,7 +153,7 @@ class _ActionsSheetState extends State<_ActionsSheet> {
               width: 42,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.sheetHandle,
+                color: AppColors.borderStrong,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -176,7 +176,7 @@ class _ActionsSheetState extends State<_ActionsSheet> {
                         style: AppText.body(
                           size: 13,
                           weight: FontWeight.w600,
-                          color: AppColors.sheetInk,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       if (item.duration != null) ...[
@@ -185,7 +185,7 @@ class _ActionsSheetState extends State<_ActionsSheet> {
                           Formatters.clock(item.duration!),
                           style: AppText.body(
                             size: 10,
-                            color: AppColors.sheetMuted,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -194,7 +194,7 @@ class _ActionsSheetState extends State<_ActionsSheet> {
                         Formatters.dateShortUs(item.createdAt),
                         style: AppText.body(
                           size: 10,
-                          color: AppColors.sheetMuted,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -203,7 +203,7 @@ class _ActionsSheetState extends State<_ActionsSheet> {
                 Tooltip(
                   message: 'Close',
                   child: Material(
-                    color: AppColors.sheetClose,
+                    color: AppColors.surfaceVariant,
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
@@ -215,7 +215,7 @@ class _ActionsSheetState extends State<_ActionsSheet> {
                           child: AppIcon(
                             AppIcons.x,
                             size: 16,
-                            color: AppColors.sheetInk,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -228,7 +228,7 @@ class _ActionsSheetState extends State<_ActionsSheet> {
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.sheetBorder),
+                border: Border.all(color: AppColors.border),
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
@@ -252,10 +252,10 @@ class _ActionsSheetState extends State<_ActionsSheet> {
                     trailing: Switch(
                       value: _pinned,
                       onChanged: _togglePin,
-                      activeThumbColor: Colors.white,
-                      activeTrackColor: AppColors.bush,
-                      inactiveThumbColor: Colors.white,
-                      inactiveTrackColor: AppColors.sheetBorder,
+                      activeThumbColor: AppColors.onPrimary,
+                      activeTrackColor: AppColors.primary,
+                      inactiveThumbColor: AppColors.onPrimary,
+                      inactiveTrackColor: AppColors.border,
                       trackOutlineColor: const WidgetStatePropertyAll(
                         Colors.transparent,
                       ),
@@ -285,7 +285,7 @@ class _ActionsSheetState extends State<_ActionsSheet> {
               label: 'Delete $label',
               excludeSemantics: true,
               child: Material(
-                color: AppColors.sheetDangerBg,
+                color: AppColors.errorBg,
                 borderRadius: BorderRadius.circular(12),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -298,7 +298,7 @@ class _ActionsSheetState extends State<_ActionsSheet> {
                         const AppIcon(
                           AppIcons.trash2,
                           size: 22,
-                          color: AppColors.sheetDanger,
+                          color: AppColors.error,
                         ),
                         const SizedBox(width: 12),
                         Text(
@@ -306,7 +306,7 @@ class _ActionsSheetState extends State<_ActionsSheet> {
                           style: AppText.body(
                             size: 12,
                             weight: FontWeight.w500,
-                            color: AppColors.sheetDanger,
+                            color: AppColors.error,
                           ),
                         ),
                       ],
@@ -348,7 +348,7 @@ class _Row extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
-                AppIcon(icon, size: 18, color: AppColors.sheetInk),
+                AppIcon(icon, size: 18, color: AppColors.textPrimary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -356,7 +356,7 @@ class _Row extends StatelessWidget {
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w500,
-                      color: AppColors.sheetInk,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -364,7 +364,7 @@ class _Row extends StatelessWidget {
                     const AppIcon(
                       AppIcons.chevronRight,
                       size: 18,
-                      color: AppColors.sheetInk,
+                      color: AppColors.textPrimary,
                     ),
               ],
             ),
@@ -380,5 +380,5 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Container(height: 1, color: AppColors.sheetBorder);
+      Container(height: 1, color: AppColors.divider);
 }

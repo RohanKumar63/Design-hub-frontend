@@ -120,7 +120,7 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return ColoredBox(
-      color: AppColors.paper,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -128,7 +128,7 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
             const HideOnScrollHeader(child: _Header()),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.bush,
+                color: AppColors.primary,
                 onRefresh: () async {
                   _reload();
                   await _feed.catchError(
@@ -238,7 +238,7 @@ class _Header extends StatelessWidget {
               style: AppText.heading(
                 size: 19,
                 weight: FontWeight.w600,
-                color: AppColors.tagTeal,
+                color: AppColors.primary,
                 height: 22 / 19,
               ),
             ),
@@ -249,10 +249,10 @@ class _Header extends StatelessWidget {
               outlined: false,
               size: 32,
               iconSize: 24,
-              iconColor: AppColors.tagTeal,
-              dotColor: AppColors.likeRed,
+              iconColor: AppColors.primary,
+              dotColor: AppColors.like,
               dotSize: 8,
-              dotBorderColor: AppColors.paper,
+              dotBorderColor: AppColors.background,
             ),
             const SizedBox(width: 15),
             Semantics(
@@ -298,13 +298,13 @@ class _SearchBar extends StatelessWidget {
             height: 36,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.feedBorder),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
-                AppIcon(AppIcons.search, size: 17, color: AppColors.tagTeal),
+                AppIcon(AppIcons.search, size: 17, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -313,18 +313,18 @@ class _SearchBar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppText.body(
                       size: 10,
-                      color: AppColors.feedHint,
+                      color: AppColors.textHint,
                       height: 10 / 8,
                     ),
                   ),
                 ),
                 const SizedBox(width: 10),
-                Container(width: 1, height: 18, color: AppColors.feedDivider),
+                Container(width: 1, height: 18, color: AppColors.divider),
                 const SizedBox(width: 10),
                 AppIcon(
                   AppIcons.slidersHorizontal,
                   size: 17,
-                  color: AppColors.tagTeal,
+                  color: AppColors.primary,
                 ),
               ],
             ),
@@ -362,10 +362,10 @@ class _FilterChips extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: on ? AppColors.chipTeal : Colors.white,
+                  color: on ? AppColors.primary : AppColors.surface,
                   borderRadius: BorderRadius.circular(13),
                   border: Border.all(
-                    color: on ? AppColors.chipTeal : AppColors.feedBorder,
+                    color: on ? AppColors.primary : AppColors.border,
                   ),
                 ),
                 child: Text(
@@ -373,7 +373,7 @@ class _FilterChips extends StatelessWidget {
                   style: AppText.body(
                     size: 10,
                     weight: on ? FontWeight.w600 : FontWeight.w500,
-                    color: on ? Colors.white : AppColors.feedInk,
+                    color: on ? AppColors.surface : AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -405,7 +405,7 @@ class _FollowedHeader extends StatelessWidget {
                 style: AppText.heading(
                   size: 16,
                   weight: FontWeight.w600,
-                  color: AppColors.feedInk,
+                  color: AppColors.textPrimary,
                   height: 20 / 16,
                 ),
               ),
@@ -424,14 +424,14 @@ class _FollowedHeader extends StatelessWidget {
                         style: AppText.body(
                           size: 12,
                           weight: FontWeight.w500,
-                          color: AppColors.goldText,
+                          color: AppColors.secondary,
                         ),
                       ),
                       const SizedBox(width: 4),
                       AppIcon(
                         AppIcons.arrowRight,
                         size: 12,
-                        color: AppColors.goldText,
+                        color: AppColors.secondary,
                       ),
                     ],
                   ),
@@ -478,9 +478,12 @@ class _FollowedRow extends StatelessWidget {
                       height: 54,
                       padding: const EdgeInsets.all(1.6),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.copper, width: 1.4),
+                        border: Border.all(
+                          color: AppColors.warning,
+                          width: 1.4,
+                        ),
                       ),
                       child: ClipOval(
                         child: AppImage(d.avatarUrl, width: 48, height: 48),
@@ -494,7 +497,7 @@ class _FollowedRow extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: AppText.body(
                         size: 10,
-                        color: AppColors.feedInk,
+                        color: AppColors.textPrimary,
                         height: 10 / 8,
                       ),
                     ),
@@ -515,7 +518,7 @@ class _LoadingState extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.symmetric(vertical: 48),
-    child: Center(child: CircularProgressIndicator(color: AppColors.bush)),
+    child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
   );
 }
 
@@ -543,7 +546,7 @@ class _ErrorState extends StatelessWidget {
         children: [
           Text(
             'Something went wrong.',
-            style: AppText.body(size: 14, color: AppColors.taupe),
+            style: AppText.body(size: 14, color: AppColors.textHint),
           ),
           const SizedBox(height: 12),
           TextButton(
@@ -553,7 +556,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.goldText,
+                color: AppColors.secondary,
               ),
             ),
           ),

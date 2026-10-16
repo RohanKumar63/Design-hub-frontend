@@ -26,7 +26,7 @@ class UserAccountSettingsScreen extends StatelessWidget {
     final deleted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.acctBg,
+      backgroundColor: AppColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -106,7 +106,7 @@ class UserAccountSettingsScreen extends StatelessWidget {
         const SizedBox(height: 18),
         const AccountSection('Account Management'),
         AccountCard(
-          color: AppColors.acctDangerBg,
+          color: AppColors.errorBg,
           border: false,
           children: [
             AccountRow(
@@ -185,7 +185,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
               style: AppText.heading(
                 size: 20,
                 weight: FontWeight.w600,
-                color: AppColors.acctDanger,
+                color: AppColors.error,
               ),
             ),
             const SizedBox(height: 8),
@@ -194,7 +194,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
               'removed permanently. This cannot be undone.',
               style: AppText.body(
                 size: 13,
-                color: AppColors.acctBody,
+                color: AppColors.textBody,
                 height: 1.45,
               ),
             ),
@@ -204,7 +204,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
               obscureText: _hidden,
               autofillHints: const [AutofillHints.password],
               onSubmitted: (_) => _delete(),
-              style: AppText.body(size: 13.5, color: AppColors.acctInk),
+              style: AppText.body(size: 13.5, color: AppColors.textPrimary),
               decoration: InputDecoration(
                 labelText: 'Password',
                 errorText: _error,
@@ -217,7 +217,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
                   icon: AppIcon(
                     _hidden ? AppIcons.eye : AppIcons.eyeOff,
                     size: 18,
-                    color: AppColors.acctMuted,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -225,7 +225,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
             const SizedBox(height: 14),
             AccountButton(
               label: 'Delete Account',
-              color: AppColors.acctDanger,
+              color: AppColors.error,
               busy: _busy,
               onTap: _delete,
             ),
@@ -238,7 +238,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
                   style: AppText.body(
                     size: 13,
                     weight: FontWeight.w600,
-                    color: AppColors.acctGreen,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -418,18 +418,18 @@ class _PasswordFieldState extends State<_PasswordField> {
           : TextInputAction.done,
       onSubmitted: widget.onDone == null ? null : (_) => widget.onDone!(),
       onChanged: (_) => widget.onChanged(),
-      style: AppText.body(size: 13.5, color: AppColors.acctInk),
+      style: AppText.body(size: 13.5, color: AppColors.textPrimary),
       decoration: InputDecoration(
         labelText: widget.label,
         errorText: widget.error,
         prefixIcon: const Padding(
           padding: EdgeInsets.all(12),
-          child: AppIcon(AppIcons.lock, size: 20, color: AppColors.acctGreen),
+          child: AppIcon(AppIcons.lock, size: 20, color: AppColors.primary),
         ),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(9),
-          borderSide: const BorderSide(color: AppColors.acctLine),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         suffixIcon: IconButton(
           tooltip: _hidden ? 'Show password' : 'Hide password',
@@ -437,7 +437,7 @@ class _PasswordFieldState extends State<_PasswordField> {
           icon: AppIcon(
             _hidden ? AppIcons.eye : AppIcons.eyeOff,
             size: 18,
-            color: AppColors.acctMuted,
+            color: AppColors.textSecondary,
           ),
         ),
       ),

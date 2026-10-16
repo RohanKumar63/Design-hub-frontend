@@ -111,7 +111,7 @@ class _NotificationSettingsScreenState
   Widget build(BuildContext context) {
     final s = _settings;
     return ColoredBox(
-      color: AppColors.panelBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -119,7 +119,7 @@ class _NotificationSettingsScreenState
             SettingsHeader(
               onBack: () =>
                   popOr(context, () => context.go(AppRoutes.designerAccount)),
-              color: AppColors.settingsGreen,
+              color: AppColors.primary,
               showLogo: true,
             ),
             Expanded(
@@ -136,20 +136,20 @@ class _NotificationSettingsScreenState
                     subtitle:
                         'Stay updated with important updates and never miss '
                         'an opportunity.',
-                    titleColor: AppColors.settingsGreen,
-                    subtitleColor: AppColors.settingsMuted,
+                    titleColor: AppColors.primary,
+                    subtitleColor: AppColors.textSecondary,
                   ),
                   const SizedBox(height: 24),
                   const _Banner(),
                   const SizedBox(height: 24),
                   if (_loading)
-                    const DesignerLoading(color: AppColors.settingsGreen)
+                    const DesignerLoading(color: AppColors.primary)
                   else if (_failed || s == null)
                     DesignerMessage(
                       text: 'Could not load your settings.',
                       actionLabel: 'Retry',
                       onAction: _load,
-                      color: AppColors.settingsGreen,
+                      color: AppColors.primary,
                     )
                   else ...[
                     const _SectionHeader(
@@ -228,7 +228,7 @@ class _NotificationSettingsScreenState
                     const SizedBox(height: 24),
                     SettingsButton(
                       label: 'Save Settings',
-                      color: AppColors.settingsGreen,
+                      color: AppColors.primary,
                       height: 52,
                       loading: _saving,
                       onPressed: _save,
@@ -252,7 +252,7 @@ class _Banner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.settingsTint,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -261,8 +261,8 @@ class _Banner extends StatelessWidget {
             icon: AppIcons.bell,
             size: 36,
             iconSize: 18,
-            background: Colors.white,
-            color: AppColors.settingsGreen,
+            background: AppColors.surface,
+            color: AppColors.primary,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -274,7 +274,7 @@ class _Banner extends StatelessWidget {
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w700,
-                    color: AppColors.settingsGreen,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -283,7 +283,7 @@ class _Banner extends StatelessWidget {
                   'to receive notifications.',
                   style: AppText.body(
                     size: 11,
-                    color: AppColors.settingsMuted,
+                    color: AppColors.textSecondary,
                     height: 1.3,
                   ),
                 ),
@@ -312,13 +312,13 @@ class _SectionHeader extends StatelessWidget {
           style: AppText.heading(
             size: 16,
             weight: FontWeight.w700,
-            color: AppColors.settingsGreen,
+            color: AppColors.primary,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           subtitle,
-          style: AppText.body(size: 11, color: AppColors.settingsMuted),
+          style: AppText.body(size: 11, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -336,19 +336,15 @@ class _Group extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.settingsLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[
             if (i > 0)
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.settingsLine,
-              ),
+              const Divider(height: 1, thickness: 1, color: AppColors.divider),
             rows[i],
           ],
         ],
@@ -386,8 +382,8 @@ class _ToggleRow extends StatelessWidget {
               icon: icon,
               size: 32,
               iconSize: 16,
-              background: AppColors.settingsTint,
-              color: AppColors.settingsGreen,
+              background: AppColors.primaryLight,
+              color: AppColors.primary,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -399,7 +395,7 @@ class _ToggleRow extends StatelessWidget {
                     style: AppText.body(
                       size: 14,
                       weight: FontWeight.w600,
-                      color: AppColors.settingsInk,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -407,7 +403,7 @@ class _ToggleRow extends StatelessWidget {
                     subtitle,
                     style: AppText.body(
                       size: 11,
-                      color: AppColors.settingsMuted,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -440,9 +436,9 @@ class _QuietHours extends StatelessWidget {
     final on = settings.quietHoursEnabled;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.settingsLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -504,7 +500,7 @@ class _TimeField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppText.body(size: 12, color: AppColors.settingsMuted),
+          style: AppText.body(size: 12, color: AppColors.textSecondary),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -519,16 +515,16 @@ class _TimeField extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.panelBg,
+                  color: AppColors.background,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.settingsLine),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Row(
                   children: [
                     const AppIcon(
                       AppIcons.clock,
                       size: 14,
-                      color: AppColors.settingsGreen,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -539,14 +535,14 @@ class _TimeField extends StatelessWidget {
                         style: AppText.body(
                           size: 12,
                           weight: FontWeight.w500,
-                          color: AppColors.settingsInk,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
                     const AppIcon(
                       AppIcons.chevronDown,
                       size: 12,
-                      color: AppColors.settingsMuted,
+                      color: AppColors.textSecondary,
                     ),
                   ],
                 ),

@@ -51,7 +51,7 @@ class _UserShellState extends State<UserShell> {
     final shell = widget.navigationShell;
     final tab = UserTab.values[shell.currentIndex];
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: AppColors.background,
       extendBody: true,
       body: HideOnScroll(
         visibility: _chrome,

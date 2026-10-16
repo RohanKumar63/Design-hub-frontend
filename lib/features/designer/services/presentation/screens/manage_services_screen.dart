@@ -134,7 +134,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
   Future<void> _showMore(DesignerService s) async {
     final action = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -150,7 +150,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
             _SheetItem(
               icon: AppIcons.trash2,
               label: 'Delete service',
-              color: AppColors.inactiveText,
+              color: AppColors.error,
               onTap: () => Navigator.pop(sheet, 'delete'),
             ),
           ],
@@ -196,7 +196,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
         ? _services
         : _services.where((s) => s.status == _filter.status).toList();
     return ColoredBox(
-      color: AppColors.panelBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -206,7 +206,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.servicesGreen,
+                color: AppColors.primary,
                 onRefresh: _load,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -232,15 +232,13 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: _loading
-                          ? const DesignerLoading(
-                              color: AppColors.servicesGreen,
-                            )
+                          ? const DesignerLoading(color: AppColors.primary)
                           : _failed
                           ? DesignerMessage(
                               text: 'Could not load your services.',
                               actionLabel: 'Retry',
                               onAction: _load,
-                              color: AppColors.servicesGreen,
+                              color: AppColors.primary,
                             )
                           : visible.isEmpty
                           ? DesignerMessage(
@@ -293,13 +291,13 @@ class _Title extends StatelessWidget {
                 style: AppText.heading(
                   size: 28,
                   weight: FontWeight.w700,
-                  color: AppColors.servicesInk,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
             const SizedBox(width: 8),
             Material(
-              color: AppColors.servicesGreen,
+              color: AppColors.primary,
               borderRadius: BorderRadius.circular(100),
               child: InkWell(
                 onTap: onAdd,
@@ -315,7 +313,7 @@ class _Title extends StatelessWidget {
                       const AppIcon(
                         AppIcons.plus,
                         size: 14,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -324,7 +322,7 @@ class _Title extends StatelessWidget {
                         style: AppText.body(
                           size: 10,
                           weight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppColors.surface,
                         ),
                       ),
                     ],
@@ -340,7 +338,7 @@ class _Title extends StatelessWidget {
           style: AppText.body(
             size: 12,
             weight: FontWeight.w500,
-            color: AppColors.servicesMuted,
+            color: AppColors.textSecondary,
             height: 1.4,
           ),
         ),
@@ -361,9 +359,9 @@ class _Filters extends StatelessWidget {
   final ValueChanged<_Filter> onChanged;
 
   static (Color, Color) _badgeColors(ServiceStatus s) => switch (s) {
-    ServiceStatus.active => (AppColors.activeBg, AppColors.activeText),
-    ServiceStatus.inactive => (AppColors.inactiveBg, AppColors.inactiveText),
-    ServiceStatus.draft => (AppColors.draftBg, AppColors.chipStoneText),
+    ServiceStatus.active => (AppColors.successBg, AppColors.success),
+    ServiceStatus.inactive => (AppColors.errorBg, AppColors.error),
+    ServiceStatus.draft => (AppColors.surfaceVariant, AppColors.textBody),
   };
 
   @override
@@ -389,8 +387,8 @@ class _Filters extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: f == selected
-                          ? AppColors.servicesGreen
-                          : AppColors.chipStone,
+                          ? AppColors.primary
+                          : AppColors.surfaceVariant,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -404,8 +402,8 @@ class _Filters extends StatelessWidget {
                                 ? FontWeight.w700
                                 : FontWeight.w600,
                             color: f == selected
-                                ? Colors.white
-                                : AppColors.chipStoneText,
+                                ? AppColors.surface
+                                : AppColors.textBody,
                           ),
                         ),
                         if (f.status != null) ...[
@@ -466,14 +464,14 @@ class _ServiceCard extends StatelessWidget {
     final meta = AppText.body(
       size: 12,
       weight: FontWeight.w500,
-      color: AppColors.servicesMuted,
+      color: AppColors.textSecondary,
     );
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.servicesLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -544,7 +542,7 @@ class _ServiceCard extends StatelessWidget {
                           icon: const AppIcon(
                             AppIcons.ellipsis,
                             size: 18,
-                            color: AppColors.servicesMuted,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -557,7 +555,7 @@ class _ServiceCard extends StatelessWidget {
                       style: AppText.heading(
                         size: 16,
                         weight: FontWeight.w700,
-                        color: AppColors.servicesInk,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -568,7 +566,7 @@ class _ServiceCard extends StatelessWidget {
                       style: AppText.body(
                         size: 11,
                         weight: FontWeight.w500,
-                        color: AppColors.servicesMuted,
+                        color: AppColors.textSecondary,
                         height: 1.4,
                       ),
                     ),
@@ -588,7 +586,7 @@ class _ServiceCard extends StatelessWidget {
                 text: Formatters.rupees(s.price),
                 style: meta.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: AppColors.servicesInk,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const _Divider(),
@@ -662,14 +660,14 @@ class _Toggle extends StatelessWidget {
               padding: const EdgeInsets.all(2),
               alignment: value ? Alignment.centerRight : Alignment.centerLeft,
               decoration: BoxDecoration(
-                color: value ? AppColors.servicesGreen : AppColors.toggleOff,
+                color: value ? AppColors.primary : AppColors.borderStrong,
                 borderRadius: BorderRadius.circular(100),
               ),
               child: Container(
                 width: 16,
                 height: 16,
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -693,7 +691,7 @@ class _Meta extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppIcon(icon, size: 14, color: AppColors.servicesMuted),
+        AppIcon(icon, size: 14, color: AppColors.textSecondary),
         const SizedBox(width: 4),
         Text(text, style: style),
       ],
@@ -706,7 +704,7 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Container(width: 1, height: 10, color: AppColors.servicesLine);
+      Container(width: 1, height: 10, color: AppColors.divider);
 }
 
 class _CardButton extends StatelessWidget {
@@ -730,11 +728,11 @@ class _CardButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: outlined ? Colors.white : AppColors.viewBtnBg,
+      color: outlined ? AppColors.surface : AppColors.primaryLight,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: outlined
-            ? const BorderSide(color: AppColors.servicesGreen)
+            ? const BorderSide(color: AppColors.primary)
             : BorderSide.none,
       ),
       child: InkWell(
@@ -745,14 +743,14 @@ class _CardButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AppIcon(icon, size: 14, color: AppColors.servicesGreen),
+              AppIcon(icon, size: 14, color: AppColors.primary),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: AppText.body(
                   size: 13,
                   weight: FontWeight.w600,
-                  color: AppColors.servicesGreen,
+                  color: AppColors.primary,
                 ),
               ),
               if (soon) ...[const SizedBox(width: 6), const SoonBadge()],
@@ -769,7 +767,7 @@ class _SheetItem extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.color = AppColors.servicesInk,
+    this.color = AppColors.textPrimary,
   });
 
   final String icon;

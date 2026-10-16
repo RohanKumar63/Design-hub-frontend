@@ -237,13 +237,16 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
                   style: AppText.heading(
                     size: 22,
                     weight: FontWeight.w600,
-                    color: AppColors.acctGreen,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'Update your personal information.',
-                  style: AppText.body(size: 12.5, color: AppColors.acctMuted),
+                  style: AppText.body(
+                    size: 12.5,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -336,7 +339,7 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
                         style: AppText.body(
                           size: 13,
                           weight: FontWeight.w600,
-                          color: AppColors.acctGreen,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -394,9 +397,9 @@ class _Avatar extends StatelessWidget {
               label: 'Change profile photo',
               excludeSemantics: true,
               child: Material(
-                color: AppColors.acctGreen,
+                color: AppColors.primary,
                 shape: const CircleBorder(
-                  side: BorderSide(color: AppColors.acctLine),
+                  side: BorderSide(color: AppColors.border),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -408,7 +411,7 @@ class _Avatar extends StatelessWidget {
                       child: AppIcon(
                         AppIcons.camera,
                         size: 17,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     ),
                   ),
@@ -448,13 +451,11 @@ class _FieldBox extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Material(
-            color: AppColors.acctBg,
+            color: AppColors.background,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(9),
               side: BorderSide(
-                color: error == null
-                    ? AppColors.acctLine
-                    : AppColors.acctDanger,
+                color: error == null ? AppColors.border : AppColors.error,
               ),
             ),
             clipBehavior: Clip.antiAlias,
@@ -464,7 +465,7 @@ class _FieldBox extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(10, 8, 12, 9),
                 child: Row(
                   children: [
-                    AppIcon(icon, size: 23, color: AppColors.acctGreen),
+                    AppIcon(icon, size: 23, color: AppColors.primary),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
@@ -474,7 +475,7 @@ class _FieldBox extends StatelessWidget {
                             label,
                             style: AppText.body(
                               size: 11,
-                              color: AppColors.acctMuted,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -483,7 +484,11 @@ class _FieldBox extends StatelessWidget {
                       ),
                     ),
                     if (trailing != null)
-                      AppIcon(trailing!, size: 17, color: AppColors.acctMuted),
+                      AppIcon(
+                        trailing!,
+                        size: 17,
+                        color: AppColors.textSecondary,
+                      ),
                   ],
                 ),
               ),
@@ -494,7 +499,7 @@ class _FieldBox extends StatelessWidget {
               padding: const EdgeInsets.only(left: 4, top: 4),
               child: Text(
                 error!,
-                style: AppText.body(size: 11.5, color: AppColors.acctDanger),
+                style: AppText.body(size: 11.5, color: AppColors.error),
               ),
             ),
         ],
@@ -542,12 +547,12 @@ class _TextBox extends StatelessWidget {
         autofillHints: autofill,
         textCapitalization: capitalization,
         textInputAction: TextInputAction.next,
-        style: AppText.body(size: 13.5, color: AppColors.acctInk),
+        style: AppText.body(size: 13.5, color: AppColors.textPrimary),
         decoration: InputDecoration(
           isCollapsed: true,
           border: InputBorder.none,
           hintText: hint ?? label,
-          hintStyle: AppText.body(size: 13.5, color: AppColors.acctMuted),
+          hintStyle: AppText.body(size: 13.5, color: AppColors.textSecondary),
           // The box's own label names the field for screen readers.
           semanticCounterText: '',
         ),
@@ -588,7 +593,9 @@ class _PickerBox extends StatelessWidget {
           value ?? 'Select',
           style: AppText.body(
             size: 13.5,
-            color: value == null ? AppColors.acctMuted : AppColors.acctInk,
+            color: value == null
+                ? AppColors.textSecondary
+                : AppColors.textPrimary,
           ),
         ),
       ),

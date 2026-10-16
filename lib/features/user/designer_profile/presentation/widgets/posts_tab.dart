@@ -60,7 +60,7 @@ class _PostsTabState extends State<PostsTab> {
           return const Padding(
             padding: EdgeInsets.all(32),
             child: Center(
-              child: CircularProgressIndicator(color: AppColors.bush),
+              child: CircularProgressIndicator(color: AppColors.primary),
             ),
           );
         }
@@ -126,7 +126,7 @@ class _PostTile extends StatelessWidget {
                   child: AppIcon(
                     AppIcons.layers,
                     size: 16,
-                    color: Colors.white,
+                    color: AppColors.surface,
                   ),
                 ),
               if (onMore != null) ...[
@@ -134,7 +134,11 @@ class _PostTile extends StatelessWidget {
                   const Positioned(
                     top: 6,
                     left: 6,
-                    child: AppIcon(AppIcons.pin, size: 14, color: Colors.white),
+                    child: AppIcon(
+                      AppIcons.pin,
+                      size: 14,
+                      color: AppColors.onPrimary,
+                    ),
                   ),
                 Positioned(
                   left: 6,
@@ -144,7 +148,7 @@ class _PostTile extends StatelessWidget {
                       const AppIcon(
                         AppIcons.heart,
                         size: 13,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                       const SizedBox(width: 3),
                       Text(
@@ -152,7 +156,7 @@ class _PostTile extends StatelessWidget {
                         style: AppText.body(
                           size: 10,
                           weight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppColors.surface,
                         ),
                       ),
                     ],
@@ -194,7 +198,10 @@ class _Message extends StatelessWidget {
       child: Center(
         child: Column(
           children: [
-            Text(text, style: AppText.body(size: 14, color: AppColors.taupe)),
+            Text(
+              text,
+              style: AppText.body(size: 14, color: AppColors.textHint),
+            ),
             if (actionLabel != null)
               TextButton(onPressed: onAction, child: Text(actionLabel!)),
           ],

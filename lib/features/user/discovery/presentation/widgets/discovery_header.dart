@@ -40,7 +40,7 @@ class DiscoveryHeader extends StatelessWidget {
                   child: AppIcon(
                     AppIcons.arrowLeft,
                     size: 24,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -71,7 +71,7 @@ class DiscoveryHeader extends StatelessWidget {
                       AppIcon(
                         AppIcons.mapPin,
                         size: 18,
-                        color: AppColors.greenInk,
+                        color: AppColors.primary,
                       ),
                       const SizedBox(width: 4),
                       ConstrainedBox(
@@ -83,7 +83,7 @@ class DiscoveryHeader extends StatelessWidget {
                           style: AppText.body(
                             size: 12,
                             weight: FontWeight.w500,
-                            color: AppColors.greenInk,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -91,7 +91,7 @@ class DiscoveryHeader extends StatelessWidget {
                       AppIcon(
                         AppIcons.chevronDown,
                         size: 12,
-                        color: AppColors.greenInk,
+                        color: AppColors.primary,
                       ),
                     ],
                   ),
@@ -106,10 +106,10 @@ class DiscoveryHeader extends StatelessWidget {
             outlined: false,
             size: 44,
             iconSize: 24,
-            iconColor: AppColors.greenInk,
-            dotColor: AppColors.cinnabar,
+            iconColor: AppColors.primary,
+            dotColor: AppColors.like,
             dotSize: 11,
-            dotBorderColor: AppColors.springWood,
+            dotBorderColor: AppColors.background,
           ),
         ],
       ),

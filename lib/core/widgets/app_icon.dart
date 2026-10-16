@@ -12,7 +12,7 @@ class AppIcon extends StatelessWidget {
     double? size,
     double? width,
     double? height,
-    this.color = AppColors.forest,
+    this.color = AppColors.primaryDark,
   }) : width = width ?? size ?? 24,
        height = height ?? size ?? 24;
 

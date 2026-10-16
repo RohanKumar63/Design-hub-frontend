@@ -66,7 +66,7 @@ class ReelsTab extends StatelessWidget {
             child: Center(
               child: Text(
                 'No reels yet.',
-                style: AppText.body(size: 14, color: AppColors.taupe),
+                style: AppText.body(size: 14, color: AppColors.textHint),
               ),
             ),
           )
@@ -117,7 +117,7 @@ class ReelsTab extends StatelessWidget {
                               child: AppIcon(
                                 AppIcons.pin,
                                 size: 14,
-                                color: Colors.white,
+                                color: AppColors.surface,
                               ),
                             ),
                         ],
@@ -167,10 +167,10 @@ class _Chip extends StatelessWidget {
           height: 40,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: selected ? AppColors.bush : AppColors.cardBg,
+            color: selected ? AppColors.primary : AppColors.background,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected ? AppColors.bush : AppColors.satinLinen,
+              color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Center(
@@ -180,7 +180,7 @@ class _Chip extends StatelessWidget {
               style: AppText.body(
                 size: 13,
                 weight: FontWeight.w500,
-                color: selected ? AppColors.paper : AppColors.greenInk,
+                color: selected ? AppColors.background : AppColors.primary,
               ),
             ),
           ),

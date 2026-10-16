@@ -15,7 +15,7 @@ class AppButton extends StatelessWidget {
     this.leadingIconAsset,
     this.height = 48,
     this.radius = 24,
-    this.background = AppColors.forest,
+    this.background = AppColors.primary,
     this.gradient,
     this.border,
     this.labelStyle,
@@ -42,7 +42,11 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final style =
         labelStyle ??
-        AppText.body(size: 14, weight: FontWeight.w600, color: Colors.white);
+        AppText.body(
+          size: 14,
+          weight: FontWeight.w600,
+          color: AppColors.onPrimary,
+        );
     final shape = BorderRadius.circular(radius);
     return Material(
       color: Colors.transparent,
@@ -64,7 +68,7 @@ class AppButton extends StatelessWidget {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: style.color ?? Colors.white,
+                      color: style.color ?? AppColors.surface,
                     ),
                   ),
                 )
@@ -75,7 +79,7 @@ class AppButton extends StatelessWidget {
                       AppIcon(
                         leadingIconAsset!,
                         size: 16,
-                        color: style.color ?? Colors.white,
+                        color: style.color ?? AppColors.surface,
                       ),
                       SizedBox(width: gap),
                     ],
@@ -85,7 +89,7 @@ class AppButton extends StatelessWidget {
                       AppIcon(
                         iconAsset!,
                         size: 16,
-                        color: style.color ?? Colors.white,
+                        color: style.color ?? AppColors.surface,
                       ),
                     ],
                   ],

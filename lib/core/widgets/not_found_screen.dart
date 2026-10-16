@@ -25,7 +25,7 @@ class NotFoundScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -38,13 +38,13 @@ class NotFoundScreen extends StatelessWidget {
                   height: 72,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFE9EEE9),
+                    color: AppColors.primaryLight,
                     shape: BoxShape.circle,
                   ),
                   child: const AppIcon(
                     AppIcons.search,
                     size: 30,
-                    color: AppColors.tealDeep,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -54,7 +54,7 @@ class NotFoundScreen extends StatelessWidget {
                   style: AppText.heading(
                     size: 26,
                     weight: FontWeight.w700,
-                    color: AppColors.tealDeep,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -63,7 +63,7 @@ class NotFoundScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppText.body(
                     size: 14,
-                    color: AppColors.taupe,
+                    color: AppColors.textHint,
                     height: 1.4,
                   ),
                 ),

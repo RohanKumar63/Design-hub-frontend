@@ -78,7 +78,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 "No worries! Enter your registered email and we'll send you a 6-digit OTP to reset your password.",
                 style: AppText.body(
                   size: 13.5,
-                  color: AppColors.flint,
+                  color: AppColors.textSecondary,
                   height: 1.48,
                 ),
               ),
@@ -89,7 +89,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               style: AppText.body(
                 size: 13,
                 weight: FontWeight.w700,
-                color: AppColors.greenInk,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 8),
@@ -139,7 +139,7 @@ class _OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const line = Expanded(
-      child: Divider(height: 1, thickness: 1, color: AppColors.boneDark),
+      child: Divider(height: 1, thickness: 1, color: AppColors.divider),
     );
     return Row(
       children: [
@@ -149,7 +149,7 @@ class _OrDivider extends StatelessWidget {
           'OR',
           style: AppText.body(
             size: 11,
-            color: AppColors.lemon,
+            color: AppColors.textHint,
             letterSpacing: 1.1,
           ),
         ),

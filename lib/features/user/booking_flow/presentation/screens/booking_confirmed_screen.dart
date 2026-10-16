@@ -60,7 +60,7 @@ class BookingConfirmedScreen extends StatelessWidget {
     final designer = r.designer;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: AppColors.springWood,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -99,7 +99,7 @@ class BookingConfirmedScreen extends StatelessWidget {
                       style: AppText.heading(
                         size: 26,
                         weight: FontWeight.w600,
-                        color: AppColors.greenInk,
+                        color: AppColors.primary,
                         height: 34 / 26,
                       ),
                     ),
@@ -110,7 +110,7 @@ class BookingConfirmedScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: AppText.body(
                         size: 13,
-                        color: AppColors.stormDust,
+                        color: AppColors.textSecondary,
                         height: 20 / 13,
                       ),
                     ),
@@ -192,7 +192,9 @@ class _TopIcon extends StatelessWidget {
         child: SizedBox(
           width: 44,
           height: 44,
-          child: Center(child: AppIcon(icon, size: 26, color: AppColors.bush)),
+          child: Center(
+            child: AppIcon(icon, size: 26, color: AppColors.primary),
+          ),
         ),
       ),
     );
@@ -229,7 +231,7 @@ class _SuccessMark extends StatelessWidget {
               height: 84,
               alignment: Alignment.center,
               decoration: const BoxDecoration(
-                color: AppColors.mintHalo,
+                color: AppColors.primaryLight,
                 shape: BoxShape.circle,
               ),
               child: SvgPicture.asset(
@@ -272,9 +274,9 @@ class _DetailsCard extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.vistaWhite,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderIvory),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -311,7 +313,7 @@ class _DetailRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: last
             ? null
-            : const Border(bottom: BorderSide(color: AppColors.borderIvory)),
+            : const Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: [
@@ -320,10 +322,10 @@ class _DetailRow extends StatelessWidget {
             height: 44,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: AppColors.mintCircle,
+              color: AppColors.primaryLight,
               shape: BoxShape.circle,
             ),
-            child: AppIcon(icon, size: 22, color: AppColors.bush),
+            child: AppIcon(icon, size: 22, color: AppColors.primary),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -334,7 +336,7 @@ class _DetailRow extends StatelessWidget {
                   label,
                   style: AppText.body(
                     size: 12,
-                    color: AppColors.fuscous,
+                    color: AppColors.textBody,
                     height: 16 / 12,
                   ),
                 ),
@@ -344,7 +346,7 @@ class _DetailRow extends StatelessWidget {
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w500,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                     height: 20 / 14,
                   ),
                 ),
@@ -372,9 +374,9 @@ class _HelpLink extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(15, 12, 15, 15),
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
-            color: AppColors.vistaWhite,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.borderIvory),
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
@@ -393,7 +395,7 @@ class _HelpLink extends StatelessWidget {
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w500,
-                        color: AppColors.greenInk,
+                        color: AppColors.primary,
                         height: 18 / 13,
                       ),
                     ),
@@ -402,7 +404,7 @@ class _HelpLink extends StatelessWidget {
                       'See this appointment any time in your bookings.',
                       style: AppText.body(
                         size: 11,
-                        color: AppColors.stormDust,
+                        color: AppColors.textSecondary,
                         height: 15 / 11,
                       ),
                     ),
@@ -413,7 +415,7 @@ class _HelpLink extends StatelessWidget {
               AppIcon(
                 AppIcons.chevronRight,
                 size: 18,
-                color: AppColors.greenInk,
+                color: AppColors.primary,
               ),
             ],
           ),
@@ -431,12 +433,12 @@ class _SentBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.grayNurse,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          AppIcon(AppIcons.mail, size: 26, color: AppColors.bush),
+          AppIcon(AppIcons.mail, size: 26, color: AppColors.primary),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -447,7 +449,7 @@ class _SentBanner extends StatelessWidget {
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w500,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                     height: 17 / 12,
                   ),
                 ),
@@ -456,7 +458,7 @@ class _SentBanner extends StatelessWidget {
                   'The designer will contact you shortly to confirm the details.',
                   style: AppText.body(
                     size: 11,
-                    color: AppColors.stormDust,
+                    color: AppColors.textSecondary,
                     height: 15 / 11,
                   ),
                 ),
@@ -488,7 +490,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = filled ? AppColors.paper : AppColors.bush;
+    final color = filled ? AppColors.background : AppColors.primary;
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -498,9 +500,9 @@ class _ActionButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: filled ? AppColors.bush : AppColors.paper,
+            color: filled ? AppColors.primary : AppColors.background,
             borderRadius: BorderRadius.circular(12),
-            border: filled ? null : Border.all(color: AppColors.bush),
+            border: filled ? null : Border.all(color: AppColors.primary),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,

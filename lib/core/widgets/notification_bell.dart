@@ -16,10 +16,10 @@ class NotificationBell extends StatelessWidget {
     required this.unreadCount,
     this.size = 40,
     this.iconSize = 20,
-    this.borderColor = AppColors.borderBell,
-    this.iconColor = AppColors.tealDeep,
+    this.borderColor = AppColors.border,
+    this.iconColor = AppColors.primary,
     this.outlined = true,
-    this.dotColor = AppColors.goldBright,
+    this.dotColor = AppColors.secondaryFill,
     this.dotSize = 8,
     this.dotBorderColor,
     this.showCount = false,
@@ -57,7 +57,7 @@ class NotificationBell extends StatelessWidget {
             height: size,
             decoration: outlined
                 ? BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     shape: BoxShape.circle,
                     border: Border.all(color: borderColor),
                   )
@@ -85,7 +85,7 @@ class NotificationBell extends StatelessWidget {
                         style: AppText.body(
                           size: 10,
                           weight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppColors.surface,
                           height: 1,
                         ),
                       ),

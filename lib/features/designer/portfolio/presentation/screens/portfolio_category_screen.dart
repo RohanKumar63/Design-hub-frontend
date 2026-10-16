@@ -136,7 +136,7 @@ class _PortfolioCategoryScreenState extends State<PortfolioCategoryScreen> {
   Widget build(BuildContext context) {
     final c = _category;
     return Scaffold(
-      backgroundColor: AppColors.portfolioPageBg,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -149,14 +149,14 @@ class _PortfolioCategoryScreenState extends State<PortfolioCategoryScreen> {
                     icon: const AppIcon(
                       AppIcons.chevronLeft,
                       size: 20,
-                      color: AppColors.portfolioTeal,
+                      color: AppColors.primary,
                     ),
                     label: Text(
                       'Back',
                       style: AppText.body(
                         size: 15,
                         weight: FontWeight.w600,
-                        color: AppColors.portfolioTeal,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -168,7 +168,7 @@ class _PortfolioCategoryScreenState extends State<PortfolioCategoryScreen> {
                       icon: const AppIcon(
                         AppIcons.pencil,
                         size: 20,
-                        color: AppColors.portfolioFormInk,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     IconButton(
@@ -177,7 +177,7 @@ class _PortfolioCategoryScreenState extends State<PortfolioCategoryScreen> {
                       icon: const AppIcon(
                         AppIcons.trash2,
                         size: 20,
-                        color: AppColors.portfolioFormStar,
+                        color: AppColors.error,
                       ),
                     ),
                   ],
@@ -195,7 +195,7 @@ class _PortfolioCategoryScreenState extends State<PortfolioCategoryScreen> {
     if (c == null) {
       if (_error == null) {
         return const Center(
-          child: CircularProgressIndicator(color: AppColors.portfolioTeal),
+          child: CircularProgressIndicator(color: AppColors.primary),
         );
       }
       return Center(
@@ -204,10 +204,7 @@ class _PortfolioCategoryScreenState extends State<PortfolioCategoryScreen> {
           child: _error is PortfolioCategoryNotFoundException
               ? Text(
                   'This category no longer exists.',
-                  style: AppText.body(
-                    size: 14,
-                    color: AppColors.portfolioFormMuted,
-                  ),
+                  style: AppText.body(size: 14, color: AppColors.textSecondary),
                 )
               : TextButton(
                   onPressed: _load,
@@ -225,21 +222,21 @@ class _PortfolioCategoryScreenState extends State<PortfolioCategoryScreen> {
           style: AppText.heading(
             size: 28,
             weight: FontWeight.w700,
-            color: AppColors.portfolioTeal,
+            color: AppColors.primary,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           '$count ${count == 1 ? 'Photo' : 'Photos'}',
-          style: AppText.body(size: 13, color: AppColors.portfolioFormMuted),
+          style: AppText.body(size: 13, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 16),
         if (_busy)
           const Padding(
             padding: EdgeInsets.only(bottom: 12),
             child: LinearProgressIndicator(
-              color: AppColors.portfolioTeal,
-              backgroundColor: AppColors.portfolioTint,
+              color: AppColors.primary,
+              backgroundColor: AppColors.primaryLight,
             ),
           ),
         PortfolioUploadZone(onTap: _busy ? () {} : _addImages),
@@ -250,10 +247,7 @@ class _PortfolioCategoryScreenState extends State<PortfolioCategoryScreen> {
             child: Text(
               'No images yet. Add the first one above.',
               textAlign: TextAlign.center,
-              style: AppText.body(
-                size: 13,
-                color: AppColors.portfolioFormMuted,
-              ),
+              style: AppText.body(size: 13, color: AppColors.textSecondary),
             ),
           )
         else

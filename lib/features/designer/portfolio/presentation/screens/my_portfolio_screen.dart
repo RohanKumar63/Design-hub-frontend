@@ -82,7 +82,7 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
   Future<void> _menu(PortfolioCategory category) async {
     final action = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -106,7 +106,7 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
                 leading: const AppIcon(
                   AppIcons.trash2,
                   size: 20,
-                  color: AppColors.portfolioFormStar,
+                  color: AppColors.error,
                 ),
                 title: const Text('Delete category'),
                 onTap: () => Navigator.pop(sheet, 'delete'),
@@ -147,7 +147,7 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
   Widget build(BuildContext context) {
     final photos = _categories.fold(0, (n, c) => n + c.photoCount);
     return ColoredBox(
-      color: AppColors.portfolioPageBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -156,7 +156,7 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
               child: DesignerTopBar(
                 leading: DesignerBackLink(
                   onTap: () => context.go(AppRoutes.designerHome),
-                  color: AppColors.portfolioTeal,
+                  color: AppColors.primary,
                 ),
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
                 avatarSize: 32,
@@ -164,7 +164,7 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.portfolioTeal,
+                color: AppColors.primary,
                 onRefresh: _load,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -180,13 +180,13 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
                     _Summary(categories: _categories.length, photos: photos),
                     const SizedBox(height: 16),
                     if (_loading && _categories.isEmpty)
-                      const DesignerLoading(color: AppColors.portfolioTeal)
+                      const DesignerLoading(color: AppColors.primary)
                     else if (_failed && _categories.isEmpty)
                       DesignerMessage(
                         text: 'Could not load your portfolio.',
                         actionLabel: 'Retry',
                         onAction: _load,
-                        color: AppColors.portfolioTeal,
+                        color: AppColors.primary,
                       )
                     else
                       _Grid(
@@ -227,16 +227,13 @@ class _Header extends StatelessWidget {
                 style: AppText.heading(
                   size: 30,
                   weight: FontWeight.w700,
-                  color: AppColors.portfolioTeal,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 'Showcase your best work and attract more clients.',
-                style: AppText.body(
-                  size: 13,
-                  color: AppColors.portfolioFormMuted,
-                ),
+                style: AppText.body(size: 13, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -245,20 +242,24 @@ class _Header extends StatelessWidget {
         FilledButton.icon(
           onPressed: onAdd,
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.portfolioTeal,
+            backgroundColor: AppColors.primary,
             minimumSize: const Size(0, 40),
             padding: const EdgeInsets.symmetric(horizontal: 16),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          icon: const AppIcon(AppIcons.plus, size: 16, color: Colors.white),
+          icon: const AppIcon(
+            AppIcons.plus,
+            size: 16,
+            color: AppColors.onPrimary,
+          ),
           label: Text(
             'Add New',
             style: AppText.body(
               size: 13,
               weight: FontWeight.w700,
-              color: Colors.white,
+              color: AppColors.surface,
             ),
           ),
         ),
@@ -279,9 +280,9 @@ class _Summary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.portfolioTint,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.portfolioFormLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -289,14 +290,14 @@ class _Summary extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Center(
               child: AppIcon(
                 AppIcons.image,
                 size: 18,
-                color: AppColors.portfolioTeal,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -310,17 +311,14 @@ class _Summary extends StatelessWidget {
                   style: AppText.body(
                     size: 13,
                     weight: FontWeight.w700,
-                    color: AppColors.portfolioFormInk,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'Add as many images as you like to each category. JPG or '
                   'PNG, maximum 5 MB per image.',
-                  style: AppText.body(
-                    size: 11,
-                    color: AppColors.portfolioFormMuted,
-                  ),
+                  style: AppText.body(size: 11, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -333,15 +331,12 @@ class _Summary extends StatelessWidget {
                 style: AppText.heading(
                   size: 20,
                   weight: FontWeight.w700,
-                  color: AppColors.portfolioFormInk,
+                  color: AppColors.textPrimary,
                 ),
               ),
               Text(
                 photos == 1 ? 'image' : 'images',
-                style: AppText.body(
-                  size: 10,
-                  color: AppColors.portfolioFormMuted,
-                ),
+                style: AppText.body(size: 10, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -405,10 +400,10 @@ class _CategoryCard extends StatelessWidget {
     final c = category;
     final count = '${c.photoCount} ${c.photoCount == 1 ? 'Photo' : 'Photos'}';
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.portfolioFormLine),
+        side: const BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -445,7 +440,7 @@ class _CategoryCard extends StatelessWidget {
                             style: AppText.heading(
                               size: 14,
                               weight: FontWeight.w700,
-                              color: AppColors.portfolioInk,
+                              color: AppColors.primary,
                             ),
                           ),
                           const SizedBox(height: 3),
@@ -453,7 +448,7 @@ class _CategoryCard extends StatelessWidget {
                             count,
                             style: AppText.body(
                               size: 11,
-                              color: AppColors.photoCount,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -473,7 +468,7 @@ class _CategoryCard extends StatelessWidget {
                       child: AppIcon(
                         AppIcons.ellipsisVertical,
                         size: 18,
-                        color: AppColors.portfolioFormInk,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -501,9 +496,9 @@ class _AddTile extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: DashedBorder(
-          color: AppColors.portfolioFormMuted,
+          color: AppColors.textSecondary,
           radius: 14,
-          fill: AppColors.portfolioPageBg,
+          fill: AppColors.background,
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -512,14 +507,14 @@ class _AddTile extends StatelessWidget {
                   width: 30,
                   height: 30,
                   decoration: const BoxDecoration(
-                    color: AppColors.portfolioTeal,
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
                     child: AppIcon(
                       AppIcons.plus,
                       size: 16,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ),
                 ),
@@ -529,7 +524,7 @@ class _AddTile extends StatelessWidget {
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w700,
-                    color: AppColors.portfolioFormInk,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],
@@ -554,13 +549,13 @@ class _Tips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = AppText.body(size: 11, color: AppColors.portfolioFormInk);
+    final body = AppText.body(size: 11, color: AppColors.textPrimary);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.portfolioTint,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.portfolioFormLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -571,14 +566,14 @@ class _Tips extends StatelessWidget {
                 width: 30,
                 height: 30,
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
                   child: AppIcon(
                     AppIcons.lightbulb,
                     size: 16,
-                    color: AppColors.portfolioTeal,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -588,7 +583,7 @@ class _Tips extends StatelessWidget {
                 style: AppText.body(
                   size: 13,
                   weight: FontWeight.w700,
-                  color: AppColors.portfolioFormInk,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],

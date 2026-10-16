@@ -118,7 +118,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: AppColors.springWood,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -220,21 +220,21 @@ class _SearchBar extends StatelessWidget {
             height: 48,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: AppColors.paper,
+              color: AppColors.background,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.satinLinen),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
-                AppIcon(AppIcons.search, size: 22, color: AppColors.greenInk),
+                AppIcon(AppIcons.search, size: 22, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: TextField(
                     controller: controller,
                     textInputAction: TextInputAction.search,
                     onSubmitted: onSubmit,
-                    cursorColor: AppColors.greenInk,
-                    style: AppText.body(size: 15, color: AppColors.greenInk),
+                    cursorColor: AppColors.primary,
+                    style: AppText.body(size: 15, color: AppColors.primary),
                     decoration: InputDecoration(
                       isCollapsed: true,
                       filled: false,
@@ -245,7 +245,7 @@ class _SearchBar extends StatelessWidget {
                       hintMaxLines: 1,
                       hintStyle: AppText.body(
                         size: 15,
-                        color: AppColors.boulder,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -268,7 +268,7 @@ class _SearchBar extends StatelessWidget {
                                 child: AppIcon(
                                   AppIcons.x,
                                   size: 18,
-                                  color: AppColors.greenInk,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),
@@ -365,7 +365,7 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? AppColors.paper : AppColors.greenInk;
+    final fg = selected ? AppColors.background : AppColors.primary;
     return Semantics(
       button: true,
       selected: selected,
@@ -375,10 +375,10 @@ class _FilterChip extends StatelessWidget {
           height: 40,
           padding: EdgeInsets.symmetric(horizontal: selected ? 14 : 12),
           decoration: BoxDecoration(
-            color: selected ? AppColors.bush : AppColors.paper,
+            color: selected ? AppColors.primary : AppColors.background,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected ? AppColors.bush : AppColors.satinLinen,
+              color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Row(
@@ -425,7 +425,7 @@ class _TitleRow extends StatelessWidget {
                 style: AppText.heading(
                   size: 22,
                   weight: FontWeight.w600,
-                  color: AppColors.greenInk,
+                  color: AppColors.primary,
                   height: 28 / 22,
                 ),
               ),
@@ -434,7 +434,7 @@ class _TitleRow extends StatelessWidget {
                 'Find the best fashion designers in your area',
                 style: AppText.body(
                   size: 12,
-                  color: AppColors.stormDust,
+                  color: AppColors.textSecondary,
                   height: 16 / 12,
                 ),
               ),
@@ -451,19 +451,19 @@ class _TitleRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.foggyGray),
+                border: Border.all(color: AppColors.imagePlaceholder),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppIcon(AppIcons.map, size: 18, color: AppColors.greenInk),
+                  AppIcon(AppIcons.map, size: 18, color: AppColors.primary),
                   const SizedBox(width: 6),
                   Text(
                     'Map View',
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w500,
-                      color: AppColors.greenInk,
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -492,7 +492,7 @@ class _LoadingState extends StatelessWidget {
             Container(
               height: 116,
               decoration: BoxDecoration(
-                color: const Color(0xFFE9E2D8),
+                color: AppColors.imagePlaceholder,
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
@@ -522,7 +522,7 @@ class _EmptyState extends StatelessWidget {
               ? 'No $what match these filters.\nTry changing or resetting them.'
               : 'No $what in ${Session.city}.\nTry another search.',
           textAlign: TextAlign.center,
-          style: AppText.body(size: 14, color: AppColors.taupe, height: 1.4),
+          style: AppText.body(size: 14, color: AppColors.textHint, height: 1.4),
         ),
       ),
     );
@@ -543,7 +543,7 @@ class _ErrorState extends StatelessWidget {
           children: [
             Text(
               'Something went wrong.',
-              style: AppText.body(size: 14, color: AppColors.taupe),
+              style: AppText.body(size: 14, color: AppColors.textHint),
             ),
             const SizedBox(height: 12),
             TextButton(
@@ -553,7 +553,7 @@ class _ErrorState extends StatelessWidget {
                 style: AppText.body(
                   size: 14,
                   weight: FontWeight.w600,
-                  color: AppColors.goldText,
+                  color: AppColors.secondary,
                 ),
               ),
             ),

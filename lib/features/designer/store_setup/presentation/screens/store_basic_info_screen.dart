@@ -131,11 +131,11 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.02),
+                      color: AppColors.shadow,
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -149,7 +149,7 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                       style: AppText.heading(
                         size: 22,
                         weight: FontWeight.w700,
-                        color: AppColors.inkDeep,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -157,7 +157,7 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                       'Tell us about your brand and expertise.',
                       style: AppText.body(
                         size: 13,
-                        color: AppColors.mutedStone,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -232,11 +232,11 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                       iconAsset: AppIcons.arrowRight,
                       height: 48,
                       radius: 24,
-                      background: AppColors.inkDeep,
+                      background: AppColors.textPrimary,
                       labelStyle: AppText.body(
                         size: 14,
                         weight: FontWeight.w600,
-                        color: AppColors.chipBg,
+                        color: AppColors.background,
                       ),
                       onPressed: _next,
                     ),

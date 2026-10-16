@@ -24,7 +24,7 @@ class AccountCreatedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.creamSoft,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           SafeArea(
@@ -57,7 +57,7 @@ class AccountCreatedScreen extends StatelessWidget {
                           style: AppText.heading(
                             size: 30,
                             weight: FontWeight.w600,
-                            color: AppColors.forestDeep,
+                            color: AppColors.primary,
                             height: 1.1,
                           ),
                         ),
@@ -65,14 +65,17 @@ class AccountCreatedScreen extends StatelessWidget {
                         Text.rich(
                           TextSpan(
                             text: 'Welcome to DesignHub, ',
-                            style: AppText.body(size: 15, color: AppColors.ink),
+                            style: AppText.body(
+                              size: 15,
+                              color: AppColors.textPrimary,
+                            ),
                             children: [
                               TextSpan(
                                 text: '$name!',
                                 style: AppText.body(
                                   size: 15,
                                   weight: FontWeight.w700,
-                                  color: AppColors.ink,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ],
@@ -85,7 +88,7 @@ class AccountCreatedScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: AppText.body(
                             size: 12,
-                            color: AppColors.mutedSage,
+                            color: AppColors.textSecondary,
                             height: 1.4,
                           ),
                         ),
@@ -141,7 +144,7 @@ class AccountCreatedScreen extends StatelessWidget {
 class _EditorialLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final style = AppText.body(size: 10, color: AppColors.goldText);
+    final style = AppText.body(size: 10, color: AppColors.secondary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -184,15 +187,11 @@ class _SuccessTick extends StatelessWidget {
         children: [
           Container(
             decoration: const BoxDecoration(
-              color: AppColors.successCircle,
+              color: AppColors.successBg,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: AppIcon(
-              AppIcons.check,
-              size: 28,
-              color: AppColors.forestDeep,
-            ),
+            child: AppIcon(AppIcons.check, size: 28, color: AppColors.primary),
           ),
           sparkle('1', -20, -10, 12, 12),
           sparkle('2', 90, 10, 10, 12),
@@ -213,7 +212,7 @@ class _ActionCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
       child: Column(
@@ -229,7 +228,7 @@ class _ActionCard extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.borderCard),
+              border: Border.all(color: AppColors.border),
             ),
             child: IntrinsicHeight(
               child: Row(
@@ -272,11 +271,8 @@ class _VerticalDivider extends StatelessWidget {
   const _VerticalDivider();
 
   @override
-  Widget build(BuildContext context) => const VerticalDivider(
-    width: 1,
-    thickness: 1,
-    color: AppColors.borderCard,
-  );
+  Widget build(BuildContext context) =>
+      const VerticalDivider(width: 1, thickness: 1, color: AppColors.divider);
 }
 
 class _Feature extends StatelessWidget {
@@ -301,10 +297,10 @@ class _Feature extends StatelessWidget {
             height: 36,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: Color(0xFFFAF8F5),
+              color: AppColors.background,
               shape: BoxShape.circle,
             ),
-            child: AppIcon(icon, size: 16, color: AppColors.forest),
+            child: AppIcon(icon, size: 16, color: AppColors.primaryDark),
           ),
           const SizedBox(height: 8),
           Text(
@@ -312,7 +308,7 @@ class _Feature extends StatelessWidget {
             style: AppText.body(
               size: 12,
               weight: FontWeight.w500,
-              color: AppColors.ink,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -322,7 +318,7 @@ class _Feature extends StatelessWidget {
             style: AppText.body(
               size: 10,
               weight: FontWeight.w500,
-              color: AppColors.mutedSage,
+              color: AppColors.textSecondary,
             ),
           ),
         ],

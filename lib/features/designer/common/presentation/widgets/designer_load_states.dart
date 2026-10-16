@@ -6,7 +6,7 @@ import '../../../../../app/theme/app_colors.dart';
 
 /// Centered spinner for designer pages while data loads.
 class DesignerLoading extends StatelessWidget {
-  const DesignerLoading({super.key, this.color = AppColors.panelTeal});
+  const DesignerLoading({super.key, this.color = AppColors.primary});
 
   final Color color;
 
@@ -26,7 +26,7 @@ class DesignerMessage extends StatelessWidget {
     required this.text,
     this.actionLabel,
     this.onAction,
-    this.color = AppColors.panelTeal,
+    this.color = AppColors.primary,
   });
 
   final String text;

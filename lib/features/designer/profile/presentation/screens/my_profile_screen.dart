@@ -181,7 +181,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.panelBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -190,7 +190,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
               child: DesignerTopBar(
                 leading: DesignerBackLink(
                   onTap: () => context.go(AppRoutes.designerHome),
-                  color: const Color(0xFF024C43),
+                  color: AppColors.primary,
                 ),
                 padding: const EdgeInsets.fromLTRB(24, 4, 24, 4),
                 avatarSize: 32,
@@ -198,7 +198,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.profileInk,
+                color: AppColors.primary,
                 onRefresh: _load,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -214,13 +214,13 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                     ),
                     const SizedBox(height: 8),
                     if (_loading && _profile == null)
-                      const DesignerLoading(color: AppColors.profileInk)
+                      const DesignerLoading(color: AppColors.primary)
                     else if (_failed && _profile == null)
                       DesignerMessage(
                         text: 'Could not load your profile.',
                         actionLabel: 'Retry',
                         onAction: _load,
-                        color: AppColors.profileInk,
+                        color: AppColors.primary,
                       )
                     else ...[
                       _ProfileCard(profile: _profile!, onEdit: _edit),
@@ -260,13 +260,13 @@ class _Hero extends StatelessWidget {
                 style: AppText.heading(
                   size: 26,
                   weight: FontWeight.w700,
-                  color: AppColors.profileInk,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 'Manage your profile, preferences and account settings.',
-                style: AppText.body(size: 13, color: AppColors.profileText),
+                style: AppText.body(size: 13, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -307,10 +307,10 @@ class _Pill extends StatelessWidget {
       style: AppText.body(
         size: 12,
         weight: FontWeight.w600,
-        color: AppColors.profileInk,
+        color: AppColors.primary,
       ),
     );
-    final glyph = AppIcon(icon, size: 12, color: AppColors.profileInk);
+    final glyph = AppIcon(icon, size: 12, color: AppColors.primary);
     // The touch area is 48 px tall; the pill itself keeps its size.
     return InkWell(
       onTap: onTap,
@@ -319,9 +319,9 @@ class _Pill extends StatelessWidget {
         minWidth: 0,
         child: Ink(
           decoration: ShapeDecoration(
-            color: filled ? Colors.white : Colors.transparent,
+            color: filled ? AppColors.surface : Colors.transparent,
             shape: const StadiumBorder(
-              side: BorderSide(color: AppColors.profileLine),
+              side: BorderSide(color: AppColors.border),
             ),
           ),
           child: Padding(
@@ -358,12 +358,12 @@ class _ProfileCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.profileLine),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0A2D27).withValues(alpha: 0.02),
+            color: AppColors.shadow,
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -402,7 +402,7 @@ class _ProfileCard extends StatelessWidget {
               p.bio,
               style: AppText.body(
                 size: 12,
-                color: AppColors.profileText,
+                color: AppColors.textSecondary,
                 height: 1.5,
               ),
             ),
@@ -474,15 +474,15 @@ class _Avatar extends StatelessWidget {
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: AppColors.profileInk,
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
+                    border: Border.all(color: AppColors.onPrimary, width: 1.5),
                   ),
                   child: const Center(
                     child: AppIcon(
                       AppIcons.camera,
                       size: 11,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ),
                 ),
@@ -503,12 +503,12 @@ class _Details extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = profile;
-    final small = AppText.body(size: 11, color: AppColors.profileText);
+    final small = AppText.body(size: 11, color: AppColors.textSecondary);
     Widget line(String icon, String text) => Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          AppIcon(icon, size: 11, color: AppColors.profileInk),
+          AppIcon(icon, size: 11, color: AppColors.primary),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -535,7 +535,7 @@ class _Details extends StatelessWidget {
             style: AppText.heading(
               size: 18,
               weight: FontWeight.w700,
-              color: AppColors.profileInk,
+              color: AppColors.primary,
             ),
           ),
         ),
@@ -544,7 +544,7 @@ class _Details extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: AppColors.verifiedBg,
+              color: AppColors.successBg,
               borderRadius: BorderRadius.circular(100),
             ),
             child: Row(
@@ -553,7 +553,7 @@ class _Details extends StatelessWidget {
                 const AppIcon(
                   AppIcons.check,
                   size: 8,
-                  color: AppColors.verifiedText,
+                  color: AppColors.success,
                 ),
                 const SizedBox(width: 3),
                 Text(
@@ -561,7 +561,7 @@ class _Details extends StatelessWidget {
                   style: AppText.body(
                     size: 10,
                     weight: FontWeight.w700,
-                    color: AppColors.verifiedText,
+                    color: AppColors.success,
                   ),
                 ),
               ],
@@ -576,7 +576,7 @@ class _Details extends StatelessWidget {
           style: AppText.body(
             size: 13,
             weight: FontWeight.w500,
-            color: AppColors.profileText,
+            color: AppColors.textSecondary,
           ),
         ),
         const SizedBox(height: 8),
@@ -598,12 +598,10 @@ class _MenuRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = item.destructive;
     return Material(
-      color: d ? AppColors.deleteBg : Colors.white,
+      color: d ? AppColors.errorBg : AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: d ? AppColors.deleteLine : AppColors.profileLine,
-        ),
+        side: BorderSide(color: d ? AppColors.border : AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -616,14 +614,14 @@ class _MenuRow extends StatelessWidget {
                 width: 36,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: d ? AppColors.deleteIconBg : AppColors.profileRowIcon,
+                  color: d ? AppColors.surface : AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Center(
                   child: AppIcon(
                     item.icon,
                     size: 18,
-                    color: d ? AppColors.deleteText : AppColors.profileInk,
+                    color: d ? AppColors.error : AppColors.primary,
                   ),
                 ),
               ),
@@ -641,8 +639,8 @@ class _MenuRow extends StatelessWidget {
                               size: 14,
                               weight: FontWeight.w600,
                               color: d
-                                  ? AppColors.deleteText
-                                  : AppColors.profileRowInk,
+                                  ? AppColors.error
+                                  : AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -657,7 +655,7 @@ class _MenuRow extends StatelessWidget {
                       item.subtitle,
                       style: AppText.body(
                         size: 11,
-                        color: AppColors.profileText,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -667,7 +665,7 @@ class _MenuRow extends StatelessWidget {
               AppIcon(
                 AppIcons.chevronRight,
                 size: 16,
-                color: d ? AppColors.deleteText : AppColors.profileText,
+                color: d ? AppColors.error : AppColors.textSecondary,
               ),
             ],
           ),

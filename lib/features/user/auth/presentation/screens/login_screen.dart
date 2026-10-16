@@ -76,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           const AuthWaveFooter(height: 158),
@@ -99,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Welcome Back!',
                           style: AppText.heading(
                             size: 30,
-                            color: AppColors.forest,
+                            color: AppColors.primaryDark,
                             height: 1.1,
                           ),
                         ),
@@ -108,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Login to continue your journey with DesignHub',
                           style: AppText.body(
                             size: 12,
-                            color: AppColors.mutedGrey,
+                            color: AppColors.textSecondary,
                             height: 1.4,
                           ),
                         ),
@@ -158,7 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               style: AppText.body(
                                 size: 12,
                                 weight: FontWeight.w600,
-                                color: AppColors.goldText,
+                                color: AppColors.secondary,
                               ),
                             ),
                           ),
@@ -170,7 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               _error!,
                               style: AppText.body(
                                 size: 12,
-                                color: AppColors.danger,
+                                color: AppColors.error,
                               ),
                             ),
                           ),
@@ -196,7 +196,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         OrDivider(
                           textStyle: AppText.body(
                             size: 11,
-                            color: AppColors.mutedGrey,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 10),

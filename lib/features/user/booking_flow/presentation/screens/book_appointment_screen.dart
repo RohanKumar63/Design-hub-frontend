@@ -1,9 +1,7 @@
-import '../../../../../core/widgets/soon_badge.dart';
-import '../../../../../app/di/services.dart';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -11,6 +9,8 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/soon_badge.dart';
+import '../../../../../core/widgets/tap_target.dart';
 import '../../../designer_profile/domain/designer_profile.dart';
 import '../../../designer_profile/domain/designer_repository.dart';
 import '../../domain/availability_repository.dart';
@@ -133,7 +133,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.springWood,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
         child: FutureBuilder<DesignerProfile>(
@@ -217,7 +217,7 @@ class _Header extends StatelessWidget {
                     child: AppIcon(
                       AppIcons.chevronLeft,
                       size: 26,
-                      color: AppColors.bush,
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -234,7 +234,7 @@ class _Header extends StatelessWidget {
                   style: AppText.heading(
                     size: 22,
                     weight: FontWeight.w600,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                     height: 30 / 22,
                   ),
                 ),
@@ -246,7 +246,7 @@ class _Header extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppText.body(
                     size: 12,
-                    color: AppColors.stormDust,
+                    color: AppColors.textSecondary,
                     height: 16 / 12,
                   ),
                 ),
@@ -324,14 +324,14 @@ class _Form extends StatelessWidget {
                             style: AppText.body(
                               size: 12,
                               weight: FontWeight.w500,
-                              color: AppColors.greenInk,
+                              color: AppColors.primary,
                             ),
                           ),
                           const SizedBox(width: 2),
                           AppIcon(
                             AppIcons.chevronRight,
                             size: 14,
-                            color: AppColors.greenInk,
+                            color: AppColors.primary,
                           ),
                         ],
                       ),
@@ -359,7 +359,7 @@ class _Form extends StatelessWidget {
             const Divider(
               height: 0.5,
               thickness: 0.5,
-              color: AppColors.dividerSand,
+              color: AppColors.divider,
             ),
           ],
           const SizedBox(height: 12),
@@ -403,7 +403,7 @@ class _SectionTitle extends StatelessWidget {
       style: AppText.heading(
         size: 20,
         weight: FontWeight.w600,
-        color: AppColors.greenInk,
+        color: AppColors.primary,
         height: 26 / 20,
       ),
     );
@@ -432,10 +432,10 @@ class _ServiceCard extends StatelessWidget {
           width: 96,
           padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.vistaWhite : AppColors.cardBg,
+            color: selected ? AppColors.surface : AppColors.background,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? AppColors.bush : AppColors.borderSand,
+              color: selected ? AppColors.primary : AppColors.border,
               width: selected ? 2 : 1,
             ),
           ),
@@ -459,7 +459,7 @@ class _ServiceCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppText.body(
                       size: 11,
-                      color: AppColors.heavyMetal,
+                      color: AppColors.textPrimary,
                       height: 14 / 11,
                     ),
                   ),
@@ -496,7 +496,7 @@ class _MonthRow extends StatelessWidget {
             style: AppText.body(
               size: 14,
               weight: FontWeight.w500,
-              color: AppColors.greenInk,
+              color: AppColors.primary,
             ),
           ),
         ),
@@ -543,9 +543,7 @@ class _ArrowButton extends StatelessWidget {
             child: AppIcon(
               icon,
               size: 18,
-              color: onTap == null
-                  ? AppColors.greenInk.withValues(alpha: 0.3)
-                  : AppColors.greenInk,
+              color: onTap == null ? AppColors.textDisabled : AppColors.primary,
             ),
           ),
         ),
@@ -620,7 +618,7 @@ class _DayCell extends StatelessWidget {
                   Formatters.weekdayShort(date),
                   style: AppText.body(
                     size: 11,
-                    color: AppColors.fuscous,
+                    color: AppColors.textBody,
                     height: 14 / 11,
                   ),
                 ),
@@ -630,7 +628,7 @@ class _DayCell extends StatelessWidget {
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: selected ? AppColors.bush : Colors.transparent,
+                    color: selected ? AppColors.primary : Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -641,8 +639,8 @@ class _DayCell extends StatelessWidget {
                           size: 14,
                           weight: FontWeight.w500,
                           color: selected
-                              ? AppColors.paper
-                              : AppColors.heavyMetal,
+                              ? AppColors.background
+                              : AppColors.textPrimary,
                         ).copyWith(
                           decoration: enabled
                               ? null
@@ -684,13 +682,13 @@ class _TimeSlots extends StatelessWidget {
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.bush,
+                  color: AppColors.primary,
                 ),
               ),
             ),
           );
         }
-        final muted = AppText.body(size: 12, color: AppColors.boulder);
+        final muted = AppText.body(size: 12, color: AppColors.textSecondary);
         if (snapshot.hasError) {
           return Text('Could not load time slots.', style: muted);
         }
@@ -740,10 +738,10 @@ class _SlotChip extends StatelessWidget {
           // Keeps a long range off the border when it is scaled to fit.
           padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
-            color: selected ? AppColors.bush : AppColors.vistaWhite,
+            color: selected ? AppColors.primary : AppColors.surface,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: selected ? AppColors.bush : AppColors.satinLinen,
+              color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: FittedBox(
@@ -753,7 +751,7 @@ class _SlotChip extends StatelessWidget {
               style: AppText.body(
                 size: 12,
                 weight: FontWeight.w500,
-                color: selected ? AppColors.paper : AppColors.heavyMetal,
+                color: selected ? AppColors.background : AppColors.textPrimary,
               ),
             ),
           ),
@@ -775,17 +773,18 @@ class _NoteField extends StatelessWidget {
       minLines: 1,
       maxLines: 4,
       textCapitalization: TextCapitalization.sentences,
-      style: AppText.body(size: 12, color: AppColors.heavyMetal),
-      cursorColor: AppColors.bush,
+      style: AppText.body(size: 12, color: AppColors.textPrimary),
+      cursorColor: AppColors.primary,
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: AppColors.vistaWhite,
+        fillColor: AppColors.surface,
         hintText: 'Add any special requests (optional)...',
-        hintStyle: AppText.body(size: 12, color: AppColors.boulder),
+        hintStyle: AppText.body(size: 12, color: AppColors.textSecondary),
         contentPadding: const EdgeInsets.all(12),
-        enabledBorder: _border(AppColors.satinLinen),
-        focusedBorder: _border(AppColors.bush),
+        constraints: const BoxConstraints(minHeight: kMinTapTarget),
+        enabledBorder: _border(AppColors.border),
+        focusedBorder: _border(AppColors.primary),
       ),
     );
   }
@@ -813,7 +812,7 @@ class _Footer extends StatelessWidget {
         bottomInset > 30 ? bottomInset : 30,
       ),
       decoration: const BoxDecoration(
-        color: AppColors.vistaWhite,
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Row(
@@ -859,7 +858,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = filled ? AppColors.paper : AppColors.bush;
+    final color = filled ? AppColors.background : AppColors.primary;
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -870,9 +869,9 @@ class _ActionButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: filled ? AppColors.bush : AppColors.paper,
+            color: filled ? AppColors.primary : AppColors.background,
             borderRadius: BorderRadius.circular(12),
-            border: filled ? null : Border.all(color: AppColors.bush),
+            border: filled ? null : Border.all(color: AppColors.primary),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -907,7 +906,7 @@ class _LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const Center(child: CircularProgressIndicator(color: AppColors.bush));
+      const Center(child: CircularProgressIndicator(color: AppColors.primary));
 }
 
 class _ErrorState extends StatelessWidget {
@@ -923,7 +922,7 @@ class _ErrorState extends StatelessWidget {
         children: [
           Text(
             'Something went wrong.',
-            style: AppText.body(size: 14, color: AppColors.taupe),
+            style: AppText.body(size: 14, color: AppColors.textHint),
           ),
           const SizedBox(height: 12),
           TextButton(
@@ -933,7 +932,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.goldText,
+                color: AppColors.secondary,
               ),
             ),
           ),
