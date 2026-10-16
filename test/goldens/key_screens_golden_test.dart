@@ -86,6 +86,14 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 400));
       }
+      // Decode every picture on the page, so photos are in the image
+      // whether or not an earlier test already loaded them.
+      await tester.runAsync(() async {
+        for (final e in find.byType(Image).evaluate()) {
+          await precacheImage((e.widget as Image).image, e);
+        }
+      });
+      await tester.pump();
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('images/$name.png'),

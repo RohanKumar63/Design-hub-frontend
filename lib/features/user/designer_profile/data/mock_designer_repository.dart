@@ -70,6 +70,7 @@ class MockDesignerRepository implements DesignerRepository {
     return DesignerProfile(
       id: d.id,
       name: d.name,
+      handle: d.handle,
       isVerified: d.isVerified,
       rating: d.rating,
       reviewCount: d.reviewCount,

@@ -20,6 +20,7 @@ class DesignerProfile {
     required this.portfolio,
     required this.reels,
     this.logoUrl,
+    this.handle = '',
     this.featuredCollections = const [],
     this.postCount = 0,
     this.followerCount = 0,
@@ -27,6 +28,10 @@ class DesignerProfile {
 
   final String id;
   final String name;
+
+  /// Social-style handle without the "@", e.g. "aarna.couture". Empty when
+  /// the designer has none.
+  final String handle;
   final bool isVerified;
   final double rating;
   final int reviewCount;

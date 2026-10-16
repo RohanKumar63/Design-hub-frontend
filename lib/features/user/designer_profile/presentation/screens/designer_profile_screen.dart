@@ -1,12 +1,14 @@
-import '../../../../../app/di/services.dart';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../../../app/di/services.dart';
 
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
-import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/widgets/app_icon.dart';
 import '../../../../designer/content/domain/content_models.dart';
 import '../../../../designer/content/presentation/screens/my_reels_screen.dart'
     show CreateContentButton;
@@ -23,8 +25,9 @@ import '../widgets/reels_tab.dart';
 import '../widgets/service_detail_dialog.dart';
 import '../widgets/store_tab.dart';
 
-/// Designer store page with Store / Post / Reels tabs
-/// (Figma 179:1417 Store, 182:2225 Reels, 496:628 owner Post tab).
+/// Designer store page with Store / Posts / Reels tabs: full-width banner
+/// with floating Back, Share and "..." buttons, header, tabs, tab content and
+/// a sticky Book Appointment footer.
 ///
 /// One page for both roles ([viewer]): customers follow, book and open
 /// services; the owner (designer side, `MyStoreScreen`) instead gets
@@ -70,6 +73,56 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   bool get _isOwner => widget.viewer == StoreViewer.owner;
   // TODO(confirm): persist the wishlist via a favourites repository.
   bool _saved = false;
+
+  /// The banner has scrolled away: the top buttons get a solid bar and the
+  /// status bar dark icons.
+  bool _pastBanner = false;
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    final past = n.metrics.pixels > kStoreBannerHeight - 40;
+    if (past != _pastBanner) setState(() => _pastBanner = past);
+    return false;
+  }
+
+  /// "More options" menu: the wishlist toggle.
+  Future<void> _more() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: AppIcon(
+                  _saved ? AppIcons.heartFilled : AppIcons.heart,
+                  size: 22,
+                  color: _saved ? AppColors.like : AppColors.textPrimary,
+                ),
+                title: Text(
+                  _saved ? 'Remove from wishlist' : 'Save to wishlist',
+                  style: AppText.body(
+                    size: 15,
+                    weight: FontWeight.w500,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.of(sheet).pop();
+                  setState(() => _saved = !_saved);
+                  _toast(
+                    _saved ? 'Saved to wishlist' : 'Removed from wishlist',
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -207,64 +260,86 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
+    final top = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Light icons over the banner photo, dark once it has scrolled away.
+      value: _pastBanner
+          ? SystemUiOverlayStyle.dark
+          : SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Stack(
           children: [
-            ProfileTopBar(
-              saved: _saved,
-              onBack: () => context.canPop()
-                  ? context.pop()
-                  : context.go(
-                      _isOwner ? AppRoutes.designerHome : AppRoutes.home,
+            Column(
+              children: [
+                Expanded(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _onScroll,
+                    child: FutureBuilder<DesignerProfile>(
+                      future: _profile,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const _LoadingState();
+                        }
+                        if (snapshot.hasError) {
+                          // Kept clear of the floating buttons.
+                          return Padding(
+                            padding: EdgeInsets.only(top: top + 64),
+                            child: snapshot.error is DesignerNotFoundException
+                                ? const _NotFoundState()
+                                : _ErrorState(onRetry: _retry),
+                          );
+                        }
+                        final profile = snapshot.requireData;
+                        // Rebuilds only the page when the follow state changes.
+                        return ListenableBuilder(
+                          listenable: _follows,
+                          builder: (context, _) => _Body(
+                            profile: profile,
+                            tab: _tab,
+                            reelFilter: _reelFilter,
+                            following: _follows.isFollowing(profile.id),
+                            onTab: (t) => setState(() => _tab = t),
+                            onReelFilter: (f) =>
+                                setState(() => _reelFilter = f),
+                            onFollow: _toggleFollow,
+                            onReel: _openReel,
+                            onComingSoon: _comingSoon,
+                            owner: _isOwner
+                                ? _OwnerTools(
+                                    postsRevision: _postsRevision,
+                                    onEditProfile: () => context.push(
+                                      AppRoutes.designerProfileEdit,
+                                    ),
+                                    onManagePost: _managePost,
+                                    onManageReel: _manageReel,
+                                  )
+                                : null,
+                          ),
+                        );
+                      },
                     ),
-              onSave: _isOwner ? null : () => setState(() => _saved = !_saved),
-              // TODO(confirm): share sheet / deep link.
-              onShare: () => _comingSoon('Sharing'),
+                  ),
+                ),
+                _footer(),
+              ],
             ),
-            Expanded(
-              child: FutureBuilder<DesignerProfile>(
-                future: _profile,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return const _LoadingState();
-                  }
-                  if (snapshot.hasError) {
-                    return snapshot.error is DesignerNotFoundException
-                        ? const _NotFoundState()
-                        : _ErrorState(onRetry: _retry);
-                  }
-                  final profile = snapshot.requireData;
-                  // Rebuilds only the page when the follow state changes.
-                  return ListenableBuilder(
-                    listenable: _follows,
-                    builder: (context, _) => _Body(
-                      profile: profile,
-                      tab: _tab,
-                      reelFilter: _reelFilter,
-                      following: _follows.isFollowing(profile.id),
-                      onTab: (t) => setState(() => _tab = t),
-                      onReelFilter: (f) => setState(() => _reelFilter = f),
-                      onFollow: _toggleFollow,
-                      onReel: _openReel,
-                      onComingSoon: _comingSoon,
-                      owner: _isOwner
-                          ? _OwnerTools(
-                              postsRevision: _postsRevision,
-                              onEditProfile: () =>
-                                  context.push(AppRoutes.designerProfileEdit),
-                              onManagePost: _managePost,
-                              onManageReel: _manageReel,
-                            )
-                          : null,
-                    ),
-                  );
-                },
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: StoreTopButtons(
+                solid: _pastBanner,
+                onBack: () => context.canPop()
+                    ? context.pop()
+                    : context.go(
+                        _isOwner ? AppRoutes.designerHome : AppRoutes.home,
+                      ),
+                // TODO(confirm): share sheet / deep link.
+                onShare: () => _comingSoon('Sharing'),
+                onMore: _isOwner ? null : _more,
               ),
             ),
-            _footer(),
           ],
         ),
       ),
@@ -318,28 +393,14 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = profile;
     final owner = this.owner;
-    final isStore = tab == DesignerTab.store;
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Banner and specialities only appear on the Store tab (Figma).
-          if (isStore)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: AppImage(
-                  p.bannerUrl,
-                  height: 136,
-                  width: double.infinity,
-                  semanticLabel: '${p.name} storefront',
-                ),
-              ),
-            ),
+          StoreBanner(profile: p),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, isStore ? 14 : 4, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: ProfileHeader(
               profile: p,
               following: following,
@@ -347,11 +408,6 @@ class _Body extends StatelessWidget {
               onEditProfile: owner?.onEditProfile,
             ),
           ),
-          if (isStore && p.categories.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: ProfileCategories(categories: p.categories),
-            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
             child: ProfileTabs(current: tab, onTap: onTab),
@@ -429,28 +485,38 @@ class _LoadingState extends StatelessWidget {
     // bottom like the page it stands in for.
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          bar(double.infinity, 136, 14),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              bar(64, 64, 32),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  bar(160, 20),
-                  const SizedBox(height: 8),
-                  bar(110, 14),
-                ],
-              ),
-            ],
+          bar(
+            double.infinity,
+            MediaQuery.paddingOf(context).top + kStoreBannerHeight,
+            0,
           ),
-          const SizedBox(height: 24),
-          bar(double.infinity, 44),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    bar(80, 80, 40),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        bar(160, 20),
+                        const SizedBox(height: 8),
+                        bar(110, 14),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                bar(double.infinity, 52),
+              ],
+            ),
+          ),
         ],
       ),
     );
