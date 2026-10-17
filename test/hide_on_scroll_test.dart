@@ -238,15 +238,9 @@ void main() {
       expect(_barOffset(tester, UserBottomNav), 0);
     });
 
-    testWidgets('Reels never hides the bar', (tester) async {
+    testWidgets('Reels is full screen: no bottom bar', (tester) async {
       await open(tester, AppRoutes.reels);
-      await tester.fling(
-        find.byType(PageView).first,
-        const Offset(0, -500),
-        1500,
-      );
-      await tester.pumpAndSettle();
-      expect(_barOffset(tester, UserBottomNav), 0);
+      expect(find.byType(UserBottomNav), findsNothing);
     });
 
     testWidgets('designer Bookings: same behaviour', (tester) async {

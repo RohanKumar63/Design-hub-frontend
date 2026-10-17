@@ -58,23 +58,26 @@ class _UserShellState extends State<UserShell> {
         enabled: tab != UserTab.reels,
         child: shell,
       ),
-      bottomNavigationBar: HideOnScrollBar(
-        visibility: _chrome,
-        child: SafeArea(
-          top: false,
-          minimum: const EdgeInsets.only(bottom: 8),
-          child: UserBottomNav(
-            currentTab: tab,
-            onSelected: (t) {
-              _chrome.show();
-              shell.goBranch(
-                t.index,
-                initialLocation: t.index == shell.currentIndex,
-              );
-            },
-          ),
-        ),
-      ),
+      // Reels is full screen (its Back goes to Home), like Instagram.
+      bottomNavigationBar: tab == UserTab.reels
+          ? null
+          : HideOnScrollBar(
+              visibility: _chrome,
+              child: SafeArea(
+                top: false,
+                minimum: const EdgeInsets.only(bottom: 8),
+                child: UserBottomNav(
+                  currentTab: tab,
+                  onSelected: (t) {
+                    _chrome.show();
+                    shell.goBranch(
+                      t.index,
+                      initialLocation: t.index == shell.currentIndex,
+                    );
+                  },
+                ),
+              ),
+            ),
     );
   }
 }

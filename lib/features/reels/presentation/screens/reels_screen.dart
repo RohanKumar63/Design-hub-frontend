@@ -309,10 +309,9 @@ class _ReelsScreenState extends State<ReelsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Room for the system bar, plus the floating nav when inside a shell
-    // (the shell's Scaffold adds it to this padding).
+    // Room for the system bar (the Reels tab hides the bottom nav).
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    final page = AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: AppColors.mediaBackground,
@@ -336,6 +335,22 @@ class _ReelsScreenState extends State<ReelsScreen> {
           ],
         ),
       ),
+    );
+    // The Reels tab has no bottom nav: the system back gesture goes Home
+    // (like the Back button) instead of closing the app. Only while this
+    // page is on screen; hidden tabs and pushed players are left alone.
+    if (widget.scope is! AllReels || Router.maybeOf(context) == null) {
+      return page;
+    }
+    return BackButtonListener(
+      onBackButtonPressed: () async {
+        if (!mounted || !TickerMode.getValuesNotifier(context).value.enabled) {
+          return false;
+        }
+        _back();
+        return true;
+      },
+      child: page,
     );
   }
 

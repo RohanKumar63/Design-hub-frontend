@@ -218,14 +218,34 @@ void main() {
         ('Feed', UserFeedScreen),
         ('Bookings', BookingsScreen),
         ('Profile', ProfileScreen),
-        ('Reels', ReelsScreen),
         ('Home', UserHomeScreen),
+        ('Reels', ReelsScreen),
       ]) {
         await tester.tap(tab(label).first);
         await _settle(tester);
         expect(find.byType(page), findsOneWidget, reason: label);
         expect(tester.takeException(), isNull, reason: label);
       }
+      // Reels is full screen; its Back returns Home with the bar.
+      expect(find.byType(UserBottomNav), findsNothing);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ReelsScreen),
+          matching: find.byTooltip('Back'),
+        ),
+      );
+      await _settle(tester);
+      expect(find.byType(UserHomeScreen), findsOneWidget);
+      expect(find.byType(UserBottomNav), findsOneWidget);
+    });
+
+    testWidgets('system back on the Reels tab goes Home', (tester) async {
+      await _open(tester, AppRoutes.reels);
+      expect(find.byType(UserBottomNav), findsNothing);
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.byType(UserHomeScreen), findsOneWidget);
+      expect(find.byType(UserBottomNav), findsOneWidget);
     });
 
     testWidgets('designer bottom bar opens each tab', (tester) async {
