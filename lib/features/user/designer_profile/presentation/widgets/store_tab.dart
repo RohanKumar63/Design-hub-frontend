@@ -8,8 +8,7 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../domain/designer_profile.dart';
 
-/// Store tab body (Figma 179:1417): collections, store info, promo,
-/// services and portfolio.
+/// Store tab body: store information, services and portfolio.
 class StoreTab extends StatelessWidget {
   const StoreTab({
     super.key,
@@ -21,7 +20,7 @@ class StoreTab extends StatelessWidget {
 
   final DesignerProfile profile;
 
-  /// Called with the section title ("Featured Collections", …).
+  /// Called with the section title ("Our Services", "Portfolio").
   final ValueChanged<String> onViewAll;
   final ValueChanged<DesignerService> onService;
   final ValueChanged<PortfolioItem> onPortfolio;
@@ -29,73 +28,129 @@ class StoreTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = profile;
-    final h18 = AppText.heading(
-      size: 18,
-      weight: FontWeight.w600,
-      color: AppColors.greenInk,
-      height: 24 / 18,
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (p.featuredCollections.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            _LinkHeader(
-              title: 'Featured Collections',
-              style: h18,
-              onTap: () => onViewAll('Featured Collections'),
-            ),
-            _ImageStrip(items: p.featuredCollections, onTap: onPortfolio),
-          ],
-          const SizedBox(height: 22),
-          Text('Store Information', style: h18),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 20),
+        const _SectionTitle('Store Information'),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: _StoreInfo(profile: p),
+        ),
+        if (p.services.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          _SectionTitle(
+            'Our Services',
+            onViewAll: () => onViewAll('Our Services'),
+          ),
           const SizedBox(height: 10),
-          _StoreInfo(profile: p),
-          const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: AppImage(
-              p.promoUrl,
-              height: 166,
-              width: double.infinity,
-              // Fill (as in Figma) so the artwork's text is never cropped.
-              fit: BoxFit.fill,
-              semanticLabel: '${p.name} promotion',
+          _Strip(
+            children: [
+              for (final s in p.services)
+                _ServiceCard(service: s, onTap: () => onService(s)),
+            ],
+          ),
+        ],
+        if (p.portfolio.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          _SectionTitle('Portfolio', onViewAll: () => onViewAll('Portfolio')),
+          const SizedBox(height: 10),
+          _Strip(
+            children: [
+              for (final item in p.portfolio)
+                _PortfolioTile(item: item, onTap: () => onPortfolio(item)),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Section title with an optional "View All →" link (48 px tap height).
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title, {this.onViewAll});
+
+  final String title;
+  final VoidCallback? onViewAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final onViewAll = this.onViewAll;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: AppText.heading(
+                size: 22,
+                weight: FontWeight.w600,
+                color: AppColors.textPrimary,
+                height: 28 / 22,
+              ),
             ),
           ),
-          if (p.services.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            _ServicesHeader(onViewAll: () => onViewAll('Our Services')),
-            const SizedBox(height: 10),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (i, s) in p.services.indexed) ...[
-                    if (i > 0) const SizedBox(width: 10),
-                    _ServiceCard(service: s, onTap: () => onService(s)),
-                  ],
-                ],
+          if (onViewAll != null)
+            Semantics(
+              button: true,
+              label: 'View all $title',
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: onViewAll,
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: SizedBox(
+                    height: 48,
+                    child: Row(
+                      children: [
+                        Text(
+                          'View All',
+                          style: AppText.body(
+                            size: 14,
+                            weight: FontWeight.w500,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        AppIcon(
+                          AppIcons.arrowRight,
+                          size: 18,
+                          color: AppColors.textPrimary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ],
-          if (p.portfolio.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            _LinkHeader(
-              title: 'Portfolio',
-              style: AppText.heading(
-                size: 20,
-                weight: FontWeight.w600,
-                color: AppColors.greenInk,
-                height: 26 / 20,
-              ),
-              onTap: () => onViewAll('Portfolio'),
-            ),
-            _ImageStrip(items: p.portfolio, onTap: onPortfolio),
+        ],
+      ),
+    );
+  }
+}
+
+/// Horizontally scrolling row that lines up with the page padding.
+class _Strip extends StatelessWidget {
+  const _Strip({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      clipBehavior: Clip.none,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, child) in children.indexed) ...[
+            if (i > 0) const SizedBox(width: 10),
+            child,
           ],
         ],
       ),
@@ -103,94 +158,7 @@ class StoreTab extends StatelessWidget {
   }
 }
 
-/// Section title with a "View All ›" link (44 px tap height).
-class _LinkHeader extends StatelessWidget {
-  const _LinkHeader({
-    required this.title,
-    required this.style,
-    required this.onTap,
-  });
-
-  final String title;
-  final TextStyle style;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Text(title, style: style)),
-        Semantics(
-          button: true,
-          label: 'View all $title',
-          excludeSemantics: true,
-          child: GestureDetector(
-            onTap: onTap,
-            behavior: HitTestBehavior.opaque,
-            child: SizedBox(
-              height: 44,
-              child: Row(
-                children: [
-                  Text(
-                    'View All',
-                    style: AppText.body(
-                      size: 12,
-                      weight: FontWeight.w500,
-                      color: AppColors.greenInk,
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                  AppIcon(
-                    AppIcons.chevronRight,
-                    size: 14,
-                    color: AppColors.greenInk,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Up to four equal image tiles in a row (portfolio / collections).
-class _ImageStrip extends StatelessWidget {
-  const _ImageStrip({required this.items, required this.onTap});
-
-  final List<PortfolioItem> items;
-  final ValueChanged<PortfolioItem> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = items.take(4).toList();
-    return Row(
-      children: [
-        for (var i = 0; i < 4; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: i < shown.length
-                ? Semantics(
-                    button: true,
-                    label: shown[i].title,
-                    excludeSemantics: true,
-                    child: GestureDetector(
-                      onTap: () => onTap(shown[i]),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: AppImage(shown[i].imageUrl, height: 104),
-                      ),
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
+/// Hours · address · distance, in one tinted card with dividers.
 class _StoreInfo extends StatelessWidget {
   const _StoreInfo({required this.profile});
 
@@ -199,151 +167,94 @@ class _StoreInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = profile;
-    final strong = AppText.body(
-      size: 11,
-      weight: FontWeight.w500,
-      color: AppColors.heavyMetal,
-      height: 16 / 11,
+    const divider = Padding(
+      padding: EdgeInsets.symmetric(horizontal: 7),
+      child: VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
     );
-    final muted = AppText.body(
-      size: 11,
-      color: AppColors.stormDust,
-      height: 16 / 11,
-    );
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    AppIcon(AppIcons.clock, size: 24, color: AppColors.bush),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            p.isOpenToday ? 'Open Today' : 'Closed Today',
-                            style: AppText.body(
-                              size: 12,
-                              color: AppColors.heavyMetal,
-                              height: 16 / 12,
-                            ),
-                          ),
-                          if (p.isOpenToday) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              Formatters.hoursRange(p.opensAt!, p.closesAt!),
-                              style: AppText.body(
-                                size: 12,
-                                color: AppColors.stormDust,
-                                height: 16 / 12,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppIcon(AppIcons.car, size: 18, color: AppColors.bush),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            Formatters.distance(p.distanceKm),
-                            style: strong,
-                          ),
-                          Text(
-                            Formatters.driveTime(p.driveMinutes),
-                            style: muted,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12),
-            child: SizedBox(
-              width: 1,
-              height: 32,
-              child: ColoredBox(color: AppColors.satinLinen),
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 7),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppIcon(AppIcons.mapPin, size: 18, color: AppColors.bush),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Address', style: strong),
-                        Text(p.address, style: muted),
-                      ],
-                    ),
-                  ),
-                ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariant,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 11,
+              child: _InfoItem(
+                icon: AppIcons.clock,
+                title: p.isOpenToday ? 'Open Today' : 'Closed Today',
+                detail: p.isOpenToday
+                    ? Formatters.hoursRange(p.opensAt!, p.closesAt!)
+                    : null,
               ),
             ),
-          ),
-        ],
+            divider,
+            Expanded(
+              flex: 12,
+              child: _InfoItem(
+                icon: AppIcons.mapPin,
+                title: 'Address',
+                detail: p.address,
+              ),
+            ),
+            divider,
+            Expanded(
+              flex: 10,
+              child: _InfoItem(
+                icon: AppIcons.car,
+                title: Formatters.distance(p.distanceKm),
+                detail: Formatters.driveTime(p.driveMinutes),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _ServicesHeader extends StatelessWidget {
-  const _ServicesHeader({required this.onViewAll});
+class _InfoItem extends StatelessWidget {
+  const _InfoItem({required this.icon, required this.title, this.detail});
 
-  final VoidCallback onViewAll;
+  final String icon;
+  final String title;
+  final String? detail;
 
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        AppIcon(icon, size: 18, color: AppColors.textPrimary),
+        const SizedBox(width: 6),
         Expanded(
-          child: Text(
-            'Our Services',
-            style: AppText.heading(
-              size: 16,
-              weight: FontWeight.w700,
-              color: AppColors.deepFir,
-            ),
-          ),
-        ),
-        Semantics(
-          button: true,
-          label: 'View all services',
-          excludeSemantics: true,
-          child: GestureDetector(
-            onTap: onViewAll,
-            child: Text(
-              'View All',
-              style: AppText.body(
-                size: 12,
-                weight: FontWeight.w600,
-                color: AppColors.twine,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: AppText.body(
+                  size: 12,
+                  weight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                  height: 16 / 12,
+                ),
               ),
-            ),
+              if (detail != null) ...[
+                const SizedBox(height: 3),
+                Text(
+                  detail!,
+                  style: AppText.body(
+                    size: 11,
+                    color: AppColors.textSecondary,
+                    height: 15 / 11,
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ],
@@ -365,19 +276,25 @@ class _ServiceCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 120,
+          width: 140,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.serviceBorder),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.shadow,
+                blurRadius: 10,
+                offset: Offset(0, 3),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppImage(s.imageUrl, width: 120, height: 100),
+              AppImage(s.imageUrl, width: 140, height: 96),
               Padding(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -386,18 +303,18 @@ class _ServiceCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.body(
-                        size: 11,
+                        size: 12,
                         weight: FontWeight.w600,
-                        color: AppColors.mineShaft,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       Formatters.rupees(s.price),
                       style: AppText.body(
-                        size: 12,
+                        size: 15,
                         weight: FontWeight.w700,
-                        color: AppColors.deepFir,
+                        color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -405,13 +322,20 @@ class _ServiceCard extends StatelessWidget {
                       children: [
                         AppIcon(
                           AppIcons.clock,
-                          size: 10,
-                          color: AppColors.dove,
+                          size: 12,
+                          color: AppColors.textSecondary,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          Formatters.days(s.turnaroundDays),
-                          style: AppText.body(size: 10, color: AppColors.dove),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            Formatters.days(s.turnaroundDays),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body(
+                              size: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -420,6 +344,29 @@ class _ServiceCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PortfolioTile extends StatelessWidget {
+  const _PortfolioTile({required this.item, required this.onTap});
+
+  final PortfolioItem item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: item.title,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: AppImage(item.imageUrl, width: 96, height: 108),
         ),
       ),
     );

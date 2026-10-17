@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/tap_target.dart';
+import '../../../../../core/widgets/hide_on_scroll.dart';
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -9,21 +12,19 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_logo.dart';
+import '../../../../../core/widgets/soon_badge.dart';
 import '../../../bookings/domain/designer_booking.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
-import '../../data/mock_designer_dashboard_repository.dart';
 import '../../domain/designer_dashboard.dart';
 
 /// DESIGNER home tab: store overview, quick actions, upcoming bookings
 /// (Figma 680:54).
 class DesignerDashboardScreen extends StatefulWidget {
-  const DesignerDashboardScreen({
-    super.key,
-    this.repository = const MockDesignerDashboardRepository(),
-  });
+  const DesignerDashboardScreen({super.key, this.repository});
 
-  final DesignerDashboardRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerDashboardRepository? repository;
 
   @override
   State<DesignerDashboardScreen> createState() =>
@@ -31,29 +32,44 @@ class DesignerDashboardScreen extends StatefulWidget {
 }
 
 class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
-  late Future<DesignerDashboard> _data = widget.repository.loadDashboard();
+  DesignerDashboardRepository get _repository =>
+      widget.repository ?? Services.instance.designerDashboard;
 
-  void _retry() => setState(() => _data = widget.repository.loadDashboard());
+  late Future<DesignerDashboard> _data = _repository.loadDashboard();
+
+  void _retry() => setState(() => _data = _repository.loadDashboard());
 
   void _soon(String what) => showDesignerComingSoon(context, what);
+
+  /// Opens a Create Post / Reel editor; on success refreshes the counts.
+  Future<void> _create(String route, String done) async {
+    final result = await context.push<Object?>(route);
+    if (result == null || !mounted) return;
+    _retry();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(done)));
+  }
 
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.panelBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            DesignerTopBar(
-              leading: AppLogo.inline(subtitle: 'Designer Panel'),
-              padding: const EdgeInsets.fromLTRB(25, 8, 25, 8),
-              showCountBadge: false,
-              avatarSize: 38,
+            HideOnScrollHeader(
+              child: DesignerTopBar(
+                leading: AppLogo.inline(subtitle: 'Designer Panel'),
+                padding: const EdgeInsets.fromLTRB(25, 8, 25, 8),
+                showCountBadge: false,
+                avatarSize: 38,
+              ),
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.panelTeal,
+                color: AppColors.primary,
                 onRefresh: () async {
                   _retry();
                   try {
@@ -77,13 +93,26 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
                     } else {
                       body = _Content(
                         data: snapshot.requireData,
-                        onViewStore: () => _soon('Store page'),
+                        onViewStore: () =>
+                            context.push(AppRoutes.designerStore),
                         onAction: (a) => switch (a) {
                           _QuickAction.manageStore => context.go(
                             AppRoutes.designerServices,
                           ),
+                          _QuickAction.createPost => _create(
+                            AppRoutes.designerPostNew,
+                            'Post published',
+                          ),
+                          _QuickAction.createReel => _create(
+                            AppRoutes.designerReelNew,
+                            'Reel posted',
+                          ),
                           _ => _soon(a.label),
                         },
+                        onPosts: () =>
+                            context.push('${AppRoutes.designerStore}?tab=post'),
+                        onReels: () =>
+                            context.push(AppRoutes.designerReelsManage),
                         onViewAll: () => context.go(AppRoutes.designerBookings),
                         onBooking: (b) =>
                             context.push(AppRoutes.designerHomeBooking(b.id)),
@@ -128,6 +157,8 @@ class _Content extends StatelessWidget {
     required this.data,
     required this.onViewStore,
     required this.onAction,
+    required this.onPosts,
+    required this.onReels,
     required this.onViewAll,
     required this.onBooking,
   });
@@ -135,6 +166,12 @@ class _Content extends StatelessWidget {
   final DesignerDashboard data;
   final VoidCallback onViewStore;
   final ValueChanged<_QuickAction> onAction;
+
+  /// Opens the designer's own posts (store Post tab).
+  final VoidCallback onPosts;
+
+  /// Opens the designer's reels to manage.
+  final VoidCallback onReels;
   final VoidCallback onViewAll;
   final ValueChanged<DesignerBooking> onBooking;
 
@@ -147,7 +184,7 @@ class _Content extends StatelessWidget {
         const SizedBox(height: 4),
         _StoreBanner(store: data.store, onViewStore: onViewStore),
         const SizedBox(height: 10),
-        _StatsRow(stats: data.stats),
+        _StatsRow(stats: data.stats, onPosts: onPosts, onReels: onReels),
         const SizedBox(height: 20),
         const _SectionTitle('Quick Actions'),
         const SizedBox(height: 8),
@@ -161,7 +198,11 @@ class _Content extends StatelessWidget {
         ),
         const SizedBox(height: 9),
         if (bookings.isEmpty)
-          const DesignerMessage(text: 'No upcoming bookings yet.')
+          DesignerMessage(
+            text: 'No upcoming bookings yet.',
+            actionLabel: 'Set your availability',
+            onAction: () => context.push(AppRoutes.designerAvailability),
+          )
         else
           for (final b in bookings) ...[
             _BookingTile(booking: b, onTap: () => onBooking(b)),
@@ -186,7 +227,7 @@ class _SectionTitle extends StatelessWidget {
       style: AppText.heading(
         size: 19,
         weight: FontWeight.w600,
-        color: AppColors.panelNavy,
+        color: AppColors.textPrimary,
         height: 22 / 19,
       ),
     );
@@ -206,7 +247,7 @@ class _ViewAll extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: 17),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -215,14 +256,14 @@ class _ViewAll extends StatelessWidget {
                 style: AppText.body(
                   size: 10,
                   weight: FontWeight.w500,
-                  color: AppColors.panelTeal,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(width: 5),
               const AppIcon(
                 AppIcons.arrowRight,
                 size: 13,
-                color: AppColors.panelTeal,
+                color: AppColors.primary,
               ),
             ],
           ),
@@ -243,7 +284,7 @@ class _StoreBanner extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(11),
       child: Container(
-        color: AppColors.panelBanner,
+        color: AppColors.bannerBrown,
         constraints: const BoxConstraints(minHeight: 144),
         child: Stack(
           children: [
@@ -271,9 +312,9 @@ class _StoreBanner extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Color(0xB0513422),
-                        Color(0x875C3B2C),
-                        Color(0x00201409),
+                        AppColors.bannerShadeStart,
+                        AppColors.bannerShadeMid,
+                        AppColors.bannerShadeEnd,
                       ],
                       stops: [0, 0.75, 1],
                     ),
@@ -296,7 +337,7 @@ class _StoreBanner extends StatelessWidget {
                       style: AppText.heading(
                         size: 25,
                         weight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.surface,
                         height: 1.2,
                       ),
                     ),
@@ -306,7 +347,10 @@ class _StoreBanner extends StatelessWidget {
                         store.tagline!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.body(size: 12, color: Colors.white),
+                        style: AppText.body(
+                          size: 12,
+                          color: AppColors.onPrimary,
+                        ),
                       ),
                     ],
                     const SizedBox(height: 8),
@@ -314,34 +358,38 @@ class _StoreBanner extends StatelessWidget {
                       button: true,
                       child: GestureDetector(
                         onTap: onViewStore,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 15,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.panelTeal,
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: Colors.white),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'View Store',
-                                style: AppText.body(
-                                  size: 10,
-                                  weight: FontWeight.w500,
-                                  color: Colors.white,
+                        behavior: HitTestBehavior.opaque,
+                        child: MinTapArea(
+                          minWidth: 0,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(color: AppColors.onPrimary),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'View Store',
+                                  style: AppText.body(
+                                    size: 10,
+                                    weight: FontWeight.w500,
+                                    color: AppColors.surface,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              const AppIcon(
-                                AppIcons.arrowRight,
-                                size: 13,
-                                color: Colors.white,
-                              ),
-                            ],
+                                const SizedBox(width: 10),
+                                const AppIcon(
+                                  AppIcons.arrowRight,
+                                  size: 13,
+                                  color: AppColors.surface,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -358,38 +406,44 @@ class _StoreBanner extends StatelessWidget {
 }
 
 class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.stats});
+  const _StatsRow({
+    required this.stats,
+    required this.onPosts,
+    required this.onReels,
+  });
 
   final StoreStats stats;
+  final VoidCallback onPosts;
+  final VoidCallback onReels;
 
   @override
   Widget build(BuildContext context) {
     final tiles = [
       (
         AppIcons.image,
-        AppColors.panelTeal,
-        AppColors.tileMint,
+        AppColors.primary,
+        AppColors.primaryLight,
         stats.posts,
         'Posts',
       ),
       (
         AppIcons.circlePlay,
-        AppColors.iconOrange,
-        AppColors.tilePeach,
+        AppColors.warning,
+        AppColors.warningBg,
         stats.reels,
         'Reels',
       ),
       (
         AppIcons.eye,
-        AppColors.iconViolet,
-        AppColors.tileLavender,
+        AppColors.accent,
+        AppColors.accentBg,
         stats.totalViews,
         'Total Views',
       ),
       (
         AppIcons.users,
-        AppColors.iconRose,
-        AppColors.tileBlush,
+        AppColors.like,
+        AppColors.background,
         stats.followers,
         'Followers',
       ),
@@ -401,35 +455,53 @@ class _StatsRow extends StatelessWidget {
           for (var i = 0; i < tiles.length; i++) ...[
             if (i > 0) const SizedBox(width: 6),
             Expanded(
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 83),
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-                decoration: BoxDecoration(
-                  color: tiles[i].$3,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    AppIcon(tiles[i].$1, size: 21, color: tiles[i].$2),
-                    const SizedBox(height: 3),
-                    Text(
-                      Formatters.compactCount(tiles[i].$4),
-                      maxLines: 1,
-                      style: AppText.heading(
-                        size: 17,
-                        weight: FontWeight.w600,
-                        color: AppColors.panelNavy,
-                      ),
+              child: Semantics(
+                button: i < 2,
+                child: GestureDetector(
+                  // Posts and Reels open their pages; views/followers have
+                  // no page yet.
+                  onTap: switch (i) {
+                    0 => onPosts,
+                    1 => onReels,
+                    _ => null,
+                  },
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 83),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 2,
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      tiles[i].$5,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.body(size: 9, color: AppColors.panelMuted),
+                    decoration: BoxDecoration(
+                      color: tiles[i].$3,
+                      borderRadius: BorderRadius.circular(9),
                     ),
-                  ],
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AppIcon(tiles[i].$1, size: 21, color: tiles[i].$2),
+                        const SizedBox(height: 3),
+                        Text(
+                          Formatters.compactCount(tiles[i].$4),
+                          maxLines: 1,
+                          style: AppText.heading(
+                            size: 17,
+                            weight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          tiles[i].$5,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.body(
+                            size: 10,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -473,18 +545,21 @@ class _ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     // The first tile is the primary action and is filled.
     final primary = action == _QuickAction.createPost;
-    final fg = primary ? Colors.white : AppColors.panelTeal;
+    final fg = primary ? AppColors.onPrimary : AppColors.primary;
+    // Analytics is not built yet.
+    final soon = action == _QuickAction.viewAnalytics;
     return Semantics(
       button: true,
       label: action.label,
+      hint: soon ? 'Coming soon' : null,
       excludeSemantics: true,
       child: Container(
         decoration: BoxDecoration(
-          color: primary ? AppColors.panelTeal : AppColors.panelBg,
+          color: primary ? AppColors.primary : AppColors.background,
           borderRadius: BorderRadius.circular(9),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x0A2F352C),
+              color: AppColors.shadow,
               blurRadius: 14,
               offset: Offset(0, 3),
             ),
@@ -513,6 +588,7 @@ class _ActionTile extends StatelessWidget {
                       height: 1.35,
                     ),
                   ),
+                  if (soon) ...[const SizedBox(height: 4), const SoonBadge()],
                 ],
               ),
             ),
@@ -531,12 +607,12 @@ class _BookingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final meta = AppText.body(size: 9, color: AppColors.panelMuted);
+    final meta = AppText.body(size: 10, color: AppColors.textSecondary);
     return Material(
-      color: Colors.white.withValues(alpha: 0.6),
+      color: AppColors.onPrimary.withValues(alpha: 0.6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(11),
-        side: const BorderSide(color: AppColors.panelCardLine),
+        side: const BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -561,7 +637,7 @@ class _BookingTile extends StatelessWidget {
                       style: AppText.heading(
                         size: 13,
                         weight: FontWeight.w600,
-                        color: AppColors.panelNavy,
+                        color: AppColors.textPrimary,
                         height: 16 / 13,
                       ),
                     ),
@@ -572,7 +648,7 @@ class _BookingTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppText.body(
                         size: 10,
-                        color: AppColors.panelMuted,
+                        color: AppColors.textSecondary,
                         height: 13 / 10,
                       ),
                     ),
@@ -600,7 +676,7 @@ class _BookingTile extends StatelessWidget {
               const AppIcon(
                 AppIcons.chevronRight,
                 size: 16,
-                color: AppColors.panelMuted,
+                color: AppColors.textSecondary,
               ),
             ],
           ),
@@ -622,7 +698,7 @@ class _Meta extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppIcon(icon, size: 11, color: AppColors.panelMuted),
+        AppIcon(icon, size: 11, color: AppColors.textSecondary),
         const SizedBox(width: 4),
         Text(text, style: style),
       ],

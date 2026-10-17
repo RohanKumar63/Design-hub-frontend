@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -12,7 +13,6 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/dashed_border.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../../core/widgets/option_picker.dart';
-import '../../../catalog/data/mock_designer_catalog_repository.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
 import '../../domain/store_setup_models.dart';
@@ -49,13 +49,15 @@ class StoreServicesScreen extends StatefulWidget {
   const StoreServicesScreen({
     super.key,
     this.draft = const StoreSetupDraft(),
-    this.catalog = const MockDesignerCatalogRepository(),
+    this.catalog,
     this.picker = const GalleryMediaPicker(),
   });
 
   /// What was entered on the previous step.
   final StoreSetupDraft draft;
-  final DesignerCatalogRepository catalog;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerCatalogRepository? catalog;
   final MediaPicker picker;
 
   @override
@@ -63,6 +65,9 @@ class StoreServicesScreen extends StatefulWidget {
 }
 
 class _StoreServicesScreenState extends State<StoreServicesScreen> {
+  DesignerCatalogRepository get _catalog =>
+      widget.catalog ?? Services.instance.designerCatalog;
+
   final List<_ServiceForm> _forms = [_ServiceForm()];
 
   @override
@@ -92,7 +97,7 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
 
   Future<void> _pickDelivery(_ServiceForm form) async {
     try {
-      final options = await widget.catalog.loadDeliveryTimes();
+      final options = await _catalog.loadDeliveryTimes();
       if (!mounted) return;
       final picked = await showOptionPicker(
         context,
@@ -204,12 +209,12 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.borderMoss),
+                    border: Border.all(color: AppColors.border),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.02),
+                        color: AppColors.shadow,
                         blurRadius: 6,
                         offset: const Offset(0, 4),
                       ),
@@ -288,7 +293,7 @@ class _CardHeader extends StatelessWidget {
                 style: AppText.heading(
                   size: 20,
                   weight: FontWeight.w700,
-                  color: AppColors.emeraldDeep,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -296,7 +301,7 @@ class _CardHeader extends StatelessWidget {
                 'List the design services you offer.',
                 style: AppText.body(
                   size: 13,
-                  color: AppColors.mutedMoss,
+                  color: AppColors.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -305,7 +310,7 @@ class _CardHeader extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Material(
-          color: AppColors.chipMoss,
+          color: AppColors.primaryLight,
           borderRadius: BorderRadius.circular(8),
           child: InkWell(
             onTap: onAdd,
@@ -318,7 +323,7 @@ class _CardHeader extends StatelessWidget {
                   const AppIcon(
                     AppIcons.plus,
                     size: 12,
-                    color: AppColors.emeraldDeep,
+                    color: AppColors.primary,
                   ),
                   const SizedBox(width: 6),
                   Text(
@@ -326,7 +331,7 @@ class _CardHeader extends StatelessWidget {
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w600,
-                      color: AppColors.emeraldDeep,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -369,7 +374,7 @@ class _ServiceBlock extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.borderMoss),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,7 +459,7 @@ class _ServiceBlock extends StatelessWidget {
                     const AppIcon(
                       AppIcons.trash2,
                       size: 16,
-                      color: AppColors.errorRed,
+                      color: AppColors.error,
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -462,7 +467,7 @@ class _ServiceBlock extends StatelessWidget {
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w600,
-                        color: AppColors.errorRed,
+                        color: AppColors.error,
                       ),
                     ),
                   ],
@@ -500,10 +505,10 @@ class _DescriptionField extends StatelessWidget {
           height: 100,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: hasError ? AppColors.errorRed : AppColors.borderMoss,
+              color: hasError ? AppColors.error : AppColors.border,
             ),
           ),
           child: Column(
@@ -515,7 +520,7 @@ class _DescriptionField extends StatelessWidget {
                     const AppIcon(
                       AppIcons.fileText,
                       size: 18,
-                      color: AppColors.emeraldDeep,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -551,7 +556,10 @@ class _DescriptionField extends StatelessWidget {
                   valueListenable: controller,
                   builder: (context, value, _) => Text(
                     '${value.text.length}/${DesignerConfig.serviceDescriptionMaxLength}',
-                    style: AppText.body(size: 11, color: AppColors.mutedMoss),
+                    style: AppText.body(
+                      size: 11,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ),
@@ -563,7 +571,7 @@ class _DescriptionField extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4, top: 6),
             child: Text(
               errorText!,
-              style: AppText.body(size: 11.5, color: AppColors.errorRed),
+              style: AppText.body(size: 11.5, color: AppColors.error),
             ),
           ),
       ],
@@ -580,13 +588,17 @@ class _UploadBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final maxMb = DesignerConfig.maxImageBytes ~/ (1024 * 1024);
     return DashedBorder(
-      color: AppColors.dashedMoss,
-      fill: Colors.white,
+      color: AppColors.textDisabled,
+      fill: AppColors.surface,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            const AppIcon(AppIcons.image, size: 24, color: AppColors.inkMoss),
+            const AppIcon(
+              AppIcons.image,
+              size: 24,
+              color: AppColors.textPrimary,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -597,20 +609,23 @@ class _UploadBox extends StatelessWidget {
                     style: AppText.body(
                       size: 11,
                       weight: FontWeight.w600,
-                      color: AppColors.inkMoss,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'JPG, PNG (Max ${maxMb}MB each)',
-                    style: AppText.body(size: 11, color: AppColors.mutedMoss),
+                    style: AppText.body(
+                      size: 11,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 12),
             Material(
-              color: AppColors.chipMoss,
+              color: AppColors.primaryLight,
               borderRadius: BorderRadius.circular(6),
               child: InkWell(
                 onTap: onChoose,
@@ -625,7 +640,7 @@ class _UploadBox extends StatelessWidget {
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w600,
-                      color: AppColors.inkMoss,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -663,7 +678,7 @@ class _Thumbnails extends StatelessWidget {
                 height: 64,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => const ColoredBox(
-                  color: AppColors.chipMoss,
+                  color: AppColors.primaryLight,
                   child: SizedBox(width: 64, height: 64),
                 ),
               ),
@@ -680,11 +695,15 @@ class _Thumbnails extends StatelessWidget {
                     width: 20,
                     height: 20,
                     decoration: const BoxDecoration(
-                      color: AppColors.errorRed,
+                      color: AppColors.error,
                       shape: BoxShape.circle,
                     ),
                     child: const Center(
-                      child: AppIcon(AppIcons.x, size: 12, color: Colors.white),
+                      child: AppIcon(
+                        AppIcons.x,
+                        size: 12,
+                        color: AppColors.onPrimary,
+                      ),
                     ),
                   ),
                 ),

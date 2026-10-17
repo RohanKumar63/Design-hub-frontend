@@ -33,6 +33,73 @@ abstract final class AppRoutes {
   static const String designerPortfolio = '/designer/portfolio';
   static const String designerAccount = '/designer/profile';
 
+  /// Weekly working hours and booking rules (Profile tab).
+  static const String designerAvailability = '/designer/profile/availability';
+
+  /// Month / week / day calendar of bookings (Bookings tab).
+  static const String designerBookingCalendar = '/designer/bookings/calendar';
+
+  /// The same calendar opened from My Profile (stays in the Profile tab,
+  /// so Back returns to the profile).
+  static const String designerProfileCalendar = '/designer/profile/calendar';
+
+  /// Block dates or times, under the calendar at [calendar]; [date] is
+  /// pre-selected.
+  static String designerAddUnavailable({
+    DateTime? date,
+    String calendar = designerBookingCalendar,
+  }) => date == null
+      ? '$calendar/unavailable'
+      : '$calendar/unavailable?date=${date.year}-${date.month}-${date.day}';
+
+  /// Booking details opened from the Profile tab's calendar.
+  static String designerProfileCalendarBooking(String id) =>
+      '$designerProfileCalendar/booking/$id';
+
+  /// Add / edit a service (full screen form).
+  static const String designerServiceNew = '/designer/service/new';
+  static String designerServiceEdit(String id) => '/designer/service/$id';
+
+  /// Notifications (Home tab, keeps the designer nav).
+  static const String designerNotifications = '/designer/home/notifications';
+
+  /// New portfolio category / manage one category (full screen).
+  static const String designerPortfolioNew = '/designer/portfolio-category/new';
+  static String designerPortfolioCategory(String id) =>
+      '/designer/portfolio-category/$id';
+  static const String designerProfileEdit = '/designer/profile/edit';
+  static const String designerNotificationSettings =
+      '/designer/profile/notifications';
+  static const String designerChangePassword = '/designer/profile/password';
+  static const String designerDeleteAccount = '/designer/profile/delete';
+  static const String designerSupport = '/designer/profile/support';
+
+  /// The designer's own store, as customers see it plus owner tools
+  /// (full screen over the designer shell).
+  static const String designerStore = '/designer/store';
+
+  /// The designer's reels to manage (grid with "…" menus).
+  static const String designerReelsManage = '/designer/my-reels';
+
+  // Create / edit the designer's own posts and reels (full screen).
+  static const String designerPostNew = '/designer/content/post/new';
+  static String designerPostEdit(String id) => '/designer/content/post/$id';
+  static const String designerReelNew = '/designer/content/reel/new';
+  static String designerReelEdit(String id) => '/designer/content/reel/$id';
+
+  /// The signed-in designer's own reels (full screen, no designer nav).
+  static String myReels({String? startReelId}) => startReelId == null
+      ? '/designer/reels'
+      : '/designer/reels?start=$startReelId';
+
+  /// All help articles; [topicId] narrows them to one support topic.
+  static String designerFaqs({String? topicId}) => topicId == null
+      ? '/designer/profile/support/faqs'
+      : '/designer/profile/support/faqs?topic=$topicId';
+
+  /// Shown after the account is deleted (outside the designer shell).
+  static const String designerAccountDeleted = '/designer/account-deleted';
+
   /// Booking details opened from the Bookings tab (Back → history).
   static String designerBookingDetails(String id) => '/designer/bookings/$id';
 
@@ -44,10 +111,62 @@ abstract final class AppRoutes {
   static const String search = '/home/search';
   static const String searchResults = '/home/search/results';
 
+  /// Location Preferences opened from the city label on Home / search (the
+  /// Profile tab has its own copy at [userLocation]).
+  static const String homeLocation = '/home/location';
+
+  /// A store's full service list ("Our Services"), pushed from the store
+  /// page in whichever tab it is open (`storePath` = that page's path).
+  static String storeServiceList(String storePath) => '$storePath/services';
+
   /// Designer store page; pushed inside the Home tab.
-  static String designerProfile(String id) => '/home/designer/$id';
+  static String designerProfile(String id, {String? tab}) =>
+      tab == null ? '/home/designer/$id' : '/home/designer/$id?tab=$tab';
+
+  // Booking flow: full-screen pages, outside the bottom-nav shell.
+  static const String bookAppointmentPattern = '/book/:id';
+  static String bookAppointment(String designerId, {String? serviceId}) =>
+      serviceId == null
+      ? '/book/$designerId'
+      : '/book/$designerId?service=$serviceId';
+  static String bookingConfirmed(String designerId) =>
+      '/book/$designerId/confirmed';
+
+  // Portfolio: full-screen pages, outside the bottom-nav shell.
+  static const String portfolioPattern = '/portfolio/:id';
+  static String portfolio(String designerId) => '/portfolio/$designerId';
+  static String portfolioCollection(String designerId, String collectionId) =>
+      '/portfolio/$designerId/$collectionId';
   static const String feed = '/feed';
   static const String reels = '/reels';
+
+  /// Reels tab starting at [reelId] (e.g. a home reel card).
+  static String reelsAt(String reelId) => '/reels?start=$reelId';
+
+  /// A designer's store opened from the Reels tab (stays in that tab).
+  static String reelsDesigner(String id) => '/reels/designer/$id';
+
+  /// A store's posts as a feed, scrolled to the tapped grid tile.
+  static const String designerPostsPattern = '/store/:id/posts';
+  static String designerPosts(String designerId, {String? startPostId}) =>
+      startPostId == null
+      ? '/store/$designerId/posts'
+      : '/store/$designerId/posts?start=$startPostId';
+
+  // Store reel player: full screen, only that designer's reels.
+  static const String designerReelsPattern = '/store/:id/reels';
+  static String designerReels(String designerId, {String? startReelId}) =>
+      startReelId == null
+      ? '/store/$designerId/reels'
+      : '/store/$designerId/reels?start=$startReelId';
   static const String bookings = '/bookings';
   static const String profile = '/profile';
+
+  // Pages opened from the user's Profile tab (keep the bottom nav).
+  static const String userEditProfile = '/profile/edit';
+  static const String userLocation = '/profile/location';
+  static const String userHelp = '/profile/help';
+  static const String userNotificationSettings = '/profile/notifications';
+  static const String userAccountSettings = '/profile/account';
+  static const String userChangePassword = '/profile/account/password';
 }

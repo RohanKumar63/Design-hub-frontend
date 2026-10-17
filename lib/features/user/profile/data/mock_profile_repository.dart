@@ -1,5 +1,7 @@
 import '../../../../core/mock/fake_delay.dart';
-import '../../../../core/mock/mock_session.dart';
+import '../../../../core/session/session.dart';
+import '../../account/data/mock_user_account_repository.dart';
+import '../../bookings/data/mock_booking_repository.dart';
 import '../domain/profile_repository.dart';
 import '../domain/user_profile.dart';
 
@@ -18,15 +20,19 @@ class MockProfileRepository implements ProfileRepository {
   Future<UserProfile> loadProfile() async {
     await fakeDelay(300);
     if (simulateError) throw Exception('Mock error');
+    final details = await const MockUserAccountRepository().loadDetails();
     return UserProfile(
-      fullName: MockSession.fullName,
-      city: MockSession.city,
-      country: MockSession.country,
-      avatarUrl: 'assets/mock/profile_avatar.png',
+      fullName: details.fullName,
+      email: details.email,
+      city: details.city,
+      country: Session.country,
+      avatarUrl: details.avatarUrl,
       walletBalance: fullyPopulated ? 1250 : 0,
       wishlistCount: fullyPopulated ? 5 : 0,
-      bookingCount: fullyPopulated ? 3 : 0,
-      profileCompletion: fullyPopulated ? 1 : 0.6,
+      // Same bookings as the Bookings tab.
+      bookingCount: MockBookingRepository.bookingCount,
+      // Counted from the details the user has filled in.
+      profileCompletion: fullyPopulated ? 1 : details.completion,
     );
   }
 }

@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/soon_badge.dart';
+import '../../../../../core/widgets/tap_target.dart';
+import '../../../../../app/di/services.dart';
+import '../../../../../core/session/session.dart';
+
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -9,28 +14,64 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
-import '../../data/mock_profile_repository.dart';
 import '../../domain/profile_repository.dart';
 import '../../domain/user_profile.dart';
 import '../../../../../core/content/app_banners.dart';
 
 /// Profile tab (Figma 55:853).
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({
-    super.key,
-    this.repository = const MockProfileRepository(),
-  });
+  const ProfileScreen({super.key, this.repository});
 
-  final ProfileRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final ProfileRepository? repository;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  late Future<UserProfile> _profile = widget.repository.loadProfile();
+  ProfileRepository get _repository =>
+      widget.repository ?? Services.instance.profile;
 
-  void _retry() => setState(() => _profile = widget.repository.loadProfile());
+  // `ignore`: a reload started outside a frame (the session changed) can
+  // fail before the FutureBuilder is listening; it still shows the error.
+  Future<UserProfile> _load() => _repository.loadProfile()..ignore();
+
+  late Future<UserProfile> _profile = _load();
+
+  // A block body: an arrow would hand setState the Future, which asserts.
+  void _retry() => setState(() {
+    _profile = _load();
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    // Name, photo or city changed elsewhere (e.g. located from Home).
+    Session.changes.addListener(_onSessionChanged);
+  }
+
+  @override
+  void dispose() {
+    Session.changes.removeListener(_onSessionChanged);
+    super.dispose();
+  }
+
+  void _onSessionChanged() {
+    if (mounted && Session.isSignedIn) _retry();
+  }
+
+  /// Edit Profile; the header reloads when something was saved.
+  Future<void> _editProfile() async {
+    final saved = await context.push<bool>(AppRoutes.userEditProfile);
+    if (saved == true && mounted) _retry();
+  }
+
+  /// A profile page that can change what the header shows (city).
+  Future<void> _open(String route) async {
+    await context.push(route);
+    if (mounted) _retry();
+  }
 
   void _comingSoon(String what) {
     // TODO(confirm): wire to the real screen once it exists.
@@ -47,15 +88,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       cancelLabel: 'Stay',
       destructive: true,
     );
-    // TODO(confirm): clear the auth session once a real auth provider exists.
-    if (ok && mounted) context.go(AppRoutes.login);
+    if (!ok || !mounted) return;
+    // TODO(backend): also revoke the token on the server.
+    Session.signOut();
+    context.go(AppRoutes.login);
   }
 
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return ColoredBox(
-      color: AppColors.pageBg,
+      color: AppColors.background,
       child: FutureBuilder<UserProfile>(
         future: _profile,
         builder: (context, snapshot) {
@@ -68,16 +111,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: EdgeInsets.only(bottom: bottomInset + 8),
             child: Column(
               children: [
-                _Header(
-                  profile: profile,
-                  onEdit: () => _comingSoon('Edit profile'),
-                ),
+                _Header(profile: profile, onEdit: _editProfile),
                 if (!profile.isComplete)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 20, 24, 2),
-                    child: _CompleteProfileBanner(
-                      onTap: () => _comingSoon('Complete profile'),
-                    ),
+                    child: _CompleteProfileBanner(onTap: _editProfile),
                   ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(
@@ -95,32 +133,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _MenuRow(
                         icon: AppIcons.mapPin,
                         title: 'My Addresses',
-                        subtitle: 'Manage your delivery addresses',
-                        onTap: () => _comingSoon('My Addresses'),
+                        subtitle: 'Your location and saved addresses',
+                        onTap: () => _open(AppRoutes.userLocation),
                       ),
                       _MenuRow(
                         icon: AppIcons.circleHelp,
                         title: 'Help & Support',
                         subtitle: "We're here for you",
-                        onTap: () => _comingSoon('Help & Support'),
+                        onTap: () => context.push(AppRoutes.userHelp),
                       ),
                       _MenuRow(
                         icon: AppIcons.gift,
                         title: 'My Gift Cards',
                         subtitle: 'Redeem and add money to your wallet',
                         onTap: () => _comingSoon('Gift cards'),
+                        soon: true,
                       ),
                       _MenuRow(
                         icon: AppIcons.bell,
                         title: 'Notifications',
                         subtitle: 'Manage your notification preferences',
-                        onTap: () => _comingSoon('Notifications'),
+                        onTap: () =>
+                            context.push(AppRoutes.userNotificationSettings),
                       ),
                       _MenuRow(
                         icon: AppIcons.settings,
                         title: 'Account Settings',
                         subtitle: 'Privacy, security and account deletion',
-                        onTap: () => _comingSoon('Account settings'),
+                        onTap: () =>
+                            context.push(AppRoutes.userAccountSettings),
                       ),
                       _MenuRow(
                         icon: AppIcons.logOut,
@@ -153,7 +194,7 @@ class _ErrorState extends StatelessWidget {
         children: [
           Text(
             'Could not load your profile.',
-            style: AppText.body(size: 14, color: AppColors.textMuted),
+            style: AppText.body(size: 14, color: AppColors.textSecondary),
           ),
           TextButton(
             onPressed: onRetry,
@@ -162,7 +203,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.profileHeader,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -184,76 +225,85 @@ class _Header extends StatelessWidget {
     final subtle = AppText.body(
       size: 13,
       weight: FontWeight.w500,
-      color: Colors.white.withValues(alpha: 0.63),
+      color: AppColors.onPrimary.withValues(alpha: 0.63),
     );
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(24, topInset + 36, 24, 36),
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-        color: AppColors.profileHeader,
+        color: AppColors.primary,
         image: DecorationImage(
           image: bannerImageProvider(BannerSlot.profileHeader),
           onError: (_, _) {}, // keep the solid green on failure
           fit: BoxFit.cover,
           colorFilter: ColorFilter.mode(
-            AppColors.profileHeader.withValues(alpha: 0.95),
+            AppColors.primary.withValues(alpha: 0.95),
             BlendMode.srcOver,
           ),
         ),
       ),
       child: Row(
         children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-                child: ClipOval(
-                  child: AppImage(
-                    profile.avatarUrl,
+          // The whole photo is the "Change photo" button (the camera badge
+          // alone was a 26 px target).
+          Semantics(
+            button: true,
+            label: 'Change photo',
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: onEdit,
+              behavior: HitTestBehavior.opaque,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
                     width: 80,
                     height: 80,
-                    semanticLabel: profile.fullName,
-                  ),
-                ),
-              ),
-              Positioned(
-                right: -2,
-                bottom: -2,
-                child: Semantics(
-                  button: true,
-                  label: 'Change photo',
-                  child: Container(
-                    width: 26,
-                    height: 26,
                     decoration: BoxDecoration(
-                      color: Colors.white,
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.13),
-                          blurRadius: 2,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      border: Border.all(color: AppColors.onPrimary, width: 2),
                     ),
-                    child: const Center(
-                      child: AppIcon(
-                        AppIcons.camera,
-                        size: 14,
-                        color: AppColors.profileHeader,
+                    child: ClipOval(
+                      child: AppImage(
+                        profile.avatarUrl,
+                        width: 80,
+                        height: 80,
+                        semanticLabel: profile.fullName,
                       ),
                     ),
                   ),
-                ),
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: ExcludeSemantics(
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.shadow,
+                              blurRadius: 2,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: const Center(
+                          child: AppIcon(
+                            AppIcons.camera,
+                            size: 14,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
           const SizedBox(width: 18),
           Expanded(
@@ -267,24 +317,27 @@ class _Header extends StatelessWidget {
                   style: AppText.heading(
                     size: 24,
                     weight: FontWeight.w700,
-                    color: Colors.white,
+                    color: AppColors.surface,
                   ),
                 ),
                 const SizedBox(height: 4),
                 GestureDetector(
                   onTap: onEdit,
                   behavior: HitTestBehavior.opaque,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('Edit profile', style: subtle),
-                      const SizedBox(width: 4),
-                      AppIcon(
-                        AppIcons.chevronRight,
-                        size: 12,
-                        color: Colors.white.withValues(alpha: 0.63),
-                      ),
-                    ],
+                  child: MinTapArea(
+                    minWidth: 0,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Edit profile', style: subtle),
+                        const SizedBox(width: 4),
+                        AppIcon(
+                          AppIcons.chevronRight,
+                          size: 12,
+                          color: AppColors.onPrimary.withValues(alpha: 0.63),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -293,7 +346,7 @@ class _Header extends StatelessWidget {
                     AppIcon(
                       AppIcons.mapPin,
                       size: 14,
-                      color: Colors.white.withValues(alpha: 0.63),
+                      color: AppColors.onPrimary.withValues(alpha: 0.63),
                     ),
                     const SizedBox(width: 4),
                     Flexible(
@@ -326,7 +379,7 @@ class _CompleteProfileBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.profileBanner,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -337,7 +390,7 @@ class _CompleteProfileBanner extends StatelessWidget {
             style: AppText.heading(
               size: 18,
               weight: FontWeight.w700,
-              color: AppColors.profileHeader,
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 4),
@@ -345,7 +398,7 @@ class _CompleteProfileBanner extends StatelessWidget {
             'Get better recommendations and a personalized experience',
             style: AppText.body(
               size: 12,
-              color: AppColors.textMuted,
+              color: AppColors.textSecondary,
               height: 1.4,
             ),
           ),
@@ -355,7 +408,7 @@ class _CompleteProfileBanner extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: AppColors.profileHeader,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -366,14 +419,14 @@ class _CompleteProfileBanner extends StatelessWidget {
                     style: AppText.body(
                       size: 11,
                       weight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ),
                   const SizedBox(width: 6),
                   const AppIcon(
                     AppIcons.chevronRight,
                     size: 10,
-                    color: Colors.white,
+                    color: AppColors.surface,
                   ),
                 ],
               ),
@@ -393,6 +446,7 @@ class _MetricsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: _MetricCard(
@@ -448,30 +502,40 @@ class _MetricCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
       decoration: BoxDecoration(
-        color: AppColors.metricBg,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
-          AppIcon(icon, size: 28, color: AppColors.profileHeader),
+          AppIcon(icon, size: 28, color: AppColors.primary),
           const SizedBox(height: 8),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: AppText.body(
-              size: 12,
-              weight: FontWeight.w500,
-              color: AppColors.textMuted,
+          // Room for two lines in every tile, so the three labels below
+          // stay on one line whatever the values say.
+          SizedBox(
+            height: 32,
+            child: Center(
+              child: Text(
+                value,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.body(
+                  size: 12,
+                  weight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                  height: 16 / 12,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             label,
             textAlign: TextAlign.center,
             style: AppText.body(
               size: 13,
               weight: FontWeight.w700,
-              color: AppColors.textStrong,
+              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -486,7 +550,11 @@ class _MenuRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.soon = false,
   });
+
+  /// Feature not built yet: shows a "Soon" tag after the title.
+  final bool soon;
 
   final String icon;
   final String title;
@@ -503,28 +571,41 @@ class _MenuRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppColors.menuBorder)),
+            border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Row(
             children: [
-              AppIcon(icon, size: 22, color: AppColors.profileHeader),
+              AppIcon(icon, size: 22, color: AppColors.primary),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: AppText.body(
-                        size: 15,
-                        weight: FontWeight.w600,
-                        color: AppColors.textStrong,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            style: AppText.body(
+                              size: 15,
+                              weight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (soon) ...[
+                          const SizedBox(width: 8),
+                          const SoonBadge(),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: AppText.body(size: 12, color: AppColors.textMuted),
+                      style: AppText.body(
+                        size: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -532,7 +613,7 @@ class _MenuRow extends StatelessWidget {
               const AppIcon(
                 AppIcons.chevronRight,
                 size: 16,
-                color: AppColors.textMuted,
+                color: AppColors.textSecondary,
               ),
             ],
           ),

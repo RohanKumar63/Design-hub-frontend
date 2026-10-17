@@ -30,79 +30,84 @@ class UserBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 11),
-      child: SizedBox(
-        height: 96,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 24,
-              height: 72,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(32),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.tealDeep.withValues(alpha: 0.1),
-                      blurRadius: 24,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _NavItem(
-                      label: 'Home',
-                      iconAsset: AppIcons.house,
-                      selected: currentTab == UserTab.home,
-                      onTap: () => onSelected(UserTab.home),
-                    ),
-                    _NavItem(
-                      label: 'Feed',
-                      iconAsset: AppIcons.newspaper,
-                      selected: currentTab == UserTab.feed,
-                      onTap: () => onSelected(UserTab.feed),
-                    ),
-                    const SizedBox(width: 64),
-                    _NavItem(
-                      label: 'Bookings',
-                      iconAsset: AppIcons.calendarDays,
-                      selected: currentTab == UserTab.bookings,
-                      onTap: () => onSelected(UserTab.bookings),
-                    ),
-                    _NavItem(
-                      label: 'Profile',
-                      iconAsset: AppIcons.user,
-                      selected: currentTab == UserTab.profile,
-                      onTap: () => onSelected(UserTab.profile),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              top: 6,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: _ReelsButton(
-                  thumbnailUrl: reelsThumbnailUrl,
-                  selected: currentTab == UserTab.reels,
-                  onTap: () => onSelected(UserTab.reels),
+    // Labels follow the system text size up to 1.3×; beyond that the bar
+    // would no longer fit its tabs.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        child: SizedBox(
+          height: 96,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 24,
+                height: 72,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(32),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.1),
+                        blurRadius: 24,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _NavItem(
+                        label: 'Home',
+                        iconAsset: AppIcons.house,
+                        selected: currentTab == UserTab.home,
+                        onTap: () => onSelected(UserTab.home),
+                      ),
+                      _NavItem(
+                        label: 'Feed',
+                        iconAsset: AppIcons.newspaper,
+                        selected: currentTab == UserTab.feed,
+                        onTap: () => onSelected(UserTab.feed),
+                      ),
+                      const SizedBox(width: 64),
+                      _NavItem(
+                        label: 'Bookings',
+                        iconAsset: AppIcons.calendarDays,
+                        selected: currentTab == UserTab.bookings,
+                        onTap: () => onSelected(UserTab.bookings),
+                      ),
+                      _NavItem(
+                        label: 'Profile',
+                        iconAsset: AppIcons.user,
+                        selected: currentTab == UserTab.profile,
+                        onTap: () => onSelected(UserTab.profile),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+              Positioned(
+                top: 6,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: _ReelsButton(
+                    thumbnailUrl: reelsThumbnailUrl,
+                    selected: currentTab == UserTab.reels,
+                    onTap: () => onSelected(UserTab.reels),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -124,6 +129,14 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Flexible + scale-down: on phones narrower than the design (360 and
+    // below) the four tabs shrink a little instead of overflowing.
+    return Flexible(
+      child: FittedBox(fit: BoxFit.scaleDown, child: _tab()),
+    );
+  }
+
+  Widget _tab() {
     return Semantics(
       button: true,
       selected: selected,
@@ -142,18 +155,20 @@ class _NavItem extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.navActive : Colors.transparent,
+                  color: selected ? AppColors.primaryLight : Colors.transparent,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: AppIcon(iconAsset, size: 20, color: AppColors.tealDeep),
+                child: AppIcon(iconAsset, size: 20, color: AppColors.primary),
               ),
               const SizedBox(height: 4),
               Text(
                 label,
+                maxLines: 1,
+                softWrap: false,
                 style: AppText.body(
                   size: 10,
                   weight: FontWeight.w600,
-                  color: AppColors.tealDeep,
+                  color: AppColors.primary,
                 ),
               ),
             ],
@@ -188,10 +203,10 @@ class _ReelsButton extends StatelessWidget {
           height: 72,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white, width: 4),
+            border: Border.all(color: AppColors.onPrimary, width: 4),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x26000000),
+                color: AppColors.shadow,
                 blurRadius: 12,
                 offset: Offset(0, 6),
               ),
@@ -208,12 +223,12 @@ class _ReelsButton extends StatelessWidget {
                         thumbnailUrl,
                         fallbackAsset: BannerSlot.navReels.fallbackAsset,
                       ),
-                const ColoredBox(color: Color(0x33000000)),
+                const ColoredBox(color: AppColors.scrimLight),
                 Center(
                   child: AppIcon(
                     AppIcons.circlePlay,
                     size: 24,
-                    color: Colors.white,
+                    color: AppColors.surface,
                   ),
                 ),
               ],

@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../../app/di/services.dart';
+import '../../../../../app/router/app_routes.dart';
+import '../../../../../core/session/session.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -38,6 +43,7 @@ class DesignerTopBar extends StatelessWidget {
     this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 12),
     this.showCountBadge = true,
     this.avatarSize = 34,
+    this.bellOpensNotifications = true,
   });
 
   final Widget? leading;
@@ -47,38 +53,63 @@ class DesignerTopBar extends StatelessWidget {
   final bool showCountBadge;
   final double avatarSize;
 
+  /// false on the Notifications page itself.
+  final bool bellOpensNotifications;
+
   @override
   Widget build(BuildContext context) {
     final account = DesignerAccountScope.of(context);
+    final notifications = Services.instance.designerNotifications
+      ..ensureLoaded();
     return Padding(
       padding: padding,
       child: Row(
         children: [
           Flexible(
+            // Shrinks on narrow phones instead of pushing the bell off.
             child: Align(
               alignment: Alignment.centerLeft,
-              child: leading ?? AppLogo.inline(),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: leading ?? AppLogo.inline(),
+              ),
             ),
           ),
           const SizedBox(width: 12),
-          // TODO(confirm): open the designer notifications page once designed.
-          NotificationBell(
-            unreadCount: account?.unreadNotifications ?? 0,
-            outlined: false,
-            size: 30,
-            iconSize: 22,
-            iconColor: AppColors.navLabelActive,
-            dotColor: AppColors.badgeRed,
-            showCount: showCountBadge,
+          // Same unread count on every page (NotificationCenter).
+          ListenableBuilder(
+            listenable: notifications,
+            builder: (context, _) => NotificationBell(
+              unreadCount: notifications.unreadCount,
+              outlined: false,
+              size: 30,
+              iconSize: 22,
+              iconColor: AppColors.primary,
+              dotColor: AppColors.error,
+              showCount: showCountBadge,
+              onTap: bellOpensNotifications
+                  ? () => context.push(AppRoutes.designerNotifications)
+                  : null,
+            ),
           ),
-          const SizedBox(width: 14),
-          // TODO(confirm): open the designer profile once designed.
-          ClipOval(
-            child: AppImage(
-              account?.avatarUrl,
-              width: avatarSize,
-              height: avatarSize,
-              semanticLabel: account?.name,
+          // The bell's touch area already adds space around it.
+          const SizedBox(width: 4),
+          Semantics(
+            button: true,
+            label: 'My profile',
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: () => context.go(AppRoutes.designerAccount),
+              child: ClipOval(
+                child: AppImage(
+                  // Outside the shell (full-screen forms) use the session.
+                  account?.avatarUrl ?? Session.avatarUrl,
+                  width: avatarSize,
+                  height: avatarSize,
+                  semanticLabel: account?.name ?? Session.fullName,
+                ),
+              ),
             ),
           ),
         ],
@@ -96,15 +127,17 @@ class DesignerBackLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? AppColors.detailsGreen;
+    final c = color ?? AppColors.primary;
     return Semantics(
       button: true,
       label: 'Back',
+      // The visible word is the label; don't read "Back" twice.
+      excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

@@ -7,7 +7,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_icons.dart';
-import '../../../../core/mock/mock_session.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/fit_scroll.dart';
 import '../../../../core/constants/app_images.dart';
@@ -52,7 +52,7 @@ class RecoveryScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.paper,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           if (topBlob)
@@ -62,7 +62,7 @@ class RecoveryScaffold extends StatelessWidget {
               child: _SoftBlob(
                 width: 220,
                 height: 320,
-                color: AppColors.blobSand,
+                color: AppColors.border,
                 center: Alignment(-0.2, -0.2),
                 radius: 233,
               ),
@@ -75,7 +75,7 @@ class RecoveryScaffold extends StatelessWidget {
               child: _SoftBlob(
                 width: 260,
                 height: 190,
-                color: AppColors.blobGreen,
+                color: AppColors.primaryLight,
                 center: Alignment(0.2, 0),
                 radius: 183,
               ),
@@ -130,7 +130,7 @@ class _BackLink extends StatelessWidget {
               const AppIcon(
                 AppIcons.chevronLeft,
                 size: 20,
-                color: AppColors.greenInk,
+                color: AppColors.primary,
               ),
               const SizedBox(width: 6),
               Text(
@@ -138,7 +138,7 @@ class _BackLink extends StatelessWidget {
                 style: AppText.body(
                   size: 15,
                   weight: FontWeight.w600,
-                  color: AppColors.greenInk,
+                  color: AppColors.primary,
                 ),
               ),
             ],
@@ -245,13 +245,13 @@ class _Tagline extends StatelessWidget {
               style: AppText.heading(
                 size: 20,
                 weight: FontWeight.w700,
-                color: AppColors.greenInk,
+                color: AppColors.primary,
                 height: 1.3,
               ).copyWith(fontStyle: FontStyle.italic),
             ),
           ),
           const SizedBox(height: 10),
-          Container(width: 46, height: 2, color: AppColors.brandy),
+          Container(width: 46, height: 2, color: AppColors.secondaryFill),
         ],
       ),
     );
@@ -272,7 +272,7 @@ class Eyebrow extends StatelessWidget {
     style: AppText.body(
       size: 11,
       weight: FontWeight.w700,
-      color: AppColors.eyebrow,
+      color: AppColors.textSecondary,
       letterSpacing: 1.54,
     ),
   );
@@ -300,7 +300,7 @@ class RecoveryHeading extends StatelessWidget {
     style: AppText.heading(
       size: size,
       weight: FontWeight.w700,
-      color: AppColors.bush,
+      color: AppColors.primary,
       height: height,
     ),
   );
@@ -329,7 +329,7 @@ class RecoveryButton extends StatelessWidget {
         child: Ink(
           height: 50,
           decoration: BoxDecoration(
-            color: AppColors.como,
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(28),
           ),
           child: InkWell(
@@ -342,7 +342,7 @@ class RecoveryButton extends StatelessWidget {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.paper,
+                        color: AppColors.background,
                       ),
                     )
                   : Row(
@@ -353,14 +353,14 @@ class RecoveryButton extends StatelessWidget {
                           style: AppText.body(
                             size: 15.5,
                             weight: FontWeight.w700,
-                            color: AppColors.paper,
+                            color: AppColors.background,
                           ),
                         ),
                         const SizedBox(width: 10),
                         const AppIcon(
                           AppIcons.arrowRight,
                           size: 18,
-                          color: AppColors.paper,
+                          color: AppColors.background,
                         ),
                       ],
                     ),
@@ -381,7 +381,7 @@ class BackToLoginLink extends StatelessWidget {
     return Semantics(
       button: true,
       child: InkWell(
-        onTap: () => context.go(AppRoutes.loginFor(MockSession.role)),
+        onTap: () => context.go(AppRoutes.loginFor(Session.role)),
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -391,7 +391,7 @@ class BackToLoginLink extends StatelessWidget {
               const AppIcon(
                 AppIcons.arrowLeft,
                 size: 17,
-                color: AppColors.bush,
+                color: AppColors.primary,
               ),
               const SizedBox(width: 8),
               Text(
@@ -399,7 +399,7 @@ class BackToLoginLink extends StatelessWidget {
                 style: AppText.body(
                   size: 14,
                   weight: FontWeight.w700,
-                  color: AppColors.bush,
+                  color: AppColors.primary,
                 ),
               ),
             ],
@@ -450,7 +450,7 @@ class RecoveryField extends StatelessWidget {
     final icon = AppIcon(
       iconAsset,
       size: iconInCircle ? 16 : 18,
-      color: AppColors.bush,
+      color: AppColors.primary,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,10 +459,10 @@ class RecoveryField extends StatelessWidget {
           height: height,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: AppColors.paper,
+            color: AppColors.background,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: hasError ? AppColors.danger : AppColors.bone,
+              color: hasError ? AppColors.error : AppColors.border,
             ),
           ),
           child: Row(
@@ -473,7 +473,7 @@ class RecoveryField extends StatelessWidget {
                   height: 30,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    color: AppColors.mist,
+                    color: AppColors.primaryLight,
                     shape: BoxShape.circle,
                   ),
                   child: icon,
@@ -490,12 +490,15 @@ class RecoveryField extends StatelessWidget {
                   autofillHints: autofillHints,
                   onChanged: onChanged,
                   onSubmitted: onSubmitted,
-                  style: AppText.body(size: 13.5, color: AppColors.greenInk),
+                  style: AppText.body(size: 13.5, color: AppColors.primary),
                   decoration: InputDecoration(
                     isDense: true,
                     border: InputBorder.none,
                     hintText: hint,
-                    hintStyle: AppText.body(size: 13.5, color: AppColors.lemon),
+                    hintStyle: AppText.body(
+                      size: 13.5,
+                      color: AppColors.textHint,
+                    ),
                   ),
                 ),
               ),
@@ -509,7 +512,7 @@ class RecoveryField extends StatelessWidget {
                     child: AppIcon(
                       obscure ? AppIcons.eyeOff : AppIcons.eye,
                       size: 19,
-                      color: AppColors.lemon,
+                      color: AppColors.textHint,
                     ),
                   ),
                 ),
@@ -521,7 +524,7 @@ class RecoveryField extends StatelessWidget {
             padding: const EdgeInsets.only(left: 6, top: 6),
             child: Text(
               errorText!,
-              style: AppText.body(size: 11.5, color: AppColors.danger),
+              style: AppText.body(size: 11.5, color: AppColors.error),
             ),
           ),
       ],

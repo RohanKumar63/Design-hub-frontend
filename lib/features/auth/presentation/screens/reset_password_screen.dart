@@ -1,34 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/di/services.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/config/auth_config.dart';
 import '../../../../core/constants/app_icons.dart';
-import '../../../../core/mock/mock_session.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/app_logo.dart';
-import '../../data/mock_auth_repository.dart';
 import '../../domain/auth_repository.dart';
 import '../widgets/recovery_widgets.dart';
 import 'verify_otp_screen.dart';
 
 /// Set a new password (Figma 261:594).
 class ResetPasswordScreen extends StatefulWidget {
-  const ResetPasswordScreen({
-    super.key,
-    required this.args,
-    this.repository = const MockAuthRepository(),
-  });
+  const ResetPasswordScreen({super.key, required this.args, this.repository});
 
   final ResetPasswordArgs args;
-  final AuthRepository repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AuthRepository? repository;
 
   @override
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
+  AuthRepository get _repository => widget.repository ?? Services.instance.auth;
+
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _hidePassword = true;
@@ -62,7 +62,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     if (!_validate()) return;
     setState(() => _busy = true);
     try {
-      await widget.repository.resetPassword(
+      await _repository.resetPassword(
         email: widget.args.email,
         otp: widget.args.otp,
         newPassword: _password.text,
@@ -71,7 +71,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Password updated. Please log in.')),
       );
-      context.go(AppRoutes.loginFor(MockSession.role));
+      context.go(AppRoutes.loginFor(Session.role));
     } on AuthException catch (e) {
       if (mounted) setState(() => _confirmError = e.message);
     } finally {
@@ -104,7 +104,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 'Your new password must be different from your previous one.',
                 style: AppText.body(
                   size: 13,
-                  color: AppColors.flint,
+                  color: AppColors.textSecondary,
                   height: 19 / 13,
                 ),
               ),

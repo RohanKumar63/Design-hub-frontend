@@ -27,7 +27,7 @@ class StoreLiveScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.paper,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: FitScroll(
           padding: const EdgeInsets.only(bottom: 24),
@@ -50,7 +50,7 @@ class StoreLiveScreen extends StatelessWidget {
                         const AppIcon(
                           AppIcons.chevronLeft,
                           size: 16,
-                          color: AppColors.charcoal,
+                          color: AppColors.textPrimary,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -58,7 +58,7 @@ class StoreLiveScreen extends StatelessWidget {
                           style: AppText.body(
                             size: 15,
                             weight: FontWeight.w500,
-                            color: AppColors.charcoal,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ],
@@ -83,11 +83,11 @@ class StoreLiveScreen extends StatelessWidget {
                       height: 40,
                       radius: 27,
                       gap: 10,
-                      background: AppColors.bush,
+                      background: AppColors.primary,
                       labelStyle: AppText.body(
                         size: 14.5,
                         weight: FontWeight.w700,
-                        color: AppColors.paper,
+                        color: AppColors.background,
                       ),
                       onPressed: () => _comingSoon(context, 'Your store page'),
                     ),
@@ -96,12 +96,12 @@ class StoreLiveScreen extends StatelessWidget {
                       label: 'Go to Designer Dashboard',
                       height: 40,
                       radius: 27,
-                      background: AppColors.paper,
-                      border: Border.all(color: AppColors.bush),
+                      background: AppColors.background,
+                      border: Border.all(color: AppColors.primary),
                       labelStyle: AppText.body(
                         size: 14.5,
                         weight: FontWeight.w700,
-                        color: AppColors.bush,
+                        color: AppColors.primary,
                       ),
                       onPressed: () => context.go(AppRoutes.designerHome),
                     ),
@@ -168,7 +168,7 @@ class StoreLiveScreen extends StatelessWidget {
 TextStyle _script(double size) => AppText.heading(
   size: size,
   weight: FontWeight.w700,
-  color: AppColors.eyebrow,
+  color: AppColors.textSecondary,
   height: 1.05,
 ).copyWith(fontStyle: FontStyle.italic);
 
@@ -198,7 +198,7 @@ class _BrandRow extends StatelessWidget {
               ),
               Text('Tomorrow', style: _script(16), textAlign: TextAlign.right),
               const SizedBox(height: 4),
-              Container(width: 40, height: 2, color: AppColors.brandy),
+              Container(width: 40, height: 2, color: AppColors.secondaryFill),
             ],
           ),
         ),
@@ -227,7 +227,7 @@ class _Hero extends StatelessWidget {
                   'SUCCESS',
                   style: AppText.body(
                     size: 11,
-                    color: AppColors.stormDust,
+                    color: AppColors.textSecondary,
                     letterSpacing: 1.54,
                   ),
                 ),
@@ -237,14 +237,14 @@ class _Hero extends StatelessWidget {
                     style: AppText.heading(
                       size: 34,
                       weight: FontWeight.w700,
-                      color: AppColors.bush,
+                      color: AppColors.primary,
                       height: 40 / 34,
                     ),
                     children: const [
                       TextSpan(text: 'Your Store\nis '),
                       TextSpan(
                         text: 'Live!',
-                        style: TextStyle(color: AppColors.brandy),
+                        style: TextStyle(color: AppColors.secondary),
                       ),
                     ],
                   ),
@@ -255,7 +255,7 @@ class _Hero extends StatelessWidget {
                   'Clients can explore your work, services and book directly.',
                   style: AppText.body(
                     size: 12,
-                    color: AppColors.corduroy,
+                    color: AppColors.textSecondary,
                     height: 17 / 12,
                   ),
                 ),
@@ -299,7 +299,7 @@ class _LiveBadge extends StatelessWidget {
       height: 21,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppColors.bush,
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(15),
       ),
       child: Row(
@@ -309,7 +309,7 @@ class _LiveBadge extends StatelessWidget {
             width: 7,
             height: 7,
             decoration: const BoxDecoration(
-              color: AppColors.oceanGreen,
+              color: AppColors.success,
               shape: BoxShape.circle,
             ),
           ),
@@ -319,7 +319,7 @@ class _LiveBadge extends StatelessWidget {
             style: AppText.body(
               size: 10,
               weight: FontWeight.w700,
-              color: AppColors.paper,
+              color: AppColors.background,
               letterSpacing: 0.5,
             ),
           ),
@@ -341,14 +341,14 @@ class _WhatsNextHeader extends StatelessWidget {
           style: AppText.heading(
             size: 20,
             weight: FontWeight.w600,
-            color: AppColors.bush,
+            color: AppColors.primary,
             height: 26 / 20,
           ),
         ),
         const SizedBox(width: 12),
         const SizedBox(
           width: 40,
-          child: Divider(height: 1, thickness: 1, color: AppColors.satinLinen),
+          child: Divider(height: 1, thickness: 1, color: AppColors.divider),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -357,9 +357,9 @@ class _WhatsNextHeader extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppText.body(
-              size: 8,
+              size: 10,
               weight: FontWeight.w500,
-              color: AppColors.lemon,
+              color: AppColors.textHint,
               letterSpacing: 1.4,
             ),
           ),
@@ -385,10 +385,10 @@ class _NextCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.paper,
+      color: AppColors.background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.satinLinen),
+        side: const BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -400,7 +400,7 @@ class _NextCard extends StatelessWidget {
             children: [
               _Circle(
                 size: 36,
-                child: AppIcon(icon, size: 18, color: AppColors.greenInk),
+                child: AppIcon(icon, size: 18, color: AppColors.primary),
               ),
               const SizedBox(height: 6),
               Text(
@@ -408,7 +408,7 @@ class _NextCard extends StatelessWidget {
                 style: AppText.body(
                   size: 12.5,
                   weight: FontWeight.w700,
-                  color: AppColors.greenInk,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -416,7 +416,7 @@ class _NextCard extends StatelessWidget {
                 body,
                 style: AppText.body(
                   size: 10,
-                  color: AppColors.flint,
+                  color: AppColors.textSecondary,
                   height: 14 / 10,
                 ),
               ),
@@ -429,7 +429,7 @@ class _NextCard extends StatelessWidget {
                   child: AppIcon(
                     AppIcons.arrowRight,
                     size: 14,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -452,7 +452,7 @@ class _Circle extends StatelessWidget {
     width: size,
     height: size,
     decoration: const BoxDecoration(
-      color: AppColors.mist,
+      color: AppColors.primaryLight,
       shape: BoxShape.circle,
     ),
     child: Center(child: child),
@@ -467,7 +467,7 @@ class _ProTip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.mist,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -476,14 +476,14 @@ class _ProTip extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: const BoxDecoration(
-              color: AppColors.paper,
+              color: AppColors.background,
               shape: BoxShape.circle,
             ),
             child: const Center(
               child: AppIcon(
                 AppIcons.lightbulb,
                 size: 18,
-                color: AppColors.greenInk,
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -497,7 +497,7 @@ class _ProTip extends StatelessWidget {
                   style: AppText.body(
                     size: 10,
                     weight: FontWeight.w700,
-                    color: AppColors.eyebrow,
+                    color: AppColors.textSecondary,
                     letterSpacing: 1,
                   ),
                 ),
@@ -506,7 +506,7 @@ class _ProTip extends StatelessWidget {
                   'Keep your portfolio and services updated to attract more clients.',
                   style: AppText.body(
                     size: 12,
-                    color: AppColors.greenInk,
+                    color: AppColors.primary,
                     height: 17 / 12,
                   ),
                 ),

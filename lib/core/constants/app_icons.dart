@@ -28,6 +28,8 @@ abstract final class AppIcons {
   static const String mapPin = '$_dir/map-pin.svg';
   static const String newspaper = '$_dir/newspaper.svg';
   static const String play = '$_dir/play.svg';
+  static const String volume = '$_dir/volume-2.svg';
+  static const String volumeOff = '$_dir/volume-x.svg';
   static const String scissors = '$_dir/scissors.svg';
   static const String search = '$_dir/search.svg';
   static const String shirt = '$_dir/shirt.svg';
@@ -62,6 +64,9 @@ abstract final class AppIcons {
   static const String pen = '$_dir/pen.svg';
   static const String trendingUp = '$_dir/trending-up.svg';
   static const String pencil = '$_dir/pencil.svg';
+  static const String bookmark = '$_dir/bookmark.svg';
+  static const String bookmarkFilled = '$_dir/bookmark-filled.svg';
+  static const String ellipsisVertical = '$_dir/ellipsis-vertical.svg';
   static const String users = '$_dir/users.svg';
   static const String phone = '$_dir/phone.svg';
   static const String messageSquare = '$_dir/message-square.svg';
@@ -69,6 +74,51 @@ abstract final class AppIcons {
   static const String ellipsis = '$_dir/ellipsis.svg';
   static const String circleCheck = '$_dir/circle-check.svg';
   static const String chartColumn = '$_dir/chart-no-axes-column.svg';
+  static const String upload = '$_dir/upload.svg';
+  static const String externalLink = '$_dir/external-link.svg';
+  static const String link = '$_dir/link.svg';
+  static const String globe = '$_dir/globe.svg';
+  static const String toolbox = '$_dir/toolbox.svg';
+  static const String lifeBuoy = '$_dir/life-buoy.svg';
+  static const String moon = '$_dir/moon.svg';
+  static const String megaphone = '$_dir/megaphone.svg';
+  static const String shieldUser = '$_dir/shield-user.svg';
+  static const String shieldAlert = '$_dir/shield-alert.svg';
+  static const String headset = '$_dir/headset.svg';
+  static const String phoneCall = '$_dir/phone-call.svg';
+  static const String thumbsUp = '$_dir/thumbs-up.svg';
+  static const String thumbsDown = '$_dir/thumbs-down.svg';
+  static const String circlePause = '$_dir/circle-pause.svg';
+  static const String download = '$_dir/download.svg';
+  static const String music = '$_dir/music.svg';
+  static const String audioLines = '$_dir/audio-lines.svg';
+  static const String share2 = '$_dir/share-2.svg';
+  static const String type = '$_dir/type.svg';
+  static const String maximize = '$_dir/maximize.svg';
+  static const String gripVertical = '$_dir/grip-vertical.svg';
+  static const String chevronUp = '$_dir/chevron-up.svg';
+  static const String plane = '$_dir/plane.svg';
+  static const String info = '$_dir/info.svg';
+  static const String minus = '$_dir/minus.svg';
+  static const String zap = '$_dir/zap.svg';
+  static const String building2 = '$_dir/building-2.svg';
+  static const String locateFixed = '$_dir/locate-fixed.svg';
+  static const String messageCircle = '$_dir/message-circle.svg';
+  static const String calendarClock = '$_dir/calendar-clock.svg';
+  static const String circleAlert = '$_dir/circle-alert.svg';
+  static const String inbox = '$_dir/inbox.svg';
+  static const String crown = '$_dir/crown.svg';
+  static const String ribbon = '$_dir/ribbon.svg';
+  static const String flower2 = '$_dir/flower-2.svg';
+  static const String blend = '$_dir/blend.svg';
+
+  // Social brand marks (Figma exports; Lucide no longer ships brand icons).
+  // Coloured, so draw them with `SvgPicture.asset`, not `AppIcon`.
+  static const String _social = 'assets/icons/social';
+  static const String socialInstagram = '$_social/instagram.svg';
+  static const String socialFacebook = '$_social/facebook.svg';
+  static const String socialPinterest = '$_social/pinterest.svg';
+  static const String socialWebsite = '$_social/website.svg';
 
   static const String car = '$_dir/car.svg';
   static const String indianRupee = '$_dir/indian-rupee.svg';

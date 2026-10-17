@@ -9,11 +9,17 @@ import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import 'profile_setup_screen.dart';
+import '../../../../../app/di/services.dart';
+import '../../../../../core/session/session.dart';
+import '../../../../auth/domain/auth_repository.dart';
 import '../../../../../core/constants/app_icons.dart';
 
 /// Step 3: create account (Figma 62:182).
 class SignupScreen extends StatefulWidget {
-  const SignupScreen({super.key});
+  const SignupScreen({super.key, this.repository});
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AuthRepository? repository;
 
   @override
   State<SignupScreen> createState() => _SignupScreenState();
@@ -27,6 +33,9 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _hidePassword = true;
   bool _hideConfirm = true;
   bool _agreed = true;
+  bool _busy = false;
+
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   @override
   void dispose() {
@@ -37,7 +46,17 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  void _signUp() {
+  Future<void> _signUp() async {
+    final name = _name.text.trim();
+    final email = _email.text.trim();
+    if (name.isEmpty) {
+      _toast('Enter your full name');
+      return;
+    }
+    if (!_emailPattern.hasMatch(email)) {
+      _toast('Enter a valid email address');
+      return;
+    }
     if (!_agreed) {
       _toast('Please accept the Terms of Service and Privacy Policy');
       return;
@@ -50,34 +69,47 @@ class _SignupScreenState extends State<SignupScreen> {
       _toast('Passwords do not match');
       return;
     }
-    context.go(
-      AppRoutes.profileSetup,
-      extra: ProfileSetupArgs(
-        name: _name.text.trim(),
-        email: _email.text.trim(),
-      ),
-    );
+    setState(() => _busy = true);
+    try {
+      final user = await (widget.repository ?? Services.instance.auth)
+          .registerUser(fullName: name, email: email, password: _password.text);
+      if (!mounted) return;
+      // Signed in straight away; profile setup fills in the rest.
+      Session.signIn(user);
+      context.go(
+        AppRoutes.profileSetup,
+        extra: ProfileSetupArgs(name: name, email: email),
+      );
+    } on AuthException catch (e) {
+      if (mounted) _toast(e.message);
+    } catch (_) {
+      if (mounted) _toast('Could not create your account. Try again.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
-  void _toast(String message) =>
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+  // Replaces the message on screen: a second try shows its own error at
+  // once instead of waiting behind the previous one.
+  void _toast(String message) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
 
   @override
   Widget build(BuildContext context) {
     final linkStyle = AppText.body(
       size: 11,
       weight: FontWeight.w600,
-      color: AppColors.gold,
+      color: AppColors.secondary,
     );
     final bodyStyle = AppText.body(
       size: 11,
-      color: AppColors.mutedWarm,
+      color: AppColors.textHint,
       height: 1.4,
     );
 
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           const AuthWaveFooter(height: 204),
@@ -100,7 +132,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           'Create Your Account',
                           style: AppText.heading(
                             size: 34,
-                            color: AppColors.forest,
+                            color: AppColors.primaryDark,
                             height: 1.15,
                           ),
                         ),
@@ -109,7 +141,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           'Join DesignHub and discover amazing designers.',
                           style: AppText.body(
                             size: 13,
-                            color: AppColors.mutedWarm,
+                            color: AppColors.textHint,
                             height: 1.4,
                           ),
                         ),
@@ -119,6 +151,8 @@ class _SignupScreenState extends State<SignupScreen> {
                           hint: 'e.g. Rohan Kumar',
                           iconAsset: AppIcons.user,
                           controller: _name,
+                          keyboardType: TextInputType.name,
+                          autofillHints: const [AutofillHints.name],
                         ),
                         const SizedBox(height: 12),
                         StackedField(
@@ -127,6 +161,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           iconAsset: AppIcons.mail,
                           controller: _email,
                           keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
                         ),
                         const SizedBox(height: 12),
                         StackedField(
@@ -135,6 +170,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           iconAsset: AppIcons.lock,
                           controller: _password,
                           obscure: _hidePassword,
+                          autofillHints: const [AutofillHints.newPassword],
                           onToggleObscure: () =>
                               setState(() => _hidePassword = !_hidePassword),
                         ),
@@ -145,6 +181,8 @@ class _SignupScreenState extends State<SignupScreen> {
                           iconAsset: AppIcons.lock,
                           controller: _confirm,
                           obscure: _hideConfirm,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _busy ? null : _signUp(),
                           onToggleObscure: () =>
                               setState(() => _hideConfirm = !_hideConfirm),
                         ),
@@ -153,6 +191,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           children: [
                             AppCheckbox(
                               value: _agreed,
+                              semanticLabel: 'Accept the Terms of Service and Privacy Policy',
                               onChanged: (v) => setState(() => _agreed = v),
                             ),
                             const SizedBox(width: 8),
@@ -181,18 +220,19 @@ class _SignupScreenState extends State<SignupScreen> {
                         AppButton(
                           label: 'Sign Up',
                           iconAsset: AppIcons.arrowRight,
-                          onPressed: _signUp,
+                          loading: _busy,
+                          onPressed: _busy ? null : _signUp,
                         ),
                         const SizedBox(height: 14),
                         OrDivider(
                           textStyle: AppText.body(
                             size: 11,
                             weight: FontWeight.w500,
-                            color: AppColors.mutedWarm,
+                            color: AppColors.textHint,
                           ),
                         ),
                         const SizedBox(height: 14),
-                        GoogleButton(onPressed: () {}),
+                        GoogleButton(),
                         const SizedBox(height: 6),
                         Center(
                           child: AuthSwitchPrompt(

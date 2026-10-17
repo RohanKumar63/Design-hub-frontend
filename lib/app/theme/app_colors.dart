@@ -1,219 +1,164 @@
 import 'package:flutter/material.dart';
 
-/// Colour tokens taken from the Figma designs.
+/// The app's colours.
+///
+/// Every colour in the app comes from here, by role (`primary`,
+/// `textSecondary`, `border`, `error`, …). Every value is one the app already
+/// used; COLOR_AUDIT.md maps the old per-screen colours to their roles.
+/// Contrast is on the page background ([background]) unless noted.
+///
+/// Don't add per-screen colours; pick the role. The few special cases at the
+/// bottom (logo artwork, dashboard banner, video background, social brands)
+/// are not palette roles and must not be reused elsewhere.
 abstract final class AppColors {
-  static const Color forest = Color(0xFF0C2219);
-  static const Color forestDeep = Color(0xFF0E2F24);
-  static const Color ink = Color(0xFF0C231C);
-  static const Color inkSoft = Color(0xFF1F2937);
+  // ── Brand ───────────────────────────────────────────────────────────────
 
-  static const Color cream = Color(0xFFF8F6F0);
-  static const Color creamWarm = Color(0xFFFAF8F3);
-  static const Color creamSoft = Color(0xFFF9F6F1);
-  static const Color creamTint = Color(0xFFFAF4EA);
+  /// Filled buttons, active tabs, selected chips, brand highlights.
+  /// 11.3:1 on the page; white on it is 12.1:1.
+  static const Color primary = Color(0xFF123D2F);
 
-  static const Color gold = Color(0xFFA47E3B);
-  static const Color goldLight = Color(0xFFF5DFAD);
-  static const Color goldDark = Color(0xFFE2B65E);
-  static const Color goldLabel = Color(0xFFC59D5F);
+  /// Pale tint of [primary]: selected nav item, selected chip, icon circles.
+  static const Color primaryLight = Color(0xFFEBF1EE);
 
-  static const Color border = Color(0xFFE5E3D8);
-  static const Color borderSoft = Color(0x1F0C2219); // forest @ 12%
-  static const Color borderCard = Color(0xFFECE7E2);
+  /// Deepest brand green: logo, pressed states, dark panels. Also
+  /// [textPrimary].
+  static const Color primaryDark = Color(0xFF0C2219);
 
-  static const Color mutedGrey = Color(0xFF6B7280);
-  static const Color mutedWarm = Color(0xFF7C786E);
-  static const Color mutedGreen = Color(0xFF5A6B62);
-  static const Color mutedSage = Color(0xFF606F69);
+  /// Text and icons on [primary] / [primaryDark].
+  static const Color onPrimary = Color(0xFFFFFFFF);
 
-  static const Color successBg = Color(0xFFD1E7DC);
-  static const Color successText = Color(0xFF0F5132);
-  static const Color successCircle = Color(0xFFE3ECE6);
+  /// Gold accent for text, links and eyebrows (5.0:1).
+  static const Color secondary = Color(0xFF8A6420);
 
-  // User home
-  static const Color tealDeep = Color(0xFF062F29);
-  static const Color taupe = Color(0xFF8C857B);
-  static const Color goldBright = Color(0xFFC29B38);
-  static const Color borderWarm = Color(0xFFE6E2D8);
-  static const Color borderBell = Color(0xFFF0EBE4);
-  static const Color borderRow = Color(0xFFF2EDE4);
-  static const Color borderTag = Color(0xFFE6E0D8);
-  static const Color tagFill = Color(0xFFF3EFE7);
-  static const Color tagText = Color(0xFF5C564F);
-  static const Color tagTextStrong = Color(0xFF5A554F);
-  static const Color metaText = Color(0xFF706D67);
-  static const Color chipBg = Color(0xFFFAF8F5);
-  static const Color navActive = Color(0xFFE6EEEC);
-  static const Color pageBg = Color(0xFFF9F6F1);
+  /// Gold for fills, dividers, stars and dots. Not for text (2.6:1).
+  static const Color secondaryFill = Color(0xFFC8912F);
 
-  // Bookings + Profile
-  static const Color pine = Color(0xFF0A2D27);
-  static const Color slate = Color(0xFF6E7A77);
-  static const Color borderCool = Color(0xFFE6EAE8);
-  static const Color chipInactive = Color(0xFFF0EFEA);
-  static const Color promoBg = Color(0xFFE8EDE9);
-  static const Color statusBg = Color(0xFFEAF5F2);
-  static const Color statusText = Color(0xFF0E5A4D);
-  static const Color goldSoft = Color(0xFFD1AF84);
-  static const Color profileHeader = Color(0xFF0B3724);
-  static const Color profileBanner = Color(0xFFE9F0E9);
-  static const Color metricBg = Color(0xFFFAF5EE);
-  static const Color menuBorder = Color(0xFFF0EAE1);
-  static const Color textStrong = Color(0xFF111111);
-  static const Color textMuted = Color(0xFF666666);
-  static const Color danger = Color(0xFFB3261E);
+  /// Pale gold: badges, highlights, action text on dark green (9.2:1).
+  static const Color secondaryLight = Color(0xFFF5DFAD);
 
-  // Password recovery screens
-  static const Color paper = Color(0xFFF9F7F3);
-  static const Color greenInk = Color(0xFF16352B);
-  static const Color bush = Color(0xFF123D2F);
-  static const Color como = Color(0xFF053E2F);
-  static const Color bone = Color(0xFFE7DDC8);
-  static const Color boneDark = Color(0xFFE2D8BF);
-  static const Color mist = Color(0xFFEEF4F0);
-  static const Color eyebrow = Color(0xFF8C9186);
-  static const Color flint = Color(0xFF6D6A5C);
-  static const Color lemon = Color(0xFF9A988C);
-  static const Color brandy = Color(0xFFC8912F);
-  static const Color blobGreen = Color(0xFFDBE6DE);
-  static const Color blobSand = Color(0xFFE7DCC0);
+  /// Text and icons on [secondary].
+  static const Color onSecondary = Color(0xFFFFFFFF);
 
-  // Designer onboarding (sign up, verification, store setup)
-  static const Color fieldBorderWarm = Color(0xFFE5E1DB);
-  static const Color graySage = Color(0xFF606C66);
-  static const Color inkDeep = Color(0xFF092C1F);
-  static const Color mutedStone = Color(0xFF6E7672);
-  static const Color placeholderSage = Color(0xFF9BA4A0);
-  static const Color borderStone = Color(0xFFE2E5E1);
-  static const Color requiredRed = Color(0xFFD94A38);
-  static const Color stepIdle = Color(0xFFEBEFEA);
-  static const Color emeraldDeep = Color(0xFF043327);
-  static const Color mutedMoss = Color(0xFF637471);
-  static const Color borderMoss = Color(0xFFDCE3DF);
-  static const Color inkMoss = Color(0xFF182421);
-  static const Color chipMoss = Color(0xFFEBF1EE);
-  static const Color errorRed = Color(0xFFD34343);
-  static const Color dashedMoss = Color(0xFFA3B3AE);
-  static const Color stepLine = Color(0xFFE4ECE9);
-  static const Color citrine = Color(0xFFFBF3E2);
-  static const Color zombie = Color(0xFFE6CF9C);
-  static const Color satinLinen = Color(0xFFE3DED2);
+  // ── Surfaces ────────────────────────────────────────────────────────────
 
-  /// Locked step circle on the verification screen.
-  static const Color stepLocked = Color(0xFFEEF2EE);
-  static const Color haze = Color(0xFFEEF0E6);
+  /// Page / scaffold background.
+  static const Color background = Color(0xFFF9F7F3);
 
-  // Store setup: portfolio, preview, store live
-  static const Color pineInk = Color(0xFF0B3022);
-  static const Color pineDeep = Color(0xFF052E21);
-  static const Color stepGrey = Color(0xFFE1E6E1);
-  static const Color stepGreyText = Color(0xFF97A49E);
-  static const Color dropzoneBorder = Color(0xFFC3CEC9);
-  static const Color grey70 = Color(0xFF707070);
-  static const Color charcoal = Color(0xFF2B2B2B);
-  static const Color sandBorder = Color(0xFFDDD7CE);
-  static const Color sandFill = Color(0xFFF7F2EB);
-  static const Color cardLine = Color(0xFFEAE6DF);
-  static const Color goldMuted = Color(0xFFC59B63);
-  static const Color stormDust = Color(0xFF66665F);
-  static const Color corduroy = Color(0xFF5D635F);
-  static const Color oceanGreen = Color(0xFF4CAF7D);
+  /// Sheets, dialogs, raised panels.
+  static const Color surface = Color(0xFFFFFFFF);
 
-  // User search screen
-  static const Color springWood = Color(0xFFF8F6F1);
-  static const Color ironside = Color(0xFF6F6F6A);
-  static const Color boulder = Color(0xFF757575);
-  static const Color heavyMetal = Color(0xFF1B1B1A);
-  static const Color fuscous = Color(0xFF4A4A48);
-  static const Color cararra = Color(0xFFECEBE8);
-  static const Color rope = Color(0xFF94651C);
-  static const Color cinnabar = Color(0xFFE0352B);
+  /// Warm fill: chips, search box, segmented controls, info panels.
+  static const Color surfaceVariant = Color(0xFFF3EFE7);
 
-  // Search results + designer profile
-  static const Color foggyGray = Color(0xFFCFC9BB);
-  static const Color merino = Color(0xFFF3ECE1);
-  static const Color pearlBush = Color(0xFFF0ECE3);
-  static const Color cardBg = Color(0xFFFBFAF7);
-  static const Color grayNurse = Color(0xFFE9EFE9);
-  static const Color diSerria = Color(0xFFD9A94F);
-  static const Color deepFir = Color(0xFF052E21);
-  static const Color twine = Color(0xFFC59B63);
-  static const Color mineShaft = Color(0xFF2B2B2B);
-  static const Color dove = Color(0xFF707070);
-  static const Color serviceBorder = Color(0xFFEAE6DF);
-
-  // Designer panel: shell, dashboard (680:54)
-  static const Color panelBg = Color(0xFFFAF9F6);
-  static const Color panelTeal = Color(0xFF004F48);
-  static const Color panelNavy = Color(0xFF111C30);
-  static const Color panelMuted = Color(0xFF617780);
-  static const Color panelBanner = Color(0xFF7B4B2E);
-  static const Color panelCardLine = Color(0xFFF0EEEA);
-  static const Color tileMint = Color(0xFFF0F6F3);
-  static const Color tilePeach = Color(0xFFFCF3EB);
-  static const Color tileLavender = Color(0xFFF4F0FF);
-  static const Color tileBlush = Color(0xFFFFF0F2);
-  static const Color iconOrange = Color(0xFFFF7900);
-  static const Color iconViolet = Color(0xFFA05CFF);
-  static const Color iconRose = Color(0xFFFF4D6B);
-  static const Color navLabel = Color(0xFF5A6B63);
-  static const Color navLabelActive = Color(0xFF043B2E);
-  static const Color navActiveMint = Color(0xFFE5F6EE);
-  static const Color badgeRed = Color(0xFFE53E3E);
-
-  // Designer booking history (124:2032)
-  static const Color historyGreen = Color(0xFF0A3B2A);
-  static const Color historyMuted = Color(0xFF636E66);
-  static const Color historyInk = Color(0xFF1D2B22);
-  static const Color historyLine = Color(0xFFE1E6E2);
-  static const Color calendarBtn = Color(0xFFE6EDE9);
-  static const Color completedBg = Color(0xFFE9F5ED);
-  static const Color completedText = Color(0xFF1F7843);
-  static const Color upcomingBg = Color(0xFFEAF2FC);
-  static const Color upcomingText = Color(0xFF2B6CB0);
-  static const Color cancelledBg = Color(0xFFFCEBEC);
-  static const Color cancelledText = Color(0xFFC53030);
-  static const Color summaryBg = Color(0xFFF4F8F6);
-  static const Color summaryLine = Color(0xFFD5E5DF);
-
-  // Designer booking details (125:5)
-  static const Color detailsGreen = Color(0xFF0B4A36);
-  static const Color confirmedBg = Color(0xFFE8F5E9);
-  static const Color confirmedText = Color(0xFF1B5E20);
-  static const Color gray100 = Color(0xFFF3F4F6);
-  static const Color gray200 = Color(0xFFE5E7EB);
-  static const Color returningBg = Color(0xFFE2F0EC);
-  static const Color returningText = Color(0xFF0F5F49);
-  static const Color roseBg = Color(0xFFFDF2F2);
-  static const Color rose = Color(0xFFEF4444);
-  static const Color emeraldBg = Color(0xFFECFDF5);
-  static const Color emerald = Color(0xFF10B981);
-  static const Color blueBg = Color(0xFFEFF6FF);
-  static const Color blue = Color(0xFF3B82F6);
-  static const Color indigoBg = Color(0xFFEEF2F6);
-  static const Color indigo = Color(0xFF4F46E5);
-  static const Color purpleBg = Color(0xFFFAF5FF);
-  static const Color purple = Color(0xFF8B5CF6);
-  static const Color requestBg = Color(0xFFF9F5FF);
-  static const Color requestText = Color(0xFF5826AE);
-  static const Color tealBg = Color(0xFFF0FDFA);
-  static const Color teal = Color(0xFF14B8A6);
-
-  // Designer manage services (125:481)
-  static const Color servicesGreen = Color(0xFF003E2D);
-  static const Color servicesInk = Color(0xFF1C2421);
-  static const Color servicesMuted = Color(0xFF616B66);
-  static const Color servicesLine = Color(0xFFE8E7E3);
-  static const Color chipStone = Color(0xFFF1EFEB);
-  static const Color chipStoneText = Color(0xFF555E59);
-  static const Color activeBg = Color(0xFFE1F2ED);
-  static const Color activeText = Color(0xFF006B4D);
-  static const Color inactiveBg = Color(0xFFFCECE7);
-  static const Color inactiveText = Color(0xFFC84B31);
-  static const Color draftBg = Color(0xFFEAEAE8);
-  static const Color viewBtnBg = Color(0xFFEBF5F0);
-  static const Color toggleOff = Color(0xFFB2B9B5);
+  /// Cards.
+  static const Color card = Color(0xFFFFFFFF);
 
   /// Shown while a picture loads or when it is missing.
   static const Color imagePlaceholder = Color(0xFFE9E2D8);
+
+  // ── Text ────────────────────────────────────────────────────────────────
+
+  /// Headings and primary text (15.6:1).
+  static const Color textPrimary = primaryDark;
+
+  /// Paragraphs and longer descriptions (8.2:1).
+  static const Color textBody = Color(0xFF4A4A48);
+
+  /// Captions, meta, labels, inactive tabs (5.4:1; 5.0:1 on tints).
+  static const Color textSecondary = Color(0xFF66665F);
+
+  /// Placeholders in fields on white or the page (4.7:1). On tinted fills
+  /// use [textSecondary].
+  static const Color textHint = Color(0xFF746E66);
+
+  /// Disabled labels and unavailable days (3.1:1, exempt from WCAG).
+  static const Color textDisabled = Color(0xFF8C8C8C);
+
+  // ── Lines ───────────────────────────────────────────────────────────────
+
+  /// Card and field outlines.
+  static const Color border = Color(0xFFE3DED2);
+
+  /// Inputs that need to stand out, switches when off, dashed drop zones.
+  static const Color borderStrong = Color(0xFFCFC9BB);
+
+  /// Between list rows and sections.
+  static const Color divider = Color(0xFFEFEBE4);
+
+  // ── Status ──────────────────────────────────────────────────────────────
+
+  /// Confirmed, completed, verified, saved (8.7:1).
+  static const Color success = Color(0xFF0F5132);
+  static const Color successBg = Color(0xFFE8F5E9);
+
+  /// Warning icons and fills (3.9:1, icons only).
+  static const Color warning = Color(0xFFB46A17);
+
+  /// Warning text (4.7:1).
+  static const Color warningText = Color(0xFF94651C);
+  static const Color warningBg = Color(0xFFFDF0E3);
+
+  /// Errors, destructive actions, required stars (6.1:1; 6.0:1 on [errorBg]).
+  static const Color error = Color(0xFFB3261E);
+  static const Color errorBg = Color(0xFFFDF2F2);
+
+  /// Upcoming, informational (5.1:1).
+  static const Color info = Color(0xFF2B6CB0);
+  static const Color infoBg = Color(0xFFEAF2FC);
+
+  /// Category accent for icons and fills: booking requests, some
+  /// notification icons (4.7:1 on the page, 3:1+ on tints).
+  static const Color accent = Color(0xFF7B55D9);
+
+  /// [accent] text, also on [accentBg] (8.5:1).
+  static const Color accentText = Color(0xFF5826AE);
+  static const Color accentBg = Color(0xFFF0EBFC);
+
+  /// Liked heart and unread dots only.
+  static const Color like = Color(0xFFFF3347);
+
+  // ── Overlays and shadows ────────────────────────────────────────────────
+
+  /// Light scrim over photos so white text stays readable.
+  static const Color scrimLight = Color(0x33000000); // black 20 %
+
+  /// Modal barriers, image overlays, pills on video.
+  static const Color scrim = Color(0x59000000); // black 35 %
+
+  /// Heavy scrim: behind full-screen media captions.
+  static const Color scrimStrong = Color(0xB3000000); // black 70 %
+
+  /// Brand-tinted overlay on photos (counters, buttons on images).
+  static const Color photoScrim = Color(0x99123D2F); // primary 60 %
+
+  /// Card and bar shadows.
+  static const Color shadow = Color(0x0F0C2219); // primaryDark 6 %
+
+  /// Secondary text and icons on dark media / scrims (white 80 %).
+  static const Color onScrimMuted = Color(0xCCFFFFFF);
+
+  /// Hairlines and pill outlines on dark media / scrims (white 25 %).
+  static const Color onScrimLine = Color(0x40FFFFFF);
+
+  // ── Special cases (artwork and third-party brands, not palette roles) ──
+
+  /// Logo emblem glow and inner disc (part of the logo artwork).
+  static const Color logoGlow = Color(0xFFFAF5EB);
+  static const Color logoInner = Color(0xFFF4F1E6);
+
+  /// Designer dashboard banner: brown matched to the store photo, and the
+  /// shading that fades the photo into the text side.
+  static const Color bannerBrown = Color(0xFF7B4B2E);
+  static const Color bannerShadeStart = Color(0xB0513422);
+  static const Color bannerShadeMid = Color(0x875C3B2C);
+  static const Color bannerShadeEnd = Color(0x00201409);
+
+  /// Behind full-screen video (reels).
+  static const Color mediaBackground = Color(0xFF0B0F0D);
+
+  /// Social network brand colours.
+  static const Color instagram = Color(0xFFE1306C);
+  static const Color facebook = Color(0xFF1877F2);
+  static const Color pinterest = Color(0xFFE60023);
+  static const Color socialOther = Color(0xFF171515);
 }

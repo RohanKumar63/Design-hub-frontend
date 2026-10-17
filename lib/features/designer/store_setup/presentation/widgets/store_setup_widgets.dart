@@ -50,62 +50,62 @@ class StoreSetupLook {
 
   /// Step 1 (Figma 55:1696).
   static const StoreSetupLook basic = StoreSetupLook(
-    background: AppColors.cream,
-    ink: AppColors.inkDeep,
-    muted: AppColors.mutedStone,
+    background: AppColors.background,
+    ink: AppColors.textPrimary,
+    muted: AppColors.textSecondary,
     titleSize: 32,
     subtitleSize: 14,
     backShowsLabel: false,
     skipUnderlined: false,
-    idleStepFill: AppColors.stepIdle,
-    idleStepText: AppColors.placeholderSage,
-    idleLine: AppColors.stepIdle,
+    idleStepFill: AppColors.primaryLight,
+    idleStepText: AppColors.textSecondary,
+    idleLine: AppColors.primaryLight,
   );
 
   /// Step 2 (Figma 55:1824).
   static const StoreSetupLook services = StoreSetupLook(
-    background: AppColors.chipBg,
-    ink: AppColors.emeraldDeep,
-    muted: AppColors.mutedMoss,
+    background: AppColors.background,
+    ink: AppColors.primary,
+    muted: AppColors.textSecondary,
     titleSize: 28,
     subtitleSize: 13,
     backShowsLabel: true,
     skipUnderlined: true,
-    idleStepFill: AppColors.stepLine,
-    idleStepText: AppColors.mutedMoss,
-    idleLine: AppColors.stepLine,
+    idleStepFill: AppColors.border,
+    idleStepText: AppColors.textSecondary,
+    idleLine: AppColors.border,
   );
 
   /// Step 3 (Figma 56:4).
   static const StoreSetupLook portfolio = StoreSetupLook(
-    background: AppColors.chipBg,
-    ink: AppColors.pineInk,
-    muted: AppColors.graySage,
+    background: AppColors.background,
+    ink: AppColors.primary,
+    muted: AppColors.textSecondary,
     titleSize: 28,
     subtitleSize: 13,
     backShowsLabel: true,
     skipUnderlined: false,
-    idleStepFill: AppColors.stepGrey,
-    idleStepText: AppColors.stepGreyText,
-    idleLine: AppColors.stepGrey,
-    idleLabel: AppColors.graySage,
+    idleStepFill: AppColors.primaryLight,
+    idleStepText: AppColors.textDisabled,
+    idleLine: AppColors.primaryLight,
+    idleLabel: AppColors.textSecondary,
     inlineLogo: true,
     circleSize: 32,
   );
 
   /// Step 4 (Figma 56:153).
   static const StoreSetupLook preview = StoreSetupLook(
-    background: AppColors.chipBg,
-    ink: AppColors.pineDeep,
-    muted: AppColors.grey70,
+    background: AppColors.background,
+    ink: AppColors.primary,
+    muted: AppColors.textSecondary,
     titleSize: 28,
     subtitleSize: 14,
     backShowsLabel: true,
     skipUnderlined: false,
-    idleStepFill: AppColors.stepGrey,
-    idleStepText: AppColors.stepGreyText,
-    idleLine: AppColors.stepGrey,
-    idleLabel: AppColors.grey70,
+    idleStepFill: AppColors.primaryLight,
+    idleStepText: AppColors.textDisabled,
+    idleLine: AppColors.primaryLight,
+    idleLabel: AppColors.textSecondary,
     inlineLogo: true,
     showSkip: false,
     circleSize: 32,
@@ -350,7 +350,11 @@ class _StepCircle extends StatelessWidget {
       ),
       child: Center(
         child: state == _CircleState.done
-            ? const AppIcon(AppIcons.check, size: 14, color: Colors.white)
+            ? const AppIcon(
+                AppIcons.check,
+                size: 14,
+                color: AppColors.onPrimary,
+              )
             : Text(
                 '$number',
                 style: AppText.body(
@@ -358,7 +362,7 @@ class _StepCircle extends StatelessWidget {
                   weight: state == _CircleState.current
                       ? FontWeight.w700
                       : FontWeight.w500,
-                  color: filled ? Colors.white : look.idleStepText,
+                  color: filled ? AppColors.surface : look.idleStepText,
                 ),
               ),
       ),
@@ -373,7 +377,7 @@ class StoreSetupFooterButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onTap,
-    this.color = AppColors.emeraldDeep,
+    this.color = AppColors.primary,
     this.outlined = false,
     this.leadingIcon,
     this.trailingIcon,
@@ -392,13 +396,13 @@ class StoreSetupFooterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = outlined ? color : Colors.white;
+    final fg = outlined ? color : AppColors.onPrimary;
     return Material(
       color: Colors.transparent,
       child: Ink(
         height: 48,
         decoration: BoxDecoration(
-          color: outlined ? const Color(0xFFFAF9F6) : color,
+          color: outlined ? AppColors.background : color,
           borderRadius: BorderRadius.circular(12),
           border: outlined ? Border.all(color: color, width: 1.5) : null,
         ),

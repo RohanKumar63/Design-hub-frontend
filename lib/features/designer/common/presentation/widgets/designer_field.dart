@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -19,9 +20,9 @@ class DesignerFieldStyle {
     required this.labelStyle,
     required this.textStyle,
     required this.hintStyle,
-    this.fillColor = Colors.white,
+    this.fillColor = AppColors.surface,
     this.labelGap = 6,
-    this.asteriskColor = AppColors.requiredRed,
+    this.asteriskColor = AppColors.error,
   });
 
   final double height;
@@ -42,35 +43,82 @@ class DesignerFieldStyle {
   static final DesignerFieldStyle signup = DesignerFieldStyle(
     height: 44,
     radius: 8,
-    borderColor: AppColors.fieldBorderWarm,
+    borderColor: AppColors.border,
     iconSize: 16,
-    iconColor: AppColors.graySage,
+    iconColor: AppColors.textSecondary,
     horizontalPadding: 14,
     iconGap: 10,
     labelStyle: AppText.body(
       size: 12,
       weight: FontWeight.w700,
-      color: AppColors.forest,
+      color: AppColors.primaryDark,
     ),
     textStyle: AppText.body(
       size: 13,
       weight: FontWeight.w500,
-      color: AppColors.forest,
+      color: AppColors.primaryDark,
     ),
     hintStyle: AppText.body(
       size: 13,
       weight: FontWeight.w500,
-      color: AppColors.graySage,
+      color: AppColors.textSecondary,
     ),
+  );
+
+  /// Designer edit profile (Figma 124:5).
+  static final DesignerFieldStyle editProfile = DesignerFieldStyle(
+    height: 46,
+    radius: 8,
+    borderColor: AppColors.border,
+    iconSize: 18,
+    iconColor: AppColors.textPrimary,
+    horizontalPadding: 16,
+    iconGap: 10,
+    asteriskColor: AppColors.error,
+    labelStyle: AppText.body(
+      size: 13,
+      weight: FontWeight.w600,
+      color: AppColors.textPrimary,
+    ),
+    textStyle: AppText.body(
+      size: 14,
+      weight: FontWeight.w500,
+      color: AppColors.textPrimary,
+    ),
+    hintStyle: AppText.body(
+      size: 14,
+      weight: FontWeight.w500,
+      color: AppColors.textSecondary,
+    ),
+  );
+
+  /// Designer change password (Figma 124:891).
+  static final DesignerFieldStyle password = DesignerFieldStyle(
+    height: 48,
+    radius: 10,
+    borderColor: AppColors.border,
+    iconSize: 18,
+    iconColor: AppColors.textSecondary,
+    horizontalPadding: 16,
+    iconGap: 12,
+    labelGap: 8,
+    asteriskColor: AppColors.error,
+    labelStyle: AppText.body(
+      size: 14,
+      weight: FontWeight.w600,
+      color: AppColors.textPrimary,
+    ),
+    textStyle: AppText.body(size: 14, color: AppColors.textPrimary),
+    hintStyle: AppText.body(size: 14, color: AppColors.textSecondary),
   );
 
   /// Store setup, step 1 (Figma 55:1696).
   static final DesignerFieldStyle storeBasic = DesignerFieldStyle(
     height: 48,
     radius: 10,
-    borderColor: AppColors.borderStone,
+    borderColor: AppColors.border,
     iconSize: 20,
-    iconColor: AppColors.inkDeep,
+    iconColor: AppColors.textPrimary,
     horizontalPadding: 16,
     iconGap: 12,
     fillColor: Colors.transparent,
@@ -78,29 +126,69 @@ class DesignerFieldStyle {
     labelStyle: AppText.body(
       size: 13,
       weight: FontWeight.w600,
-      color: AppColors.inkDeep,
+      color: AppColors.textPrimary,
     ),
-    textStyle: AppText.body(size: 13, color: AppColors.inkDeep),
-    hintStyle: AppText.body(size: 13, color: AppColors.placeholderSage),
+    textStyle: AppText.body(size: 13, color: AppColors.textPrimary),
+    hintStyle: AppText.body(size: 13, color: AppColors.textHint),
+  );
+
+  /// Add / Edit Service (Figma 125:811).
+  static final DesignerFieldStyle serviceForm = DesignerFieldStyle(
+    height: 48,
+    radius: 12,
+    borderColor: AppColors.border,
+    iconSize: 18,
+    iconColor: AppColors.textSecondary,
+    horizontalPadding: 16,
+    iconGap: 10,
+    labelGap: 8,
+    asteriskColor: AppColors.error,
+    labelStyle: AppText.body(
+      size: 14,
+      weight: FontWeight.w700,
+      color: AppColors.textPrimary,
+    ),
+    textStyle: AppText.body(size: 14, color: AppColors.textPrimary),
+    hintStyle: AppText.body(size: 14, color: AppColors.textSecondary),
+  );
+
+  /// Edit Portfolio Image (Figma 108:4).
+  static final DesignerFieldStyle portfolioForm = DesignerFieldStyle(
+    height: 44,
+    radius: 10,
+    borderColor: AppColors.border,
+    iconSize: 16,
+    iconColor: AppColors.textPrimary,
+    horizontalPadding: 14,
+    iconGap: 8,
+    labelGap: 6,
+    asteriskColor: AppColors.error,
+    labelStyle: AppText.body(
+      size: 13,
+      weight: FontWeight.w700,
+      color: AppColors.textPrimary,
+    ),
+    textStyle: AppText.body(size: 13, color: AppColors.textPrimary),
+    hintStyle: AppText.body(size: 13, color: AppColors.textSecondary),
   );
 
   /// Store setup, step 2 (Figma 55:1824).
   static final DesignerFieldStyle services = DesignerFieldStyle(
     height: 44,
     radius: 8,
-    borderColor: AppColors.borderMoss,
+    borderColor: AppColors.border,
     iconSize: 18,
-    iconColor: AppColors.emeraldDeep,
+    iconColor: AppColors.primary,
     horizontalPadding: 12,
     iconGap: 8,
-    asteriskColor: AppColors.errorRed,
+    asteriskColor: AppColors.error,
     labelStyle: AppText.body(
       size: 13,
       weight: FontWeight.w600,
-      color: AppColors.inkMoss,
+      color: AppColors.textPrimary,
     ),
-    textStyle: AppText.body(size: 14, color: AppColors.inkMoss),
-    hintStyle: AppText.body(size: 14, color: AppColors.mutedMoss),
+    textStyle: AppText.body(size: 14, color: AppColors.textPrimary),
+    hintStyle: AppText.body(size: 14, color: AppColors.textSecondary),
   );
 }
 
@@ -128,6 +216,7 @@ class DesignerField extends StatelessWidget {
     this.onTap,
     this.showChevron = false,
     this.maxLength,
+    this.inputFormatters,
   });
 
   final String label;
@@ -157,6 +246,7 @@ class DesignerField extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showChevron;
   final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -173,82 +263,100 @@ class DesignerField extends StatelessWidget {
           asteriskColor: style.asteriskColor,
         ),
         SizedBox(height: style.labelGap),
-        GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            height: style.height,
-            padding: EdgeInsets.symmetric(horizontal: style.horizontalPadding),
-            decoration: BoxDecoration(
-              color: style.fillColor,
-              borderRadius: BorderRadius.circular(style.radius),
-              border: Border.all(
-                color: hasError ? AppColors.errorRed : style.borderColor,
+        // A picker opens a list: screen readers hear its name and choice.
+        Semantics(
+          button: isPicker,
+          label: isPicker
+              ? '$label, ${controller.text.isEmpty ? hint : controller.text}'
+              : null,
+          excludeSemantics: isPicker,
+          child: GestureDetector(
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              // At least 48 px (touch target); grows with large system text.
+              constraints: BoxConstraints(
+                minHeight: style.height < 48 ? 48 : style.height,
               ),
-            ),
-            child: Row(
-              children: [
-                if (iconAsset != null) ...[
-                  AppIcon(
-                    iconAsset!,
-                    size: style.iconSize,
-                    color: style.iconColor,
-                  ),
-                  SizedBox(width: style.iconGap),
-                ] else if (leadingText != null) ...[
-                  Text(
-                    leadingText!,
-                    style: style.textStyle.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  SizedBox(width: style.iconGap),
-                ],
-                Expanded(
-                  child: IgnorePointer(
-                    ignoring: isPicker,
-                    child: TextField(
-                      controller: controller,
-                      readOnly: isPicker,
-                      obscureText: obscure,
-                      keyboardType: keyboardType,
-                      textInputAction: textInputAction,
-                      autofillHints: autofillHints,
-                      maxLength: maxLength,
-                      onChanged: onChanged,
-                      onSubmitted: onSubmitted,
-                      style: style.textStyle,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        counterText: '',
-                        border: InputBorder.none,
-                        hintText: hint,
-                        hintStyle: style.hintStyle,
-                      ),
-                    ),
-                  ),
+              padding: EdgeInsets.symmetric(
+                horizontal: style.horizontalPadding,
+              ),
+              decoration: BoxDecoration(
+                color: style.fillColor,
+                borderRadius: BorderRadius.circular(style.radius),
+                border: Border.all(
+                  color: hasError ? AppColors.error : style.borderColor,
                 ),
-                if (onToggleObscure != null)
-                  InkResponse(
-                    onTap: onToggleObscure,
-                    radius: 20,
-                    child: Semantics(
-                      button: true,
-                      label: obscure ? 'Show password' : 'Hide password',
-                      child: AppIcon(
-                        obscure ? AppIcons.eye : AppIcons.eyeOff,
-                        size: style.iconSize,
-                        color: style.iconColor,
+              ),
+              child: Row(
+                children: [
+                  if (iconAsset != null) ...[
+                    AppIcon(
+                      iconAsset!,
+                      size: style.iconSize,
+                      color: style.iconColor,
+                    ),
+                    SizedBox(width: style.iconGap),
+                  ] else if (leadingText != null) ...[
+                    Text(
+                      leadingText!,
+                      style: style.textStyle.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(width: style.iconGap),
+                  ],
+                  Expanded(
+                    child: IgnorePointer(
+                      ignoring: isPicker,
+                      child: TextField(
+                        controller: controller,
+                        readOnly: isPicker,
+                        obscureText: obscure,
+                        keyboardType: keyboardType,
+                        textInputAction: textInputAction,
+                        autofillHints: autofillHints,
+                        maxLength: maxLength,
+                        inputFormatters: inputFormatters,
+                        onChanged: onChanged,
+                        onSubmitted: onSubmitted,
+                        style: style.textStyle,
+                        decoration: InputDecoration(
+                          isDense: true,
+                          // The input fills the box, so it is the tap target.
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 15,
+                          ),
+                          counterText: '',
+                          border: InputBorder.none,
+                          hintText: hint,
+                          hintStyle: style.hintStyle,
+                        ),
                       ),
                     ),
                   ),
-                if (showChevron)
-                  AppIcon(
-                    AppIcons.chevronDown,
-                    size: 14,
-                    color: style.iconColor,
-                  ),
-              ],
+                  if (onToggleObscure != null)
+                    InkResponse(
+                      onTap: onToggleObscure,
+                      radius: 20,
+                      child: Semantics(
+                        button: true,
+                        label: obscure ? 'Show password' : 'Hide password',
+                        child: AppIcon(
+                          obscure ? AppIcons.eye : AppIcons.eyeOff,
+                          size: style.iconSize,
+                          color: style.iconColor,
+                        ),
+                      ),
+                    ),
+                  if (showChevron)
+                    AppIcon(
+                      AppIcons.chevronDown,
+                      size: 14,
+                      color: style.iconColor,
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -257,7 +365,7 @@ class DesignerField extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4, top: 6),
             child: Text(
               errorText!,
-              style: AppText.body(size: 11.5, color: AppColors.errorRed),
+              style: AppText.body(size: 11.5, color: AppColors.error),
             ),
           ),
       ],
@@ -273,7 +381,7 @@ class FieldLabel extends StatelessWidget {
     required this.style,
     this.isRequired = false,
     this.isOptional = false,
-    this.asteriskColor = AppColors.requiredRed,
+    this.asteriskColor = AppColors.error,
   });
 
   final String text;
@@ -297,10 +405,125 @@ class FieldLabel extends StatelessWidget {
           if (isOptional)
             TextSpan(
               text: ' (Optional)',
-              style: AppText.body(size: 12, color: AppColors.mutedStone),
+              style: AppText.body(size: 12, color: AppColors.textSecondary),
             ),
         ],
       ),
+    );
+  }
+}
+
+/// "12/100" under a field (right-aligned).
+class FieldCounter extends StatelessWidget {
+  const FieldCounter({
+    super.key,
+    required this.controller,
+    required this.max,
+    required this.color,
+  });
+
+  final TextEditingController controller;
+  final int max;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Text(
+            '${controller.text.length}/$max',
+            style: AppText.body(size: 11, color: color),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Multi-line field with the same label / border look as [DesignerField]
+/// and a character counter.
+class DesignerTextArea extends StatelessWidget {
+  const DesignerTextArea({
+    super.key,
+    required this.label,
+    required this.hint,
+    required this.controller,
+    required this.style,
+    required this.maxLength,
+    this.isRequired = false,
+    this.minHeight = 120,
+    this.errorText,
+    this.counterColor,
+  });
+
+  final String label;
+  final String hint;
+  final TextEditingController controller;
+  final DesignerFieldStyle style;
+  final int maxLength;
+  final bool isRequired;
+  final double minHeight;
+  final String? errorText;
+  final Color? counterColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FieldLabel(
+          label,
+          style: style.labelStyle,
+          isRequired: isRequired,
+          asteriskColor: style.asteriskColor,
+        ),
+        SizedBox(height: style.labelGap),
+        Container(
+          constraints: BoxConstraints(minHeight: minHeight),
+          padding: EdgeInsets.all(style.horizontalPadding),
+          decoration: BoxDecoration(
+            color: style.fillColor,
+            borderRadius: BorderRadius.circular(style.radius),
+            border: Border.all(
+              color: errorText != null ? AppColors.error : style.borderColor,
+            ),
+          ),
+          child: TextField(
+            controller: controller,
+            minLines: 3,
+            maxLines: 8,
+            maxLength: maxLength,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            style: style.textStyle.copyWith(height: 1.45),
+            decoration: InputDecoration(
+              isCollapsed: true,
+              counterText: '',
+              border: InputBorder.none,
+              hintText: hint,
+              hintStyle: style.hintStyle.copyWith(height: 1.4),
+            ),
+          ),
+        ),
+        if (errorText != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 4, top: 6),
+            child: Text(
+              errorText!,
+              style: AppText.body(size: 11.5, color: AppColors.error),
+            ),
+          ),
+        FieldCounter(
+          controller: controller,
+          max: maxLength,
+          color:
+              counterColor ?? style.hintStyle.color ?? AppColors.textSecondary,
+        ),
+      ],
     );
   }
 }

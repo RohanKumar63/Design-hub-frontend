@@ -29,7 +29,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
     final d = widget.designer;
     final meta = AppText.body(
       size: 11,
-      color: AppColors.stormDust,
+      color: AppColors.textSecondary,
       height: 14 / 11,
     );
     return Semantics(
@@ -40,9 +40,9 @@ class _SearchResultCardState extends State<SearchResultCard> {
         child: Container(
           padding: const EdgeInsets.all(9),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: AppColors.background,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.pearlBush),
+            border: Border.all(color: AppColors.surfaceVariant),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,7 +74,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                             style: AppText.heading(
                               size: 16,
                               weight: FontWeight.w600,
-                              color: AppColors.greenInk,
+                              color: AppColors.primary,
                               height: 20 / 16,
                             ),
                           ),
@@ -96,7 +96,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                                       ? AppIcons.heartFilled
                                       : AppIcons.heart,
                                   size: 22,
-                                  color: AppColors.greenInk,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),
@@ -121,7 +121,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                             AppIcon(
                               AppIcons.starFilled,
                               size: 14,
-                              color: AppColors.brandy,
+                              color: AppColors.secondaryFill,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -139,7 +139,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                             AppIcon(
                               AppIcons.mapPin,
                               size: 13,
-                              color: AppColors.stormDust,
+                              color: AppColors.textSecondary,
                             ),
                             const SizedBox(width: 3),
                             Text(
@@ -167,7 +167,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                         AppIcon(
                           AppIcons.chevronRight,
                           size: 18,
-                          color: AppColors.greenInk,
+                          color: AppColors.primary,
                         ),
                       ],
                     ),
@@ -192,7 +192,7 @@ class _Tag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.merino,
+        color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
@@ -200,7 +200,7 @@ class _Tag extends StatelessWidget {
         style: AppText.body(
           size: 10,
           weight: FontWeight.w500,
-          color: AppColors.fuscous,
+          color: AppColors.textBody,
           height: 14 / 10,
         ),
       ),

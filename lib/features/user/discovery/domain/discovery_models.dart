@@ -3,6 +3,7 @@ class ReelPreview {
   const ReelPreview({
     required this.id,
     required this.title,
+    required this.designerId,
     required this.designerName,
     required this.thumbnailUrl,
     required this.views,
@@ -10,6 +11,9 @@ class ReelPreview {
 
   final String id;
   final String title;
+
+  /// Owner of the reel; tapping the reel opens this designer's store.
+  final String designerId;
   final String designerName;
 
   /// Picture URL from the backend (mock data may use a bundled asset path).
@@ -64,36 +68,91 @@ class HomeFeed {
       reels.isEmpty && topDesigners.isEmpty && nearbyDesigners.isEmpty;
 }
 
-/// Designer tile on the search screen ("Featured Designers").
-class FeaturedDesigner {
-  const FeaturedDesigner({
+/// A fashion category the customer can filter by.
+class FilterCategory {
+  const FilterCategory({
     required this.id,
-    required this.name,
-    required this.category,
-    required this.imageUrl,
+    required this.label,
+    required this.iconKey,
   });
 
+  /// Sent back to the backend in [DesignerFilters.categoryIds].
   final String id;
-  final String name;
+  final String label;
 
-  /// Short label under the name, e.g. "Designer" or "Boutique".
-  final String category;
-
-  /// Picture URL from the backend (mock data may use a bundled asset path).
-  final String? imageUrl;
+  /// Picks the icon on the device (`filterCategoryIcon`).
+  final String iconKey;
 }
 
-/// Everything the search screen shows before the user types.
-class SearchSuggestions {
-  const SearchSuggestions({
-    required this.popularSearches,
-    required this.featuredDesigners,
+/// What the Filters sheet offers; decided by the backend.
+class SearchFilterOptions {
+  const SearchFilterOptions({
+    required this.distancesKm,
+    required this.categories,
+    required this.budgetMin,
+    required this.budgetMax,
+    required this.budgetStep,
+    required this.budgetMarks,
   });
 
-  final List<String> popularSearches;
-  final List<FeaturedDesigner> featuredDesigners;
+  final List<int> distancesKm;
+  final List<FilterCategory> categories;
 
-  bool get isEmpty => popularSearches.isEmpty && featuredDesigners.isEmpty;
+  /// Ends of the price slider, in rupees.
+  final int budgetMin;
+  final int budgetMax;
+  final int budgetStep;
+
+  /// Prices labelled under the slider.
+  final List<int> budgetMarks;
+}
+
+/// The customer's choices on the Filters sheet. Everything is optional;
+/// `const DesignerFilters()` = no filtering.
+class DesignerFilters {
+  const DesignerFilters({
+    this.maxDistanceKm,
+    this.categoryIds = const {},
+    this.minBudget,
+    this.maxBudget,
+    this.availableOnly = false,
+  });
+
+  /// Only designers within this distance of the customer.
+  final int? maxDistanceKm;
+
+  /// Designers in any of these categories.
+  final Set<String> categoryIds;
+
+  /// Designers with a service priced in this range (rupees); `null` = no
+  /// limit on that side.
+  final int? minBudget;
+  final int? maxBudget;
+
+  /// Only designers currently accepting appointments.
+  final bool availableOnly;
+
+  bool get hasBudget => minBudget != null || maxBudget != null;
+
+  /// How many kinds of filter are on (the badge on the Filters button).
+  int get count =>
+      (maxDistanceKm != null ? 1 : 0) +
+      (categoryIds.isNotEmpty ? 1 : 0) +
+      (hasBudget ? 1 : 0) +
+      (availableOnly ? 1 : 0);
+
+  bool get isEmpty => count == 0;
+}
+
+/// A search handed to the results page ("See all").
+class SearchRequest {
+  const SearchRequest({
+    required this.query,
+    this.filters = const DesignerFilters(),
+  });
+
+  final String query;
+  final DesignerFilters filters;
 }
 
 /// Order of the search results ("Nearby" / "Rating" chips).

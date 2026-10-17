@@ -39,9 +39,17 @@ dependencies:
   cached_network_image: ^3.4.1
   intl: ^0.20.2
   image_picker: ^1.1.2
+  url_launcher: ^6.3.3
+  geolocator: ^14.1.1
+  geocoding: ^5.0.0
+  add_2_calendar: ^3.1.1
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  # Runs integration_test/app_test.dart on an emulator or phone.
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -66,10 +74,11 @@ flutter:
     - assets/icons/
     - assets/icons/lucide/
     - assets/icons/categories/
+    - assets/icons/social/
     - assets/images/
-    # Sample content for the mock repositories only. Real content comes from
-    # the backend as URLs; this folder can be removed from release builds.
-    - assets/mock/
+    - assets/images/account/
+    # Photos are not bundled: mock content and artwork photos load from the
+    # Unsplash CDN (lib/core/mock/mock_media.dart, lib/core/content/app_photos.dart).
 
   fonts:
     - family: Montserrat

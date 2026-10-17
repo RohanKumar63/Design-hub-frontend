@@ -71,7 +71,7 @@ class DesignerBooking {
   final String? clientPhone;
   final bool isReturningClient;
 
-  /// Studio city for the list card ("Studio Visit, Gorakhpur").
+  /// Studio city for the list card ("Studio Visit, Bangalore").
   final String? city;
 
   /// Full studio address for the details page.

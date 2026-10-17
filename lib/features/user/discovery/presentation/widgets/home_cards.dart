@@ -36,7 +36,7 @@ class ReelPreviewCard extends StatelessWidget {
                     fit: StackFit.expand,
                     children: [
                       AppImage(reel.thumbnailUrl, semanticLabel: reel.title),
-                      const ColoredBox(color: Color(0x33000000)),
+                      const ColoredBox(color: AppColors.scrimLight),
                       Positioned(
                         left: 8,
                         bottom: 8,
@@ -45,7 +45,7 @@ class ReelPreviewCard extends StatelessWidget {
                             AppIcon(
                               AppIcons.play,
                               size: 12,
-                              color: Colors.white,
+                              color: AppColors.surface,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -53,7 +53,7 @@ class ReelPreviewCard extends StatelessWidget {
                               style: AppText.body(
                                 size: 11,
                                 weight: FontWeight.w600,
-                                color: Colors.white,
+                                color: AppColors.surface,
                               ),
                             ),
                           ],
@@ -71,14 +71,14 @@ class ReelPreviewCard extends StatelessWidget {
                 style: AppText.body(
                   size: 11,
                   weight: FontWeight.w600,
-                  color: AppColors.tealDeep,
+                  color: AppColors.primary,
                 ),
               ),
               Text(
                 reel.designerName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.body(size: 10, color: AppColors.taupe),
+                style: AppText.body(size: 10, color: AppColors.textHint),
               ),
             ],
           ),
@@ -115,7 +115,7 @@ class TopDesignerCard extends StatelessWidget {
                     fit: StackFit.expand,
                     children: [
                       AppImage(designer.imageUrl, semanticLabel: designer.name),
-                      const ColoredBox(color: Color(0x4D000000)),
+                      const ColoredBox(color: AppColors.scrim),
                       if (designer.isPromoted)
                         const Positioned(
                           top: 10,
@@ -136,7 +136,7 @@ class TopDesignerCard extends StatelessWidget {
                               style: AppText.body(
                                 size: 10,
                                 weight: FontWeight.w700,
-                                color: Colors.white,
+                                color: AppColors.surface,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -147,7 +147,7 @@ class TopDesignerCard extends StatelessWidget {
                               style: AppText.heading(
                                 size: 14,
                                 weight: FontWeight.w700,
-                                color: Colors.white,
+                                color: AppColors.surface,
                               ),
                             ),
                           ],
@@ -163,7 +163,7 @@ class TopDesignerCard extends StatelessWidget {
                   const AppIcon(
                     AppIcons.starFilled,
                     size: 12,
-                    color: AppColors.goldBright,
+                    color: AppColors.secondaryFill,
                   ),
                   const SizedBox(width: 4),
                   Expanded(
@@ -174,9 +174,9 @@ class TopDesignerCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.body(
-                        size: 9,
+                        size: 10,
                         weight: FontWeight.w500,
-                        color: AppColors.metaText,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -194,15 +194,15 @@ class TopDesignerCard extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.tagFill,
+                        color: AppColors.surfaceVariant,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         tag,
                         style: AppText.body(
-                          size: 8,
+                          size: 10,
                           weight: FontWeight.w600,
-                          color: AppColors.tagText,
+                          color: AppColors.textBody,
                         ),
                       ),
                     ),
@@ -239,9 +239,9 @@ class _NearbyDesignerCardState extends State<NearbyDesignerCard> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.borderRow),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
@@ -269,7 +269,7 @@ class _NearbyDesignerCardState extends State<NearbyDesignerCard> {
                           style: AppText.body(
                             size: 13,
                             weight: FontWeight.w700,
-                            color: AppColors.tealDeep,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -282,7 +282,7 @@ class _NearbyDesignerCardState extends State<NearbyDesignerCard> {
                       const AppIcon(
                         AppIcons.starFilled,
                         size: 12,
-                        color: AppColors.goldBright,
+                        color: AppColors.secondaryFill,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -290,7 +290,7 @@ class _NearbyDesignerCardState extends State<NearbyDesignerCard> {
                         style: AppText.body(
                           size: 11,
                           weight: FontWeight.w600,
-                          color: AppColors.tealDeep,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(width: 4),
@@ -300,7 +300,10 @@ class _NearbyDesignerCardState extends State<NearbyDesignerCard> {
                           '${Formatters.distance(designer.distanceKm)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppText.body(size: 11, color: AppColors.taupe),
+                          style: AppText.body(
+                            size: 11,
+                            color: AppColors.textHint,
+                          ),
                         ),
                       ),
                     ],
@@ -317,16 +320,16 @@ class _NearbyDesignerCardState extends State<NearbyDesignerCard> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(100),
-                            border: Border.all(color: AppColors.borderTag),
+                            border: Border.all(color: AppColors.border),
                           ),
                           child: Text(
                             tag,
                             style: AppText.body(
-                              size: 9,
+                              size: 10,
                               weight: FontWeight.w600,
-                              color: AppColors.tagTextStrong,
+                              color: AppColors.textBody,
                             ),
                           ),
                         ),
@@ -346,19 +349,19 @@ class _NearbyDesignerCardState extends State<NearbyDesignerCard> {
                   height: 36,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    color: AppColors.chipBg,
+                    color: AppColors.background,
                     shape: BoxShape.circle,
                   ),
                   child: _favorite
                       ? const AppIcon(
                           AppIcons.heartFilled,
                           size: 18,
-                          color: Color(0xFFD64545),
+                          color: AppColors.like,
                         )
                       : AppIcon(
                           AppIcons.heart,
                           size: 18,
-                          color: AppColors.taupe,
+                          color: AppColors.textHint,
                         ),
                 ),
               ),
@@ -379,15 +382,15 @@ class SponsoredBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.goldBright,
+        color: AppColors.secondary,
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
         'Sponsored',
         style: AppText.body(
-          size: 8,
+          size: 10,
           weight: FontWeight.w700,
-          color: Colors.white,
+          color: AppColors.onSecondary,
         ),
       ),
     );

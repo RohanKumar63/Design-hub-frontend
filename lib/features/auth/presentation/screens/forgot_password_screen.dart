@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/di/services.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/widgets/app_logo.dart';
-import '../../data/mock_auth_repository.dart';
 import '../../domain/auth_repository.dart';
 import '../widgets/recovery_widgets.dart';
 
 /// Forgot password: ask for the registered email (Figma 261:472).
 class ForgotPasswordScreen extends StatefulWidget {
-  const ForgotPasswordScreen({
-    super.key,
-    this.repository = const MockAuthRepository(),
-  });
+  const ForgotPasswordScreen({super.key, this.repository});
 
-  final AuthRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AuthRepository? repository;
 
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  AuthRepository get _repository => widget.repository ?? Services.instance.auth;
+
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final _email = TextEditingController();
@@ -47,7 +47,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       _busy = true;
     });
     try {
-      await widget.repository.requestPasswordReset(email);
+      await _repository.requestPasswordReset(email);
       if (!mounted) return;
       context.push(AppRoutes.verifyOtp, extra: email);
     } on AuthException catch (e) {
@@ -78,7 +78,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 "No worries! Enter your registered email and we'll send you a 6-digit OTP to reset your password.",
                 style: AppText.body(
                   size: 13.5,
-                  color: AppColors.flint,
+                  color: AppColors.textSecondary,
                   height: 1.48,
                 ),
               ),
@@ -89,7 +89,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               style: AppText.body(
                 size: 13,
                 weight: FontWeight.w700,
-                color: AppColors.greenInk,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 8),
@@ -139,7 +139,7 @@ class _OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const line = Expanded(
-      child: Divider(height: 1, thickness: 1, color: AppColors.boneDark),
+      child: Divider(height: 1, thickness: 1, color: AppColors.divider),
     );
     return Row(
       children: [
@@ -149,7 +149,7 @@ class _OrDivider extends StatelessWidget {
           'OR',
           style: AppText.body(
             size: 11,
-            color: AppColors.lemon,
+            color: AppColors.textHint,
             letterSpacing: 1.1,
           ),
         ),

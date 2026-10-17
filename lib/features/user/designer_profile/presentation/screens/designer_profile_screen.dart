@@ -1,105 +1,365 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../../../app/di/services.dart';
 
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
-import '../../../../../core/widgets/app_image.dart';
-import '../../data/mock_designer_repository.dart';
+import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/widgets/app_icon.dart';
+import '../../../../designer/content/domain/content_models.dart';
+import '../../../../designer/content/presentation/screens/my_reels_screen.dart'
+    show CreateContentButton;
+import '../../../../designer/content/presentation/screens/post_editor_screen.dart'
+    show EditorResult;
+import '../../../../designer/content/presentation/widgets/content_actions.dart';
+import '../../../feed/domain/feed_models.dart';
 import '../../domain/designer_profile.dart';
 import '../../domain/designer_repository.dart';
+import '../../../following/presentation/follow_store.dart';
 import '../widgets/profile_header.dart';
+import '../widgets/posts_tab.dart';
 import '../widgets/reels_tab.dart';
+import '../widgets/service_detail_dialog.dart';
 import '../widgets/store_tab.dart';
 
-/// Designer store page with Store / Post / Reels tabs
-/// (Figma 179:1417 Store, 182:2225 Reels). Pushed inside the Home tab.
+/// Designer store page with Store / Posts / Reels tabs: full-width banner
+/// with floating Back, Share and "..." buttons, header, tabs, tab content and
+/// a sticky Book Appointment footer.
+///
+/// One page for both roles ([viewer]): customers follow, book and open
+/// services; the owner (designer side, `MyStoreScreen`) instead gets
+/// Edit Profile, "…" menus on posts and reels, and Create buttons.
 class DesignerProfileScreen extends StatefulWidget {
   const DesignerProfileScreen({
     super.key,
     required this.designerId,
     this.initialTab = DesignerTab.store,
-    this.repository = const MockDesignerRepository(),
+    this.viewer = StoreViewer.customer,
+    this.repository,
+    this.followStore,
   });
 
   final String designerId;
   final DesignerTab initialTab;
-  final DesignerRepository repository;
+  final StoreViewer viewer;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerRepository? repository;
+
+  /// `null` = the app-wide store from [Services].
+  final FollowStore? followStore;
 
   @override
   State<DesignerProfileScreen> createState() => _DesignerProfileScreenState();
 }
 
 class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
+  DesignerRepository get _repository =>
+      widget.repository ?? Services.instance.designers;
+
+  FollowStore get _follows =>
+      widget.followStore ?? Services.instance.followStore;
+
   late Future<DesignerProfile> _profile = _load();
   late DesignerTab _tab = widget.initialTab;
   String? _reelFilter;
-  // TODO(confirm): persist follow / wishlist via repositories (guests: login).
-  bool _following = false;
+
+  /// Bumped after the owner changes posts, so the Post tab reloads.
+  int _postsRevision = 0;
+
+  bool get _isOwner => widget.viewer == StoreViewer.owner;
+  // TODO(confirm): persist the wishlist via a favourites repository.
   bool _saved = false;
 
-  Future<DesignerProfile> _load() =>
-      widget.repository.loadProfile(widget.designerId);
+  /// The banner has scrolled away: the top buttons get a solid bar and the
+  /// status bar dark icons.
+  bool _pastBanner = false;
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    final past = n.metrics.pixels > kStoreBannerHeight - 40;
+    if (past != _pastBanner) setState(() => _pastBanner = past);
+    return false;
+  }
+
+  /// "More options" menu: the wishlist toggle.
+  Future<void> _more() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: AppIcon(
+                  _saved ? AppIcons.heartFilled : AppIcons.heart,
+                  size: 22,
+                  color: _saved ? AppColors.like : AppColors.textPrimary,
+                ),
+                title: Text(
+                  _saved ? 'Remove from wishlist' : 'Save to wishlist',
+                  style: AppText.body(
+                    size: 15,
+                    weight: FontWeight.w500,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.of(sheet).pop();
+                  setState(() => _saved = !_saved);
+                  _toast(
+                    _saved ? 'Saved to wishlist' : 'Removed from wishlist',
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _follows.ensureLoaded().ignore();
+  }
+
+  @override
+  void didUpdateWidget(DesignerProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The router can reuse this page for another designer.
+    if (oldWidget.designerId != widget.designerId) {
+      _profile = _load();
+      _tab = widget.initialTab;
+      _reelFilter = null;
+    }
+  }
+
+  Future<void> _toggleFollow() async {
+    final ok = await _follows.toggle(widget.designerId);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Could not update. Try again.')),
+        );
+    }
+  }
+
+  /// Player with only this designer's reels, starting at [reel]. It comes
+  /// back with 'post' when the user picks its Posts tab. The owner gets
+  /// their own player (it can delete), so the page reloads afterwards.
+  Future<void> _openReel(DesignerReel reel) async {
+    final result = await context.push<String>(
+      _isOwner
+          ? AppRoutes.myReels(startReelId: reel.id)
+          : AppRoutes.designerReels(widget.designerId, startReelId: reel.id),
+    );
+    if (!mounted) return;
+    if (_isOwner) _refresh();
+    if (result == 'post') setState(() => _tab = DesignerTab.post);
+  }
+
+  // ---- Owner tools ----
+
+  /// Reloads the header counts, reels and the Post tab.
+  void _refresh() => setState(() {
+    _profile = _load();
+    _postsRevision++;
+  });
+
+  Future<void> _managePost(FeedPost post) async {
+    final changed = await manageContent(
+      context,
+      kind: ContentKind.post,
+      item: ContentSummary(
+        id: post.id,
+        title: post.title,
+        coverUrl: post.mediaUrls.firstOrNull,
+        createdAt: post.createdAt,
+        isPinned: post.isPinned,
+      ),
+    );
+    if (changed && mounted) _refresh();
+  }
+
+  Future<void> _manageReel(DesignerReel reel) async {
+    final changed = await manageContent(
+      context,
+      kind: ContentKind.reel,
+      item: ContentSummary(
+        id: reel.id,
+        title: reel.title,
+        coverUrl: reel.posterUrl ?? reel.thumbnailUrl,
+        createdAt: reel.postedAt ?? DateTime.now(),
+        duration: reel.duration,
+        isPinned: reel.isPinned,
+      ),
+    );
+    if (changed && mounted) _refresh();
+  }
+
+  Future<void> _create(ContentKind kind) async {
+    final result = await context.push<EditorResult>(
+      kind == ContentKind.post
+          ? AppRoutes.designerPostNew
+          : AppRoutes.designerReelNew,
+    );
+    if (result == null || !mounted) return;
+    _refresh();
+    _toast(kind == ContentKind.post ? 'Post published' : 'Reel posted');
+  }
+
+  Future<DesignerProfile> _load() => _repository.loadProfile(widget.designerId);
 
   void _retry() => setState(() {
     _profile = _load();
   });
 
-  void _comingSoon(String what) {
+  void _comingSoon(String what) => _toast('$what coming soon');
+
+  void _toast(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$what coming soon')));
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Widget _footer() {
+    if (!_isOwner) {
+      return ProfileFooter(
+        withDirections: _tab == DesignerTab.store,
+        // TODO(confirm): open maps with the store address.
+        onDirections: () => _comingSoon('Directions'),
+        onBook: () =>
+            context.push(AppRoutes.bookAppointment(widget.designerId)),
+      );
+    }
+    // The owner does not book themselves; Post / Reels get Create.
+    final (label, kind) = switch (_tab) {
+      DesignerTab.store => (null, null),
+      DesignerTab.post => ('Create Post', ContentKind.post),
+      DesignerTab.reels => ('Create Reel', ContentKind.reel),
+    };
+    if (label == null || kind == null) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        10,
+        16,
+        MediaQuery.paddingOf(context).bottom + 10,
+      ),
+      child: CreateContentButton(label: label, onTap: () => _create(kind)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.springWood,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
+    final top = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Light icons over the banner photo, dark once it has scrolled away.
+      value: _pastBanner
+          ? SystemUiOverlayStyle.dark
+          : SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Stack(
           children: [
-            ProfileTopBar(
-              saved: _saved,
-              onBack: () =>
-                  context.canPop() ? context.pop() : context.go(AppRoutes.home),
-              onSave: () => setState(() => _saved = !_saved),
-              // TODO(confirm): share sheet / deep link.
-              onShare: () => _comingSoon('Sharing'),
+            Column(
+              children: [
+                Expanded(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _onScroll,
+                    child: FutureBuilder<DesignerProfile>(
+                      future: _profile,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const _LoadingState();
+                        }
+                        if (snapshot.hasError) {
+                          // Kept clear of the floating buttons.
+                          return Padding(
+                            padding: EdgeInsets.only(top: top + 64),
+                            child: snapshot.error is DesignerNotFoundException
+                                ? const _NotFoundState()
+                                : _ErrorState(onRetry: _retry),
+                          );
+                        }
+                        final profile = snapshot.requireData;
+                        // Rebuilds only the page when the follow state changes.
+                        return ListenableBuilder(
+                          listenable: _follows,
+                          builder: (context, _) => _Body(
+                            profile: profile,
+                            tab: _tab,
+                            reelFilter: _reelFilter,
+                            following: _follows.isFollowing(profile.id),
+                            onTab: (t) => setState(() => _tab = t),
+                            onReelFilter: (f) =>
+                                setState(() => _reelFilter = f),
+                            onFollow: _toggleFollow,
+                            onReel: _openReel,
+                            onComingSoon: _comingSoon,
+                            owner: _isOwner
+                                ? _OwnerTools(
+                                    postsRevision: _postsRevision,
+                                    onEditProfile: () => context.push(
+                                      AppRoutes.designerProfileEdit,
+                                    ),
+                                    onManagePost: _managePost,
+                                    onManageReel: _manageReel,
+                                  )
+                                : null,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                _footer(),
+              ],
             ),
-            Expanded(
-              child: FutureBuilder<DesignerProfile>(
-                future: _profile,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return const _LoadingState();
-                  }
-                  if (snapshot.hasError) return _ErrorState(onRetry: _retry);
-                  return _Body(
-                    profile: snapshot.requireData,
-                    tab: _tab,
-                    reelFilter: _reelFilter,
-                    following: _following,
-                    onTab: (t) => setState(() => _tab = t),
-                    onReelFilter: (f) => setState(() => _reelFilter = f),
-                    onFollow: () => setState(() => _following = !_following),
-                    onComingSoon: _comingSoon,
-                  );
-                },
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: StoreTopButtons(
+                solid: _pastBanner,
+                onBack: () => context.canPop()
+                    ? context.pop()
+                    : context.go(
+                        _isOwner ? AppRoutes.designerHome : AppRoutes.home,
+                      ),
+                // TODO(confirm): share sheet / deep link.
+                onShare: () => _comingSoon('Sharing'),
+                onMore: _isOwner ? null : _more,
               ),
-            ),
-            ProfileFooter(
-              withDirections: _tab == DesignerTab.store,
-              // TODO(confirm): open maps with the store address.
-              onDirections: () => _comingSoon('Directions'),
-              // TODO(confirm): booking flow is not designed yet.
-              onBook: () => _comingSoon('Booking'),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// What only the owner gets on their own store page.
+class _OwnerTools {
+  const _OwnerTools({
+    required this.postsRevision,
+    required this.onEditProfile,
+    required this.onManagePost,
+    required this.onManageReel,
+  });
+
+  final int postsRevision;
+  final VoidCallback onEditProfile;
+  final ValueChanged<FeedPost> onManagePost;
+  final ValueChanged<DesignerReel> onManageReel;
 }
 
 class _Body extends StatelessWidget {
@@ -111,7 +371,9 @@ class _Body extends StatelessWidget {
     required this.onTab,
     required this.onReelFilter,
     required this.onFollow,
+    required this.onReel,
     required this.onComingSoon,
+    this.owner,
   });
 
   final DesignerProfile profile;
@@ -121,44 +383,31 @@ class _Body extends StatelessWidget {
   final ValueChanged<DesignerTab> onTab;
   final ValueChanged<String?> onReelFilter;
   final VoidCallback onFollow;
+  final ValueChanged<DesignerReel> onReel;
   final ValueChanged<String> onComingSoon;
+
+  /// `null` for customers.
+  final _OwnerTools? owner;
 
   @override
   Widget build(BuildContext context) {
     final p = profile;
-    final isStore = tab == DesignerTab.store;
+    final owner = this.owner;
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Banner and specialities only appear on the Store tab (Figma).
-          if (isStore)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: AppImage(
-                  p.bannerUrl,
-                  height: 136,
-                  width: double.infinity,
-                  semanticLabel: '${p.name} storefront',
-                ),
-              ),
-            ),
+          StoreBanner(profile: p),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, isStore ? 14 : 4, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: ProfileHeader(
               profile: p,
               following: following,
               onFollow: onFollow,
+              onEditProfile: owner?.onEditProfile,
             ),
           ),
-          if (isStore && p.categories.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: ProfileCategories(categories: p.categories),
-            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
             child: ProfileTabs(current: tab, onTap: onTab),
@@ -166,26 +415,51 @@ class _Body extends StatelessWidget {
           switch (tab) {
             DesignerTab.store => StoreTab(
               profile: p,
-              onViewAll: onComingSoon,
-              onService: (s) => onComingSoon(s.title),
-              onPortfolio: (item) => onComingSoon(item.title),
-            ),
-            // TODO(confirm): Post tab is not designed yet.
-            DesignerTab.post => Padding(
-              padding: const EdgeInsets.all(32),
-              child: Center(
-                child: Text(
-                  'Posts coming soon',
-                  style: AppText.body(size: 14, color: AppColors.taupe),
+              onViewAll: (section) => switch (section) {
+                'Portfolio' => context.push(AppRoutes.portfolio(p.id)),
+                // The owner manages services on their Services tab.
+                'Our Services' when owner != null => context.go(
+                  AppRoutes.designerServices,
                 ),
+                'Our Services' => context.push(
+                  AppRoutes.storeServiceList(
+                    GoRouterState.of(context).uri.path,
+                  ),
+                ),
+                _ => onComingSoon(section),
+              },
+              onService: (s) => showServiceDetail(
+                context,
+                service: s,
+                onBook: owner != null
+                    ? null
+                    : () => context.push(
+                        AppRoutes.bookAppointment(p.id, serviceId: s.id),
+                      ),
+              ),
+              onPortfolio: (item) {
+                final collection = item.collectionId;
+                if (collection == null) return onComingSoon(item.title);
+                // Portfolio page first, so closing the gallery lands on it.
+                context.push(AppRoutes.portfolio(p.id));
+                context.push(AppRoutes.portfolioCollection(p.id, collection));
+              },
+            ),
+            // The designer's feed posts.
+            DesignerTab.post => PostsTab(
+              key: ValueKey('posts-${owner?.postsRevision}'),
+              designerId: p.id,
+              onMore: owner?.onManagePost,
+              onPost: (post) => context.push(
+                AppRoutes.designerPosts(p.id, startPostId: post.id),
               ),
             ),
             DesignerTab.reels => ReelsTab(
               profile: p,
               filter: reelFilter,
               onFilter: onReelFilter,
-              // TODO(confirm): open the reel player once designed.
-              onReel: (r) => onComingSoon(r.title),
+              onReel: onReel,
+              onMore: owner?.onManageReel,
             ),
           },
         ],
@@ -203,34 +477,63 @@ class _LoadingState extends StatelessWidget {
       width: w,
       height: h,
       decoration: BoxDecoration(
-        color: const Color(0xFFE9E2D8),
+        color: AppColors.imagePlaceholder,
         borderRadius: BorderRadius.circular(r),
       ),
     );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+    // Skeleton never overflows a short screen (landscape): it runs off the
+    // bottom like the page it stands in for.
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          bar(double.infinity, 136, 14),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              bar(64, 64, 32),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  bar(160, 20),
-                  const SizedBox(height: 8),
-                  bar(110, 14),
-                ],
-              ),
-            ],
+          bar(
+            double.infinity,
+            MediaQuery.paddingOf(context).top + kStoreBannerHeight,
+            0,
           ),
-          const SizedBox(height: 24),
-          bar(double.infinity, 44),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    bar(80, 80, 40),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        bar(160, 20),
+                        const SizedBox(height: 8),
+                        bar(110, 14),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                bar(double.infinity, 52),
+              ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _NotFoundState extends StatelessWidget {
+  const _NotFoundState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(32),
+      child: Text(
+        'This designer is no longer available.',
+        textAlign: TextAlign.center,
+        style: AppText.body(size: 14, color: AppColors.textHint),
       ),
     );
   }
@@ -249,7 +552,7 @@ class _ErrorState extends StatelessWidget {
         children: [
           Text(
             'Something went wrong.',
-            style: AppText.body(size: 14, color: AppColors.taupe),
+            style: AppText.body(size: 14, color: AppColors.textHint),
           ),
           const SizedBox(height: 12),
           TextButton(
@@ -259,7 +562,7 @@ class _ErrorState extends StatelessWidget {
               style: AppText.body(
                 size: 14,
                 weight: FontWeight.w600,
-                color: AppColors.goldBright,
+                color: AppColors.secondary,
               ),
             ),
           ),

@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/state_views.dart';
+import '../../../../../core/widgets/tap_target.dart';
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/notification_bell.dart';
 
-import '../../../../../core/widgets/confirm_dialog.dart';
-import '../../data/mock_booking_repository.dart';
 import '../../domain/booking.dart';
 import '../../domain/booking_repository.dart';
 import '../widgets/booking_card.dart';
@@ -21,8 +22,7 @@ import '../../../../../core/content/app_banners.dart';
 enum _Filter {
   all('All'),
   upcoming('Upcoming'),
-  completed('Completed'),
-  cancelled('Cancelled');
+  completed('Completed');
 
   const _Filter(this.label);
 
@@ -31,18 +31,19 @@ enum _Filter {
 
 /// "My Bookings" tab (Figma 55:625).
 class BookingsScreen extends StatefulWidget {
-  const BookingsScreen({
-    super.key,
-    this.repository = const MockBookingRepository(),
-  });
+  const BookingsScreen({super.key, this.repository});
 
-  final BookingRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final BookingRepository? repository;
 
   @override
   State<BookingsScreen> createState() => _BookingsScreenState();
 }
 
 class _BookingsScreenState extends State<BookingsScreen> {
+  BookingRepository get _repository =>
+      widget.repository ?? Services.instance.bookings;
+
   _Filter _filter = _Filter.all;
   List<Booking> _bookings = const [];
   bool _loading = true;
@@ -60,7 +61,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
       _failed = false;
     });
     try {
-      final items = await widget.repository.loadBookings();
+      final items = await _repository.loadBookings();
       if (!mounted) return;
       setState(() {
         _bookings = items;
@@ -81,28 +82,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
         .showSnackBar(SnackBar(content: Text('$what is coming soon')));
   }
 
-  Future<void> _cancel(Booking booking) async {
-    final ok = await showConfirmDialog(
-      context,
-      title: 'Cancel booking?',
-      message:
-          'Your appointment with ${booking.designerName} will be cancelled.',
-      confirmLabel: 'Cancel booking',
-      cancelLabel: 'Keep it',
-      destructive: true,
-    );
-    if (!ok || !mounted) return;
-    setState(() {
-      _bookings = [
-        for (final b in _bookings)
-          if (b.id == booking.id)
-            b.copyWith(status: BookingStatus.cancelled)
-          else
-            b,
-      ];
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -110,12 +89,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
     final completed = _bookings
         .where((b) => b.status == BookingStatus.completed)
         .toList();
-    final cancelled = _bookings
-        .where((b) => b.status == BookingStatus.cancelled)
-        .toList();
 
     return ColoredBox(
-      color: AppColors.pageBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -132,10 +108,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
               if (_loading)
                 const _Loading()
               else if (_failed)
-                _Message(
-                  text: 'Something went wrong.',
-                  actionLabel: 'Retry',
-                  onAction: _load,
+                ErrorState(
+                  message: 'Could not load your bookings.',
+                  onRetry: _load,
                 )
               else ...[
                 if (_filter == _Filter.all || _filter == _Filter.upcoming)
@@ -143,11 +118,10 @@ class _BookingsScreenState extends State<BookingsScreen> {
                     title: 'Upcoming Bookings',
                     items: upcoming,
                     emptyText: 'No upcoming bookings',
+                    emptyAction: 'Explore designers',
+                    onEmptyAction: () => context.go(AppRoutes.search),
                     itemBuilder: (b) => BookingCard(
                       booking: b,
-                      onSecondary: () => b.canReschedule
-                          ? _comingSoon('Rescheduling')
-                          : _cancel(b),
                       onViewDetails: () => _comingSoon('Booking details'),
                     ),
                   ),
@@ -156,16 +130,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
                     title: 'Past Bookings',
                     items: completed,
                     emptyText: 'No past bookings',
-                    itemBuilder: (b) => BookingCard(
-                      booking: b,
-                      onBookAgain: () => context.go(AppRoutes.home),
-                    ),
-                  ),
-                if (_filter == _Filter.cancelled)
-                  _Section(
-                    title: 'Cancelled Bookings',
-                    items: cancelled,
-                    emptyText: 'No cancelled bookings',
                     itemBuilder: (b) => BookingCard(
                       booking: b,
                       onBookAgain: () => context.go(AppRoutes.home),
@@ -198,13 +162,13 @@ class _Header extends StatelessWidget {
                   style: AppText.heading(
                     size: 32,
                     weight: FontWeight.w700,
-                    color: AppColors.pine,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Manage your appointments and stay updated.',
-                  style: AppText.body(size: 14, color: AppColors.slate),
+                  style: AppText.body(size: 14, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -212,11 +176,11 @@ class _Header extends StatelessWidget {
           const SizedBox(width: 12),
           // TODO(confirm): open Notifications (PRD 6.11).
           NotificationBell(
-            unreadCount: MockSession.unreadNotifications,
+            unreadCount: Session.unreadNotifications,
             size: 44,
             iconSize: 22,
-            borderColor: AppColors.borderCool,
-            iconColor: AppColors.pine,
+            borderColor: AppColors.border,
+            iconColor: AppColors.primary,
           ),
         ],
       ),
@@ -254,7 +218,7 @@ class _FilterTabs extends StatelessWidget {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: active ? AppColors.pine : AppColors.chipInactive,
+                  color: active ? AppColors.primary : AppColors.surfaceVariant,
                   borderRadius: BorderRadius.circular(100),
                 ),
                 child: Text(
@@ -262,7 +226,7 @@ class _FilterTabs extends StatelessWidget {
                   style: AppText.body(
                     size: 13,
                     weight: active ? FontWeight.w600 : FontWeight.w500,
-                    color: active ? Colors.white : AppColors.slate,
+                    color: active ? AppColors.surface : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -286,7 +250,7 @@ class _PromoBanner extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 185),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.promoBg,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(24),
       ),
       child: IntrinsicHeight(
@@ -305,49 +269,55 @@ class _PromoBanner extends StatelessWidget {
                       style: AppText.heading(
                         size: 20,
                         weight: FontWeight.w700,
-                        color: AppColors.pine,
+                        color: AppColors.primary,
                         height: 1.2,
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       'Discover top designers and get personalized styling.',
-                      style: AppText.body(size: 11, color: AppColors.slate),
+                      style: AppText.body(
+                        size: 11,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     GestureDetector(
                       onTap: onExplore,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.pine,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                'Explore Designers',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.body(
-                                  size: 11,
-                                  weight: FontWeight.w600,
-                                  color: Colors.white,
+                      behavior: HitTestBehavior.opaque,
+                      child: MinTapArea(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'Explore Designers',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.body(
+                                    size: 11,
+                                    weight: FontWeight.w600,
+                                    color: AppColors.surface,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            const AppIcon(
-                              AppIcons.arrowRight,
-                              size: 10,
-                              color: Colors.white,
-                            ),
-                          ],
+                              const SizedBox(width: 6),
+                              const AppIcon(
+                                AppIcons.arrowRight,
+                                size: 10,
+                                color: AppColors.surface,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -378,11 +348,15 @@ class _Section extends StatelessWidget {
     required this.items,
     required this.emptyText,
     required this.itemBuilder,
+    this.emptyAction,
+    this.onEmptyAction,
   });
 
   final String title;
   final List<Booking> items;
   final String emptyText;
+  final String? emptyAction;
+  final VoidCallback? onEmptyAction;
   final Widget Function(Booking) itemBuilder;
 
   @override
@@ -403,7 +377,7 @@ class _Section extends StatelessWidget {
                   style: AppText.heading(
                     size: 20,
                     weight: FontWeight.w700,
-                    color: AppColors.pine,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -416,14 +390,14 @@ class _Section extends StatelessWidget {
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w600,
-                        color: AppColors.goldSoft,
+                        color: AppColors.secondary,
                       ),
                     ),
                     const SizedBox(width: 4),
                     const AppIcon(
                       AppIcons.chevronRight,
                       size: 12,
-                      color: AppColors.goldSoft,
+                      color: AppColors.secondary,
                     ),
                   ],
                 ),
@@ -431,14 +405,12 @@ class _Section extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: Text(
-                  emptyText,
-                  style: AppText.body(size: 14, color: AppColors.slate),
-                ),
-              ),
+            EmptyState(
+              icon: AppIcons.calendarDays,
+              message: emptyText,
+              actionLabel: emptyAction,
+              onAction: onEmptyAction,
+              padding: const EdgeInsets.symmetric(vertical: 16),
             )
           else
             for (final booking in items) ...[
@@ -464,50 +436,13 @@ class _Loading extends StatelessWidget {
             Container(
               height: 170,
               decoration: BoxDecoration(
-                color: const Color(0xFFE9E2D8),
+                color: AppColors.imagePlaceholder,
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
             const SizedBox(height: 16),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({
-    required this.text,
-    required this.actionLabel,
-    required this.onAction,
-  });
-
-  final String text;
-  final String actionLabel;
-  final VoidCallback onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Center(
-        child: Column(
-          children: [
-            Text(text, style: AppText.body(size: 14, color: AppColors.slate)),
-            TextButton(
-              onPressed: onAction,
-              child: Text(
-                actionLabel,
-                style: AppText.body(
-                  size: 14,
-                  weight: FontWeight.w600,
-                  color: AppColors.pine,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

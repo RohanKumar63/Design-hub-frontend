@@ -20,11 +20,18 @@ class DesignerProfile {
     required this.portfolio,
     required this.reels,
     this.logoUrl,
+    this.handle = '',
     this.featuredCollections = const [],
+    this.postCount = 0,
+    this.followerCount = 0,
   });
 
   final String id;
   final String name;
+
+  /// Social-style handle without the "@", e.g. "aarna.couture". Empty when
+  /// the designer has none.
+  final String handle;
   final bool isVerified;
   final double rating;
   final int reviewCount;
@@ -55,6 +62,9 @@ class DesignerProfile {
   final List<PortfolioItem> portfolio;
   final List<DesignerReel> reels;
 
+  final int postCount;
+  final int followerCount;
+
   bool get isOpenToday => opensAt != null && closesAt != null;
 
   /// Reel filter chips: every distinct tag, in first-seen order.
@@ -68,15 +78,39 @@ class DesignerService {
     required this.price,
     required this.turnaroundDays,
     required this.imageUrl,
+    this.description = '',
+    this.about = '',
+    this.iconKey,
+    this.photoUrls = const [],
   });
 
   final String id;
   final String title;
 
-  /// Raw rupees; format with `Formatters.rupees`.
+  /// Starting price in raw rupees; format with `Formatters.rupees`.
   final num price;
   final int turnaroundDays;
+
+  /// Card / list picture.
   final String? imageUrl;
+
+  /// One or two lines for the list card.
+  final String description;
+
+  /// Longer "About this Service" text in the detail popup.
+  final String about;
+
+  /// Backend icon name (e.g. "bridal", "saree"); unknown or `null` shows a
+  /// default icon.
+  final String? iconKey;
+
+  /// Gallery in the detail popup. Empty → just [imageUrl].
+  final List<String> photoUrls;
+
+  /// What the popup gallery shows: [photoUrls], else the cover alone.
+  List<String> get gallery => photoUrls.isNotEmpty
+      ? photoUrls
+      : [if (imageUrl != null && imageUrl!.isNotEmpty) imageUrl!];
 }
 
 class PortfolioItem {
@@ -84,11 +118,16 @@ class PortfolioItem {
     required this.id,
     required this.title,
     required this.imageUrl,
+    this.collectionId,
   });
 
   final String id;
   final String title;
   final String? imageUrl;
+
+  /// Portfolio collection this picture belongs to; tapping it opens that
+  /// collection. Null when it has no collection page.
+  final String? collectionId;
 }
 
 class DesignerReel {
@@ -98,10 +137,22 @@ class DesignerReel {
     required this.tag,
     required this.views,
     required this.thumbnailUrl,
+    this.posterUrl,
+    this.duration = Duration.zero,
+    this.postedAt,
+    this.isPinned = false,
   });
 
   final String id;
   final String title;
+
+  /// Clean full-size picture (owner sheets, manage grid).
+  final String? posterUrl;
+  final Duration duration;
+  final DateTime? postedAt;
+
+  /// Pinned by the designer: shown first.
+  final bool isPinned;
 
   /// Filter chip this reel belongs to, e.g. "Bridal".
   final String tag;

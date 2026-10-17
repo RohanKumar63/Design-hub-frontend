@@ -1,3 +1,6 @@
+import '../../../../../core/widgets/soon_badge.dart';
+import '../../../../../app/di/services.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -5,12 +8,12 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../data/mock_discovery_repository.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
 import '../widgets/discovery_header.dart';
+import '../widgets/search_filter_sheet.dart';
 import '../widgets/search_result_card.dart';
 
 /// Designer list for a search term (Figma 173:788). Opened from the search
@@ -19,26 +22,63 @@ class SearchResultsScreen extends StatefulWidget {
   const SearchResultsScreen({
     super.key,
     required this.query,
-    this.repository = const MockDiscoveryRepository(),
+    this.filters = const DesignerFilters(),
+    this.repository,
   });
 
   final String query;
-  final DiscoveryRepository repository;
+
+  /// Filters already chosen on the search page.
+  final DesignerFilters filters;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DiscoveryRepository? repository;
 
   @override
   State<SearchResultsScreen> createState() => _SearchResultsScreenState();
 }
 
 class _SearchResultsScreenState extends State<SearchResultsScreen> {
+  DiscoveryRepository get _repository =>
+      widget.repository ?? Services.instance.discovery;
+
   late final _query = TextEditingController(text: widget.query);
   var _sort = DesignerSort.nearby;
+  late DesignerFilters _filters = widget.filters;
+  SearchFilterOptions? _filterOptions;
   late Future<List<DesignerSummary>> _results = _load();
 
-  Future<List<DesignerSummary>> _load() => widget.repository.searchDesigners(
+  // `ignore`: a reload started outside a frame (the session changed) can
+  // fail before the FutureBuilder is listening; it still shows the error.
+  Future<List<DesignerSummary>> _load() => _repository.searchDesigners(
     query: _query.text.trim(),
-    city: MockSession.city,
+    city: Session.city,
     sort: _sort,
-  );
+    filters: _filters,
+  )..ignore();
+
+  Future<void> _openFilters() async {
+    FocusScope.of(context).unfocus();
+    try {
+      final options = _filterOptions ??= await _repository.loadFilterOptions();
+      if (!mounted) return;
+      final chosen = await showSearchFilters(
+        context,
+        current: _filters,
+        options: options,
+      );
+      if (chosen == null || !mounted) return;
+      _filters = chosen;
+      _reload();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Could not load filters. Try again.')),
+        );
+    }
+  }
 
   void _reload() => setState(() {
     _results = _load();
@@ -57,7 +97,19 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    Session.changes.addListener(_onSessionChanged);
+  }
+
+  // A new city or position changes what is suggested and how far it is.
+  void _onSessionChanged() {
+    if (mounted && Session.isSignedIn) _reload();
+  }
+
+  @override
   void dispose() {
+    Session.changes.removeListener(_onSessionChanged);
     _query.dispose();
     super.dispose();
   }
@@ -66,7 +118,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: AppColors.springWood,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -82,7 +134,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   onBack: () => context.canPop()
                       ? context.pop()
                       : context.go(AppRoutes.search),
-                  onCity: () => _comingSoon('City picker'),
+                  onCity: () => context.push(AppRoutes.homeLocation),
                 ),
               ),
               Padding(
@@ -90,16 +142,18 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 child: _SearchBar(
                   controller: _query,
                   onSubmit: (_) => _reload(),
-                  // TODO(confirm): filters sheet is not designed yet.
-                  onFilters: () => _comingSoon('Filters'),
+                  filterCount: _filters.count,
+                  onFilters: _openFilters,
                 ),
               ),
               _FilterChips(
                 sort: _sort,
                 onSort: _setSort,
-                // TODO(confirm): category / price pickers are not designed yet.
-                onCategory: () => _comingSoon('Category filter'),
-                onPrice: () => _comingSoon('Price filter'),
+                // Category and price are chosen on the Filters sheet.
+                categoryOn: _filters.categoryIds.isNotEmpty,
+                priceOn: _filters.hasBudget,
+                onCategory: _openFilters,
+                onPrice: _openFilters,
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
@@ -114,7 +168,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   if (snapshot.hasError) return _ErrorState(onRetry: _reload);
                   final results = snapshot.requireData;
                   if (results.isEmpty) {
-                    return _EmptyState(query: _query.text.trim());
+                    return _EmptyState(
+                      query: _query.text.trim(),
+                      filtered: !_filters.isEmpty,
+                    );
                   }
                   return Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -146,11 +203,13 @@ class _SearchBar extends StatelessWidget {
     required this.controller,
     required this.onSubmit,
     required this.onFilters,
+    this.filterCount = 0,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onSubmit;
   final VoidCallback onFilters;
+  final int filterCount;
 
   @override
   Widget build(BuildContext context) {
@@ -161,21 +220,21 @@ class _SearchBar extends StatelessWidget {
             height: 48,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: AppColors.paper,
+              color: AppColors.background,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.satinLinen),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
-                AppIcon(AppIcons.search, size: 22, color: AppColors.greenInk),
+                AppIcon(AppIcons.search, size: 22, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: TextField(
                     controller: controller,
                     textInputAction: TextInputAction.search,
                     onSubmitted: onSubmit,
-                    cursorColor: AppColors.greenInk,
-                    style: AppText.body(size: 15, color: AppColors.greenInk),
+                    cursorColor: AppColors.primary,
+                    style: AppText.body(size: 15, color: AppColors.primary),
                     decoration: InputDecoration(
                       isCollapsed: true,
                       filled: false,
@@ -186,7 +245,7 @@ class _SearchBar extends StatelessWidget {
                       hintMaxLines: 1,
                       hintStyle: AppText.body(
                         size: 15,
-                        color: AppColors.boulder,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -209,7 +268,7 @@ class _SearchBar extends StatelessWidget {
                                 child: AppIcon(
                                   AppIcons.x,
                                   size: 18,
-                                  color: AppColors.greenInk,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),
@@ -221,26 +280,7 @@ class _SearchBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Semantics(
-          button: true,
-          label: 'Filters',
-          child: GestureDetector(
-            onTap: onFilters,
-            child: Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: AppColors.bush,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: AppIcon(
-                AppIcons.slidersHorizontal,
-                size: 24,
-                color: AppColors.paper,
-              ),
-            ),
-          ),
-        ),
+        FilterButton(count: filterCount, onTap: onFilters),
       ],
     );
   }
@@ -252,10 +292,16 @@ class _FilterChips extends StatelessWidget {
     required this.onSort,
     required this.onCategory,
     required this.onPrice,
+    this.categoryOn = false,
+    this.priceOn = false,
   });
 
   final DesignerSort sort;
   final ValueChanged<DesignerSort> onSort;
+
+  /// A category / price filter is on.
+  final bool categoryOn;
+  final bool priceOn;
   final VoidCallback onCategory;
   final VoidCallback onPrice;
 
@@ -285,6 +331,7 @@ class _FilterChips extends StatelessWidget {
             icon: AppIcons.tag,
             label: 'Category',
             dropdown: true,
+            selected: categoryOn,
             onTap: onCategory,
           ),
           const SizedBox(width: 8),
@@ -292,6 +339,7 @@ class _FilterChips extends StatelessWidget {
             icon: AppIcons.indianRupee,
             label: 'Price',
             dropdown: true,
+            selected: priceOn,
             onTap: onPrice,
           ),
         ],
@@ -317,7 +365,7 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? AppColors.paper : AppColors.greenInk;
+    final fg = selected ? AppColors.background : AppColors.primary;
     return Semantics(
       button: true,
       selected: selected,
@@ -327,10 +375,10 @@ class _FilterChip extends StatelessWidget {
           height: 40,
           padding: EdgeInsets.symmetric(horizontal: selected ? 14 : 12),
           decoration: BoxDecoration(
-            color: selected ? AppColors.bush : AppColors.paper,
+            color: selected ? AppColors.primary : AppColors.background,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected ? AppColors.bush : AppColors.satinLinen,
+              color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Row(
@@ -377,7 +425,7 @@ class _TitleRow extends StatelessWidget {
                 style: AppText.heading(
                   size: 22,
                   weight: FontWeight.w600,
-                  color: AppColors.greenInk,
+                  color: AppColors.primary,
                   height: 28 / 22,
                 ),
               ),
@@ -386,7 +434,7 @@ class _TitleRow extends StatelessWidget {
                 'Find the best fashion designers in your area',
                 style: AppText.body(
                   size: 12,
-                  color: AppColors.stormDust,
+                  color: AppColors.textSecondary,
                   height: 16 / 12,
                 ),
               ),
@@ -403,21 +451,23 @@ class _TitleRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.foggyGray),
+                border: Border.all(color: AppColors.imagePlaceholder),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppIcon(AppIcons.map, size: 18, color: AppColors.greenInk),
+                  AppIcon(AppIcons.map, size: 18, color: AppColors.primary),
                   const SizedBox(width: 6),
                   Text(
                     'Map View',
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w500,
-                      color: AppColors.greenInk,
+                      color: AppColors.primary,
                     ),
                   ),
+                  const SizedBox(width: 6),
+                  const SoonBadge(),
                 ],
               ),
             ),
@@ -442,7 +492,7 @@ class _LoadingState extends StatelessWidget {
             Container(
               height: 116,
               decoration: BoxDecoration(
-                color: const Color(0xFFE9E2D8),
+                color: AppColors.imagePlaceholder,
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
@@ -454,9 +504,12 @@ class _LoadingState extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.query});
+  const _EmptyState({required this.query, this.filtered = false});
 
   final String query;
+
+  /// Filters are on, so they may be why nothing shows.
+  final bool filtered;
 
   @override
   Widget build(BuildContext context) {
@@ -465,9 +518,11 @@ class _EmptyState extends StatelessWidget {
       padding: const EdgeInsets.all(32),
       child: Center(
         child: Text(
-          'No $what in ${MockSession.city}.\nTry another search.',
+          filtered
+              ? 'No $what match these filters.\nTry changing or resetting them.'
+              : 'No $what in ${Session.city}.\nTry another search.',
           textAlign: TextAlign.center,
-          style: AppText.body(size: 14, color: AppColors.taupe, height: 1.4),
+          style: AppText.body(size: 14, color: AppColors.textHint, height: 1.4),
         ),
       ),
     );
@@ -488,7 +543,7 @@ class _ErrorState extends StatelessWidget {
           children: [
             Text(
               'Something went wrong.',
-              style: AppText.body(size: 14, color: AppColors.taupe),
+              style: AppText.body(size: 14, color: AppColors.textHint),
             ),
             const SizedBox(height: 12),
             TextButton(
@@ -498,7 +553,7 @@ class _ErrorState extends StatelessWidget {
                 style: AppText.body(
                   size: 14,
                   weight: FontWeight.w600,
-                  color: AppColors.goldBright,
+                  color: AppColors.secondary,
                 ),
               ),
             ),

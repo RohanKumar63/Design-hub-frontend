@@ -1,4 +1,6 @@
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/mock/mock_backend.dart';
+import '../../../../core/mock/mock_media.dart';
 import '../domain/designer_booking.dart';
 import '../domain/designer_booking_repository.dart';
 
@@ -13,10 +15,28 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
   final bool simulateError;
   final bool simulateEmpty;
 
-  static DateTime _at(int m, int d, int h, [int min = 0]) =>
-      DateTime(2025, m, d, h, min);
+  /// "Today" for the sample bookings. They were written around 21 Sep 2025
+  /// and are moved so that day is today: upcoming bookings stay ahead and
+  /// past ones behind, whenever the app is opened. Tests pin it (set it
+  /// before the first booking is read).
+  static DateTime Function() clock = DateTime.now;
 
-  static const _studio = '123 Fashion Street, Gorakhpur, UP';
+  static final int _shiftDays = () {
+    final now = clock();
+    return DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(DateTime.utc(2025, 9, 21)).inDays;
+  }();
+
+  static DateTime _at(int m, int d, int h, [int min = 0]) =>
+      DateTime(2025, m, d + _shiftDays, h, min);
+
+  /// Studio visits happen at the signed-in designer's store.
+  static final _store = MockBackend.designer(MockBackend.signedInDesignerId)!;
+  static final _studio = _store.address;
+  static final _city = _store.city.split(',').first;
 
   /// Shared with the dashboard mock so both pages show the same bookings.
   static final List<DesignerBooking> fixtures = [
@@ -29,12 +49,12 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       mode: BookingMode.studioVisit,
       status: DesignerBookingStatus.confirmed,
       bookedAt: _at(9, 20, 10),
-      thumbnailUrl: 'assets/mock/client_booking_1.jpg',
-      clientAvatarUrl: 'assets/mock/client_avatar_1.jpg',
+      thumbnailUrl: MockMedia.clientBooking1,
+      clientAvatarUrl: MockMedia.clientAvatar,
       clientEmail: 'priya.sharma@example.com',
       clientPhone: '+91 98765 43210',
       isReturningClient: true,
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
       specialRequests:
           "I'm looking for a traditional red bridal lehenga with modern "
@@ -51,10 +71,10 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       mode: BookingMode.studioVisit,
       status: DesignerBookingStatus.confirmed,
       bookedAt: _at(9, 19, 18),
-      thumbnailUrl: 'assets/mock/client_booking_2.jpg',
+      thumbnailUrl: MockMedia.clientBooking2,
       clientEmail: 'neha.verma@example.com',
       clientPhone: '+91 91234 56780',
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
       peopleCount: 1,
       occasion: 'Festive',
@@ -68,7 +88,7 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       mode: BookingMode.online,
       status: DesignerBookingStatus.confirmed,
       bookedAt: _at(9, 18, 12),
-      thumbnailUrl: 'assets/mock/client_booking_3.jpg',
+      thumbnailUrl: MockMedia.clientBooking3,
       clientEmail: 'anjali.v@example.com',
       peopleCount: 1,
       occasion: 'Reception',
@@ -82,10 +102,10 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       mode: BookingMode.studioVisit,
       status: DesignerBookingStatus.confirmed,
       bookedAt: _at(9, 21, 9),
-      thumbnailUrl: 'assets/mock/client_booking_4.jpg',
+      thumbnailUrl: MockMedia.clientBooking4,
       clientPhone: '+91 99887 76655',
       isReturningClient: true,
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
     ),
     DesignerBooking(
@@ -97,10 +117,10 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       mode: BookingMode.studioVisit,
       status: DesignerBookingStatus.confirmed,
       bookedAt: _at(9, 21, 16),
-      thumbnailUrl: 'assets/mock/client_booking_5.jpg',
+      thumbnailUrl: MockMedia.clientBooking5,
       clientEmail: 'ananya.singh@example.com',
       clientPhone: '+91 90000 11122',
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
       peopleCount: 3,
       occasion: 'Wedding',
@@ -114,7 +134,7 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       mode: BookingMode.online,
       status: DesignerBookingStatus.confirmed,
       bookedAt: _at(9, 22, 20),
-      thumbnailUrl: 'assets/mock/client_booking_6.jpg',
+      thumbnailUrl: MockMedia.clientBooking6,
       clientEmail: 'kavya.mehta@example.com',
       occasion: 'Engagement',
     ),
@@ -127,9 +147,9 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       mode: BookingMode.studioVisit,
       status: DesignerBookingStatus.completed,
       bookedAt: _at(9, 12, 11),
-      thumbnailUrl: 'assets/mock/client_booking_7.jpg',
+      thumbnailUrl: MockMedia.clientBooking7,
       clientPhone: '+91 98111 22233',
-      city: 'Gorakhpur',
+      city: _city,
       address: _studio,
       peopleCount: 1,
     ),
@@ -142,8 +162,8 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       mode: BookingMode.studioVisit,
       status: DesignerBookingStatus.cancelled,
       bookedAt: _at(9, 5, 15),
-      thumbnailUrl: 'assets/mock/client_booking_8.jpg',
-      city: 'Gorakhpur',
+      thumbnailUrl: MockMedia.clientBooking8,
+      city: _city,
       address: _studio,
     ),
     DesignerBooking(
@@ -155,7 +175,7 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       mode: BookingMode.online,
       status: DesignerBookingStatus.completed,
       bookedAt: _at(8, 30, 13),
-      thumbnailUrl: 'assets/mock/client_booking_9.jpg',
+      thumbnailUrl: MockMedia.clientBooking9,
       clientEmail: 'sneha.patel@example.com',
       isReturningClient: true,
       occasion: 'Reception',
@@ -169,8 +189,8 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       mode: BookingMode.studioVisit,
       status: DesignerBookingStatus.completed,
       bookedAt: _at(8, 25, 17),
-      thumbnailUrl: 'assets/mock/client_booking_10.jpg',
-      city: 'Gorakhpur',
+      thumbnailUrl: MockMedia.clientBooking10,
+      city: _city,
       address: _studio,
       peopleCount: 2,
       occasion: 'Wedding',

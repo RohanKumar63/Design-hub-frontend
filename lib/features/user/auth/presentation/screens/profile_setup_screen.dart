@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
@@ -38,16 +39,6 @@ const _interests = [
   _Interest('Custom Design', AppIcons.scissors),
 ];
 
-// TODO(confirm): city list is mock data until the location feature exists.
-const _cities = [
-  'Bangalore',
-  'Mumbai',
-  'Delhi',
-  'Hyderabad',
-  'Chennai',
-  'Pune',
-];
-
 /// Step 4: tell us about yourself (Figma 49:115).
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key, this.args = const ProfileSetupArgs()});
@@ -64,8 +55,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   );
   _Gender? _gender;
   final Set<String> _selected = {'Ethnic Wear'};
-  String _city = 'Bangalore';
+  // The city the account already has; the list comes from the backend.
+  String _city = Session.city;
+  List<String> _cities = const [];
   bool _agreed = true;
+
+  /// Loaded when the picker is first opened.
+  Future<void> _loadCities() async {
+    try {
+      final cities = await Services.instance.userAccount.loadCities();
+      if (mounted) setState(() => _cities = cities);
+    } catch (_) {
+      // Tapping the city again retries.
+    }
+  }
 
   @override
   void dispose() {
@@ -75,11 +78,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   void _continue() {
     final name = _name.text.trim();
-    if (name.isNotEmpty) {
-      MockSession.fullName = name;
-      MockSession.firstName = name.split(' ').first;
-    }
-    MockSession.city = _city;
+    // TODO(backend): save the profile (gender, interests) to the API.
+    Session.update(fullName: name.isEmpty ? null : name, city: _city);
     context.go(
       AppRoutes.success,
       extra: name.isEmpty ? 'there' : name.split(' ').first,
@@ -87,9 +87,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   }
 
   Future<void> _pickCity() async {
+    if (_cities.isEmpty) await _loadCities();
+    if (!mounted || _cities.isEmpty) return;
     final city = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: AppColors.creamWarm,
+      backgroundColor: AppColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -102,10 +104,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               ListTile(
                 title: Text(
                   city,
-                  style: AppText.body(size: 14, color: AppColors.forest),
+                  style: AppText.body(size: 14, color: AppColors.primaryDark),
                 ),
                 trailing: city == _city
-                    ? const Icon(Icons.check, color: AppColors.forest, size: 18)
+                    ? const Icon(
+                        Icons.check,
+                        color: AppColors.primaryDark,
+                        size: 18,
+                      )
                     : null,
                 onTap: () => Navigator.pop(context, city),
               ),
@@ -120,7 +126,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Widget build(BuildContext context) {
     final email = widget.args.email;
     return Scaffold(
-      backgroundColor: AppColors.creamWarm,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -142,7 +148,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       style: AppText.body(
                         size: 14,
                         weight: FontWeight.w600,
-                        color: AppColors.gold,
+                        color: AppColors.secondary,
                       ),
                     ),
                   ),
@@ -160,7 +166,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       style: AppText.heading(
                         size: 32,
                         weight: FontWeight.w500,
-                        color: AppColors.forest,
+                        color: AppColors.primaryDark,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -168,7 +174,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       'Help us personalize your experience on DesignHub.',
                       style: AppText.body(
                         size: 14,
-                        color: AppColors.mutedGreen,
+                        color: AppColors.textSecondary,
                         height: 1.4,
                       ),
                     ),
@@ -180,15 +186,19 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           AppIcon(
                             AppIcons.user,
                             size: 18,
-                            color: AppColors.mutedGreen,
+                            color: AppColors.textSecondary,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: TextField(
                               controller: _name,
+                              keyboardType: TextInputType.name,
+                              textCapitalization: TextCapitalization.words,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.name],
                               style: AppText.body(
                                 size: 14,
-                                color: AppColors.mutedGreen,
+                                color: AppColors.textSecondary,
                               ),
                               decoration: InputDecoration(
                                 isDense: true,
@@ -196,7 +206,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                 hintText: 'Your full name',
                                 hintStyle: AppText.body(
                                   size: 14,
-                                  color: AppColors.mutedGreen,
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ),
@@ -212,7 +222,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           AppIcon(
                             AppIcons.mail,
                             size: 18,
-                            color: AppColors.mutedGreen,
+                            color: AppColors.textSecondary,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -221,7 +231,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: AppText.body(
                                 size: 14,
-                                color: AppColors.mutedGreen,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ),
@@ -295,7 +305,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                 _city,
                                 style: AppText.body(
                                   size: 14,
-                                  color: AppColors.forest,
+                                  color: AppColors.primaryDark,
                                 ),
                               ),
                             ),
@@ -312,7 +322,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.creamTint,
+                        color: AppColors.surfaceVariant,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -330,7 +340,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                               'I agree to receive recommendations, offers and updates from DesignHub.',
                               style: AppText.body(
                                 size: 11,
-                                color: AppColors.mutedGreen,
+                                color: AppColors.textSecondary,
                                 height: 1.4,
                               ),
                             ),
@@ -347,7 +357,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       labelStyle: AppText.body(
                         size: 15,
                         weight: FontWeight.w600,
-                        color: AppColors.creamWarm,
+                        color: AppColors.background,
                       ),
                       onPressed: _continue,
                     ),
@@ -375,7 +385,7 @@ class _SectionLabel extends StatelessWidget {
       style: AppText.body(
         size: 12,
         weight: FontWeight.w600,
-        color: AppColors.forest,
+        color: AppColors.primaryDark,
       ),
     ),
   );
@@ -392,9 +402,9 @@ class _Box extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     constraints: const BoxConstraints(minHeight: 44),
     decoration: BoxDecoration(
-      color: AppColors.creamWarm,
+      color: AppColors.background,
       borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: AppColors.borderSoft),
+      border: Border.all(color: AppColors.border),
     ),
     child: child,
   );
@@ -418,11 +428,11 @@ class _VerifiedBadge extends StatelessWidget {
           style: AppText.body(
             size: 10,
             weight: FontWeight.w600,
-            color: AppColors.successText,
+            color: AppColors.success,
           ),
         ),
         const SizedBox(width: 4),
-        AppIcon(AppIcons.check, size: 10, color: AppColors.successText),
+        AppIcon(AppIcons.check, size: 10, color: AppColors.success),
       ],
     ),
   );
@@ -443,7 +453,7 @@ class _GenderOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.forest : AppColors.mutedGreen;
+    final color = selected ? AppColors.primary : AppColors.textSecondary;
     return Semantics(
       button: true,
       selected: selected,
@@ -454,10 +464,10 @@ class _GenderOption extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           decoration: BoxDecoration(
-            color: AppColors.creamWarm,
+            color: AppColors.background,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: selected ? AppColors.forest : AppColors.borderSoft,
+              color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Row(
@@ -500,7 +510,7 @@ class _InterestChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.creamWarm : AppColors.forest;
+    final color = selected ? AppColors.background : AppColors.primaryDark;
     return Semantics(
       button: true,
       selected: selected,
@@ -510,10 +520,10 @@ class _InterestChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.forest : AppColors.creamWarm,
+            color: selected ? AppColors.primary : AppColors.background,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: selected ? AppColors.forest : AppColors.borderSoft,
+              color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Row(

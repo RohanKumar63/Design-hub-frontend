@@ -1,0 +1,45 @@
+import '../../core/session/session.dart';
+import '../../core/session/user_role.dart';
+import 'app_routes.dart';
+
+/// Pages anyone can open without signing in.
+const _public = {
+  AppRoutes.welcome,
+  AppRoutes.role,
+  AppRoutes.login,
+  AppRoutes.signup,
+  AppRoutes.forgotPassword,
+  AppRoutes.verifyOtp,
+  AppRoutes.resetPassword,
+  AppRoutes.designerLogin,
+  AppRoutes.designerSignup,
+  AppRoutes.designerAccountDeleted,
+};
+
+/// Designer onboarding happens before the account is approved, so it is
+/// open without a session; the dashboard needs a login.
+bool _isDesignerOnboarding(String path) =>
+    path == AppRoutes.designerVerification ||
+    path.startsWith('/designer/store-setup') ||
+    path == AppRoutes.storeLive;
+
+/// Pages both sides use (a designer opens their own posts / reels /
+/// portfolio through the customer pages).
+bool _isShared(String path) =>
+    path.startsWith('/store/') || path.startsWith('/portfolio/');
+
+/// go_router `redirect`: signed-out visitors go to the right login, and
+/// each role stays in its own part of the app. `null` = allowed.
+String? authRedirect(String path) {
+  if (_public.contains(path) || _isDesignerOnboarding(path)) return null;
+  final designerArea = path.startsWith('/designer');
+  final user = Session.user;
+  if (user == null) {
+    return designerArea ? AppRoutes.designerLogin : AppRoutes.login;
+  }
+  if (_isShared(path)) return null;
+  final isDesigner = user.role == UserRole.designer;
+  if (designerArea && !isDesigner) return AppRoutes.home;
+  if (!designerArea && isDesigner) return AppRoutes.designerHome;
+  return null;
+}

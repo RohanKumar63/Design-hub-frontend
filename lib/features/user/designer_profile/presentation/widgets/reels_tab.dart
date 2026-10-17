@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/utils/formatters.dart';
+import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../designer/content/presentation/screens/my_reels_screen.dart'
+    show MoreButton;
 import '../../domain/designer_profile.dart';
 
 /// Reels tab body (Figma 182:2225): tag chips + 3-column thumbnail grid.
@@ -15,12 +19,16 @@ class ReelsTab extends StatelessWidget {
     required this.filter,
     required this.onFilter,
     required this.onReel,
+    this.onMore,
   });
 
   final DesignerProfile profile;
   final String? filter;
   final ValueChanged<String?> onFilter;
   final ValueChanged<DesignerReel> onReel;
+
+  /// Owner only: each tile gets a "…" menu.
+  final ValueChanged<DesignerReel>? onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +66,7 @@ class ReelsTab extends StatelessWidget {
             child: Center(
               child: Text(
                 'No reels yet.',
-                style: AppText.body(size: 14, color: AppColors.taupe),
+                style: AppText.body(size: 14, color: AppColors.textHint),
               ),
             ),
           )
@@ -77,7 +85,7 @@ class ReelsTab extends StatelessWidget {
             itemCount: reels.length,
             itemBuilder: (_, i) {
               final r = reels[i];
-              return Semantics(
+              final tile = Semantics(
                 button: true,
                 label: '${r.title}, ${Formatters.compactCount(r.views)} views',
                 excludeSemantics: true,
@@ -87,19 +95,48 @@ class ReelsTab extends StatelessWidget {
                   // top and bottom edges (baked-in view count) are cropped.
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10),
-                    child: LayoutBuilder(
-                      builder: (_, c) => OverflowBox(
-                        maxHeight: c.maxHeight * 1.18,
-                        child: AppImage(
-                          r.thumbnailUrl,
-                          width: c.maxWidth,
-                          height: c.maxHeight * 1.18,
-                          fit: BoxFit.fill,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        LayoutBuilder(
+                          builder: (_, c) => OverflowBox(
+                            maxHeight: c.maxHeight * 1.18,
+                            child: AppImage(
+                              r.thumbnailUrl,
+                              width: c.maxWidth,
+                              height: c.maxHeight * 1.18,
+                              fit: BoxFit.fill,
+                            ),
+                          ),
                         ),
-                      ),
+                        if (onMore != null) ...[
+                          if (r.isPinned)
+                            const Positioned(
+                              top: 6,
+                              left: 6,
+                              child: AppIcon(
+                                AppIcons.pin,
+                                size: 14,
+                                color: AppColors.surface,
+                              ),
+                            ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
+              );
+              if (onMore == null) return tile;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  tile,
+                  Positioned(
+                    top: 5,
+                    right: 5,
+                    child: MoreButton(onTap: () => onMore!(r), label: r.title),
+                  ),
+                ],
               );
             },
           ),
@@ -130,10 +167,10 @@ class _Chip extends StatelessWidget {
           height: 40,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: selected ? AppColors.bush : AppColors.cardBg,
+            color: selected ? AppColors.primary : AppColors.background,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected ? AppColors.bush : AppColors.satinLinen,
+              color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Center(
@@ -143,7 +180,7 @@ class _Chip extends StatelessWidget {
               style: AppText.body(
                 size: 13,
                 weight: FontWeight.w500,
-                color: selected ? AppColors.paper : AppColors.greenInk,
+                color: selected ? AppColors.background : AppColors.primary,
               ),
             ),
           ),

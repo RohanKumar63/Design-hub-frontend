@@ -1,19 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
-import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/fit_scroll.dart';
-import '../../../../auth/presentation/widgets/auth_decorations.dart';
-import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/constants/app_images.dart';
+import '../../../../../core/session/session.dart';
+import '../../../../../core/session/user_role.dart';
+import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/fit_scroll.dart';
+import '../../../../auth/domain/auth_repository.dart';
+import '../../../../auth/presentation/widgets/auth_decorations.dart';
+import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
+import '../../../../auth/presentation/widgets/demo_login_hint.dart';
 
 /// Step 2: log in (Figma 62:170).
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.repository});
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AuthRepository? repository;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -24,6 +32,10 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
 
   bool _obscure = true;
+  bool _busy = false;
+  String? _error;
+
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   @override
   void dispose() {
@@ -32,15 +44,39 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _logIn() {
-    // TODO(confirm): validate credentials via the auth repository.
-    context.go(AppRoutes.home);
+  Future<void> _logIn() async {
+    final email = _email.text.trim();
+    final error = !_emailPattern.hasMatch(email)
+        ? 'Enter a valid email address'
+        : _password.text.isEmpty
+        ? 'Enter your password'
+        : null;
+    setState(() => _error = error);
+    if (error != null) return;
+
+    setState(() => _busy = true);
+    try {
+      final user = await (widget.repository ?? Services.instance.auth).login(
+        email: email,
+        password: _password.text,
+        role: UserRole.user,
+      );
+      if (!mounted) return;
+      Session.signIn(user);
+      context.go(AppRoutes.home);
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Could not log in. Try again.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           const AuthWaveFooter(height: 158),
@@ -63,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Welcome Back!',
                           style: AppText.heading(
                             size: 30,
-                            color: AppColors.forest,
+                            color: AppColors.primaryDark,
                             height: 1.1,
                           ),
                         ),
@@ -72,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Login to continue your journey with DesignHub',
                           style: AppText.body(
                             size: 12,
-                            color: AppColors.mutedGrey,
+                            color: AppColors.textSecondary,
                             height: 1.4,
                           ),
                         ),
@@ -93,6 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           iconAsset: AppIcons.mail,
                           controller: _email,
                           keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
                         ),
                         const SizedBox(height: 10),
                         LabeledField(
@@ -101,6 +138,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           iconAsset: AppIcons.lock,
                           controller: _password,
                           obscure: _obscure,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _busy ? null : _logIn(),
+                          autofillHints: const [AutofillHints.password],
                           onToggleObscure: () =>
                               setState(() => _obscure = !_obscure),
                         ),
@@ -118,33 +158,49 @@ class _LoginScreenState extends State<LoginScreen> {
                               style: AppText.body(
                                 size: 12,
                                 weight: FontWeight.w600,
-                                color: AppColors.gold,
+                                color: AppColors.secondary,
                               ),
                             ),
                           ),
                         ),
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              _error!,
+                              style: AppText.body(
+                                size: 12,
+                                color: AppColors.error,
+                              ),
+                            ),
+                          ),
                         const SizedBox(height: 4),
                         AppButton(
                           label: 'Log In',
                           iconAsset: AppIcons.arrowRight,
-                          height: 46,
+                          height: 48,
                           radius: 12,
-                          onPressed: _logIn,
+                          loading: _busy,
+                          onPressed: _busy ? null : _logIn,
+                        ),
+                        const SizedBox(height: 10),
+                        DemoLoginHint(
+                          role: UserRole.user,
+                          onFill: (email, password) => setState(() {
+                            _email.text = email;
+                            _password.text = password;
+                            _error = null;
+                          }),
                         ),
                         const SizedBox(height: 10),
                         OrDivider(
                           textStyle: AppText.body(
                             size: 11,
-                            color: AppColors.mutedGrey,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 10),
-                        GoogleButton(
-                          onPressed: () {},
-                          height: 44,
-                          radius: 12,
-                          iconSize: 16,
-                        ),
+                        GoogleButton(height: 48, radius: 12, iconSize: 16),
                         const SizedBox(height: 8),
                         Center(
                           child: AuthSwitchPrompt(

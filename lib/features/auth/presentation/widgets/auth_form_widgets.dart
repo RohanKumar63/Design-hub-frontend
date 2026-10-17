@@ -4,6 +4,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/soon_badge.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 /// Back arrow used at the top of auth screens.
 class AuthBackButton extends StatelessWidget {
@@ -28,7 +30,7 @@ class AuthBackButton extends StatelessWidget {
             child: AppIcon(
               AppIcons.arrowLeft,
               size: size,
-              color: AppColors.forest,
+              color: AppColors.primaryDark,
             ),
           ),
         ),
@@ -50,7 +52,7 @@ class StepLabel extends StatelessWidget {
     style: AppText.body(
       size: size,
       weight: FontWeight.w600,
-      color: AppColors.gold,
+      color: AppColors.secondary,
     ),
   );
 }
@@ -76,10 +78,12 @@ class PasswordToggle extends StatelessWidget {
       child: Semantics(
         button: true,
         label: obscured ? 'Show password' : 'Hide password',
-        child: AppIcon(
-          obscured ? AppIcons.eyeOff : AppIcons.eye,
-          size: size,
-          color: AppColors.mutedGrey,
+        child: MinTapArea(
+          child: AppIcon(
+            obscured ? AppIcons.eyeOff : AppIcons.eye,
+            size: size,
+            color: AppColors.textSecondary,
+          ),
         ),
       ),
     );
@@ -97,6 +101,9 @@ class LabeledField extends StatelessWidget {
     this.obscure = false,
     this.onToggleObscure,
     this.keyboardType,
+    this.textInputAction = TextInputAction.next,
+    this.onSubmitted,
+    this.autofillHints,
   });
 
   final String label;
@@ -106,6 +113,12 @@ class LabeledField extends StatelessWidget {
   final bool obscure;
   final VoidCallback? onToggleObscure;
   final TextInputType? keyboardType;
+
+  /// Keyboard action key: `next` moves to the following field, `done` on
+  /// the last field (with [onSubmitted]) sends the form.
+  final TextInputAction textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final Iterable<String>? autofillHints;
 
   @override
   Widget build(BuildContext context) {
@@ -117,35 +130,41 @@ class LabeledField extends StatelessWidget {
           style: AppText.body(
             size: 12,
             weight: FontWeight.w600,
-            color: AppColors.inkSoft,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 6),
         Container(
-          height: 44,
+          // Grows with large system text instead of clipping it.
+          constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
-              AppIcon(iconAsset, size: 16, color: AppColors.mutedGrey),
+              AppIcon(iconAsset, size: 16, color: AppColors.textSecondary),
               const SizedBox(width: 10),
               Expanded(
                 child: TextField(
                   controller: controller,
                   obscureText: obscure,
                   keyboardType: keyboardType,
-                  style: AppText.body(size: 13, color: AppColors.forest),
+                  textInputAction: textInputAction,
+                  onSubmitted: onSubmitted,
+                  autofillHints: autofillHints,
+                  style: AppText.body(size: 13, color: AppColors.primaryDark),
                   decoration: InputDecoration(
                     isDense: true,
+                    // The field itself is the full 48 px tap target.
+                    contentPadding: const EdgeInsets.symmetric(vertical: 16),
                     border: InputBorder.none,
                     hintText: hint,
                     hintStyle: AppText.body(
                       size: 13,
-                      color: AppColors.mutedGrey,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
@@ -171,6 +190,9 @@ class StackedField extends StatelessWidget {
     this.obscure = false,
     this.onToggleObscure,
     this.keyboardType,
+    this.textInputAction = TextInputAction.next,
+    this.onSubmitted,
+    this.autofillHints,
   });
 
   final String label;
@@ -181,54 +203,55 @@ class StackedField extends StatelessWidget {
   final VoidCallback? onToggleObscure;
   final TextInputType? keyboardType;
 
+  /// Keyboard action key: `next` moves to the following field, `done` on
+  /// the last field (with [onSubmitted]) sends the form.
+  final TextInputAction textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final Iterable<String>? autofillHints;
+
   @override
   Widget build(BuildContext context) {
+    final caption = AppText.body(
+      size: 10,
+      weight: FontWeight.w500,
+      color: AppColors.textHint,
+    );
+    // The caption is the field's own label, so the whole box is the input:
+    // a tap anywhere focuses it and it grows with large system text.
     return Container(
-      height: 54,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      constraints: const BoxConstraints(minHeight: 54),
+      padding: const EdgeInsets.only(left: 16, right: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
-          AppIcon(iconAsset, size: 18, color: AppColors.mutedWarm),
+          AppIcon(iconAsset, size: 18, color: AppColors.textHint),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label.toUpperCase(),
-                  style: AppText.body(
-                    size: 10,
-                    weight: FontWeight.w500,
-                    color: AppColors.mutedWarm,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                SizedBox(
-                  height: 18,
-                  child: TextField(
-                    controller: controller,
-                    obscureText: obscure,
-                    keyboardType: keyboardType,
-                    style: AppText.body(size: 13, color: AppColors.forest),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                      border: InputBorder.none,
-                      hintText: hint,
-                      hintStyle: AppText.body(
-                        size: 13,
-                        color: AppColors.forest,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            child: TextField(
+              controller: controller,
+              obscureText: obscure,
+              keyboardType: keyboardType,
+              textInputAction: textInputAction,
+              onSubmitted: onSubmitted,
+              autofillHints: autofillHints,
+              style: AppText.body(size: 13, color: AppColors.primaryDark),
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: const EdgeInsets.only(top: 8, bottom: 10),
+                border: InputBorder.none,
+                labelText: label.toUpperCase(),
+                labelStyle: caption,
+                floatingLabelStyle: caption,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                hintText: hint,
+                // Was the same colour as typed text, so an empty field
+                // looked filled in.
+                hintStyle: AppText.body(size: 13, color: AppColors.textHint),
+              ),
             ),
           ),
           if (onToggleObscure != null)
@@ -252,9 +275,21 @@ class AppCheckbox extends StatelessWidget {
     this.size = 18,
     this.tickAsset = AppIcons.check,
     this.tickSize = 10,
+    this.color = AppColors.primary,
+    this.fillColor = Colors.transparent,
+    this.semanticLabel,
   });
 
+  /// What ticking it means, for screen readers ("Accept the terms").
+  final String? semanticLabel;
+
   final bool value;
+
+  /// Border and checked fill.
+  final Color color;
+
+  /// Box fill while unchecked.
+  final Color fillColor;
   final ValueChanged<bool> onChanged;
   final double size;
   final String tickAsset;
@@ -264,21 +299,24 @@ class AppCheckbox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       checked: value,
+      label: semanticLabel,
       child: GestureDetector(
         onTap: () => onChanged(!value),
         behavior: HitTestBehavior.opaque,
-        child: Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: value ? AppColors.forest : Colors.transparent,
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: AppColors.forest, width: 1.2),
+        child: MinTapArea(
+          child: Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: value ? color : fillColor,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: color, width: 1.2),
+            ),
+            child: value
+                ? AppIcon(tickAsset, size: tickSize, color: AppColors.onPrimary)
+                : null,
           ),
-          child: value
-              ? AppIcon(tickAsset, size: tickSize, color: Colors.white)
-              : null,
         ),
       ),
     );
@@ -294,7 +332,7 @@ class OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const line = Expanded(
-      child: Divider(height: 1, thickness: 1, color: AppColors.border),
+      child: Divider(height: 1, thickness: 1, color: AppColors.divider),
     );
     return Row(
       children: [
@@ -310,17 +348,20 @@ class OrDivider extends StatelessWidget {
 
 /// White "Continue with Google" button.
 /// TODO(confirm): Figma uses a placeholder circle-x icon instead of the Google logo.
+///
+/// Google sign-in is not built yet: without [onPressed] the button is dimmed
+/// with a "Soon" tag and says so when tapped.
 class GoogleButton extends StatelessWidget {
   const GoogleButton({
     super.key,
-    required this.onPressed,
+    this.onPressed,
     this.height = 48,
     this.radius = 24,
     this.iconSize = 18,
     this.fontSize = 13,
   });
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final double height;
   final double radius;
   final double iconSize;
@@ -332,28 +373,45 @@ class GoogleButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: Ink(
-        height: height,
+        // The 1 px border sits inside; the tappable part keeps [height].
+        height: height + 2,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: shape,
           border: Border.all(color: AppColors.border),
         ),
         child: InkWell(
-          onTap: onPressed,
+          onTap: onPressed ?? () => showComingSoon(context, 'Google sign-in'),
           borderRadius: shape,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AppIcon(AppIcons.google, size: iconSize, color: AppColors.forest),
-              const SizedBox(width: 10),
-              Text(
-                'Continue with Google',
-                style: AppText.body(
-                  size: fontSize,
-                  weight: FontWeight.w600,
-                  color: AppColors.forest,
+              Opacity(
+                opacity: onPressed == null ? 0.6 : 1,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppIcon(
+                      AppIcons.google,
+                      size: iconSize,
+                      color: AppColors.primaryDark,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Continue with Google',
+                      style: AppText.body(
+                        size: fontSize,
+                        weight: FontWeight.w600,
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              if (onPressed == null) ...[
+                const SizedBox(width: 8),
+                const SoonBadge(),
+              ],
             ],
           ),
         ),
@@ -382,19 +440,19 @@ class AuthSwitchPrompt extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+      child: MinTapArea(
+        minWidth: 0,
         child: Text.rich(
           TextSpan(
             text: '$prompt ',
-            style: AppText.body(size: size, color: AppColors.mutedWarm),
+            style: AppText.body(size: size, color: AppColors.textHint),
             children: [
               TextSpan(
                 text: action,
                 style: AppText.body(
                   size: size,
                   weight: FontWeight.w600,
-                  color: AppColors.gold,
+                  color: AppColors.secondary,
                 ),
               ),
             ],

@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/di/services.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/config/auth_config.dart';
 import '../../../../core/widgets/app_logo.dart';
-import '../../data/mock_auth_repository.dart';
 import '../../domain/auth_repository.dart';
 import '../widgets/recovery_widgets.dart';
 
@@ -23,20 +23,20 @@ class ResetPasswordArgs {
 
 /// Verify OTP (Figma 261:531).
 class VerifyOtpScreen extends StatefulWidget {
-  const VerifyOtpScreen({
-    super.key,
-    required this.email,
-    this.repository = const MockAuthRepository(),
-  });
+  const VerifyOtpScreen({super.key, required this.email, this.repository});
 
   final String email;
-  final AuthRepository repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AuthRepository? repository;
 
   @override
   State<VerifyOtpScreen> createState() => _VerifyOtpScreenState();
 }
 
 class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
+  AuthRepository get _repository => widget.repository ?? Services.instance.auth;
+
   final _otp = TextEditingController();
   final _focus = FocusNode();
   Timer? _timer;
@@ -73,7 +73,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   Future<void> _resend() async {
     if (!_canResend) return;
     try {
-      await widget.repository.requestPasswordReset(widget.email);
+      await _repository.requestPasswordReset(widget.email);
       if (!mounted) return;
       _otp.clear();
       setState(() => _error = null);
@@ -93,7 +93,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       _error = null;
     });
     try {
-      await widget.repository.verifyOtp(email: widget.email, otp: _otp.text);
+      await _repository.verifyOtp(email: widget.email, otp: _otp.text);
       if (!mounted) return;
       context.push(
         AppRoutes.resetPassword,
@@ -111,7 +111,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     final seconds = _secondsLeft.toString().padLeft(2, '0');
     final bodyStyle = AppText.body(
       size: 13,
-      color: AppColors.flint,
+      color: AppColors.textSecondary,
       height: 19 / 13,
     );
     return RecoveryScaffold(
@@ -142,7 +142,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
               textAlign: TextAlign.center,
               style: bodyStyle.copyWith(
                 fontWeight: FontWeight.w700,
-                color: AppColors.greenInk,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 8),
@@ -153,7 +153,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                 textAlign: TextAlign.center,
                 style: AppText.body(
                   size: 12.5,
-                  color: AppColors.flint,
+                  color: AppColors.textSecondary,
                   height: 18 / 12.5,
                 ),
               ),
@@ -172,7 +172,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                 child: Text(
                   _error!,
                   textAlign: TextAlign.center,
-                  style: AppText.body(size: 11.5, color: AppColors.danger),
+                  style: AppText.body(size: 11.5, color: AppColors.error),
                 ),
               ),
             const SizedBox(height: 18),
@@ -186,7 +186,10 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     child: Text.rich(
                       TextSpan(
                         text: "Didn't receive the OTP? ",
-                        style: AppText.body(size: 12, color: AppColors.flint),
+                        style: AppText.body(
+                          size: 12,
+                          color: AppColors.textSecondary,
+                        ),
                         children: [
                           TextSpan(
                             text: 'Resend OTP',
@@ -194,8 +197,8 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                               size: 12,
                               weight: FontWeight.w700,
                               color: _canResend
-                                  ? AppColors.bush
-                                  : AppColors.lemon,
+                                  ? AppColors.primary
+                                  : AppColors.textHint,
                             ).copyWith(decoration: TextDecoration.underline),
                           ),
                         ],
@@ -205,7 +208,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                 ),
                 if (!_canResend) ...[
                   const SizedBox(width: 12),
-                  Container(width: 1, height: 24, color: AppColors.boneDark),
+                  Container(width: 1, height: 24, color: AppColors.divider),
                   const SizedBox(width: 12),
                   Column(
                     children: [
@@ -214,12 +217,15 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                         style: AppText.heading(
                           size: 15,
                           weight: FontWeight.w700,
-                          color: AppColors.greenInk,
+                          color: AppColors.primary,
                         ),
                       ),
                       Text(
                         'Resend in',
-                        style: AppText.body(size: 10, color: AppColors.flint),
+                        style: AppText.body(
+                          size: 10,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -357,14 +363,14 @@ class _Box extends StatelessWidget {
       height: 58,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.paper,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: error
-              ? AppColors.danger
+              ? AppColors.error
               : highlighted
-              ? AppColors.como
-              : AppColors.bone,
+              ? AppColors.primary
+              : AppColors.border,
           width: highlighted ? 1.5 : 1,
         ),
       ),
@@ -373,7 +379,7 @@ class _Box extends StatelessWidget {
         style: AppText.heading(
           size: 22,
           weight: FontWeight.w700,
-          color: AppColors.greenInk,
+          color: AppColors.primary,
         ),
       ),
     );

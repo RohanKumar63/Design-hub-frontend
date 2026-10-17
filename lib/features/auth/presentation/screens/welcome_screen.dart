@@ -5,11 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/constants/app_images.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../widgets/auth_decorations.dart';
-import '../../../../core/constants/app_icons.dart';
-import '../../../../core/constants/app_images.dart';
 
 /// Welcome / splash screen (Figma 82:243).
 class WelcomeScreen extends StatelessWidget {
@@ -21,7 +21,7 @@ class WelcomeScreen extends StatelessWidget {
     final labelStyle = AppText.body(
       size: 16,
       weight: FontWeight.w500,
-      color: const Color(0xFFF8F7EF),
+      color: AppColors.background,
     );
 
     return Scaffold(
@@ -76,7 +76,7 @@ class WelcomeScreen extends StatelessWidget {
                     style: AppText.body(
                       size: 18,
                       weight: FontWeight.w500,
-                      color: const Color(0xFFF5E8E8),
+                      color: AppColors.onPrimary,
                     ),
                   ),
                   const SizedBox(height: 32),
@@ -87,12 +87,15 @@ class WelcomeScreen extends StatelessWidget {
                     radius: 16,
                     gap: 14,
                     gradient: const LinearGradient(
-                      colors: [AppColors.goldLight, AppColors.goldDark],
+                      colors: [
+                        AppColors.secondaryLight,
+                        AppColors.secondaryFill,
+                      ],
                     ),
                     labelStyle: AppText.body(
                       size: 16,
                       weight: FontWeight.w600,
-                      color: const Color(0xFF0A231C),
+                      color: AppColors.primaryDark,
                     ),
                     onPressed: () => context.go(AppRoutes.role),
                   ),

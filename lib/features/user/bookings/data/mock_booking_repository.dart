@@ -1,4 +1,5 @@
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/mock/mock_media.dart';
 import '../domain/booking.dart';
 import '../domain/booking_repository.dart';
 
@@ -13,7 +14,15 @@ class MockBookingRepository implements BookingRepository {
   final bool simulateError;
   final bool simulateEmpty;
 
-  static DateTime _slot(int y, int m, int d, int h) => DateTime(y, m, d, h);
+  /// [days] from today at [hour], so upcoming bookings are always ahead and
+  /// completed ones behind, whenever the app is opened.
+  static DateTime _slot(int days, int hour) {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day + days, hour);
+  }
+
+  /// How many bookings the customer has (the Profile tile).
+  static int get bookingCount => _bookings.length;
 
   // Not const: slots are built with DateTime.
   static final _bookings = [
@@ -21,32 +30,31 @@ class MockBookingRepository implements BookingRepository {
       id: 'b1',
       designerName: 'Anita Dongre',
       specialties: ['Indo-Western', 'Bridal', 'Custom Design'],
-      startAt: _slot(2025, 9, 28, 11),
-      endAt: _slot(2025, 9, 28, 12),
+      startAt: _slot(3, 11),
+      endAt: _slot(3, 12),
       location: 'Dhan Mill, New Delhi',
       status: BookingStatus.confirmed,
-      thumbnailUrl: 'assets/mock/booking_1.png',
+      thumbnailUrl: MockMedia.booking1,
     ),
     Booking(
       id: 'b2',
       designerName: 'Tarun Tahiliani',
       specialties: ['Bridal', 'Couture', 'Festive Wear'],
-      startAt: _slot(2025, 10, 2, 15),
-      endAt: _slot(2025, 10, 2, 16),
+      startAt: _slot(8, 15),
+      endAt: _slot(8, 16),
       location: 'Mumbai, India',
       status: BookingStatus.confirmed,
-      thumbnailUrl: 'assets/mock/booking_2.png',
-      canReschedule: false,
+      thumbnailUrl: MockMedia.booking2,
     ),
     Booking(
       id: 'b3',
       designerName: 'Sabyasachi',
       specialties: ['Bridal', 'Custom Design', 'Saree'],
-      startAt: _slot(2025, 8, 12, 14),
-      endAt: _slot(2025, 8, 12, 15),
+      startAt: _slot(-21, 14),
+      endAt: _slot(-21, 15),
       location: 'Bangalore, India',
       status: BookingStatus.completed,
-      thumbnailUrl: 'assets/mock/booking_3.png',
+      thumbnailUrl: MockMedia.booking3,
     ),
   ];
 

@@ -6,8 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/mock/mock_session.dart';
+import 'package:design_hub/core/mock/mock_backend.dart';
+import 'package:design_hub/core/session/session.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/account_created_screen.dart';
+import 'package:design_hub/features/user/discovery/data/mock_discovery_repository.dart';
+import 'package:design_hub/features/user/discovery/presentation/screens/user_search_screen.dart';
 import 'package:design_hub/features/designer/auth/data/mock_designer_auth_repository.dart';
 import 'package:design_hub/features/designer/auth/domain/designer_auth_repository.dart';
 import 'package:design_hub/features/designer/auth/presentation/screens/designer_login_screen.dart';
@@ -23,6 +26,8 @@ import 'package:design_hub/features/user/auth/presentation/screens/profile_setup
 import 'package:design_hub/features/auth/presentation/screens/role_selection_screen.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/signup_screen.dart';
 import 'package:design_hub/features/auth/presentation/screens/welcome_screen.dart';
+
+import 'support/test_session.dart';
 
 Future<void> _loadFont(String family, String path) async {
   final bytes = File(path).readAsBytesSync();
@@ -77,7 +82,6 @@ void main() {
       await tester.runAsync(() async {
         for (final f in [
           ...Directory('assets/images').listSync(),
-          ...Directory('assets/mock').listSync(),
         ].whereType<File>()) {
           final element = tester.element(find.byType(Scaffold).first);
           await precacheImage(
@@ -97,6 +101,7 @@ void main() {
     tester.view.physicalSize = const Size(402, 874);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    signInFor('/home');
     appRouter.go('/home');
     await tester.pumpWidget(
       MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
@@ -105,7 +110,6 @@ void main() {
       final element = tester.element(find.byType(Scaffold).first);
       for (final f in [
         ...Directory('assets/images').listSync(),
-        ...Directory('assets/mock').listSync(),
       ].whereType<File>()) {
         await precacheImage(
           AssetImage(f.path.replaceAll(Platform.pathSeparator, '/')),
@@ -128,13 +132,14 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text(MockSession.fullName), findsOneWidget);
+    expect(find.text(Session.fullName), findsOneWidget);
   });
 
   testWidgets('home search bar opens the search screen', (tester) async {
     tester.view.physicalSize = const Size(402, 874);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    signInFor('/home');
     appRouter.go('/home');
     await tester.pumpWidget(
       MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
@@ -146,9 +151,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Find Your\nPerfect Designer'), findsOneWidget);
+    expect(find.byType(UserSearchScreen), findsOneWidget);
     expect(find.text('Popular Searches'), findsOneWidget);
-    expect(find.text('Aarohi Couture'), findsOneWidget);
+    expect(
+      find.text('Designers (${MockBackend.designers.length} results)'),
+      findsOneWidget,
+    );
     expect(find.text('Home'), findsOneWidget); // nav still visible
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();
@@ -159,6 +167,7 @@ void main() {
     tester.view.physicalSize = const Size(402, 874);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    signInFor('/home/search');
     appRouter.go('/home/search');
     await tester.pumpWidget(
       MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
@@ -166,47 +175,58 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
 
-    // Popular-search chip opens the results with that query.
-    await tester.tap(find.text('Bridal'));
+    // A popular search fills the field and searches on the same page; the
+    // mock backend really matches "Bridal" against names, tags, categories
+    // and services.
+    final hits = (await tester.runAsync(
+      () => const MockDiscoveryRepository().searchDesigners(
+        query: 'Bridal',
+        city: '',
+      ),
+    ))!;
+    final nearest = MockBackend.designer(hits.first.id)!;
+    // The first "Bridal" is the popular search; cards show it as a tag too.
+    await tester.tap(find.text('Bridal').first);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Designers near you'), findsOneWidget);
-    expect(find.text('Meera Couture'), findsOneWidget);
+    expect(find.text('Designers (${hits.length} results)'), findsOneWidget);
+    expect(find.text(nearest.name), findsOneWidget);
 
-    // "Rating" re-sorts: The Silk Room (4.6) moves below Riya (4.7).
-    await tester.tap(find.text('Rating'));
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(find.text('Riya Fashion Studio')).dy,
-      lessThan(tester.getTopLeft(find.text('The Silk Room')).dy),
-    );
-
-    // Card opens the designer page with that designer's name.
-    await tester.tap(find.text('Meera Couture'));
+    // Card opens THAT designer's own store, not a shared one.
+    await tester.tap(find.text(nearest.name));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Meera Couture'), findsOneWidget);
+    expect(find.text(nearest.name), findsOneWidget);
+    expect(find.textContaining(nearest.area), findsWidgets);
     expect(find.text('Store Information'), findsOneWidget);
     expect(find.text('Get Directions'), findsOneWidget);
 
-    await tester.tap(find.text('Follow'));
+    final wasFollowing = MockBackend.initialFollowing.contains(nearest.id);
+    await tester.tap(find.text(wasFollowing ? 'Following' : 'Follow'));
     await tester.pump();
-    expect(find.text('Following'), findsOneWidget);
+    expect(find.text(wasFollowing ? 'Follow' : 'Following'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
 
     // Reels tab: chips filter the grid; footer becomes one wide button.
     await tester.tap(find.text('Reels'));
     await tester.pumpAndSettle();
     expect(find.text('Store Information'), findsNothing);
     expect(find.text('Get Directions'), findsNothing);
-    expect(find.bySemanticsLabel(RegExp(r' views$')), findsNWidgets(9));
-    await tester.tap(find.widgetWithText(GestureDetector, 'Bridal').last);
+    expect(
+      find.bySemanticsLabel(RegExp(r' views$')),
+      findsNWidgets(nearest.reels.length),
+    );
+    final tag = nearest.reels.first.tag;
+    await tester.tap(find.widgetWithText(GestureDetector, tag).last);
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel(RegExp(r' views$')), findsNWidgets(3));
+    expect(
+      find.bySemanticsLabel(RegExp(r' views$')),
+      findsNWidgets(nearest.reels.where((r) => r.tag == tag).length),
+    );
     expect(tester.takeException(), isNull);
   });
 }

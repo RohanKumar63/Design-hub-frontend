@@ -14,18 +14,31 @@ abstract final class Formatters {
   static String reviews(int count) =>
       '$count ${count == 1 ? 'review' : 'reviews'}';
 
-  /// 2.4 → "2.4 km away".
-  static String distance(double km) => '${km.toStringAsFixed(1)} km away';
+  /// 1 → "1 result", 24 → "24 results".
+  static String results(int count) =>
+      '$count ${count == 1 ? 'result' : 'results'}';
 
-  /// 1.2 → "1.2 km".
-  static String distanceShort(double km) => '${km.toStringAsFixed(1)} km';
+  /// 2.4 → "2.4 km away".
+  static String distance(double km) => '${distanceShort(km)} away';
+
+  /// 1.2 → "1.2 km", 1742.6 → "1,743 km" (no decimals once it is far).
+  static String distanceShort(double km) => km < 100
+      ? '${km.toStringAsFixed(1)} km'
+      : '${NumberFormat.decimalPattern('en_IN').format(km.round())} km';
 
   /// 4.8, 120 → "4.8 (120 reviews)".
   static String ratingWithReviews(double value, int count) =>
       '${rating(value)} (${reviews(count)})';
 
-  /// 5 → "~ 5 min drive".
-  static String driveTime(int minutes) => '~ $minutes min drive';
+  /// 5 → "~ 5 min drive", 95 → "~ 1 hr 35 min drive", 600 → "~ 10 hr drive".
+  static String driveTime(int minutes) {
+    if (minutes < 60) return '~ $minutes min drive';
+    final hours = minutes ~/ 60;
+    final rest = minutes % 60;
+    return rest == 0 || hours >= 5
+        ? '~ $hours hr drive'
+        : '~ $hours hr $rest min drive';
+  }
 
   /// 1 → "1 Day", 7 → "7 Days".
   static String days(int count) => '$count ${count == 1 ? 'Day' : 'Days'}';
@@ -46,6 +59,36 @@ abstract final class Formatters {
     return '${f.format(start)} - ${f.format(end)}';
   }
 
+  /// "Sep 22, 2025" (post / reel dates).
+  static String dateShortUs(DateTime value) =>
+      DateFormat('MMM dd, yyyy').format(value);
+
+  /// Video length: 28 s → "0:28", 75 s → "1:15".
+  static String clock(Duration value) {
+    final s = value.inSeconds;
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
+  /// "12 March 2001"
+  static String dateFull(DateTime value) =>
+      DateFormat('d MMMM yyyy').format(value);
+
+  /// "22 Sep"
+  static String dayMonth(DateTime value) => DateFormat('d MMM').format(value);
+
+  /// "Tuesday, 22 Sep"
+  static String weekdayDayMonth(DateTime value) =>
+      DateFormat('EEEE, d MMM').format(value);
+
+  /// Whole hours: 4 → "4 hrs", 1 → "1 hr"; otherwise "1 hr 30 min".
+  static String hoursShort(Duration value) {
+    final h = value.inHours;
+    final m = value.inMinutes % 60;
+    final hours = '$h ${h == 1 ? 'hr' : 'hrs'}';
+    if (h == 0) return '$m min';
+    return m == 0 ? hours : '$hours $m min';
+  }
+
   /// "22 Sep 2025"
   static String dateMedium(DateTime value) =>
       DateFormat('d MMM yyyy').format(value);
@@ -56,6 +99,10 @@ abstract final class Formatters {
 
   /// "11:00 AM", "01:30 PM"
   static String time(DateTime value) => DateFormat('hh:mm a').format(value);
+
+  /// Minutes after midnight → "10:00 PM" (quiet hours, opening times).
+  static String minutesOfDay(int minutes) =>
+      time(DateTime(2000, 1, 1, minutes ~/ 60 % 24, minutes % 60));
 
   /// "2:00 PM - 3:00 PM" (no leading zero).
   static String timeRangeShort(DateTime start, DateTime end) {
@@ -75,6 +122,65 @@ abstract final class Formatters {
   /// "11:00 AM - 12:00 PM (1 hour)"
   static String timeRangeWithDuration(DateTime start, DateTime end) =>
       '${timeRange(start, end)} (${duration(end.difference(start))})';
+
+  /// "Wed" (weekday strip).
+  static String weekdayShort(DateTime value) => DateFormat('EEE').format(value);
+
+  /// "September 2025"
+  static String monthYear(DateTime value) =>
+      DateFormat('MMMM yyyy').format(value);
+
+  /// "Wednesday, 24 September 2025"
+  static String dateLong(DateTime value) =>
+      DateFormat('EEEE, d MMMM yyyy').format(value);
+
+  /// Slot chip: "10:00 - 11:30 AM", or "11:00 AM - 12:30 PM" across noon.
+  /// [start]/[end] are offsets from midnight.
+  static String slotRange(Duration start, Duration end) {
+    final day = DateTime(2000);
+    final s = day.add(start);
+    final e = day.add(end);
+    final sameHalf = (s.hour < 12) == (e.hour < 12);
+    final startText = DateFormat(sameHalf ? 'h:mm' : 'h:mm a').format(s);
+    return '$startText - ${DateFormat('h:mm a').format(e)}';
+  }
+
+  /// Confirmation row: "12:00 PM – 01:00 PM".
+  static String slotRangeLong(Duration start, Duration end) {
+    final day = DateTime(2000);
+    final f = DateFormat('hh:mm a');
+    return '${f.format(day.add(start))} – ${f.format(day.add(end))}';
+  }
+
+  /// Notification time: "2 min ago" / "1 hour ago" today,
+  /// "Yesterday, 6:30 PM", then "20 Sep 2025". [now] for tests.
+  static String notificationTime(DateTime time, {DateTime? now}) {
+    final n = now ?? DateTime.now();
+    final today = DateTime(n.year, n.month, n.day);
+    final day = DateTime(time.year, time.month, time.day);
+    final days = today.difference(day).inDays;
+    if (days == 0) {
+      final diff = n.difference(time);
+      if (diff.inMinutes < 1) return 'just now';
+      if (diff.inHours < 1) return '${diff.inMinutes} min ago';
+      final h = diff.inHours;
+      return '$h ${h == 1 ? 'hour' : 'hours'} ago';
+    }
+    if (days == 1) return 'Yesterday, ${DateFormat('h:mm a').format(time)}';
+    return dateMedium(time);
+  }
+
+  /// "just now", "5 minutes ago", "2 hours ago", "3 days ago"; older posts
+  /// fall back to "12 Sep 2025". [now] is injectable for tests.
+  static String timeAgo(DateTime time, {DateTime? now}) {
+    final diff = (now ?? DateTime.now()).difference(time);
+    String unit(int n, String word) => '$n $word${n == 1 ? '' : 's'} ago';
+    if (diff.inMinutes < 1) return 'just now';
+    if (diff.inHours < 1) return unit(diff.inMinutes, 'minute');
+    if (diff.inDays < 1) return unit(diff.inHours, 'hour');
+    if (diff.inDays < 7) return unit(diff.inDays, 'day');
+    return DateFormat('d MMM yyyy').format(time);
+  }
 
   /// ₹1,250 (no decimals when the amount is whole).
   static String rupees(num amount) => NumberFormat.currency(

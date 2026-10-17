@@ -1,3 +1,6 @@
+import 'package:design_hub/core/session/session.dart';
+import 'package:design_hub/core/session/user_role.dart';
+import 'package:design_hub/features/user/account/data/mock_user_account_repository.dart';
 import 'package:design_hub/core/utils/formatters.dart';
 import 'package:design_hub/core/widgets/app_image.dart';
 import 'package:design_hub/features/user/bookings/data/mock_booking_repository.dart';
@@ -61,7 +64,9 @@ void main() {
       expect(find.byType(CachedNetworkImage), findsOneWidget);
     });
     testWidgets('asset path source uses the bundle', (tester) async {
-      await tester.pumpWidget(_host(const AppImage('assets/mock/reel_1.png')));
+      await tester.pumpWidget(
+        _host(const AppImage('assets/images/logo_emblem.png')),
+      );
       expect(find.byType(CachedNetworkImage), findsNothing);
       expect(find.byType(Image), findsOneWidget);
     });
@@ -72,7 +77,7 @@ void main() {
   });
 
   group('Bookings', () {
-    testWidgets('section counts follow the data and update on cancel', (
+    testWidgets('section counts follow the data; no cancel or reschedule', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(402, 1400);
@@ -83,11 +88,10 @@ void main() {
       expect(find.text('Upcoming Bookings (2)'), findsOneWidget);
       expect(find.text('Past Bookings (1)'), findsOneWidget);
 
-      await tester.tap(find.text('Cancel')); // 2nd card has no reschedule
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel booking'));
-      await tester.pumpAndSettle();
-      expect(find.text('Upcoming Bookings (1)'), findsOneWidget);
+      expect(find.text('Cancel'), findsNothing);
+      expect(find.text('Cancelled'), findsNothing);
+      expect(find.text('Reschedule'), findsNothing);
+      expect(find.text('View Details'), findsNWidgets(2));
     });
 
     testWidgets('empty data shows zero counts, not a hard-coded number', (
@@ -122,8 +126,21 @@ void main() {
     testWidgets('new account: zeros and the complete-profile banner', (
       tester,
     ) async {
+      // Just signed up: only name, email and city are known.
+      MockUserAccountRepository.reset();
+      Session.signIn(
+        const SignedInUser(
+          id: 'user-new',
+          role: UserRole.user,
+          fullName: 'Meera Rao',
+          email: 'meera@example.com',
+          city: 'Bangalore',
+        ),
+      );
+      addTearDown(Session.signOut);
       await tester.pumpWidget(_host(const ProfileScreen()));
       await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Meera Rao'), findsOneWidget);
       expect(find.text('₹0'), findsOneWidget);
       expect(find.text('No saved items'), findsOneWidget);
       expect(find.text('Complete your profile'), findsOneWidget);

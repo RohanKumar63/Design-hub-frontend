@@ -1,0 +1,265 @@
+import '../../../../core/media/media_picker.dart';
+
+/// Thrown with a message that is safe to show to the user.
+class AccountException implements Exception {
+  const AccountException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+// ---- Edit Profile (Figma 788:22080) ----
+
+enum Gender {
+  male('Male'),
+  female('Female'),
+  other('Other'),
+  preferNot('Prefer not to say');
+
+  const Gender(this.label);
+
+  final String label;
+}
+
+/// The signed-in customer's personal details.
+class UserDetails {
+  const UserDetails({
+    required this.fullName,
+    required this.email,
+    required this.city,
+    this.phone = '',
+    this.dateOfBirth,
+    this.gender,
+    this.avatarUrl,
+  });
+
+  final String fullName;
+  final String email;
+  final String phone;
+  final DateTime? dateOfBirth;
+  final Gender? gender;
+
+  /// City name only, e.g. "Bangalore".
+  final String city;
+  final String? avatarUrl;
+
+  /// Share of the details that are filled (0–1), for "Complete your
+  /// profile".
+  double get completion {
+    final filled = [
+      fullName.trim().isNotEmpty,
+      email.trim().isNotEmpty,
+      phone.trim().isNotEmpty,
+      dateOfBirth != null,
+      gender != null,
+      city.trim().isNotEmpty,
+    ].where((f) => f).length;
+    return filled / 6;
+  }
+}
+
+// ---- Location Preferences (Figma 788:21195) ----
+
+/// Where the device is, used to show nearby designers.
+class CurrentLocation {
+  const CurrentLocation({
+    required this.enabled,
+    this.address = '',
+    this.city = '',
+  });
+
+  /// Location access is on for the app.
+  final bool enabled;
+
+  /// "Indiranagar, Bengaluru, Karnataka 560038"; empty until detected.
+  final String address;
+
+  /// City used for discovery, e.g. "Bangalore".
+  final String city;
+}
+
+enum AddressKind {
+  home('Home'),
+  work('Work'),
+  other('Other');
+
+  const AddressKind(this.label);
+
+  final String label;
+}
+
+/// An address saved for the profile (not used for discovery).
+class SavedAddress {
+  const SavedAddress({
+    required this.id,
+    required this.kind,
+    required this.address,
+    this.isDefault = false,
+  });
+
+  final String id;
+  final AddressKind kind;
+  final String address;
+  final bool isDefault;
+}
+
+class LocationPreferences {
+  const LocationPreferences({required this.current, required this.addresses});
+
+  final CurrentLocation current;
+  final List<SavedAddress> addresses;
+}
+
+const maxAddressLength = 200;
+
+// ---- Notification Settings (Figma 788:22455) ----
+
+/// One switch. The titles are fixed app copy; the on/off values come from
+/// the backend keyed by [name].
+enum NotificationSetting {
+  bookingConfirmations(
+    'Booking Confirmations',
+    'Get notified when your booking is confirmed.',
+  ),
+  appointmentReminders(
+    'Appointment Reminders',
+    'Receive reminders before your appointment.',
+  ),
+  bookingUpdates(
+    'Booking Updates',
+    'Get notified when a designer updates your booking.',
+  ),
+  newCollections(
+    'New Collections',
+    'Get notified about new collections from designers.',
+  ),
+  designerUpdates(
+    'Designer Updates',
+    'Receive updates from designers you follow.',
+  ),
+  appUpdates('App Updates', 'Get notified about new app features and updates.'),
+  securityAlerts(
+    'Security Alerts',
+    'Get alerts about suspicious activity on your account.',
+  );
+
+  const NotificationSetting(this.title, this.subtitle);
+
+  final String title;
+  final String subtitle;
+}
+
+class NotificationPreferences {
+  const NotificationPreferences({required this.allowAll, required this.off});
+
+  /// Master switch ("Allow Notifications").
+  final bool allowAll;
+
+  /// Settings the user switched off (kept while [allowAll] is off, so
+  /// turning it back on restores their choices).
+  final Set<NotificationSetting> off;
+
+  bool isOn(NotificationSetting s) => !off.contains(s);
+
+  NotificationPreferences copyWith({
+    bool? allowAll,
+    Set<NotificationSetting>? off,
+  }) => NotificationPreferences(
+    allowAll: allowAll ?? this.allowAll,
+    off: off ?? this.off,
+  );
+}
+
+// ---- Help & Support (Figma 788:21688) ----
+
+class HelpFaq {
+  const HelpFaq({
+    required this.id,
+    required this.question,
+    required this.answer,
+    this.icon,
+  });
+
+  final String id;
+  final String question;
+  final String answer;
+
+  /// Backend icon name; unknown or `null` shows a default icon.
+  final String? icon;
+}
+
+/// Admin-managed help content.
+class HelpContent {
+  const HelpContent({
+    required this.faqs,
+    required this.email,
+    required this.phone,
+    required this.hours,
+  });
+
+  /// Most useful first; the page shows the first [featuredFaqCount].
+  final List<HelpFaq> faqs;
+  final String email;
+  final String phone;
+
+  /// "10 AM - 7 PM"
+  final String hours;
+}
+
+const featuredFaqCount = 6;
+const maxFeedbackLength = 500;
+const minPasswordLength = 8;
+
+/// The signed-in customer's account: details, location, notifications,
+/// help and security (`/me/...`). Mock now, backend later.
+abstract interface class UserAccountRepository {
+  Future<UserDetails> loadDetails();
+
+  /// Saves the details; [newAvatar] is uploaded when given. Throws
+  /// [AccountException] when the backend refuses (e.g. email taken).
+  Future<UserDetails> saveDetails(
+    UserDetails details, {
+    PickedImage? newAvatar,
+  });
+
+  /// Cities the app serves.
+  Future<List<String>> loadCities();
+
+  Future<LocationPreferences> loadLocation();
+
+  /// Reads the device location (asks for access if needed) and makes it the
+  /// current location. Throws [AccountException] when access is denied.
+  Future<CurrentLocation> useCurrentLocation();
+
+  /// Quietly re-reads the device location when location is on, so the app
+  /// opens on where the customer is now. Never throws and never sends the
+  /// customer to settings; on failure the last known place stays.
+  Future<void> syncLocation();
+
+  /// Turns location-based discovery on or off for the app.
+  Future<CurrentLocation> setLocationEnabled({required bool enabled});
+
+  /// Adds ([id] null) or changes an address. Returns all addresses.
+  Future<List<SavedAddress>> saveAddress({
+    String? id,
+    required AddressKind kind,
+    required String address,
+    bool makeDefault = false,
+  });
+  Future<List<SavedAddress>> deleteAddress(String id);
+
+  Future<NotificationPreferences> loadNotifications();
+  Future<void> saveNotifications(NotificationPreferences value);
+
+  Future<HelpContent> loadHelp();
+  Future<void> sendFeedback(String message);
+
+  /// Throws [AccountException] when [current] is wrong.
+  Future<void> changePassword({required String current, required String next});
+
+  /// Permanently deletes the account. Throws [AccountException] when
+  /// [password] is wrong.
+  Future<void> deleteAccount({required String password});
+}

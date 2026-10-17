@@ -13,8 +13,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-PickedImage _asset(String name) =>
-    PickedImage(name: name, bytes: File('assets/mock/$name').readAsBytesSync());
+PickedImage _asset(String name) => PickedImage(
+  name: name,
+  bytes: File('test/fixtures/$name').readAsBytesSync(),
+);
 
 final _draft = StoreSetupDraft(
   basicInfo: const StoreBasicInfo(
@@ -30,7 +32,7 @@ final _draft = StoreSetupDraft(
       description: 'd',
       priceInr: 15000,
       deliveryTime: '4–7 days',
-      images: [_asset('reel_1.png')],
+      images: [_asset('photo_1.jpg')],
     ),
     const ServiceDraft(
       title: 'Custom Saree',
@@ -40,13 +42,16 @@ final _draft = StoreSetupDraft(
     ),
   ],
   portfolio: [
-    _asset('designer_1.png'),
-    _asset('reel_2.png'),
-    _asset('reel_3.png'),
+    _asset('photo_2.jpg'),
+    _asset('photo_3.jpg'),
+    _asset('photo_4.jpg'),
   ],
 );
 
 class _Picker implements MediaPicker {
+  @override
+  Future<PickedVideo?> pickVideo() async => null;
+
   _Picker(this.images);
 
   final List<PickedImage> images;
@@ -84,7 +89,7 @@ void main() {
       _phone(tester, height: 1400);
       final many = List.generate(
         DesignerConfig.maxPortfolioImages + 3,
-        (i) => _asset('reel_1.png'),
+        (i) => _asset('photo_1.jpg'),
       );
       await tester.pumpWidget(
         MaterialApp(home: StorePortfolioScreen(picker: _Picker(many))),

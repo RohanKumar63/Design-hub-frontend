@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
@@ -8,21 +9,18 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../domain/booking.dart';
 
-/// Bookings list card. Upcoming bookings get Reschedule/Cancel + View Details;
-/// finished ones get Book Again.
+/// Bookings list card. Upcoming bookings get View Details; finished ones
+/// get Book Again.
 class BookingCard extends StatelessWidget {
   const BookingCard({
     super.key,
     required this.booking,
-    this.onSecondary,
     this.onViewDetails,
     this.onBookAgain,
   });
 
   final Booking booking;
 
-  /// "Reschedule" or "Cancel" depending on [Booking.status].
-  final VoidCallback? onSecondary;
   final VoidCallback? onViewDetails;
   final VoidCallback? onBookAgain;
 
@@ -31,12 +29,12 @@ class BookingCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.borderCool),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: AppColors.pine.withValues(alpha: 0.02),
+            color: AppColors.primary.withValues(alpha: 0.02),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -62,23 +60,14 @@ class BookingCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (booking.status.isUpcoming)
-            Row(
-              children: [
-                Expanded(
-                  child: _ActionButton(
-                    label: booking.canReschedule ? 'Reschedule' : 'Cancel',
-                    outlined: true,
-                    onTap: onSecondary,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _ActionButton(
-                    label: 'View Details',
-                    onTap: onViewDetails,
-                  ),
-                ),
-              ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: _ActionButton(
+                label: 'View Details',
+                soon: true,
+                horizontalPadding: 20,
+                onTap: onViewDetails,
+              ),
             )
           else
             Align(
@@ -115,7 +104,7 @@ class _Info extends StatelessWidget {
                 style: AppText.heading(
                   size: 18,
                   weight: FontWeight.w700,
-                  color: AppColors.pine,
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -128,7 +117,7 @@ class _Info extends StatelessWidget {
           booking.specialties.join(' • '),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: AppText.body(size: 12, color: AppColors.slate),
+          style: AppText.body(size: 12, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 8),
         _MetaRow(
@@ -157,14 +146,14 @@ class _MetaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        AppIcon(icon, size: 13, color: AppColors.slate),
+        AppIcon(icon, size: 13, color: AppColors.textSecondary),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppText.body(size: 12, color: AppColors.slate),
+            style: AppText.body(size: 12, color: AppColors.textSecondary),
           ),
         ),
       ],
@@ -179,11 +168,10 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cancelled = status == BookingStatus.cancelled;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: cancelled ? const Color(0xFFFBEAE8) : AppColors.statusBg,
+        color: AppColors.successBg,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
@@ -191,7 +179,7 @@ class _StatusBadge extends StatelessWidget {
         style: AppText.body(
           size: 11,
           weight: FontWeight.w600,
-          color: cancelled ? AppColors.danger : AppColors.statusText,
+          color: AppColors.success,
         ),
       ),
     );
@@ -202,13 +190,15 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.label,
     required this.onTap,
-    this.outlined = false,
     this.horizontalPadding = 0,
+    this.soon = false,
   });
+
+  /// Feature not built yet: shows a "Soon" tag.
+  final bool soon;
 
   final String label;
   final VoidCallback? onTap;
-  final bool outlined;
   final double horizontalPadding;
 
   @override
@@ -217,11 +207,10 @@ class _ActionButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: Ink(
-        height: 40,
+        height: 48,
         decoration: BoxDecoration(
-          color: outlined ? Colors.transparent : AppColors.pine,
+          color: AppColors.primary,
           borderRadius: shape,
-          border: outlined ? Border.all(color: AppColors.pine) : null,
         ),
         child: InkWell(
           onTap: onTap,
@@ -230,13 +219,22 @@ class _ActionButton extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             child: Center(
               widthFactor: horizontalPadding > 0 ? 1 : null,
-              child: Text(
-                label,
-                style: AppText.body(
-                  size: 13,
-                  weight: FontWeight.w600,
-                  color: outlined ? AppColors.pine : Colors.white,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: AppText.body(
+                      size: 13,
+                      weight: FontWeight.w600,
+                      color: AppColors.surface,
+                    ),
+                  ),
+                  if (soon) ...[
+                    const SizedBox(width: 6),
+                    const SoonBadge(onDark: true),
+                  ],
+                ],
               ),
             ),
           ),

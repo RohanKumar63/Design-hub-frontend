@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -9,7 +10,6 @@ import '../../../../../core/media/media_picker.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
-import '../../data/mock_store_setup_repository.dart';
 import '../../domain/store_setup_models.dart';
 import '../../domain/store_setup_repository.dart';
 import '../widgets/store_setup_widgets.dart';
@@ -20,17 +20,22 @@ class StorePreviewScreen extends StatefulWidget {
   const StorePreviewScreen({
     super.key,
     this.draft = const StoreSetupDraft(),
-    this.repository = const MockStoreSetupRepository(),
+    this.repository,
   });
 
   final StoreSetupDraft draft;
-  final StoreSetupRepository repository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final StoreSetupRepository? repository;
 
   @override
   State<StorePreviewScreen> createState() => _StorePreviewScreenState();
 }
 
 class _StorePreviewScreenState extends State<StorePreviewScreen> {
+  StoreSetupRepository get _repository =>
+      widget.repository ?? Services.instance.storeSetup;
+
   static const _look = StoreSetupLook.preview;
   bool _publishing = false;
 
@@ -44,7 +49,7 @@ class _StorePreviewScreenState extends State<StorePreviewScreen> {
   Future<void> _publish() async {
     setState(() => _publishing = true);
     try {
-      await widget.repository.publish(widget.draft);
+      await _repository.publish(widget.draft);
       if (!mounted) return;
       context.go(AppRoutes.storeLive);
     } catch (_) {
@@ -81,12 +86,12 @@ class _StorePreviewScreenState extends State<StorePreviewScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.sandBorder),
+                  border: Border.all(color: AppColors.border),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
+                      color: AppColors.shadow,
                       blurRadius: 12,
                       offset: const Offset(0, 8),
                     ),
@@ -130,7 +135,7 @@ class _StorePreviewScreenState extends State<StorePreviewScreen> {
                 style: AppText.body(
                   size: 10,
                   weight: FontWeight.w500,
-                  color: AppColors.grey70,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
@@ -147,7 +152,7 @@ class _PreviewCard extends StatelessWidget {
   final StoreSetupDraft draft;
   final VoidCallback onEdit;
 
-  static const _ink = AppColors.pineDeep;
+  static const _ink = AppColors.primary;
 
   /// "Samriddhi Designs" → "SD".
   static String _initials(String name) {
@@ -189,17 +194,20 @@ class _PreviewCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     'This is how your store will appear to clients.',
-                    style: AppText.body(size: 12, color: AppColors.grey70),
+                    style: AppText.body(
+                      size: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
             Material(
-              color: AppColors.sandFill,
+              color: AppColors.surfaceVariant,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
-                side: const BorderSide(color: AppColors.sandBorder),
+                side: const BorderSide(color: AppColors.border),
               ),
               child: InkWell(
                 onTap: onEdit,
@@ -249,10 +257,10 @@ class _PreviewCard extends StatelessWidget {
                           _cover!.bytes,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) =>
-                              const ColoredBox(color: AppColors.chipMoss),
+                              const ColoredBox(color: AppColors.primaryLight),
                         )
                       else
-                        const ColoredBox(color: AppColors.chipMoss),
+                        const ColoredBox(color: AppColors.primaryLight),
                       ColoredBox(color: _ink.withValues(alpha: 0.35)),
                     ],
                   ),
@@ -267,10 +275,13 @@ class _PreviewCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: _ink,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.goldMuted, width: 2),
+                    border: Border.all(
+                      color: AppColors.secondaryFill,
+                      width: 2,
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
+                        color: AppColors.shadow,
                         blurRadius: 4,
                         offset: const Offset(0, 4),
                       ),
@@ -282,7 +293,8 @@ class _PreviewCard extends StatelessWidget {
                       style: AppText.heading(
                         size: 22,
                         weight: FontWeight.w700,
-                        color: AppColors.goldMuted,
+                        // Light gold on the dark circle.
+                        color: AppColors.secondaryFill,
                       ),
                     ),
                   ),
@@ -307,7 +319,7 @@ class _PreviewCard extends StatelessWidget {
             style: AppText.body(
               size: 13,
               weight: FontWeight.w500,
-              color: AppColors.goldMuted,
+              color: AppColors.secondary,
             ),
           ),
         ],
@@ -370,8 +382,9 @@ class _PreviewCard extends StatelessWidget {
                             child: Image.memory(
                               draft.portfolio[i].bytes,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) =>
-                                  const ColoredBox(color: AppColors.chipMoss),
+                              errorBuilder: (_, _, _) => const ColoredBox(
+                                color: AppColors.primaryLight,
+                              ),
                             ),
                           )
                         : const SizedBox.shrink(),
@@ -396,14 +409,14 @@ class _Badge extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppIcon(icon, size: 14, color: AppColors.grey70),
+        AppIcon(icon, size: 14, color: AppColors.textSecondary),
         const SizedBox(width: 6),
         Text(
           text,
           style: AppText.body(
             size: 11,
             weight: FontWeight.w500,
-            color: AppColors.grey70,
+            color: AppColors.textSecondary,
           ),
         ),
       ],
@@ -417,7 +430,7 @@ class _CardDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.symmetric(vertical: 20),
-    child: Divider(height: 1, thickness: 1, color: AppColors.cardLine),
+    child: Divider(height: 1, thickness: 1, color: AppColors.divider),
   );
 }
 
@@ -437,7 +450,7 @@ class _SectionHeader extends StatelessWidget {
           style: AppText.heading(
             size: 16,
             weight: FontWeight.w700,
-            color: AppColors.pineDeep,
+            color: AppColors.primary,
           ),
         ),
         // TODO(confirm): "View All" opens the public store page once designed.
@@ -447,7 +460,7 @@ class _SectionHeader extends StatelessWidget {
             style: AppText.body(
               size: 12,
               weight: FontWeight.w600,
-              color: AppColors.goldMuted,
+              color: AppColors.secondary,
             ),
           ),
       ],
@@ -462,7 +475,7 @@ class _EmptyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: AppText.body(size: 12, color: AppColors.grey70));
+      Text(text, style: AppText.body(size: 12, color: AppColors.textSecondary));
 }
 
 class _ServiceCard extends StatelessWidget {
@@ -477,9 +490,9 @@ class _ServiceCard extends StatelessWidget {
       width: 120,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -489,12 +502,12 @@ class _ServiceCard extends StatelessWidget {
             width: double.infinity,
             child: image == null
                 ? const ColoredBox(
-                    color: AppColors.chipMoss,
+                    color: AppColors.primaryLight,
                     child: Center(
                       child: AppIcon(
                         AppIcons.image,
                         size: 24,
-                        color: AppColors.mutedMoss,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   )
@@ -502,7 +515,7 @@ class _ServiceCard extends StatelessWidget {
                     image.bytes,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) =>
-                        const ColoredBox(color: AppColors.chipMoss),
+                        const ColoredBox(color: AppColors.primaryLight),
                   ),
           ),
           Padding(
@@ -517,7 +530,7 @@ class _ServiceCard extends StatelessWidget {
                   style: AppText.body(
                     size: 11,
                     weight: FontWeight.w600,
-                    color: AppColors.charcoal,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -526,7 +539,7 @@ class _ServiceCard extends StatelessWidget {
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w700,
-                    color: AppColors.pineDeep,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -535,7 +548,7 @@ class _ServiceCard extends StatelessWidget {
                     const AppIcon(
                       AppIcons.clock,
                       size: 10,
-                      color: AppColors.grey70,
+                      color: AppColors.textSecondary,
                     ),
                     const SizedBox(width: 4),
                     Expanded(
@@ -543,7 +556,10 @@ class _ServiceCard extends StatelessWidget {
                         service.deliveryTime,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.body(size: 10, color: AppColors.grey70),
+                        style: AppText.body(
+                          size: 10,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
                   ],

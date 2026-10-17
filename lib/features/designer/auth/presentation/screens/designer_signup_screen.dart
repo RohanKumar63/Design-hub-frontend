@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -14,28 +15,30 @@ import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../../core/widgets/option_picker.dart';
 import '../../../../auth/domain/auth_repository.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
-import '../../../catalog/data/mock_designer_catalog_repository.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
-import '../../data/mock_designer_auth_repository.dart';
 import '../../domain/designer_auth_repository.dart';
 
 /// DESIGNER section: sign up (Figma 55:1241).
 class DesignerSignupScreen extends StatefulWidget {
-  const DesignerSignupScreen({
-    super.key,
-    this.authRepository = const MockDesignerAuthRepository(),
-    this.catalog = const MockDesignerCatalogRepository(),
-  });
+  const DesignerSignupScreen({super.key, this.authRepository, this.catalog});
 
-  final DesignerAuthRepository authRepository;
-  final DesignerCatalogRepository catalog;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerAuthRepository? authRepository;
+
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerCatalogRepository? catalog;
 
   @override
   State<DesignerSignupScreen> createState() => _DesignerSignupScreenState();
 }
 
 class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
+  DesignerAuthRepository get _authRepository =>
+      widget.authRepository ?? Services.instance.designerAuth;
+  DesignerCatalogRepository get _catalog =>
+      widget.catalog ?? Services.instance.designerCatalog;
+
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final _name = TextEditingController();
@@ -112,7 +115,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     if (!_validate()) return;
     setState(() => _busy = true);
     try {
-      await widget.authRepository.register(
+      await _authRepository.register(
         DesignerRegistration(
           fullName: _name.text.trim(),
           email: _email.text.trim(),
@@ -134,7 +137,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
 
   Future<void> _pickCategory() async {
     try {
-      final options = await widget.catalog.loadCategories();
+      final options = await _catalog.loadCategories();
       if (!mounted) return;
       final picked = await showOptionPicker(
         context,
@@ -168,16 +171,16 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     final linkStyle = AppText.body(
       size: 11,
       weight: FontWeight.w600,
-      color: AppColors.goldLabel,
+      color: AppColors.secondary,
     ).copyWith(decoration: TextDecoration.underline);
     final bodyStyle = AppText.body(
       size: 11,
-      color: AppColors.forest,
+      color: AppColors.primaryDark,
       height: 1.4,
     );
 
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: FitScroll(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 25),
@@ -195,7 +198,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                       const AppIcon(
                         AppIcons.arrowLeft,
                         size: 16,
-                        color: AppColors.forest,
+                        color: AppColors.primaryDark,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -203,7 +206,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                         style: AppText.body(
                           size: 13,
                           weight: FontWeight.w600,
-                          color: AppColors.forest,
+                          color: AppColors.primaryDark,
                           height: 1.4,
                         ),
                       ),
@@ -221,7 +224,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                   style: AppText.heading(
                     size: 32,
                     weight: FontWeight.w700,
-                    color: AppColors.forest,
+                    color: AppColors.primaryDark,
                     height: 1.1,
                   ),
                 ),
@@ -233,7 +236,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                   textAlign: TextAlign.center,
                   style: AppText.body(
                     size: 13,
-                    color: AppColors.graySage,
+                    color: AppColors.textSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -342,6 +345,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                 children: [
                   AppCheckbox(
                     value: _agreed,
+                    semanticLabel: 'Accept the Terms & Conditions',
                     tickSize: 12,
                     onChanged: (v) => setState(() {
                       _agreed = v;
@@ -386,7 +390,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                   padding: const EdgeInsets.only(top: 10),
                   child: Text(
                     _formError!,
-                    style: AppText.body(size: 12, color: AppColors.errorRed),
+                    style: AppText.body(size: 12, color: AppColors.error),
                   ),
                 ),
               const SizedBox(height: 15),
@@ -395,12 +399,12 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                 iconAsset: AppIcons.arrowRight,
                 height: 45,
                 radius: 24,
-                background: AppColors.forest,
+                background: AppColors.primary,
                 loading: _busy,
                 labelStyle: AppText.body(
                   size: 14,
                   weight: FontWeight.w700,
-                  color: Colors.white,
+                  color: AppColors.surface,
                 ),
                 onPressed: _submit,
               ),
@@ -416,7 +420,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                         text: 'Already have a designer account? ',
                         style: AppText.body(
                           size: 12,
-                          color: AppColors.graySage,
+                          color: AppColors.textSecondary,
                           height: 1.4,
                         ),
                         children: [
@@ -425,7 +429,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                             style: AppText.body(
                               size: 12,
                               weight: FontWeight.w700,
-                              color: AppColors.goldLabel,
+                              color: AppColors.secondary,
                               height: 1.4,
                             ).copyWith(decoration: TextDecoration.underline),
                           ),

@@ -1,20 +1,27 @@
 import '../constants/app_images.dart';
+import 'app_photos.dart';
 
 /// Places in the app that show a fixed banner/hero image which the backend
 /// (CMS) may replace — e.g. a seasonal "Book your next appointment" picture.
-/// Each slot ships with a bundled default, so the screen always has a picture
-/// even with no network or no backend value.
+/// Each slot has a default: a real photo on the CDN ([AppPhotos]) or, for
+/// the profile header texture, a bundled asset.
 enum BannerSlot {
-  bookingsPromo(AppImages.bookingsPromo),
+  bookingsPromo(AppPhotos.bookingsPromo),
   profileHeader(AppImages.profileHeader),
-  accountCreated(AppImages.accountCreatedBanner),
-  storeLiveHero(AppImages.storeLiveHero),
-  navReels(AppImages.navReels);
+  accountCreated(AppPhotos.accountCreated),
+  storeLiveHero(AppPhotos.storeLiveHero),
+  navReels(AppPhotos.navReels),
+  servicesHero(AppPhotos.servicesHero);
 
-  const BannerSlot(this.fallbackAsset);
+  const BannerSlot(this.defaultSource);
 
-  /// Bundled image used when the backend sends nothing (or it fails to load).
-  final String fallbackAsset;
+  /// Shown when the backend sends nothing: a CDN URL or an `assets/` path.
+  final String defaultSource;
+
+  /// Bundled image to show if the picture cannot load, or `null` (a soft
+  /// placeholder then shows).
+  String? get fallbackAsset =>
+      defaultSource.startsWith('assets/') ? defaultSource : null;
 
   /// Key used in the backend response, e.g. `"bookings_promo"`.
   String get key =>

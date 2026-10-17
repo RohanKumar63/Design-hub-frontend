@@ -118,11 +118,11 @@ class _StorePortfolioScreenState extends State<StorePortfolioScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.02),
+                      color: AppColors.shadow,
                       blurRadius: 10,
                       offset: const Offset(0, 12),
                     ),
@@ -158,7 +158,7 @@ class _StorePortfolioScreenState extends State<StorePortfolioScreen> {
                           _error!,
                           style: AppText.body(
                             size: 11.5,
-                            color: AppColors.errorRed,
+                            color: AppColors.error,
                           ),
                         ),
                       ),
@@ -246,7 +246,7 @@ class _Dropzone extends StatelessWidget {
       onTap: onChoose,
       behavior: HitTestBehavior.opaque,
       child: DashedBorder(
-        color: hasError ? AppColors.errorRed : AppColors.dropzoneBorder,
+        color: hasError ? AppColors.error : AppColors.borderStrong,
         radius: 16,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -256,14 +256,14 @@ class _Dropzone extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: const BoxDecoration(
-                  color: AppColors.chipMoss,
+                  color: AppColors.primaryLight,
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
                   child: AppIcon(
                     AppIcons.imagePlus,
                     size: 24,
-                    color: AppColors.pineInk,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -274,18 +274,18 @@ class _Dropzone extends StatelessWidget {
                 style: AppText.body(
                   size: 14,
                   weight: FontWeight.w700,
-                  color: AppColors.pineInk,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 'Drag & drop your images here or tap to browse',
                 textAlign: TextAlign.center,
-                style: AppText.body(size: 12, color: AppColors.graySage),
+                style: AppText.body(size: 12, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
               Material(
-                color: AppColors.pineInk,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(10),
                 child: InkWell(
                   onTap: onChoose,
@@ -300,7 +300,7 @@ class _Dropzone extends StatelessWidget {
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     ),
                   ),
@@ -314,7 +314,7 @@ class _Dropzone extends StatelessWidget {
                 style: AppText.body(
                   size: 10,
                   weight: FontWeight.w500,
-                  color: AppColors.stepGreyText,
+                  color: AppColors.textDisabled,
                 ),
               ),
             ],
@@ -351,12 +351,12 @@ class _UploadedHeader extends StatelessWidget {
             style: AppText.body(
               size: 14,
               weight: FontWeight.w700,
-              color: AppColors.pineInk,
+              color: AppColors.primary,
             ),
             children: [
               TextSpan(
                 text: '($count/$max)',
-                style: AppText.body(size: 14, color: AppColors.graySage),
+                style: AppText.body(size: 14, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -373,7 +373,7 @@ class _UploadedHeader extends StatelessWidget {
                   AppIcon(
                     reordering ? AppIcons.check : AppIcons.menu,
                     size: 14,
-                    color: AppColors.pineInk,
+                    color: AppColors.primary,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -381,7 +381,7 @@ class _UploadedHeader extends StatelessWidget {
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w600,
-                      color: AppColors.pineInk,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -413,7 +413,7 @@ class _Thumbnail extends StatelessWidget {
                 image.bytes,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) =>
-                    const ColoredBox(color: AppColors.chipMoss),
+                    const ColoredBox(color: AppColors.primaryLight),
               ),
             ),
           ),
@@ -433,11 +433,11 @@ class _Thumbnail extends StatelessWidget {
                       width: 18,
                       height: 18,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
+                            color: AppColors.shadow,
                             blurRadius: 2,
                             offset: const Offset(0, 2),
                           ),
@@ -447,7 +447,7 @@ class _Thumbnail extends StatelessWidget {
                         child: AppIcon(
                           AppIcons.circleX,
                           size: 14,
-                          color: AppColors.pineInk,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -474,7 +474,7 @@ class _AddMoreSlot extends StatelessWidget {
         width: 76,
         height: 100,
         child: DashedBorder(
-          color: AppColors.dropzoneBorder,
+          color: AppColors.borderStrong,
           radius: 12,
           child: Center(
             child: Column(
@@ -483,7 +483,7 @@ class _AddMoreSlot extends StatelessWidget {
                 const AppIcon(
                   AppIcons.plus,
                   size: 16,
-                  color: AppColors.pineInk,
+                  color: AppColors.primary,
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -491,7 +491,7 @@ class _AddMoreSlot extends StatelessWidget {
                   style: AppText.body(
                     size: 10,
                     weight: FontWeight.w600,
-                    color: AppColors.pineInk,
+                    color: AppColors.primary,
                   ),
                 ),
               ],
@@ -537,7 +537,7 @@ class _ReorderRow extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'Drag to reorder. The first image is used as your store cover.',
-          style: AppText.body(size: 11, color: AppColors.graySage),
+          style: AppText.body(size: 11, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -553,7 +553,7 @@ class _TipCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.chipMoss,
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -564,7 +564,7 @@ class _TipCard extends StatelessWidget {
             child: AppIcon(
               AppIcons.lightbulb,
               size: 16,
-              color: AppColors.pineInk,
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(width: 10),
@@ -577,7 +577,7 @@ class _TipCard extends StatelessWidget {
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w700,
-                    color: AppColors.pineInk,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -586,7 +586,7 @@ class _TipCard extends StatelessWidget {
                   'and skills. This helps attract more clients.',
                   style: AppText.body(
                     size: 11,
-                    color: AppColors.graySage,
+                    color: AppColors.textSecondary,
                     height: 1.4,
                   ),
                 ),

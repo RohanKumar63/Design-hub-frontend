@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/tap_target.dart';
+import '../../../../../core/widgets/hide_on_scroll.dart';
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -10,7 +13,6 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
-import '../../data/mock_designer_booking_repository.dart';
 import '../../domain/designer_booking.dart';
 import '../../domain/designer_booking_repository.dart';
 import '../widgets/booking_status_style.dart';
@@ -36,18 +38,19 @@ enum _Filter {
 /// DESIGNER bookings tab: every client booking with filters, search and
 /// totals (Figma 124:2032).
 class BookingHistoryScreen extends StatefulWidget {
-  const BookingHistoryScreen({
-    super.key,
-    this.repository = const MockDesignerBookingRepository(),
-  });
+  const BookingHistoryScreen({super.key, this.repository});
 
-  final DesignerBookingRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DesignerBookingRepository? repository;
 
   @override
   State<BookingHistoryScreen> createState() => _BookingHistoryScreenState();
 }
 
 class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
+  DesignerBookingRepository get _repository =>
+      widget.repository ?? Services.instance.designerBookings;
+
   final _search = TextEditingController();
   _Filter _filter = _Filter.all;
   List<DesignerBooking> _bookings = const [];
@@ -75,8 +78,8 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
     });
     try {
       final results = await Future.wait([
-        widget.repository.loadBookings(),
-        widget.repository.loadStats(),
+        _repository.loadBookings(),
+        _repository.loadStats(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -110,13 +113,13 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
   );
 
   Widget _results(List<DesignerBooking> visible) {
-    if (_loading) return const DesignerLoading(color: AppColors.historyGreen);
+    if (_loading) return const DesignerLoading(color: AppColors.primary);
     if (_failed) {
       return DesignerMessage(
         text: 'Could not load your bookings.',
         actionLabel: 'Retry',
         onAction: _load,
-        color: AppColors.historyGreen,
+        color: AppColors.primary,
       );
     }
     return Column(
@@ -145,15 +148,15 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
   Widget build(BuildContext context) {
     final visible = _visible;
     return ColoredBox(
-      color: AppColors.panelBg,
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            const DesignerTopBar(),
+            const HideOnScrollHeader(child: DesignerTopBar()),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.historyGreen,
+                color: AppColors.primary,
                 onRefresh: _load,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -165,7 +168,7 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
                     _padded(
                       _Title(
                         onCalendar: () =>
-                            showDesignerComingSoon(context, 'Calendar view'),
+                            context.push(AppRoutes.designerBookingCalendar),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -208,7 +211,7 @@ class _Title extends StatelessWidget {
                 style: AppText.heading(
                   size: 28,
                   weight: FontWeight.w700,
-                  color: AppColors.historyGreen,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -217,7 +220,7 @@ class _Title extends StatelessWidget {
                 style: AppText.body(
                   size: 12,
                   weight: FontWeight.w500,
-                  color: AppColors.historyMuted,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
@@ -225,7 +228,7 @@ class _Title extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Material(
-          color: AppColors.calendarBtn,
+          color: AppColors.primaryLight,
           borderRadius: BorderRadius.circular(8),
           child: InkWell(
             onTap: onCalendar,
@@ -238,7 +241,7 @@ class _Title extends StatelessWidget {
                   const AppIcon(
                     AppIcons.calendar,
                     size: 14,
-                    color: AppColors.historyGreen,
+                    color: AppColors.primary,
                   ),
                   const SizedBox(width: 6),
                   Text(
@@ -246,7 +249,7 @@ class _Title extends StatelessWidget {
                     style: AppText.body(
                       size: 11,
                       weight: FontWeight.w600,
-                      color: AppColors.historyGreen,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -304,19 +307,22 @@ class _FilterChip extends StatelessWidget {
       selected: active,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: active ? AppColors.historyGreen : Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: active ? null : Border.all(color: AppColors.historyLine),
-          ),
-          child: Text(
-            label,
-            style: AppText.body(
-              size: 12,
-              weight: active ? FontWeight.w600 : FontWeight.w500,
-              color: active ? Colors.white : AppColors.historyMuted,
+        child: MinTapArea(
+          minWidth: 0,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: active ? AppColors.primary : AppColors.surface,
+              borderRadius: BorderRadius.circular(8),
+              border: active ? null : Border.all(color: AppColors.border),
+            ),
+            child: Text(
+              label,
+              style: AppText.body(
+                size: 12,
+                weight: active ? FontWeight.w600 : FontWeight.w500,
+                color: active ? AppColors.surface : AppColors.textSecondary,
+              ),
             ),
           ),
         ),
@@ -332,20 +338,20 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppText.body(size: 13, color: AppColors.historyInk);
+    final style = AppText.body(size: 13, color: AppColors.textPrimary);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: AppColors.historyLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
           const AppIcon(
             AppIcons.search,
             size: 16,
-            color: AppColors.historyMuted,
+            color: AppColors.textSecondary,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -356,9 +362,9 @@ class _SearchField extends StatelessWidget {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 11),
+                contentPadding: const EdgeInsets.symmetric(vertical: 15),
                 hintText: 'Search bookings...',
-                hintStyle: style.copyWith(color: AppColors.historyMuted),
+                hintStyle: style.copyWith(color: AppColors.textSecondary),
               ),
             ),
           ),
@@ -368,7 +374,7 @@ class _SearchField extends StatelessWidget {
               child: const AppIcon(
                 AppIcons.x,
                 size: 16,
-                color: AppColors.historyMuted,
+                color: AppColors.textSecondary,
               ),
             ),
         ],
@@ -387,10 +393,10 @@ class _BookingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = booking.status;
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.historyLine),
+        side: const BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -415,7 +421,7 @@ class _BookingCard extends StatelessWidget {
                       style: AppText.heading(
                         size: 14,
                         weight: FontWeight.w700,
-                        color: AppColors.historyInk,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -426,7 +432,7 @@ class _BookingCard extends StatelessWidget {
                       style: AppText.body(
                         size: 12,
                         weight: FontWeight.w500,
-                        color: AppColors.historyMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -489,14 +495,14 @@ class _BookingCard extends StatelessWidget {
                         style: AppText.body(
                           size: 11,
                           weight: FontWeight.w600,
-                          color: AppColors.historyGreen,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(width: 4),
                       const AppIcon(
                         AppIcons.chevronRight,
                         size: 10,
-                        color: AppColors.historyGreen,
+                        color: AppColors.primary,
                       ),
                     ],
                   ),
@@ -520,7 +526,7 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        AppIcon(icon, size: 14, color: AppColors.historyMuted),
+        AppIcon(icon, size: 14, color: AppColors.textSecondary),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -530,7 +536,7 @@ class _Detail extends StatelessWidget {
             style: AppText.body(
               size: 11,
               weight: FontWeight.w500,
-              color: AppColors.historyMuted,
+              color: AppColors.textSecondary,
             ),
           ),
         ),
@@ -547,17 +553,17 @@ class _SummaryPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final boxes = [
-      (stats.total, 'Total', AppColors.historyGreen),
-      (stats.upcoming, 'Upcoming', AppColors.upcomingText),
-      (stats.completed, 'Done', AppColors.completedText),
-      (stats.cancelled, 'Cancelled', AppColors.cancelledText),
+      (stats.total, 'Total', AppColors.primary),
+      (stats.upcoming, 'Upcoming', AppColors.info),
+      (stats.completed, 'Done', AppColors.success),
+      (stats.cancelled, 'Cancelled', AppColors.error),
     ];
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.summaryBg,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.summaryLine),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -570,7 +576,7 @@ class _SummaryPanel extends StatelessWidget {
                     const AppIcon(
                       AppIcons.chartColumn,
                       size: 18,
-                      color: AppColors.historyGreen,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -581,7 +587,7 @@ class _SummaryPanel extends StatelessWidget {
                         style: AppText.heading(
                           size: 16,
                           weight: FontWeight.w700,
-                          color: AppColors.historyGreen,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -596,7 +602,7 @@ class _SummaryPanel extends StatelessWidget {
                   style: AppText.body(
                     size: 10,
                     weight: FontWeight.w500,
-                    color: AppColors.historyMuted,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -609,7 +615,7 @@ class _SummaryPanel extends StatelessWidget {
               width: 44,
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
@@ -631,7 +637,7 @@ class _SummaryPanel extends StatelessWidget {
                       style: AppText.body(
                         size: 7,
                         weight: FontWeight.w600,
-                        color: AppColors.historyMuted,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),

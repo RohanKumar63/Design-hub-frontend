@@ -1,3 +1,8 @@
+import '../../../../../core/widgets/state_views.dart';
+import '../../../../../core/widgets/tap_target.dart';
+import '../../../../../core/utils/text_scale.dart';
+import '../../../../../app/di/services.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -5,43 +10,65 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
-import '../../data/mock_discovery_repository.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
 import '../widgets/home_cards.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/notification_bell.dart';
 
 /// User landing page shown after login (Figma 97:275).
 class UserHomeScreen extends StatefulWidget {
-  const UserHomeScreen({
-    super.key,
-    this.repository = const MockDiscoveryRepository(),
-  });
+  const UserHomeScreen({super.key, this.repository});
 
-  final DiscoveryRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final DiscoveryRepository? repository;
 
   @override
   State<UserHomeScreen> createState() => _UserHomeScreenState();
 }
 
 class _UserHomeScreenState extends State<UserHomeScreen> {
+  DiscoveryRepository get _repository =>
+      widget.repository ?? Services.instance.discovery;
+
   late Future<HomeFeed> _feed = _load();
 
+  // `ignore`: a reload started outside a frame (the session changed) can
+  // fail before the FutureBuilder is listening; it still shows the error.
   Future<HomeFeed> _load() =>
-      widget.repository.loadHomeFeed(city: MockSession.city);
+      _repository.loadHomeFeed(city: Session.city)..ignore();
 
   void _retry() => setState(() {
     _feed = _load();
   });
 
   @override
+  void initState() {
+    super.initState();
+    // City or position changed (located, edited, turned off): nearby
+    // designers and distances are different now.
+    Session.changes.addListener(_onSessionChanged);
+    // Open on where the customer is now, not where they last were.
+    Services.instance.userAccount.syncLocation();
+  }
+
+  @override
+  void dispose() {
+    Session.changes.removeListener(_onSessionChanged);
+    super.dispose();
+  }
+
+  void _onSessionChanged() {
+    if (mounted && Session.isSignedIn) _retry();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return ColoredBox(
-      color: AppColors.pageBg,
+      color: AppColors.background,
       child: Stack(
         children: [
           const Positioned.fill(
@@ -75,7 +102,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                       }
                       final feed = snapshot.requireData;
                       if (feed.isEmpty) {
-                        return _EmptyState(city: MockSession.city);
+                        return _EmptyState(city: Session.city);
                       }
                       return _Sections(feed: feed);
                     },
@@ -100,28 +127,54 @@ class _Header extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // TODO(confirm): open the city picker (PRD 6.3).
-          Row(
-            children: [
-              AppIcon(AppIcons.mapPin, size: 20, color: AppColors.tealDeep),
-              const SizedBox(width: 6),
-              Text(
-                MockSession.city,
-                style: AppText.body(
-                  size: 15,
-                  weight: FontWeight.w600,
-                  color: AppColors.tealDeep,
+          // The customer's current city; opens Location Preferences.
+          Flexible(
+            child: ListenableBuilder(
+              listenable: Session.changes,
+              builder: (context, _) => Semantics(
+                button: true,
+                label: 'Change location, ${Session.city}',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.push(AppRoutes.homeLocation),
+                  child: MinTapArea(
+                    minWidth: 0,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppIcon(
+                          AppIcons.mapPin,
+                          size: 20,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            Session.city,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body(
+                              size: 15,
+                              weight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        AppIcon(
+                          AppIcons.chevronDown,
+                          size: 14,
+                          color: AppColors.primary,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(width: 6),
-              AppIcon(
-                AppIcons.chevronDown,
-                size: 14,
-                color: AppColors.tealDeep,
-              ),
-            ],
+            ),
           ),
-          NotificationBell(unreadCount: MockSession.unreadNotifications),
+          const SizedBox(width: 12),
+          NotificationBell(unreadCount: Session.unreadNotifications),
         ],
       ),
     );
@@ -139,17 +192,17 @@ class _Welcome extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Hi ${MockSession.firstName},',
+            'Hi ${Session.firstName},',
             style: AppText.heading(
               size: 32,
               weight: FontWeight.w700,
-              color: AppColors.tealDeep,
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'Discover. Connect. Design.',
-            style: AppText.body(size: 15, color: AppColors.taupe),
+            style: AppText.body(size: 15, color: AppColors.textHint),
           ),
         ],
       ),
@@ -179,16 +232,16 @@ class _SearchRow extends StatelessWidget {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.borderWarm),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Row(
                     children: [
                       AppIcon(
                         AppIcons.search,
                         size: 18,
-                        color: AppColors.taupe,
+                        color: AppColors.textHint,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -196,7 +249,10 @@ class _SearchRow extends StatelessWidget {
                           'Search designers, outfits, styles...',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppText.body(size: 14, color: AppColors.taupe),
+                          style: AppText.body(
+                            size: 14,
+                            color: AppColors.textHint,
+                          ),
                         ),
                       ),
                     ],
@@ -214,13 +270,13 @@ class _SearchRow extends StatelessWidget {
               height: 48,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.tealDeep,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: AppIcon(
                 AppIcons.slidersHorizontal,
                 size: 20,
-                color: Colors.white,
+                color: AppColors.surface,
               ),
             ),
           ),
@@ -231,10 +287,11 @@ class _SearchRow extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, required this.action});
+  const _SectionHeader({required this.title, required this.action, this.onTap});
 
   final String title;
   final String action;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -243,31 +300,42 @@ class _SectionHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: AppText.heading(
-              size: 18,
-              weight: FontWeight.w700,
-              color: AppColors.tealDeep,
+          // Wraps under large system text instead of pushing "See all" off.
+          Flexible(
+            child: Text(
+              title,
+              style: AppText.heading(
+                size: 18,
+                weight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
             ),
           ),
-          Row(
-            children: [
-              Text(
-                action,
-                style: AppText.body(
-                  size: 13,
-                  weight: FontWeight.w600,
-                  color: AppColors.goldBright,
-                ),
+          const SizedBox(width: 12),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: MinTapArea(
+              minWidth: 0,
+              child: Row(
+                children: [
+                  Text(
+                    action,
+                    style: AppText.body(
+                      size: 13,
+                      weight: FontWeight.w600,
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  AppIcon(
+                    AppIcons.chevronRight,
+                    size: 14,
+                    color: AppColors.secondary,
+                  ),
+                ],
               ),
-              const SizedBox(width: 4),
-              AppIcon(
-                AppIcons.chevronRight,
-                size: 14,
-                color: AppColors.goldBright,
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -280,21 +348,34 @@ class _Sections extends StatelessWidget {
 
   final HomeFeed feed;
 
+  void _open(BuildContext context, String designerId) =>
+      context.push(AppRoutes.designerProfile(designerId));
+
   @override
   Widget build(BuildContext context) {
+    // Caption lines under the pictures grow with the system text size.
+    final grow = textGrowth(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (feed.reels.isNotEmpty) ...[
-          const _SectionHeader(title: 'Reels for You', action: 'See all'),
+          _SectionHeader(
+            title: 'Reels for You',
+            action: 'See all',
+            onTap: () => context.go(AppRoutes.reels),
+          ),
           SizedBox(
-            height: 190,
+            height: 150 + 40 * grow,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 24),
               itemCount: feed.reels.length,
               separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, i) => ReelPreviewCard(reel: feed.reels[i]),
+              itemBuilder: (_, i) => ReelPreviewCard(
+                reel: feed.reels[i],
+                // Reels tab, starting at this reel.
+                onTap: () => context.go(AppRoutes.reelsAt(feed.reels[i].id)),
+              ),
             ),
           ),
         ],
@@ -302,14 +383,16 @@ class _Sections extends StatelessWidget {
           const SizedBox(height: 20),
           const _SectionHeader(title: 'Top Designers', action: 'See all'),
           SizedBox(
-            height: 330,
+            height: 240 + 90 * grow,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 24),
               itemCount: feed.topDesigners.length,
               separatorBuilder: (_, _) => const SizedBox(width: 14),
-              itemBuilder: (_, i) =>
-                  TopDesignerCard(designer: feed.topDesigners[i]),
+              itemBuilder: (_, i) => TopDesignerCard(
+                designer: feed.topDesigners[i],
+                onTap: () => _open(context, feed.topDesigners[i].id),
+              ),
             ),
           ),
         ],
@@ -321,13 +404,27 @@ class _Sections extends StatelessWidget {
             child: Column(
               children: [
                 for (final designer in feed.nearbyDesigners) ...[
-                  NearbyDesignerCard(designer: designer),
+                  NearbyDesignerCard(
+                    designer: designer,
+                    onTap: () => _open(context, designer.id),
+                  ),
                   const SizedBox(height: 12),
                 ],
               ],
             ),
           ),
-        ],
+        ] else
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+            child: Text(
+              'No designers near ${Session.city} yet.',
+              style: AppText.body(
+                size: 14,
+                color: AppColors.textHint,
+                height: 1.4,
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -342,7 +439,7 @@ class _LoadingState extends StatelessWidget {
       width: w,
       height: h,
       decoration: BoxDecoration(
-        color: const Color(0xFFE9E2D8),
+        color: AppColors.imagePlaceholder,
         borderRadius: BorderRadius.circular(12),
       ),
     );
@@ -353,13 +450,18 @@ class _LoadingState extends StatelessWidget {
         children: [
           bar(140, 18),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              for (var i = 0; i < 3; i++) ...[
-                bar(100, 150),
-                const SizedBox(width: 12),
+          // Runs off the edge like the real reel row; never overflows.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const NeverScrollableScrollPhysics(),
+            child: Row(
+              children: [
+                for (var i = 0; i < 3; i++) ...[
+                  bar(100, 150),
+                  const SizedBox(width: 12),
+                ],
               ],
-            ],
+            ),
           ),
           const SizedBox(height: 28),
           bar(140, 18),
@@ -378,15 +480,11 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Center(
-        child: Text(
-          'No designers nearby in $city.\nTry changing your location.',
-          textAlign: TextAlign.center,
-          style: AppText.body(size: 14, color: AppColors.taupe, height: 1.4),
-        ),
-      ),
+    return EmptyState(
+      icon: AppIcons.mapPin,
+      message: 'No designers near $city yet.',
+      actionLabel: 'Change location',
+      onAction: () => context.push(AppRoutes.homeLocation),
     );
   }
 }
@@ -398,30 +496,9 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Center(
-        child: Column(
-          children: [
-            Text(
-              'Something went wrong.',
-              style: AppText.body(size: 14, color: AppColors.taupe),
-            ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: onRetry,
-              child: Text(
-                'Retry',
-                style: AppText.body(
-                  size: 14,
-                  weight: FontWeight.w600,
-                  color: AppColors.goldBright,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return ErrorState(
+      message: 'Could not load designers near you.',
+      onRetry: onRetry,
     );
   }
 }

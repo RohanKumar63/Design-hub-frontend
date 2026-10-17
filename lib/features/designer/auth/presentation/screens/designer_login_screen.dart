@@ -5,10 +5,11 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/mock/mock_session.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/session/user_role.dart';
 import '../../../../../core/widgets/app_logo.dart';
-import '../../../../auth/data/mock_auth_repository.dart';
+import '../../../../../app/di/services.dart';
+import '../../../../auth/presentation/widgets/demo_login_hint.dart';
 import '../../../../auth/domain/auth_repository.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/recovery_widgets.dart';
@@ -16,12 +17,10 @@ import '../../../../../core/constants/app_images.dart';
 
 /// DESIGNER section: designer login (Figma 256:1265).
 class DesignerLoginScreen extends StatefulWidget {
-  const DesignerLoginScreen({
-    super.key,
-    this.repository = const MockAuthRepository(),
-  });
+  const DesignerLoginScreen({super.key, this.repository});
 
-  final AuthRepository repository;
+  /// `null` = the app-wide one from [Services] (mock or API).
+  final AuthRepository? repository;
 
   @override
   State<DesignerLoginScreen> createState() => _DesignerLoginScreenState();
@@ -60,13 +59,13 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
 
     setState(() => _busy = true);
     try {
-      await widget.repository.login(
+      final user = await (widget.repository ?? Services.instance.auth).login(
         email: email,
         password: _password.text,
         role: UserRole.designer,
       );
       if (!mounted) return;
-      MockSession.role = UserRole.designer;
+      Session.signIn(user);
       context.go(AppRoutes.designerHome);
     } on AuthException catch (e) {
       if (mounted) setState(() => _formError = e.message);
@@ -95,7 +94,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
               style: AppText.heading(
                 size: 33,
                 weight: FontWeight.w700,
-                color: AppColors.bush,
+                color: AppColors.primary,
                 height: 40 / 33,
               ),
             ),
@@ -106,7 +105,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
                 'Welcome back! Please login to access your designer dashboard.',
                 style: AppText.body(
                   size: 13.5,
-                  color: AppColors.flint,
+                  color: AppColors.textSecondary,
                   height: 20 / 13.5,
                 ),
               ),
@@ -166,10 +165,19 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
                   _formError!,
-                  style: AppText.body(size: 12, color: AppColors.danger),
+                  style: AppText.body(size: 12, color: AppColors.error),
                 ),
               ),
             RecoveryButton(label: 'Log In', loading: _busy, onPressed: _logIn),
+            const SizedBox(height: 12),
+            DemoLoginHint(
+              role: UserRole.designer,
+              onFill: (email, password) => setState(() {
+                _email.text = email;
+                _password.text = password;
+                _emailError = _passwordError = _formError = null;
+              }),
+            ),
             const SizedBox(height: 12),
             const _OrDivider(),
             const SizedBox(height: 12),
@@ -182,7 +190,10 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
                   child: Text.rich(
                     TextSpan(
                       text: "Don't have a designer account? ",
-                      style: AppText.body(size: 12.5, color: AppColors.flint),
+                      style: AppText.body(
+                        size: 12.5,
+                        color: AppColors.textSecondary,
+                      ),
                       children: [
                         TextSpan(text: 'Sign Up', style: _linkStyle(12.5)),
                       ],
@@ -200,7 +211,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
   static TextStyle _linkStyle(double size) => AppText.body(
     size: size,
     weight: FontWeight.w700,
-    color: AppColors.brandy,
+    color: AppColors.secondary,
   ).copyWith(decoration: TextDecoration.underline);
 }
 
@@ -215,7 +226,7 @@ class _FieldLabel extends StatelessWidget {
     style: AppText.body(
       size: 13,
       weight: FontWeight.w700,
-      color: AppColors.greenInk,
+      color: AppColors.primary,
     ),
   );
 }
@@ -226,13 +237,13 @@ class _OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const line = Expanded(
-      child: Divider(height: 1, thickness: 1, color: AppColors.boneDark),
+      child: Divider(height: 1, thickness: 1, color: AppColors.divider),
     );
     return Row(
       children: [
         line,
         const SizedBox(width: 12),
-        Text('or', style: AppText.body(size: 12, color: AppColors.lemon)),
+        Text('or', style: AppText.body(size: 12, color: AppColors.textHint)),
         const SizedBox(width: 12),
         line,
       ],

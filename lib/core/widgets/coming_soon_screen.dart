@@ -21,13 +21,13 @@ class ComingSoonScreen extends StatelessWidget {
               style: AppText.heading(
                 size: 28,
                 weight: FontWeight.w700,
-                color: AppColors.tealDeep,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Coming soon',
-              style: AppText.body(size: 14, color: AppColors.taupe),
+              style: AppText.body(size: 14, color: AppColors.textHint),
             ),
           ],
         ),
