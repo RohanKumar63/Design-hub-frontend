@@ -12,6 +12,7 @@ import 'package:design_hub/core/mock/mock_backend.dart';
 import 'package:design_hub/core/utils/formatters.dart';
 import 'package:design_hub/features/reels/data/mock_reel_repository.dart';
 import 'package:design_hub/features/reels/domain/reel.dart';
+import 'package:design_hub/features/reels/presentation/widgets/reel_video.dart';
 
 import 'support/test_session.dart';
 
@@ -214,5 +215,32 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('Reel deleted'), findsOneWidget);
+  });
+
+  group('videos', () {
+    test('every mock reel has a CDN video and its own poster', () async {
+      final reels = await _everything(MockReelRepository(), const AllReels());
+      expect(reels, isNotEmpty);
+      for (final r in reels) {
+        expect(r.videoUrl, startsWith('https://videos.pexels.com/'));
+        expect(r.videoUrl, endsWith('.mp4'));
+        expect(r.posterUrl, startsWith('https://images.pexels.com/videos/'));
+      }
+    });
+
+    testWidgets('player shows the poster, a shared mute button, no plugin '
+        'in tests', (tester) async {
+      expect(ReelVideo.enabled, isFalse);
+      ReelVideo.muted.value = false;
+      addTearDown(() => ReelVideo.muted.value = false);
+      await _openRoute(tester, AppRoutes.reels);
+      expect(find.byType(ReelVideo), findsWidgets);
+      expect(find.bySemanticsLabel('Mute'), findsWidgets);
+      await tester.tap(find.bySemanticsLabel('Mute').first);
+      await tester.pump();
+      expect(ReelVideo.muted.value, isTrue);
+      expect(find.bySemanticsLabel('Turn sound on'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

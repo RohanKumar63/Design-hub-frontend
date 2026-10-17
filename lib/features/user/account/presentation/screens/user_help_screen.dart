@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/constants/app_images.dart';
+import '../../../../../core/content/app_photos.dart';
 import '../../../../../core/utils/contact_launcher.dart';
 import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/soon_badge.dart';
 import '../../domain/user_account.dart';
 import '../widgets/account_widgets.dart';
 
@@ -178,7 +179,15 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
       art: Positioned(
         top: 0,
         right: 0,
-        child: Image.asset(AppImages.helpPortrait, width: 124),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: const AppImage(
+            AppPhotos.helpPortrait,
+            width: 104,
+            height: 128,
+            alignment: Alignment(0, -0.5),
+          ),
+        ),
       ),
       children: [
         Padding(

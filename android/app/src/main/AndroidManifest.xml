@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- CDN photos, reel videos and the API need the network in release builds. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- geolocator: current location for nearby designers (Location Preferences). -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />

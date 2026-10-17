@@ -39,7 +39,6 @@ Future<void> _openRoute(WidgetTester tester, String location) async {
     final element = tester.element(find.byType(Scaffold).first);
     for (final f in [
       ...Directory('assets/images').listSync(),
-      ...Directory('assets/mock').listSync(),
     ].whereType<File>()) {
       await precacheImage(
         AssetImage(f.path.replaceAll(Platform.pathSeparator, '/')),

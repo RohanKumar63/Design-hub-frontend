@@ -5,11 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/constants/app_images.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../widgets/auth_decorations.dart';
-import '../../../../core/constants/app_icons.dart';
-import '../../../../core/constants/app_images.dart';
 
 /// Welcome / splash screen (Figma 82:243).
 class WelcomeScreen extends StatelessWidget {

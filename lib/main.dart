@@ -7,6 +7,7 @@ import 'app/theme/app_theme.dart';
 import 'core/content/app_banners.dart';
 import 'core/location/device_location.dart';
 import 'core/widgets/app_frame.dart';
+import 'features/reels/presentation/widgets/reel_video.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +16,8 @@ void main() {
   AppBanners.refresh(Services.instance.banners);
   // Real GPS in the app; tests keep the fake that is the default.
   DeviceLocation.instance = const GeolocatorDeviceLocation();
+  // Reels play their videos in the app (tests keep the poster only).
+  ReelVideo.enabled = true;
   if (kDebugMode) _labelErrors();
   runApp(const DesignHubApp());
 }

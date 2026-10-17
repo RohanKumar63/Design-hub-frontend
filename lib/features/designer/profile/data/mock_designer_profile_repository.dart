@@ -2,6 +2,7 @@ import '../../../../core/media/media_picker.dart';
 import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/mock/mock_accounts.dart';
 import '../../../../core/mock/mock_backend.dart';
+import '../../../../core/mock/mock_media.dart';
 import '../../../../core/session/session.dart';
 import '../domain/designer_profile.dart';
 import '../domain/designer_profile_repository.dart';
@@ -44,7 +45,7 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
         SocialNetwork.pinterest: 'https://pinterest.com/$handle',
       },
       avatarUrl: user.avatarUrl,
-      bannerUrl: 'assets/mock/designer_profile_banner.jpg',
+      bannerUrl: MockMedia.profileBanner,
       bannerTitle: 'Designing Stories',
       bannerSubtitle: 'with Fabric',
       isVerified: store.isVerified,

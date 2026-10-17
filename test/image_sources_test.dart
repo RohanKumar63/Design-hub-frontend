@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:design_hub/core/constants/app_images.dart';
 import 'package:design_hub/core/content/app_banners.dart';
+import 'package:design_hub/core/content/app_photos.dart';
 import 'package:design_hub/core/widgets/app_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,8 +42,8 @@ void main() {
         'https://cdn.x.com/a.jpg',
       );
       expect(
-        AppImage.resolve('assets/mock/reel_1.png'),
-        'assets/mock/reel_1.png',
+        AppImage.resolve('assets/images/logo_emblem.png'),
+        'assets/images/logo_emblem.png',
       );
     });
 
@@ -65,9 +66,9 @@ void main() {
 
     testWidgets('null with fallbackAsset shows the fallback', (tester) async {
       await tester.pumpWidget(
-        _host(const AppImage(null, fallbackAsset: AppImages.bookingsPromo)),
+        _host(const AppImage(null, fallbackAsset: AppImages.logoEmblem)),
       );
-      expect(_assetNames(tester), contains(AppImages.bookingsPromo));
+      expect(_assetNames(tester), contains(AppImages.logoEmblem));
     });
 
     testWidgets('null without fallback shows the neutral tile', (tester) async {
@@ -77,12 +78,22 @@ void main() {
   });
 
   group('Banners', () {
-    testWidgets('default is the bundled image', (tester) async {
+    testWidgets('default is the slot photo on the CDN', (tester) async {
       await tester.pumpWidget(
         _host(const BannerImage(BannerSlot.bookingsPromo)),
       );
-      expect(_assetNames(tester), contains(AppImages.bookingsPromo));
-      expect(find.byType(CachedNetworkImage), findsNothing);
+      final img = tester.widget<CachedNetworkImage>(
+        find.byType(CachedNetworkImage),
+      );
+      expect(img.imageUrl, AppPhotos.bookingsPromo);
+    });
+
+    test('the profile header texture stays bundled', () {
+      expect(BannerSlot.profileHeader.fallbackAsset, AppImages.profileHeader);
+      expect(
+        bannerImageProvider(BannerSlot.profileHeader),
+        const AssetImage(AppImages.profileHeader),
+      );
     });
 
     testWidgets('backend override is used', (tester) async {

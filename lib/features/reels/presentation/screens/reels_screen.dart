@@ -133,7 +133,8 @@ class _ReelsScreenState extends State<ReelsScreen> {
   }
 
   void _onPage(int index) {
-    _current = index;
+    // Rebuild so only the reel on screen plays.
+    setState(() => _current = index);
     if (index >= _reels.length - 2) _loadMore();
   }
 
@@ -368,6 +369,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
           key: ValueKey(reel.id),
           reel: reel,
           bottomInset: bottomInset,
+          active: i == _current,
           onLike: _isOwner ? null : () => _toggleLike(reel),
           onDesigner: openStore,
           onViewStore: openStore,

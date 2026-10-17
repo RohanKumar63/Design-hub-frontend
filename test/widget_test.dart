@@ -82,7 +82,6 @@ void main() {
       await tester.runAsync(() async {
         for (final f in [
           ...Directory('assets/images').listSync(),
-          ...Directory('assets/mock').listSync(),
         ].whereType<File>()) {
           final element = tester.element(find.byType(Scaffold).first);
           await precacheImage(
@@ -111,7 +110,6 @@ void main() {
       final element = tester.element(find.byType(Scaffold).first);
       for (final f in [
         ...Directory('assets/images').listSync(),
-        ...Directory('assets/mock').listSync(),
       ].whereType<File>()) {
         await precacheImage(
           AssetImage(f.path.replaceAll(Platform.pathSeparator, '/')),

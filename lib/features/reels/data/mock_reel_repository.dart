@@ -50,6 +50,7 @@ class MockReelRepository implements ReelRepository {
       designerAvatarUrl: d.avatarUrl,
       isVerified: d.isVerified,
       posterUrl: r.mediaUrl.isEmpty ? r.thumbnailUrl : r.mediaUrl,
+      videoUrl: r.videoUrl,
       caption: r.caption.isEmpty ? r.title : r.caption,
       // Brand hashtag first, like designers usually post.
       hashtags: [d.name.replaceAll(RegExp(r'[^A-Za-z0-9]'), ''), ...r.hashtags],

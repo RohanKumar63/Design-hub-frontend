@@ -4,15 +4,16 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/fit_scroll.dart';
+import '../../../../core/constants/app_icons.dart';
+import '../../../../core/content/app_photos.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/session/user_role.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/fit_scroll.dart';
 import '../widgets/auth_decorations.dart';
 import '../widgets/auth_form_widgets.dart';
-import '../../../../core/constants/app_icons.dart';
-import '../../../../core/widgets/app_icon.dart';
-import '../../../../core/constants/app_images.dart';
 
 /// Step 1: choose User or Designer (Figma 62:7).
 class RoleSelectionScreen extends StatefulWidget {
@@ -70,7 +71,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                 child: _RoleCard(
                                   title: 'User',
                                   description: 'Discover amazing designers and book services',
-                                  imageAsset: AppImages.roleUser,
+                                  image: AppPhotos.roleUser,
                                   iconAsset: AppIcons.user,
                                   selected: _role == UserRole.user,
                                   onTap: () =>
@@ -82,7 +83,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                 child: _RoleCard(
                                   title: 'Designer',
                                   description: 'Showcase your work and grow your business',
-                                  imageAsset: AppImages.roleDesigner,
+                                  image: AppPhotos.roleDesigner,
                                   iconAsset: AppIcons.store,
                                   selected: _role == UserRole.designer,
                                   onTap: () =>
@@ -126,7 +127,7 @@ class _RoleCard extends StatelessWidget {
   const _RoleCard({
     required this.title,
     required this.description,
-    required this.imageAsset,
+    required this.image,
     required this.iconAsset,
     required this.selected,
     required this.onTap,
@@ -134,7 +135,9 @@ class _RoleCard extends StatelessWidget {
 
   final String title;
   final String description;
-  final String imageAsset;
+
+  /// Photo URL (or asset path) shown in the card.
+  final String image;
   final String iconAsset;
   final bool selected;
   final VoidCallback onTap;
@@ -169,7 +172,7 @@ class _RoleCard extends StatelessWidget {
                       Positioned.fill(
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(18),
-                          child: Image.asset(imageAsset, fit: BoxFit.cover),
+                          child: AppImage(image),
                         ),
                       ),
                       Positioned(

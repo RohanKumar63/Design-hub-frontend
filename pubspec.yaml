@@ -43,6 +43,7 @@ dependencies:
   geolocator: ^14.1.1
   geocoding: ^5.0.0
   add_2_calendar: ^3.1.1
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
@@ -76,11 +77,8 @@ flutter:
     - assets/icons/social/
     - assets/images/
     - assets/images/account/
-    # Sample content for the mock repositories only. Real content comes from
-    # the backend as URLs; this folder can be removed from release builds.
-    - assets/mock/
-    - assets/mock/portfolio/
-    - assets/mock/services/
+    # Photos are not bundled: mock content and artwork photos load from the
+    # Unsplash CDN (lib/core/mock/mock_media.dart, lib/core/content/app_photos.dart).
 
   fonts:
     - family: Montserrat

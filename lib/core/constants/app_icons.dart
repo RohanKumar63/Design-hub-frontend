@@ -28,6 +28,8 @@ abstract final class AppIcons {
   static const String mapPin = '$_dir/map-pin.svg';
   static const String newspaper = '$_dir/newspaper.svg';
   static const String play = '$_dir/play.svg';
+  static const String volume = '$_dir/volume-2.svg';
+  static const String volumeOff = '$_dir/volume-x.svg';
   static const String scissors = '$_dir/scissors.svg';
   static const String search = '$_dir/search.svg';
   static const String shirt = '$_dir/shirt.svg';

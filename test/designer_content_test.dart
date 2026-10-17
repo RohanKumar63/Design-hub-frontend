@@ -129,7 +129,7 @@ void main() {
     test('a new post leads the store and the feed', () async {
       final id = await content.createPost(
         const PostDraft(
-          media: [RemoteMedia('assets/mock/reel_1.png')],
+          media: [RemoteMedia('assets/images/logo_emblem.png')],
           caption: 'Fresh drop\nMore soon',
           hashtags: ['bridal'],
         ),
@@ -177,7 +177,7 @@ void main() {
       final id = await content.createReel(
         const ReelDraft(
           video: PickedVideo(name: 'a.mp4', path: '/a.mp4'),
-          cover: RemoteMedia('assets/mock/reel_2.png'),
+          cover: RemoteMedia('assets/images/logo_emblem.png'),
           caption: 'Behind the seams',
         ),
       );

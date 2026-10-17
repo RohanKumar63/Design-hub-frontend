@@ -1,4 +1,5 @@
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/mock/mock_media.dart';
 import '../domain/booking.dart';
 import '../domain/booking_repository.dart';
 
@@ -33,7 +34,7 @@ class MockBookingRepository implements BookingRepository {
       endAt: _slot(3, 12),
       location: 'Dhan Mill, New Delhi',
       status: BookingStatus.confirmed,
-      thumbnailUrl: 'assets/mock/booking_1.png',
+      thumbnailUrl: MockMedia.booking1,
     ),
     Booking(
       id: 'b2',
@@ -43,7 +44,7 @@ class MockBookingRepository implements BookingRepository {
       endAt: _slot(8, 16),
       location: 'Mumbai, India',
       status: BookingStatus.confirmed,
-      thumbnailUrl: 'assets/mock/booking_2.png',
+      thumbnailUrl: MockMedia.booking2,
     ),
     Booking(
       id: 'b3',
@@ -53,7 +54,7 @@ class MockBookingRepository implements BookingRepository {
       endAt: _slot(-21, 15),
       location: 'Bangalore, India',
       status: BookingStatus.completed,
-      thumbnailUrl: 'assets/mock/booking_3.png',
+      thumbnailUrl: MockMedia.booking3,
     ),
   ];
 

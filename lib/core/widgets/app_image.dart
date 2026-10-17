@@ -153,7 +153,7 @@ class BannerImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppImage(
-    AppBanners.urlFor(slot) ?? slot.fallbackAsset,
+    AppBanners.urlFor(slot) ?? slot.defaultSource,
     width: width,
     height: height,
     fit: fit,
@@ -164,11 +164,13 @@ class BannerImage extends StatelessWidget {
 
 /// Image provider for a [BannerSlot], for places that need an
 /// `ImageProvider` (e.g. `DecorationImage`). Backend URL when set, otherwise
-/// the bundled default.
+/// the slot's default (CDN photo or bundled asset).
 ImageProvider bannerImageProvider(BannerSlot slot) {
-  final url = AppImage.resolve(AppBanners.urlFor(slot));
-  if (url != null && !url.startsWith('assets/')) {
-    return CachedNetworkImageProvider(url);
+  final src =
+      AppImage.resolve(AppBanners.urlFor(slot)) ??
+      AppImage.resolve(slot.defaultSource);
+  if (src != null && !src.startsWith('assets/')) {
+    return CachedNetworkImageProvider(src);
   }
-  return AssetImage(slot.fallbackAsset);
+  return AssetImage(src ?? slot.defaultSource);
 }

@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
-import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/fit_scroll.dart';
-import '../../../../auth/presentation/widgets/auth_decorations.dart';
-import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/constants/app_images.dart';
-import '../../../../../app/di/services.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/session/user_role.dart';
+import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/domain/auth_repository.dart';
+import '../../../../auth/presentation/widgets/auth_decorations.dart';
+import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../../auth/presentation/widgets/demo_login_hint.dart';
 
 /// Step 2: log in (Figma 62:170).

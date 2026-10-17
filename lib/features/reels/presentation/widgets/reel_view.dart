@@ -7,9 +7,10 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../domain/reel.dart';
+import 'reel_video.dart';
 
-/// One full-screen reel: poster/video, like button, designer, caption,
-/// audio and "View Store".
+/// One full-screen reel: video (over its poster), sound and like buttons,
+/// designer, caption, audio and "View Store". Only the [active] reel plays.
 ///
 /// [onLike] `null` hides the like button (a designer viewing their own
 /// reels sees the count only). [onViewStore] `null` hides the store button.
@@ -18,6 +19,7 @@ class ReelView extends StatelessWidget {
     super.key,
     required this.reel,
     required this.bottomInset,
+    this.active = true,
     this.onLike,
     this.onDesigner,
     this.onViewStore,
@@ -27,6 +29,9 @@ class ReelView extends StatelessWidget {
 
   /// Space kept clear at the bottom (system bar, or the floating nav).
   final double bottomInset;
+
+  /// The page on screen; the others stay paused on their poster.
+  final bool active;
   final VoidCallback? onLike;
   final VoidCallback? onDesigner;
   final VoidCallback? onViewStore;
@@ -36,11 +41,12 @@ class ReelView extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // TODO(backend): play `reel.videoUrl` (video_player) over the poster
-        // once the API returns videos; the mock only has pictures.
-        GestureDetector(
+        ReelVideo(
+          posterUrl: reel.posterUrl,
+          videoUrl: reel.videoUrl,
+          active: active,
+          semanticLabel: reel.caption,
           onDoubleTap: reel.isLiked ? null : onLike,
-          child: AppImage(reel.posterUrl, semanticLabel: reel.caption),
         ),
         // Shading so the white text stays readable on light photos.
         const IgnorePointer(
@@ -69,7 +75,15 @@ class ReelView extends StatelessWidget {
             children: [
               Align(
                 alignment: Alignment.centerRight,
-                child: _LikeButton(reel: reel, onTap: onLike),
+                child: Column(
+                  children: [
+                    if (reel.videoUrl != null) ...[
+                      const ReelMuteButton(),
+                      const SizedBox(height: 14),
+                    ],
+                    _LikeButton(reel: reel, onTap: onLike),
+                  ],
+                ),
               ),
               const SizedBox(height: 36),
               _DesignerRow(reel: reel, onTap: onDesigner),

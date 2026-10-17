@@ -96,8 +96,7 @@ Designer journey: **Login ⇄ Sign up** → **Verification** (under review / app
 | `lib/features/designer/…` | Designer section (see tree) |
 | `assets/icons/lucide/` | Icon set: Lucide SVGs from the jsDelivr CDN (+ Google mark from Simple Icons) |
 | `assets/icons/` | Decorative Figma art only (leaves, gold lines, sparkles, welcome overlay) |
-| `assets/images/` | Brand art only (see “Images” below); listed in `AppImages` |
-| `assets/mock/` | Sample content for mock repositories only |
+| `assets/images/` | Brand art only: logo, line-art illustrations, profile header texture (see “Images” below); listed in `AppImages`. No photos are bundled. |
 
 ## 3. Auth / onboarding screens (shared + user + designer)
 
@@ -237,7 +236,7 @@ Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). 
 - Figma's list row says "How do I Manage a booking?" while the article card says "manage"; the mock uses one title ("manage") for both.
 - Tests: `test/designer_support_test.dart`.
 
-**Assets.** Mock photos in `assets/mock/`: `designer_owner_avatar.jpg`, `designer_store_banner.jpg`, `client_avatar_1.jpg`, `client_booking_1..10.jpg`, `designer_profile_avatar.jpg`, `designer_profile_avatar_alt.jpg` (unused spare), `designer_profile_banner.jpg`, `designer_service_1..4.jpg` (from the Figma frames; the dashboard ones are crops of the Figma render). New Lucide icons: `users`, `phone`, `message-square`, `layers`, `ellipsis`, `circle-check`, `chart-no-axes-column`. New formatters: `dateMedium`, `dateWithWeekday`, `time`, `timeRangeShort`, `duration`, `timeRangeWithDuration`.
+**Assets.** Mock photos are real Unsplash photos in `MockMedia` (see “Images”). New Lucide icons: `users`, `phone`, `message-square`, `layers`, `ellipsis`, `circle-check`, `chart-no-axes-column`. New formatters: `dateMedium`, `dateWithWeekday`, `time`, `timeRangeShort`, `duration`, `timeRangeWithDuration`.
 
 **Tests:** `test/designer_profile_test.dart` (profile page, edit → save → shows on the profile page, validation, failed save, oversize photo), `test/designer_panel_test.dart` (every designer route renders at 402×874, dashboard → details → back, error + Retry, history filter/search/totals, services counts, toggle, failed-toggle rollback, delete).
 
@@ -330,7 +329,7 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 | `MyReels` | Designer dashboard Reels tile → `/designer/reels` | the signed-in designer's own reels (server decides from the session) | no View Store, like count read-only, more → Delete reel (with confirm) |
 
 - Data: `ReelRepository.loadReels(scope, startReelId:, cursor:)` → `ReelPage(reels, nextCursor)`; the next page loads 2 reels before the end. `setLiked` (optimistic, rolled back with a snackbar), `report`, `delete`. App-wide instance: `Services.instance.reels`. Mock: `MockReelRepository` built from `MockBackend` (`mediaUrl`, `caption`, `hashtags`, `likes` on `MockReel`; `MockBackend.signedInDesignerId` = the designer-side store).
-- `Reel.videoUrl` is in the model; the mock has pictures only, so the player shows `posterUrl`. `TODO(backend)`: add `video_player` and play `videoUrl` over the poster when the API returns videos.
+- **Videos play.** `ReelVideo` (`presentation/widgets/reel_video.dart`, `video_player`) shows `posterUrl` and plays `videoUrl` over it once loaded: looping, only the reel on screen (`ReelView.active`), paused when its tab is hidden or a page covers it (`TickerMode`) and when the app goes to the background; tap pauses / resumes; `ReelMuteButton` (above the like button, only when the reel has a video) mutes every reel for the session (`ReelVideo.muted`). A missing or failing video keeps the poster. `ReelVideo.enabled` is off by default so tests never reach the plugin; `main()` turns it on. Mock reels use real Pexels videos (540×960 MP4 from `videos.pexels.com`, Pexels License) with each video's own first frame as the poster and grid tile (`MockMedia.video…` / `poster…`, `MockReel.videoUrl`). A designer's edited reel keeps its video; a newly picked file has no URL in the mock (`TODO(backend)`: upload and return the CDN URL).
 - Designer side has no store page yet, so its entry point is the dashboard Reels tile; a future designer store Reels section should push `AppRoutes.myReels(startReelId:)`.
 - Tests: `test/reels_test.dart` (scopes, start reel, paging, like, own-only delete, store → only that designer, designer view).
 
@@ -420,14 +419,17 @@ Nothing that comes from the backend is hard-coded in a widget.
 | Kind | Examples | Where it lives | How it renders |
 |---|---|---|---|
 | **Content** (from the backend) | reel thumbnails, designer/store photos, service & portfolio images, booking thumbnails, avatars | a `String? …Url` field on the domain model | `AppImage(model.url)` |
-| **Changeable banners** (fixed, but the backend may replace them) | My Bookings promo, profile header, account-created banner, store-live hero, Reels nav button | `BannerSlot` in `core/content/app_banners.dart` (each slot has a bundled default) | `BannerImage(BannerSlot.x)` (or `bannerImageProvider(slot)` for `DecorationImage`) |
-| **Brand art** (part of the design) | logo, welcome photo, waves, leaves, auth illustrations, role cards | `AppImages` in `core/constants/app_images.dart` → `assets/images/` | `Image.asset(AppImages.x)` |
+| **Changeable banners** (fixed, but the backend may replace them) | My Bookings promo, profile header, account-created banner, store-live hero, Reels nav button, services hero | `BannerSlot` in `core/content/app_banners.dart` (`defaultSource`: a CDN photo from `AppPhotos`, or the bundled profile header texture) | `BannerImage(BannerSlot.x)` (or `bannerImageProvider(slot)` for `DecorationImage`) |
+| **Artwork photos** | role cards, help portrait | `AppPhotos` in `core/content/app_photos.dart` (Unsplash CDN URLs) | `AppImage(AppPhotos.x)` |
+| **Brand art** (part of the design; changes only with an app update, never from the admin/backend) | logo, Get Started background, user login hero, designer login hero, waves, leaves, auth illustrations, profile header texture | `AppImages` in `core/constants/app_images.dart` → `assets/images/` | `Image.asset(AppImages.x)` |
 
-- **Mock content** lives in `assets/mock/` and is referenced only by the `Mock…Repository` classes. Screens never point at it. It can be dropped from release builds.
+- **Reel videos** are real Pexels videos on `videos.pexels.com` (see Reel player). `android.permission.INTERNET` is declared in the main manifest so release builds can load CDN photos and videos.
+- **Photos:** apart from the bundled Get Started and login artwork, every photo is a real photo on the Unsplash CDN (`images.unsplash.com`, Unsplash License: free for commercial use, no attribution required; each constant still credits the photographer and links the photo page). Mock content photos are in `core/mock/mock_media.dart` (`MockMedia`), used only by the `Mock…Repository` classes; a real backend sends its own URLs. URLs carry imgix sizing (`?w=…&q=80&auto=format&fit=crop`): 256 for avatars, 400–900 for cards, 1200 for banners.
+- **Tests are offline.** `test/flutter_test_config.dart` gives the image cache a temp folder; Flutter tests block HTTP, so photos show their placeholder in tests and goldens. Upload tests use the small photos in `test/fixtures/`.
 - **`AppImage` never fails** (`core/widgets/app_image.dart`): `https://` → disk-cached network image decoded at display size; `/uploads/x.jpg` → prefixed with `ApiConfig.mediaBaseUrl` (`--dart-define=MEDIA_BASE_URL=…`); `assets/…` → bundled; `null`, empty, `"null"`, malformed or host-less URLs → `fallbackAsset` if given, otherwise a neutral tile. Loading shows a placeholder, and a download error shows the fallback.
 - **Every content image field is nullable** (`String?`), so a backend response without a picture still renders.
-- **Banner overrides:** `main.dart` calls `AppBanners.refresh(repository)` once (fire and forget, never throws). The backend returns `{ "bookings_promo": "https://…", … }`; keys are `BannerSlot.key` (snake_case of the enum name). Missing, blank or broken URLs keep the bundled image. To add a slot, add the enum value with its default asset and use `BannerImage`. `TODO(confirm)`: swap `MockBannerRepository` for the real endpoint.
-- **To change a fixed image:** replace the file in `assets/images/` or change the `AppImages` / `BannerSlot` constant. No screen code changes.
+- **Banner overrides:** `main.dart` calls `AppBanners.refresh(repository)` once (fire and forget, never throws). The backend returns `{ "bookings_promo": "https://…", … }`; keys are `BannerSlot.key` (snake_case of the enum name). Missing, blank or broken URLs keep the slot default. To add a slot, add the enum value with its default (an `AppPhotos` URL or an asset) and use `BannerImage`. `TODO(confirm)`: swap `MockBannerRepository` for the real endpoint.
+- **To change a fixed image:** change the `AppPhotos` URL, the `AppImages` file, or the `BannerSlot` default. No screen code changes.
 - Designer uploads (portfolio, service images) are local `PickedImage` bytes (`Image.memory`) until published. Editing an existing store later will need those models to also carry the uploaded URL.
 - Tests: `test/image_sources_test.dart`.
 

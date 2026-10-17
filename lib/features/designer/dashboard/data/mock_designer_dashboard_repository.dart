@@ -1,5 +1,6 @@
 import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/mock/mock_backend.dart';
+import '../../../../core/mock/mock_media.dart';
 import '../../bookings/data/mock_designer_booking_repository.dart';
 import '../domain/designer_dashboard.dart';
 
@@ -30,7 +31,7 @@ class MockDesignerDashboardRepository implements DesignerDashboardRepository {
       store: StoreOverview(
         name: me.name,
         tagline: me.tagline,
-        bannerUrl: 'assets/mock/designer_store_banner.jpg',
+        bannerUrl: MockMedia.storeBanner,
       ),
       // Counted from the same data the store page shows, so creating or
       // deleting a post/reel changes these numbers too.

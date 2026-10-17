@@ -1,6 +1,7 @@
 import '../session/session.dart';
 import '../session/user_role.dart';
 import 'mock_backend.dart';
+import 'mock_media.dart';
 
 /// A test login the mock auth accepts.
 class MockAccount {
@@ -35,7 +36,7 @@ abstract final class MockAccounts {
       fullName: 'Rohan Kumar',
       email: 'user@designhub.test',
       city: 'Bangalore',
-      avatarUrl: 'assets/mock/feed_user_avatar.png',
+      avatarUrl: MockMedia.customerAvatar,
       phone: '+91 98765 11111',
     ),
   );
@@ -49,7 +50,7 @@ abstract final class MockAccounts {
       fullName: 'Aarna Mehta',
       email: 'designer@designhub.test',
       city: 'Bangalore',
-      avatarUrl: 'assets/mock/designer_profile_avatar.jpg',
+      avatarUrl: MockMedia.aarnaOwnerAvatar,
       phone: '+91 98765 43210',
       designerId: MockBackend.signedInDesignerId,
     ),

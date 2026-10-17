@@ -86,11 +86,15 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 400));
       }
-      // Decode every picture on the page, so photos are in the image
-      // whether or not an earlier test already loaded them.
+      // Decode every bundled picture on the page, so it is in the image
+      // whether or not an earlier test already loaded it. Photos come from
+      // the CDN, which tests cannot reach: they show their placeholder.
       await tester.runAsync(() async {
         for (final e in find.byType(Image).evaluate()) {
-          await precacheImage((e.widget as Image).image, e);
+          final image = (e.widget as Image).image;
+          if (image is AssetBundleImageProvider) {
+            await precacheImage(image, e);
+          }
         }
       });
       await tester.pump();
@@ -99,7 +103,9 @@ void main() {
         matchesGoldenFile('images/$name.png'),
       );
       await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 4));
+      // Long enough for the image cache's retry timers after a failed
+      // (offline) photo download.
+      await tester.pump(const Duration(minutes: 1));
     });
   }
 }

@@ -154,7 +154,7 @@ class MockContentRepository implements ContentRepository {
     final r = _ownReel(reelId);
     final cover = r.mediaUrl.isEmpty ? r.thumbnailUrl : r.mediaUrl;
     return ReelDraft(
-      videoUrl: 'mock-video://${r.id}',
+      videoUrl: r.videoUrl ?? 'mock-video://${r.id}',
       cover: cover.isEmpty ? null : RemoteMedia(cover),
       duration: Duration(seconds: r.seconds),
       caption: r.caption,
@@ -225,6 +225,12 @@ class MockContentRepository implements ContentRepository {
       views,
       cover,
       mediaUrl: cover,
+      // An edit keeps the reel's video; a newly picked file has no CDN URL
+      // in the mock (the real API uploads it and returns one).
+      videoUrl:
+          draft.video == null && (draft.videoUrl?.startsWith('http') ?? false)
+          ? draft.videoUrl
+          : null,
       caption: draft.caption.trim(),
       hashtags: draft.hashtags,
       likes: likes,
