@@ -17,7 +17,13 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
   static DesignerProfile? _saved;
 
   /// Puts the starting profile back (tests).
-  static void reset() => _saved = null;
+  static void reset() {
+    _saved = null;
+    _expertise.clear();
+  }
+
+  /// About Me + Skills per store (in memory).
+  static final Map<String, DesignerExpertise> _expertise = {};
 
   /// The signed-in designer: owner details from their account, brand
   /// details from their store, so My Profile, the dashboard and the store
@@ -82,5 +88,60 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
     );
     Session.update(fullName: profile.fullName);
     return _saved = profile;
+  }
+
+  @override
+  Future<DesignerExpertise> loadExpertise() async {
+    await fakeDelay(300);
+    if (simulateError) throw const ProfileException('Could not load.');
+    final id = MockBackend.currentDesignerId;
+    final d = MockBackend.designer(id);
+    return _expertise[id] ??
+        DesignerExpertise(
+          about: d?.bio ?? '',
+          experienceYears: 8,
+          languages: const ['English', 'Hindi', 'Kannada'],
+          skills: const ['Zardozi', 'Hand embroidery', 'Draping'],
+          specializations: d?.categories ?? const [],
+        );
+  }
+
+  @override
+  Future<DesignerExpertise> saveExpertise(DesignerExpertise value) async {
+    await fakeDelay(500);
+    if (simulateError) {
+      throw const ProfileException('Could not save. Please try again.');
+    }
+    if (value.about.trim().length < 30) {
+      throw const ProfileException(
+        'Write at least 30 characters about your work.',
+      );
+    }
+    if (value.experienceYears < 0 || value.experienceYears > 60) {
+      throw const ProfileException('Enter your years of experience (0–60).');
+    }
+    _expertise[MockBackend.currentDesignerId] = value;
+    return value;
+  }
+
+  @override
+  Future<List<String>> loadSkillOptions() async {
+    await fakeDelay(200);
+    return const [
+      'Zardozi',
+      'Hand embroidery',
+      'Machine embroidery',
+      'Aari work',
+      'Gota patti',
+      'Mirror work',
+      'Draping',
+      'Pattern making',
+      'Fabric dyeing',
+      'Block printing',
+      'Tailoring',
+      'Alterations',
+      'Bridal styling',
+      'Menswear tailoring',
+    ];
   }
 }

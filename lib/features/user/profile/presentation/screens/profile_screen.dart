@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../core/session/session.dart';
@@ -73,12 +72,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mounted) _retry();
   }
 
-  void _comingSoon(String what) {
-    // TODO(confirm): wire to the real screen once it exists.
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$what is coming soon')));
-  }
-
   Future<void> _logout() async {
     final ok = await showConfirmDialog(
       context,
@@ -141,13 +134,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         title: 'Help & Support',
                         subtitle: "We're here for you",
                         onTap: () => context.push(AppRoutes.userHelp),
-                      ),
-                      _MenuRow(
-                        icon: AppIcons.gift,
-                        title: 'My Gift Cards',
-                        subtitle: 'Redeem and add money to your wallet',
-                        onTap: () => _comingSoon('Gift cards'),
-                        soon: true,
                       ),
                       _MenuRow(
                         icon: AppIcons.bell,
@@ -550,11 +536,7 @@ class _MenuRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.soon = false,
   });
-
-  /// Feature not built yet: shows a "Soon" tag after the title.
-  final bool soon;
 
   final String icon;
   final String title;
@@ -593,10 +575,6 @@ class _MenuRow extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (soon) ...[
-                          const SizedBox(width: 8),
-                          const SoonBadge(),
-                        ],
                       ],
                     ),
                     const SizedBox(height: 2),

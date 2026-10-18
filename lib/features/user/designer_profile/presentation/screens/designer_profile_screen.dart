@@ -1,3 +1,5 @@
+import '../../../../../core/utils/share_launcher.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -216,7 +218,28 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     _toast(kind == ContentKind.post ? 'Post published' : 'Reel posted');
   }
 
-  Future<DesignerProfile> _load() => _repository.loadProfile(widget.designerId);
+  /// The last loaded profile (for the footer's Get Directions and Share).
+  DesignerProfile? _loaded;
+
+  Future<DesignerProfile> _load() =>
+      _repository.loadProfile(widget.designerId).then((p) => _loaded = p);
+
+  Future<void> _directions() async {
+    final p = _loaded;
+    if (p == null) return;
+    final ok = await Services.instance.maps.directions(p.place);
+    if (!ok && mounted) _toast('Could not open Google Maps.');
+  }
+
+  Future<void> _shareStore() async {
+    final p = _loaded;
+    if (p == null) return;
+    final ok = await Services.instance.share.shareText(
+      '${p.name} on DesignHub — ${p.area}\n${ShareLinks.store(p.id)}',
+      subject: p.name,
+    );
+    if (!ok && mounted) _toast('Could not open the share sheet.');
+  }
 
   void _retry() => setState(() {
     _profile = _load();
@@ -234,8 +257,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     if (!_isOwner) {
       return ProfileFooter(
         withDirections: _tab == DesignerTab.store,
-        // TODO(confirm): open maps with the store address.
-        onDirections: () => _comingSoon('Directions'),
+        onDirections: _directions,
         onBook: () =>
             context.push(AppRoutes.bookAppointment(widget.designerId)),
       );
@@ -335,8 +357,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                     : context.go(
                         _isOwner ? AppRoutes.designerHome : AppRoutes.home,
                       ),
-                // TODO(confirm): share sheet / deep link.
-                onShare: () => _comingSoon('Sharing'),
+                onShare: _shareStore,
                 onMore: _isOwner ? null : _more,
               ),
             ),

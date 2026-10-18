@@ -55,6 +55,16 @@ import '../../features/reels/data/mock_reel_repository.dart';
 import '../../features/user/account/data/mock_user_account_repository.dart';
 import '../../features/user/account/domain/user_account.dart';
 import '../../features/reels/domain/reel.dart';
+import '../../core/utils/maps_launcher.dart';
+import '../../features/designer/reviews/data/mock_designer_reviews_repository.dart';
+import '../../features/designer/reviews/domain/reviews.dart';
+import '../../features/designer/insights/data/mock_designer_insights_repository.dart';
+import '../../features/designer/insights/domain/insights.dart';
+import '../../features/legal/data/mock_legal_repository.dart';
+import '../../features/legal/domain/legal.dart';
+import '../../core/utils/share_launcher.dart';
+import '../../features/designer/store_location/data/mock_store_location_repository.dart';
+import '../../features/designer/store_location/domain/store_location.dart';
 
 /// Composition root: the ONE place that decides which data source the app
 /// uses. Screens ask for an interface (`Services.instance.designers`) and
@@ -94,6 +104,12 @@ class Services {
     this.storeSetup = const MockStoreSetupRepository(),
     this.support = const MockSupportRepository(),
     this.banners = const MockBannerRepository(),
+    this.storeLocation = const MockStoreLocationRepository(),
+    this.insights = const MockDesignerInsightsRepository(),
+    this.reviews = const MockDesignerReviewsRepository(),
+    this.legal = const MockLegalRepository(),
+    this.maps = const GoogleMapsLauncher(),
+    this.share = const PlatformShareLauncher(),
     DesignerNotificationRepository notifications =
         const MockDesignerNotificationRepository(),
     required FollowRepository follows,
@@ -161,6 +177,13 @@ class Services {
       ),
       designerProfile: MockDesignerProfileRepository(simulateError: error),
       support: MockSupportRepository(simulateError: error),
+      storeLocation: MockStoreLocationRepository(simulateError: error),
+      insights: MockDesignerInsightsRepository(simulateError: error),
+      reviews: MockDesignerReviewsRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
+      legal: MockLegalRepository(simulateError: error),
       notifications: MockDesignerNotificationRepository(
         simulateError: error,
         simulateEmpty: empty,
@@ -258,4 +281,22 @@ class Services {
 
   /// App-wide follow state (shared by store page, feed, …).
   final FollowStore followStore;
+
+  /// Designer side: where the store is (address + map pin).
+  final StoreLocationRepository storeLocation;
+
+  /// Designer side: analytics and post / reel insights.
+  final DesignerInsightsRepository insights;
+
+  /// Designer side: client reviews.
+  final DesignerReviewsRepository reviews;
+
+  /// Terms & Conditions and Privacy Policy (admin content).
+  final LegalRepository legal;
+
+  /// Opens Google Maps (directions, a place, a search).
+  final MapsLauncher maps;
+
+  /// Opens the phone's share sheet.
+  final ShareLauncher share;
 }

@@ -192,16 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             _error = null;
                           }),
                         ),
-                        const SizedBox(height: 10),
-                        OrDivider(
-                          textStyle: AppText.body(
-                            size: 11,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        GoogleButton(height: 48, radius: 12, iconSize: 16),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 12),
                         Center(
                           child: AuthSwitchPrompt(
                             prompt: "Don't have an account?",

@@ -3,9 +3,7 @@
 enum NotificationType {
   bookingRequest,
   bookingConfirmed,
-  message,
   review,
-  payment,
   portfolio,
   feature,
   weeklySummary,
@@ -17,9 +15,7 @@ enum NotificationType {
 enum NotificationFilter {
   all('All'),
   bookings('Bookings'),
-  messages('Messages'),
   reviews('Reviews'),
-  payments('Payments'),
   updates('Updates');
 
   const NotificationFilter(this.label);
@@ -32,9 +28,7 @@ enum NotificationFilter {
       t == NotificationType.bookingRequest ||
           t == NotificationType.bookingConfirmed ||
           t == NotificationType.weeklySummary,
-    messages => t == NotificationType.message,
     reviews => t == NotificationType.review,
-    payments => t == NotificationType.payment,
     updates =>
       t == NotificationType.portfolio ||
           t == NotificationType.feature ||

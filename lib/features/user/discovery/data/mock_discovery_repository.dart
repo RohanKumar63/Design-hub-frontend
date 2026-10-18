@@ -145,6 +145,12 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     tags: d.tags,
     imageUrl: d.coverUrl,
     isPromoted: d.isPromoted,
+    latitude: d.latitude,
+    longitude: d.longitude,
+    followerCount: d.followerCount,
+    category: d.categories.take(2).join(' · '),
+    description: d.bio,
+    logoUrl: d.avatarUrl,
   );
 
   Future<void> _guard([int ms = 500]) async {
@@ -158,10 +164,24 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     if (simulateEmpty) {
       return const HomeFeed(reels: [], topDesigners: [], nearbyDesigners: []);
     }
-    // The most-viewed reel of each designer, newest designers first.
-    final reels = [
+    // Featured reels matching the curated home design, followed by top designer reels.
+    final aarohi = MockBackend.designer('aarohi-couture');
+    final featuredReels = (aarohi != null && aarohi.reels.length >= 4)
+        ? [
+            for (final r in aarohi.reels.take(4))
+              ReelPreview(
+                id: r.id,
+                title: r.title,
+                designerId: aarohi.id,
+                designerName: aarohi.name,
+                thumbnailUrl: r.thumbnailUrl,
+                views: r.views,
+              ),
+          ]
+        : <ReelPreview>[];
+    final otherReels = [
       for (final d in MockBackend.designers)
-        if (d.reels.isNotEmpty)
+        if (d.id != 'aarohi-couture' && d.reels.isNotEmpty)
           () {
             final r = d.reels.reduce((a, b) => a.views >= b.views ? a : b);
             return ReelPreview(
@@ -173,7 +193,8 @@ class MockDiscoveryRepository implements DiscoveryRepository {
               views: r.views,
             );
           }(),
-    ].take(6).toList();
+    ];
+    final reels = [...featuredReels, ...otherReels].take(8).toList();
     return HomeFeed(
       reels: reels,
       topDesigners: MockBackend.byIds(MockBackend.topIds)
@@ -182,6 +203,13 @@ class MockDiscoveryRepository implements DiscoveryRepository {
       // Follows the customer's place, which the server knows from the
       // session (the mock reads it from `Session`).
       nearbyDesigners: MockBackend.nearby().map(_summary).toList(),
+      styleCategories: List.unmodifiable(MockBackend.styleCategories),
+      stores:
+          (MockBackend.nearby(limit: 20)
+                ..sort((a, b) => b.rating.compareTo(a.rating)))
+              .take(6)
+              .map(_summary)
+              .toList(),
     );
   }
 

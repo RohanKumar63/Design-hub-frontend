@@ -108,12 +108,15 @@ Future<void> runMainUserFlow(WidgetTester tester) async {
   await tester.enterText(find.byType(TextField).at(1), me.password);
   await _tap(tester, find.text('Log In'));
   await _waitFor(tester, find.byType(UserHomeScreen));
-  await _waitFor(tester, find.text('Hi ${me.user.firstName},'));
+  await _waitFor(tester, find.text(me.user.city));
   expect(Session.user?.id, me.user.id);
 
   // Search for the store and open it.
   final store = MockBackend.designer(_storeId)!;
-  await _tap(tester, find.bySemanticsLabel('Search'));
+  await _tap(
+    tester,
+    find.bySemanticsLabel('Search designers, styles, or stores'),
+  );
   await _waitFor(tester, find.byType(UserSearchScreen));
   await tester.enterText(find.byType(TextField).first, store.name);
   await tester.testTextInput.receiveAction(TextInputAction.search);

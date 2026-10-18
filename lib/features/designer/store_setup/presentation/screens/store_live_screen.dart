@@ -18,12 +18,6 @@ import '../../../../../core/content/app_banners.dart';
 class StoreLiveScreen extends StatelessWidget {
   const StoreLiveScreen({super.key});
 
-  void _comingSoon(BuildContext context, String what) {
-    // TODO(confirm): wire to the real designer screen once it is designed.
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$what is coming soon')));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -89,7 +83,7 @@ class StoreLiveScreen extends StatelessWidget {
                         weight: FontWeight.w700,
                         color: AppColors.background,
                       ),
-                      onPressed: () => _comingSoon(context, 'Your store page'),
+                      onPressed: () => context.go(AppRoutes.designerStore),
                     ),
                     const SizedBox(height: 7),
                     AppButton(
@@ -125,7 +119,7 @@ class StoreLiveScreen extends StatelessWidget {
                           icon: AppIcons.calendar,
                           title: 'Manage Bookings',
                           body: 'Track and respond to client requests effortlessly.',
-                          onTap: () => _comingSoon(context, 'Bookings'),
+                          onTap: () => context.go(AppRoutes.designerBookings),
                         ),
                       ),
                       const SizedBox(width: 4),
@@ -134,7 +128,7 @@ class StoreLiveScreen extends StatelessWidget {
                           icon: AppIcons.trendingUp,
                           title: 'Grow Your Brand',
                           body: 'Reach more clients and build your reputation.',
-                          onTap: () => _comingSoon(context, 'Growth tools'),
+                          onTap: () => context.go(AppRoutes.designerAnalytics),
                         ),
                       ),
                       const SizedBox(width: 4),
@@ -143,7 +137,8 @@ class StoreLiveScreen extends StatelessWidget {
                           icon: AppIcons.pencil,
                           title: 'Keep Creating',
                           body: 'Add new designs, services and offers anytime.',
-                          onTap: () => _comingSoon(context, 'Store editing'),
+                          onTap: () =>
+                              context.go(AppRoutes.designerProfileEdit),
                         ),
                       ),
                     ],

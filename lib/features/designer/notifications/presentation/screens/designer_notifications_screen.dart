@@ -57,14 +57,8 @@ class _DesignerNotificationsScreenState
         context.go(AppRoutes.designerBookings);
       case NotificationType.portfolio:
         context.go(AppRoutes.designerPortfolio);
-      // TODO(confirm): messages, reviews, payments and offers have no
-      // designer pages yet.
-      case NotificationType.message:
-        _toast('Messages coming soon');
       case NotificationType.review:
-        _toast('Reviews coming soon');
-      case NotificationType.payment:
-        _toast('Payments coming soon');
+        context.push(AppRoutes.designerReviews);
       default:
         break;
     }
@@ -210,7 +204,7 @@ class _Header extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Stay updated with your bookings, messages and more.',
+                'Stay updated with your bookings, reviews and more.',
                 style: AppText.body(size: 12, color: AppColors.textSecondary),
               ),
             ],
@@ -346,20 +340,10 @@ class _Row extends StatelessWidget {
       AppColors.success,
       AppColors.successBg,
     ),
-    NotificationType.message => (
-      AppIcons.messageSquare,
-      AppColors.info,
-      AppColors.infoBg,
-    ),
     NotificationType.review => (
       AppIcons.star,
       AppColors.warning,
       AppColors.warningBg,
-    ),
-    NotificationType.payment => (
-      AppIcons.creditCard,
-      AppColors.error,
-      AppColors.errorBg,
     ),
     NotificationType.portfolio => (
       AppIcons.image,

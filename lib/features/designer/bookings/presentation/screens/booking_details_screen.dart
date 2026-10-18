@@ -1,3 +1,5 @@
+import 'client_profile_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -101,14 +103,26 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                       const SizedBox(height: 16),
                       _ClientCard(
                         booking: booking,
-                        onViewProfile: () =>
-                            showDesignerComingSoon(context, 'Client profile'),
+                        onViewProfile: () => context.push(
+                          AppRoutes.designerClient(booking.clientName),
+                        ),
                       ),
                       const SizedBox(height: 16),
                       _DetailsCard(
                         booking: booking,
-                        onEditNotes: () =>
-                            showDesignerComingSoon(context, 'Booking notes'),
+                        onEditNotes: () async {
+                          final saved = await editBookingNotes(
+                            context,
+                            booking.id,
+                          );
+                          if (saved != null && context.mounted) {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                const SnackBar(content: Text('Notes saved')),
+                              );
+                          }
+                        },
                       ),
                     ],
                   );

@@ -120,7 +120,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Hi Rohan,'), findsOneWidget);
+    expect(find.text('Explore by Style'), findsOneWidget);
     expect(find.text('Bookings'), findsOneWidget);
     await tester.tap(find.text('Bookings'));
     await tester.pump(const Duration(milliseconds: 600));
@@ -146,7 +146,9 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Search'));
+    await tester.tap(
+      find.bySemanticsLabel('Search designers, styles, or stores'),
+    );
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
@@ -160,7 +162,7 @@ void main() {
     expect(find.text('Home'), findsOneWidget); // nav still visible
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('Hi Rohan,'), findsOneWidget);
+    expect(find.text('Explore by Style'), findsOneWidget);
   });
 
   testWidgets('search → results → designer profile → reels', (tester) async {

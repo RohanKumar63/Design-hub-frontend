@@ -83,6 +83,8 @@ class MockDesignerRepository implements DesignerRepository {
       opensAt: at(d.opensHour),
       closesAt: at(d.closesHour),
       address: d.address,
+      latitude: d.latitude,
+      longitude: d.longitude,
       driveMinutes: MockBackend.driveMinutes(d),
       promoUrl: d.promoUrl,
       // Customers only see services the designer has published.

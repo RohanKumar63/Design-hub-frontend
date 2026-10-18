@@ -1,3 +1,5 @@
+import '../../../../../core/utils/share_launcher.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -94,14 +96,22 @@ Future<bool> manageContent(
       } catch (_) {
         if (context.mounted) toast('Could not delete. Try again.');
       }
-    // TODO(confirm): insights page, saving to the gallery and the share
-    // sheet are not designed / need platform plugins.
     case _Action.insights:
-      toast('Insights coming soon');
+      context.push(AppRoutes.designerContentInsights(kind.word, item.id));
     case _Action.save:
-      toast('Save to device coming soon');
+      // The share sheet's "Save image" keeps it in the phone's gallery.
+      final cover = item.coverUrl;
+      final ok =
+          cover != null &&
+          await Services.instance.share.shareImage(cover, text: item.title);
+      if (!ok && context.mounted) toast('Could not open the share sheet.');
     case _Action.share:
-      toast('Sharing coming soon');
+      final ok = await Services.instance.share.shareText(
+        '${item.title} on DesignHub\n'
+        '${kind == ContentKind.reel ? ShareLinks.reel(item.id) : ShareLinks.post(item.id)}',
+        subject: item.title,
+      );
+      if (!ok && context.mounted) toast('Could not open the share sheet.');
   }
   return changed;
 }

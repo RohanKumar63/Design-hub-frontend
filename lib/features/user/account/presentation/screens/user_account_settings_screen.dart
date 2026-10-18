@@ -43,7 +43,6 @@ class UserAccountSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // TODO(confirm): these pages are not designed yet.
-    void soon(String what) => accountToast(context, '$what is coming soon');
     return AccountPage(
       art: Positioned(
         top: 0,
@@ -68,18 +67,10 @@ class UserAccountSettingsScreen extends StatelessWidget {
               onTap: () => context.push(AppRoutes.userChangePassword),
             ),
             AccountRow(
-              icon: AppIcons.shieldCheck,
-              title: 'Two-step Verification',
-              subtitle: 'Add an extra layer of security to your account.',
-              onTap: () => soon('Two-step verification'),
-              soon: true,
-            ),
-            AccountRow(
               icon: AppIcons.clock,
               title: 'Login Activity',
               subtitle: 'Review your recent sign-ins and active devices.',
-              onTap: () => soon('Login activity'),
-              soon: true,
+              onTap: () => context.push(AppRoutes.loginActivity),
             ),
           ],
         ),
@@ -91,8 +82,7 @@ class UserAccountSettingsScreen extends StatelessWidget {
               icon: AppIcons.shieldUser,
               title: 'Data & Privacy',
               subtitle: 'Manage your data, permissions and app usage.',
-              onTap: () => soon('Data & privacy'),
-              soon: true,
+              onTap: () => context.push(AppRoutes.dataPrivacy),
             ),
             AccountRow(
               icon: AppIcons.eyeOff,

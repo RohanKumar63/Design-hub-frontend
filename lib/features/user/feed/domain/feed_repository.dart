@@ -15,4 +15,7 @@ abstract interface class FeedRepository {
 
   /// Saves or unsaves a post; throws when the server refuses.
   Future<void> setSaved(String postId, {required bool saved});
+
+  /// Flags a post for the moderation team.
+  Future<void> reportPost(String postId, String reason);
 }

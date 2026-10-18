@@ -1,3 +1,17 @@
+import '../../features/legal/domain/legal.dart';
+import '../../features/legal/presentation/legal_screen.dart';
+import '../../features/designer/insights/presentation/insights_screens.dart';
+import '../../features/designer/content/presentation/widgets/content_actions.dart'
+    show ContentKind;
+import '../../features/designer/reviews/presentation/reviews_screen.dart';
+import '../../features/designer/bookings/presentation/screens/client_profile_screen.dart';
+import '../../features/designer/account/presentation/screens/deactivate_account_screen.dart';
+import '../../features/designer/store_location/presentation/screens/store_location_screen.dart';
+import '../../features/designer/profile/presentation/screens/expertise_screens.dart';
+import '../../features/user/discovery/presentation/screens/designer_map_screen.dart';
+import '../../features/user/following/presentation/screens/following_screen.dart';
+import '../../features/user/bookings/presentation/screens/user_booking_details_screen.dart';
+import '../../features/user/account/presentation/screens/account_security_screens.dart';
 import '../theme/app_colors.dart';
 
 import 'package:flutter/material.dart';
@@ -91,6 +105,12 @@ final GoRouter appRouter = GoRouter(
       builder: (_, _) => const RoleSelectionScreen(),
     ),
     GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
+    GoRoute(
+      path: AppRoutes.legalPattern,
+      builder: (_, state) => LegalScreen(
+        doc: LegalDoc.fromSlug(state.pathParameters['doc']!) ?? LegalDoc.terms,
+      ),
+    ),
     GoRoute(path: AppRoutes.signup, builder: (_, _) => const SignupScreen()),
     GoRoute(
       path: AppRoutes.profileSetup,
@@ -238,6 +258,24 @@ final GoRouter appRouter = GoRouter(
                   builder: (_, _) => const DesignerNotificationsScreen(),
                 ),
                 GoRoute(
+                  path: 'analytics',
+                  builder: (_, _) => const AnalyticsScreen(),
+                ),
+                GoRoute(
+                  path: 'insights/:kind/:id',
+                  builder: (_, state) => ContentInsightsScreen(
+                    kind: state.pathParameters['kind'] == 'reel'
+                        ? ContentKind.reel
+                        : ContentKind.post,
+                    contentId: state.pathParameters['id']!,
+                  ),
+                ),
+                GoRoute(
+                  path: 'reviews',
+                  builder: (_, _) => const ReviewsScreen(),
+                ),
+
+                GoRoute(
                   path: 'booking/:id',
                   builder: (_, state) => BookingDetailsScreen(
                     bookingId: state.pathParameters['id']!,
@@ -267,6 +305,12 @@ final GoRouter appRouter = GoRouter(
                       ),
                     ),
                   ],
+                ),
+                GoRoute(
+                  path: 'client/:name',
+                  builder: (_, state) => ClientProfileScreen(
+                    clientName: state.pathParameters['name']!,
+                  ),
                 ),
                 GoRoute(
                   path: ':id',
@@ -344,6 +388,24 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'delete',
                   builder: (_, _) => const DeleteAccountScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'deactivate',
+                      builder: (_, _) => const DeactivateAccountScreen(),
+                    ),
+                  ],
+                ),
+                GoRoute(
+                  path: 'location',
+                  builder: (_, _) => const StoreLocationScreen(),
+                ),
+                GoRoute(
+                  path: 'about',
+                  builder: (_, _) => const AboutMeScreen(),
+                ),
+                GoRoute(
+                  path: 'skills',
+                  builder: (_, _) => const SkillsScreen(),
                 ),
                 GoRoute(
                   path: 'support',
@@ -462,6 +524,18 @@ final GoRouter appRouter = GoRouter(
                         final String query => SearchResultsScreen(query: query),
                         _ => const SearchResultsScreen(query: ''),
                       },
+                      routes: [
+                        GoRoute(
+                          path: 'map',
+                          builder: (_, state) => switch (state.extra) {
+                            final MapViewArgs a => DesignerMapScreen(
+                              designers: a.designers,
+                              query: a.query,
+                            ),
+                            _ => const DesignerMapScreen(designers: []),
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -488,6 +562,12 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.feed,
               builder: (_, _) => const UserFeedScreen(),
+              routes: [
+                GoRoute(
+                  path: 'following',
+                  builder: (_, _) => const FollowingScreen(),
+                ),
+              ],
             ),
           ],
         ),
@@ -519,6 +599,14 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.bookings,
               builder: (_, _) => const BookingsScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) => UserBookingDetailsScreen(
+                    bookingId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -551,6 +639,14 @@ final GoRouter appRouter = GoRouter(
                     GoRoute(
                       path: 'password',
                       builder: (_, _) => const UserChangePasswordScreen(),
+                    ),
+                    GoRoute(
+                      path: 'activity',
+                      builder: (_, _) => const LoginActivityScreen(),
+                    ),
+                    GoRoute(
+                      path: 'privacy',
+                      builder: (_, _) => const DataPrivacyScreen(),
                     ),
                   ],
                 ),

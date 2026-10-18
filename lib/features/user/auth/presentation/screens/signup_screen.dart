@@ -223,17 +223,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           loading: _busy,
                           onPressed: _busy ? null : _signUp,
                         ),
-                        const SizedBox(height: 14),
-                        OrDivider(
-                          textStyle: AppText.body(
-                            size: 11,
-                            weight: FontWeight.w500,
-                            color: AppColors.textHint,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        GoogleButton(),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 12),
                         Center(
                           child: AuthSwitchPrompt(
                             prompt: 'Already have an account?',

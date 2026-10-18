@@ -1,9 +1,9 @@
 /// Bundled brand artwork: the logo, the Get Started background, the user and
-/// designer login heroes, line-art illustrations, decorative SVGs and the
+/// designer login heroes, the role-choice cards, line-art illustrations, decorative SVGs and the
 /// profile header texture. These are part of the design and change only with
 /// an app update.
 ///
-/// Other artwork photos (role cards, help portrait, banners) are real photos
+/// Other artwork photos (help portrait, banners) are real photos
 /// on the Unsplash CDN in `AppPhotos`
 /// (core/content/app_photos.dart); content pictures (reels, stores,
 /// services, bookings, avatars…) come from the backend as URLs on the data
@@ -22,6 +22,8 @@ abstract final class AppImages {
   static const String authWave = '$_dir/auth_wave.png';
   static const String authLeaf = '$_dir/auth_leaf.png';
   static const String authIllustration = '$_dir/auth_girl.png';
+  static const String roleUser = '$_dir/role_user.png';
+  static const String roleDesigner = '$_dir/role_designer.png';
 
   // User section
   static const String profileHeader = '$_dir/profile_header_bg.png';

@@ -1,4 +1,5 @@
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/mock/mock_backend.dart';
 import '../../../../core/mock/mock_media.dart';
 import '../domain/booking.dart';
 import '../domain/booking_repository.dart';
@@ -35,6 +36,13 @@ class MockBookingRepository implements BookingRepository {
       location: 'Dhan Mill, New Delhi',
       status: BookingStatus.confirmed,
       thumbnailUrl: MockMedia.booking1,
+      designerId: 'anita-dongre',
+      serviceTitle: 'Bridal Lehenga Consultation',
+      note: 'Looking for a pastel lehenga for a December wedding.',
+      bookedAt: _slot(-2, 18),
+      price: 15000,
+      designerPhone: '+91 98765 43210',
+      designerEmail: 'studio@anitadongre.example',
     ),
     Booking(
       id: 'b2',
@@ -45,6 +53,11 @@ class MockBookingRepository implements BookingRepository {
       location: 'Mumbai, India',
       status: BookingStatus.confirmed,
       thumbnailUrl: MockMedia.booking2,
+      designerId: 'tarun-tahiliani',
+      serviceTitle: 'Couture Fitting',
+      bookedAt: _slot(-5, 11),
+      price: 25000,
+      designerPhone: '+91 98200 11223',
     ),
     Booking(
       id: 'b3',
@@ -55,6 +68,11 @@ class MockBookingRepository implements BookingRepository {
       location: 'Bangalore, India',
       status: BookingStatus.completed,
       thumbnailUrl: MockMedia.booking3,
+      serviceTitle: 'Custom Saree Draping',
+      address: 'Lavelle Road, Bangalore - 560001',
+      bookedAt: _slot(-30, 10),
+      price: 8000,
+      note: 'Silk saree for a family function.',
     ),
   ];
 
@@ -64,5 +82,36 @@ class MockBookingRepository implements BookingRepository {
     if (simulateError) throw Exception('Mock error');
     if (simulateEmpty) return const [];
     return _bookings;
+  }
+
+  @override
+  Future<Booking?> loadBooking(String id) async {
+    await fakeDelay(300);
+    if (simulateError) throw Exception('Mock error');
+    final b = _bookings.where((b) => b.id == id).firstOrNull;
+    if (b == null) return null;
+    // Address and pin come from the store, so a moved store is followed.
+    final d = b.designerId == null ? null : MockBackend.designer(b.designerId!);
+    if (d == null) return b;
+    return Booking(
+      id: b.id,
+      designerName: b.designerName,
+      specialties: b.specialties,
+      startAt: b.startAt,
+      endAt: b.endAt,
+      location: b.location,
+      status: b.status,
+      thumbnailUrl: b.thumbnailUrl,
+      designerId: b.designerId,
+      serviceTitle: b.serviceTitle,
+      address: d.address,
+      latitude: d.latitude,
+      longitude: d.longitude,
+      designerPhone: b.designerPhone,
+      designerEmail: b.designerEmail,
+      note: b.note,
+      bookedAt: b.bookedAt,
+      price: b.price,
+    );
   }
 }

@@ -16,6 +16,10 @@ abstract final class AppRoutes {
   static String loginFor(UserRole role) =>
       role == UserRole.designer ? designerLogin : login;
 
+  /// Terms & Conditions / Privacy Policy (public).
+  static String legal(String slug) => '/legal/$slug';
+  static const String legalPattern = '/legal/:doc';
+
   // Designer section.
   static const String designerLogin = '/designer/login';
   static const String designerHome = '/designer/home';
@@ -102,6 +106,32 @@ abstract final class AppRoutes {
 
   /// Booking details opened from the Bookings tab (Back → history).
   static String designerBookingDetails(String id) => '/designer/bookings/$id';
+
+  /// Client profile from a booking (Bookings tab).
+  static String designerClient(String name) =>
+      '/designer/bookings/client/${Uri.encodeComponent(name)}';
+
+  // Designer Home tab extras.
+  static const String designerAnalytics = '/designer/home/analytics';
+  static const String designerReviews = '/designer/home/reviews';
+
+  /// Post / reel insights; [kind] is `post` or `reel`.
+  static String designerContentInsights(String kind, String id) =>
+      '/designer/home/insights/$kind/$id';
+
+  // Designer Profile tab extras.
+  static const String designerStoreLocation = '/designer/profile/location';
+  static const String designerAbout = '/designer/profile/about';
+  static const String designerSkills = '/designer/profile/skills';
+  static const String designerDeactivate =
+      '/designer/profile/delete/deactivate';
+
+  // User extras.
+  static String userBooking(String id) => '/bookings/$id';
+  static const String loginActivity = '/profile/account/activity';
+  static const String dataPrivacy = '/profile/account/privacy';
+  static const String following = '/feed/following';
+  static const String searchMap = '/home/search/results/map';
 
   /// Booking details opened from the dashboard (Back → dashboard).
   static String designerHomeBooking(String id) => '/designer/home/booking/$id';

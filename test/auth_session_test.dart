@@ -200,10 +200,7 @@ void main() {
       await _settle(tester);
       expect(Session.user?.email, MockAccounts.user.email);
       expect(_path, AppRoutes.home);
-      expect(
-        find.text('Hi ${MockAccounts.user.user.firstName},'),
-        findsOneWidget,
-      );
+      expect(find.text(MockAccounts.user.user.city), findsOneWidget);
     });
 
     testWidgets('designer: test account → dashboard of their store', (

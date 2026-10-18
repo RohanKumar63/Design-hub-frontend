@@ -231,4 +231,42 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
     }
     return null;
   }
+
+  /// Notes typed by the designer, per booking (in memory).
+  static final Map<String, String> notes = {};
+
+  @override
+  Future<String> loadNotes(String bookingId) async {
+    await fakeDelay(200);
+    if (simulateError) throw Exception('Mock error');
+    return notes[bookingId] ?? '';
+  }
+
+  @override
+  Future<void> saveNotes(String bookingId, String text) async {
+    await fakeDelay(400);
+    if (simulateError) throw Exception('Mock error');
+    final t = text.trim();
+    t.isEmpty ? notes.remove(bookingId) : notes[bookingId] = t;
+  }
+
+  @override
+  Future<ClientProfile?> loadClient(String clientName) async {
+    await _guard();
+    final mine = [
+      for (final b in fixtures)
+        if (b.clientName == clientName) b,
+    ]..sort((a, b) => b.startAt.compareTo(a.startAt));
+    if (mine.isEmpty) return null;
+    String? first(String? Function(DesignerBooking b) pick) =>
+        mine.map(pick).whereType<String>().firstOrNull;
+    return ClientProfile(
+      name: clientName,
+      avatarUrl: first((b) => b.clientAvatarUrl),
+      email: first((b) => b.clientEmail),
+      phone: first((b) => b.clientPhone),
+      city: first((b) => b.city),
+      bookings: mine,
+    );
+  }
 }

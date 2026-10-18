@@ -1,3 +1,5 @@
+import '../../../../../core/utils/contact_launcher.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -102,10 +104,33 @@ class _VerificationScreenState extends State<VerificationScreen> {
     }
   }
 
-  void _contactSupport() {
-    // TODO(confirm): open support (email / chat) once defined.
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Support is coming soon')));
+  /// Opens the mail app to the support address the admin set.
+  Future<void> _contactSupport() async {
+    String email;
+    try {
+      email = (await Services.instance.support.loadSupportContent()).email;
+    } catch (_) {
+      email = '';
+    }
+    final ok =
+        email.isNotEmpty &&
+        await const UrlContactLauncher().email(
+          email,
+          subject: 'Store verification',
+        );
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              email.isEmpty
+                  ? 'Could not reach support. Try again.'
+                  : 'No mail app found. Write to $email',
+            ),
+          ),
+        );
+    }
   }
 
   @override

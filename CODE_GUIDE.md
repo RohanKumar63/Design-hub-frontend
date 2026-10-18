@@ -287,12 +287,22 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 - Pages scroll under the bar; use `MediaQuery.paddingOf(context).bottom` as bottom padding (the shell uses `extendBody: true`, see `UserHomeScreen`).
 - Feed, Reels, Bookings and Profile are built (below).
 
-### Home screen (Figma 97:275) — `user/discovery/presentation/screens/user_home_screen.dart`
+### Home screen (Designer Marketplace) — `user/discovery/presentation/screens/user_home_screen.dart`
 - Data: `UserHomeScreen` → `DiscoveryRepository.loadHomeFeed(city)` (interface in `domain/`) → `MockDiscoveryRepository` (`data/`, fake delay, `simulateError` / `simulateEmpty` flags). Renders loading skeleton, empty, error + Retry, and data via a `FutureBuilder`.
-- Sections: `_Header` (city + bell), `_Welcome` ("Hi {name},"), `_SearchRow`, then `_Sections`: Reels for You (`ReelPreviewCard`), Top Designers (`TopDesignerCard`), Nearby Designers (`NearbyDesignerCard`, with favourite toggle).
-- `DesignerSummary.isPromoted` shows `SponsoredBadge` (never hidden).
-- Name and city come from `MockSession` (set on the profile-setup screen).
-- Design shows grey placeholder bars for reel captions and nearby names; real mock text is rendered instead.
+- Header: `_Header` with `AppLogo.inline(subtitle: 'Designer Marketplace')`, location picker (`📍 {city} ⌵`), notification bell with unread indicator, and user profile avatar with gold border.
+- Search row: `_SearchAndFilterRow` with search box ("Find designers, styles, or stores...") and dark green filter button (`AppIcons.slidersHorizontal`).
+- Feed sections (`_Sections`):
+  1. `HeroCarouselBanner`: Auto-advancing luxury carousel ("BRIDAL COLLECTION ——", "Design your Dream Look", "Bridal Season" badge, "Explore Designers →" gold pill button, and 4 circular pagination dots).
+  2. `ExploreByStyleRow`: "Explore by Style" (Playfair Display) + See all, with 7 round category photos (bundled in `assets/images/styles/`) (Bridal, Sarees, Lehengas, Blouses, Indo-Western, Gowns, Custom Design) displaying garment/dress-only photography (no human models). Categories are provided dynamically by the discovery API via `StyleCategory` models and editable by administrators in the backend admin panel (`MockBackend.updateStyleCategory`).
+  3. `Designers Near You`: "Designers Near You" (Playfair Display) + See all, with horizontal `NearbyDesignerStoreCard` boutique cards (`Aarohi Couture`, `Label Nyra`, `Riwaaz Studio`) displaying storefront photo, `✓ Verified` badge, heart button, rating, reviews, distance, category tags, and `View Store →` button. Card height grows with text size (`textGrowth`).
+  4. `EditorialBannersRow`: Editorial curated banners ("Wedding Edit" in emerald green and "Festive Finds" in champagne gold) side-by-side with circular arrow buttons and Indian fashion photos.
+  5. `Top Designers`: "Top Designers" (Playfair Display, crown icon) + See all, with 5 circular `TopDesignerAvatar` items with gold verified badges (`Aarohi Couture`, `Label Nyra`, `Riwaaz Studio`, `Meher Designs`, `Kavya Designs`) and their real follower counts (`DesignerSummary.followerCount`).
+  6. `ExploreCollectionsRow`: "Explore Collections" (Playfair Display, grid icon) + See all, with 3 cards (Bridal Lehengas, Designer Sarees, Custom Designs).
+  7. `BecomeDesignerBanner`: "Become a Designer on DesignHub", with draped mannequin image and `Join as a Designer →` gold CTA.
+  8. Stores: "Stores" (store icon) + See all, then a vertical list of `StoreListCard` rows (`HomeFeed.stores`, the best-rated stores in the city). Each row shows the store photo with a heart and the logo (`logoUrl`) on the left; on the right are the name, a green rating chip, the category in upper case (`category`), the area, a two-line pitch (`description`) and a chevron. Tapping a row opens that store.
+- Row heights fit their content: Explore by Style is `80 + 16 × textGrowth` and Top Designers is `78 + 30 × textGrowth`, so there is no empty band under either row.
+- Bell → notification settings, avatar → Profile, city → Location Preferences. The logo shrinks to fit narrow phones; hero, editorial and collection cards grow with large text; the hero button has a 48 px tap area. All colours are palette roles (no `Color(0x…)`).
+- Retains compatibility with `UserBottomNav` in `UserShell` and sub-routes.
 
 ### Search screen — `user/discovery/presentation/screens/user_search_screen.dart`
 - Opened by tapping the Home search bar: `context.push(AppRoutes.search)` → `/home/search`, a sub-route of the Home branch, so the bottom nav stays visible with Home active. Back pops to Home. (Replaced the old "Find Your Perfect Designer" page with popular-search chips and Featured Designers.)
@@ -365,6 +375,35 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 - Shared widgets: `presentation/widgets/account_widgets.dart` (`AccountPage`, `AccountCard`, `AccountRow`, `AccountSwitch`, `InfoNote`, `AccountButton`). Decorative art from the designs is in `assets/images/account/` (`AppImages`). Text is slightly larger than the Figma values (which go down to 8.6 px) so it stays readable.
 - Tests: `test/user_account_test.dart`.
 
+## 7. Screens that replaced the "Soon" placeholders
+
+Every "Soon" tag and "coming soon" message is gone. Shared frame for these pages: `SimplePage` (+ `PageCard`, `PageSection`, `InfoRow`, `StatTile`, `StatGrid`, `AsyncView`, `PageButton`, `showPageToast`) in `core/widgets/simple_page.dart`. All data goes through repositories in `Services` (mock now).
+
+**Google Maps / location**
+- `MapsLauncher` (`core/utils/maps_launcher.dart`, real = `GoogleMapsLauncher`, `Services.instance.maps`): `directions(MapPlace)`, `show(MapPlace)`, `search(query)` open Google Maps URLs (app if installed, else browser). `MapPlace` uses the pin (lat,lng) when known, else name + address.
+- Get Directions: store page footer, Book Appointment, Appointment Confirmed, user Booking Details → `maps.directions(profile.place / booking.place)`.
+- **Store Location (designer)** `/designer/profile/location` (My Profile → Store Location): address line, landmark, area, city, pincode, "Use my current location" (GPS via `DeviceLocation` → pin + area/city/pincode), "View in Google Maps", Save, discard prompt. `StoreLocationRepository` (`features/designer/store_location/`); the mock writes `MockBackend.updateDesigner(address, area, city, latitude, longitude)`, so the customer store page, distances and directions use it at once.
+- Search results → **Map View** `/home/search/results/map` (`DesignerMapScreen`): results nearest first, Directions per designer, "Open this area in Google Maps".
+
+**User**
+- Booking Details `/bookings/:id` (`UserBookingDetailsScreen`, `BookingRepository.loadBooking`): status, service, price, date/time, address, note, Get Directions, Call/Email, View store / Book again.
+- Following `/feed/following` (Feed → See All): followed designers, Follow/Following.
+- Post "…" (`showPostOptions`): Share (share sheet), View store, Report (`FeedRepository.reportPost`).
+- Login Activity `/profile/account/activity`, Data & Privacy `/profile/account/privacy` (privacy toggles, request data copy, legal pages).
+- Portfolio search (top-bar Search filters collections).
+- Terms & Conditions / Privacy Policy `/legal/terms|privacy` (`LegalRepository`, public route).
+
+**Designer**
+- Analytics `/designer/home/analytics` (Dashboard → View Analytics; also Store Live "Grow"), Post/Reel Insights `/designer/home/insights/:kind/:id` (`DesignerInsightsRepository`).
+- Reviews `/designer/home/reviews` (from a review notification; `DesignerReviewsRepository`).
+- Client Profile `/designer/bookings/client/:name` and Booking Notes sheet (`editBookingNotes`) from Booking Details (`DesignerBookingRepository.loadClient / loadNotes / saveNotes`).
+- About Me `/designer/profile/about`, Skills & Specializations `/designer/profile/skills` (`DesignerProfileRepository.loadExpertise / saveExpertise / loadSkillOptions`).
+- Deactivate Account `/designer/profile/delete/deactivate`; Download Your Data (`AccountSettingsRepository.deactivateAccount / requestDataExport`).
+- Content "…": View Insights, Save to device (share sheet "Save image"), Share (`ShareLauncher`, `core/utils/share_launcher.dart`, share_plus).
+- Manage Services "View" = the customer service popup; Store Live buttons open the store, bookings, analytics, edit profile; verification "Contact support" opens the mail app; reel editor play button previews the video (`showVideoPreview`).
+
+**Removed on purpose (initial release):** chat / messages, payments, gift cards / wallet, two-step verification, Google sign-in (no "Continue with Google" button). Reel editor Trim / Filters / Text / Music still need a video SDK and say so.
+
 ## Data architecture (mock now, backend later)
 
 ```
@@ -416,13 +455,12 @@ Nothing that comes from the backend is hard-coded in a widget.
 - Tests: `test/dynamic_data_test.dart` covers formatters, `AppImage` source switching, bookings counts (incl. empty/error, no cancel / reschedule) and profile (new vs populated account).
 
 ## Images: three kinds, three rules
-
 | Kind | Examples | Where it lives | How it renders |
 |---|---|---|---|
 | **Content** (from the backend) | reel thumbnails, designer/store photos, service & portfolio images, booking thumbnails, avatars | a `String? …Url` field on the domain model | `AppImage(model.url)` |
 | **Changeable banners** (fixed, but the backend may replace them) | My Bookings promo, profile header, account-created banner, store-live hero, Reels nav button, services hero | `BannerSlot` in `core/content/app_banners.dart` (`defaultSource`: a CDN photo from `AppPhotos`, or the bundled profile header texture) | `BannerImage(BannerSlot.x)` (or `bannerImageProvider(slot)` for `DecorationImage`) |
-| **Artwork photos** | role cards, help portrait | `AppPhotos` in `core/content/app_photos.dart` (Unsplash CDN URLs) | `AppImage(AppPhotos.x)` |
-| **Brand art** (part of the design; changes only with an app update, never from the admin/backend) | logo, Get Started background, user login hero, designer login hero, waves, leaves, auth illustrations, profile header texture | `AppImages` in `core/constants/app_images.dart` → `assets/images/` | `Image.asset(AppImages.x)` |
+| **Artwork photos** | help portrait | `AppPhotos` in `core/content/app_photos.dart` (Unsplash CDN URLs) | `AppImage(AppPhotos.x)` |
+| **Brand art** (part of the design; changes only with an app update, never from the admin/backend) | logo, Get Started background, user login hero, designer login hero, role-choice cards (Continue as User / Designer), waves, leaves, auth illustrations, profile header texture | `AppImages` in `core/constants/app_images.dart` → `assets/images/` | `Image.asset(AppImages.x)` |
 
 - **Reel videos** are real Pexels videos on `videos.pexels.com` (see Reel player). `android.permission.INTERNET` is declared in the main manifest so release builds can load CDN photos and videos.
 - **Photos:** apart from the bundled Get Started and login artwork, every photo is a real photo on the Unsplash CDN (`images.unsplash.com`, Unsplash License: free for commercial use, no attribution required; each constant still credits the photographer and links the photo page). Mock content photos are in `core/mock/mock_media.dart` (`MockMedia`), used only by the `Mock…Repository` classes; a real backend sends its own URLs. URLs carry imgix sizing (`?w=…&q=80&auto=format&fit=crop`): 256 for avatars, 400–900 for cards, 1200 for banners.

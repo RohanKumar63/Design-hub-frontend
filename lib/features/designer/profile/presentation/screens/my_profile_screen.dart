@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
@@ -36,7 +35,7 @@ class _MenuItem {
   final String subtitle;
   final bool destructive;
 
-  /// Page this row opens; `null` = not built yet.
+  /// Page this row opens (`null` only for Log Out).
   final String? route;
 
   /// Signs out instead of opening a page.
@@ -46,14 +45,22 @@ class _MenuItem {
 // Fixed navigation entries of the app, not backend data.
 const _menu = [
   _MenuItem(
+    AppIcons.mapPin,
+    'Store Location',
+    'Your studio address and map pin for directions',
+    route: AppRoutes.designerStoreLocation,
+  ),
+  _MenuItem(
     AppIcons.fileText,
     'About Me',
     'Tell clients about your experience and expertise',
+    route: AppRoutes.designerAbout,
   ),
   _MenuItem(
     AppIcons.toolbox,
     'Skills & Specializations',
     'Add your skills and areas of expertise',
+    route: AppRoutes.designerSkills,
   ),
   _MenuItem(
     AppIcons.clock,
@@ -151,8 +158,6 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     if (mounted) _load();
   }
 
-  void _soon(String what) => showDesignerComingSoon(context, what);
-
   Future<void> _logout() async {
     final ok = await showConfirmDialog(
       context,
@@ -171,9 +176,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   void _open(_MenuItem item) {
     if (item.isLogout) {
       _logout();
-    } else if (item.route == null) {
-      _soon(item.title);
-    } else {
+    } else if (item.route != null) {
       context.push(item.route!);
     }
   }
@@ -644,10 +647,6 @@ class _MenuRow extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (item.route == null && !item.isLogout) ...[
-                          const SizedBox(width: 8),
-                          const SoonBadge(),
-                        ],
                       ],
                     ),
                     const SizedBox(height: 2),

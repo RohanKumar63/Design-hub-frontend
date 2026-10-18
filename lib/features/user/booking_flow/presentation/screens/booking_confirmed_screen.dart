@@ -1,8 +1,10 @@
+import '../../../../../app/di/services.dart';
+import '../../../../../core/widgets/simple_page.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -143,11 +145,16 @@ class BookingConfirmedScreen extends StatelessWidget {
                   Expanded(
                     child: _ActionButton(
                       label: 'Get Directions',
-                      soon: true,
                       icon: AppIcons.navigation,
                       filled: false,
-                      // TODO(confirm): open maps with the store address.
-                      onTap: () => showComingSoon(context, 'Directions'),
+                      onTap: () async {
+                        final ok = await Services.instance.maps.directions(
+                          request.designer.place,
+                        );
+                        if (!ok && context.mounted) {
+                          showPageToast(context, 'Could not open Google Maps.');
+                        }
+                      },
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -477,11 +484,7 @@ class _ActionButton extends StatelessWidget {
     required this.icon,
     required this.filled,
     required this.onTap,
-    this.soon = false,
   });
-
-  /// Feature not built yet: shows a "Soon" tag.
-  final bool soon;
 
   final String label;
   final String icon;
@@ -519,10 +522,6 @@ class _ActionButton extends StatelessWidget {
                     color: color,
                   ),
                 ),
-                if (soon) ...[
-                  const SizedBox(width: 6),
-                  SoonBadge(onDark: filled),
-                ],
               ],
             ),
           ),

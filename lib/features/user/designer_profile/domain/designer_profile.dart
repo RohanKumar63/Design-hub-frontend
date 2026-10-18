@@ -1,3 +1,5 @@
+import '../../../../core/utils/maps_launcher.dart';
+
 /// Everything the designer (store) profile page shows (Figma 179:1417, 182:2225).
 class DesignerProfile {
   const DesignerProfile({
@@ -21,6 +23,8 @@ class DesignerProfile {
     required this.reels,
     this.logoUrl,
     this.handle = '',
+    this.latitude,
+    this.longitude,
     this.featuredCollections = const [],
     this.postCount = 0,
     this.followerCount = 0,
@@ -36,6 +40,10 @@ class DesignerProfile {
   final double rating;
   final int reviewCount;
   final double distanceKm;
+
+  /// Studio position for Get Directions; `null` = use [address].
+  final double? latitude;
+  final double? longitude;
 
   /// Locality shown under the name, e.g. "Indiranagar, Bangalore".
   final String area;
@@ -66,6 +74,14 @@ class DesignerProfile {
   final int followerCount;
 
   bool get isOpenToday => opensAt != null && closesAt != null;
+
+  /// Where Get Directions goes: the studio pin, else the address.
+  MapPlace get place => MapPlace(
+    name: name,
+    address: address,
+    latitude: latitude,
+    longitude: longitude,
+  );
 
   /// Reel filter chips: every distinct tag, in first-seen order.
   List<String> get reelTags => {for (final r in reels) r.tag}.toList();

@@ -12,7 +12,6 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_logo.dart';
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../../bookings/domain/designer_booking.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
@@ -38,8 +37,6 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
   late Future<DesignerDashboard> _data = _repository.loadDashboard();
 
   void _retry() => setState(() => _data = _repository.loadDashboard());
-
-  void _soon(String what) => showDesignerComingSoon(context, what);
 
   /// Opens a Create Post / Reel editor; on success refreshes the counts.
   Future<void> _create(String route, String done) async {
@@ -107,7 +104,9 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
                             AppRoutes.designerReelNew,
                             'Reel posted',
                           ),
-                          _ => _soon(a.label),
+                          _QuickAction.viewAnalytics => context.push(
+                            AppRoutes.designerAnalytics,
+                          ),
                         },
                         onPosts: () =>
                             context.push('${AppRoutes.designerStore}?tab=post'),
@@ -547,11 +546,9 @@ class _ActionTile extends StatelessWidget {
     final primary = action == _QuickAction.createPost;
     final fg = primary ? AppColors.onPrimary : AppColors.primary;
     // Analytics is not built yet.
-    final soon = action == _QuickAction.viewAnalytics;
     return Semantics(
       button: true,
       label: action.label,
-      hint: soon ? 'Coming soon' : null,
       excludeSemantics: true,
       child: Container(
         decoration: BoxDecoration(
@@ -588,7 +585,6 @@ class _ActionTile extends StatelessWidget {
                       height: 1.35,
                     ),
                   ),
-                  if (soon) ...[const SizedBox(height: 4), const SoonBadge()],
                 ],
               ),
             ),

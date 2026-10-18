@@ -196,8 +196,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
           context.go(AppRoutes.designerProfile(designerId, tab: 'post'));
         }
       case MyReels():
-        // TODO(confirm): designer's own posts page is not designed yet.
-        _toast('Your posts coming soon');
+        context.go('${AppRoutes.designerStore}?tab=post');
     }
   }
 

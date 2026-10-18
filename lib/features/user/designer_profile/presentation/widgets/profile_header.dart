@@ -7,7 +7,6 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../domain/designer_profile.dart';
 
@@ -613,8 +612,6 @@ class _DirectionsButton extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                 ),
-                const SizedBox(width: 6),
-                const SoonBadge(),
               ],
             ),
           ),

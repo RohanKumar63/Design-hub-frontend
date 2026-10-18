@@ -1,4 +1,7 @@
 import '../../../../core/media/media_picker.dart';
+import 'account_security.dart';
+
+export 'account_security.dart';
 
 /// Thrown with a message that is safe to show to the user.
 class AccountException implements Exception {
@@ -262,4 +265,23 @@ abstract interface class UserAccountRepository {
   /// Permanently deletes the account. Throws [AccountException] when
   /// [password] is wrong.
   Future<void> deleteAccount({required String password});
+
+  // ---- Security ----
+
+  /// Devices signed in to this account, newest first.
+  Future<List<LoginSession>> loadSessions();
+
+  /// Signs one device out; returns the remaining list.
+  Future<List<LoginSession>> signOutSession(String id);
+
+  /// Signs every device except this one out.
+  Future<List<LoginSession>> signOutOtherSessions();
+
+  // ---- Privacy ----
+
+  Future<PrivacySettings> loadPrivacy();
+  Future<void> savePrivacy(PrivacySettings value);
+
+  /// Asks for a copy of the account's data, emailed when ready.
+  Future<DataExport> requestDataExport();
 }

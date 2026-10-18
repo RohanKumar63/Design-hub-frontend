@@ -43,6 +43,9 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   late Future<_Data> _data = _load();
 
+  /// Search box under the top bar; `null` = closed.
+  String? _query;
+
   Future<_Data> _load() async {
     final (profile, collections) = await (
       _designerRepository.loadProfile(widget.designerId),
@@ -59,10 +62,13 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       ? context.pop()
       : context.go(AppRoutes.designerProfile(widget.designerId));
 
-  void _comingSoon(String what) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$what coming soon')));
+  List<PortfolioCollection> _matches(_Data data) {
+    final q = _query?.trim().toLowerCase() ?? '';
+    if (q.isEmpty) return data.collections;
+    return [
+      for (final c in data.collections)
+        if (c.title.toLowerCase().contains(q)) c,
+    ];
   }
 
   @override
@@ -80,10 +86,24 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                 _TopBar(
                   title: data?.designerName ?? '',
                   onBack: _back,
-                  // TODO(confirm): search inside the portfolio.
-                  onSearch: () => _comingSoon('Search'),
+                  onSearch: () =>
+                      setState(() => _query = _query == null ? '' : null),
                 ),
-                const _Intro(),
+                if (_query != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    child: TextField(
+                      autofocus: true,
+                      textInputAction: TextInputAction.search,
+                      onChanged: (v) => setState(() => _query = v),
+                      decoration: const InputDecoration(
+                        hintText: 'Search collections',
+                        isDense: true,
+                      ),
+                    ),
+                  )
+                else
+                  const _Intro(),
                 Expanded(
                   child: switch (snapshot.connectionState) {
                     ConnectionState.done when snapshot.hasError => _ErrorState(
@@ -91,8 +111,17 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                     ),
                     ConnectionState.done when data!.collections.isEmpty =>
                       const _EmptyState(),
+                    ConnectionState.done when _matches(data!).isEmpty => Center(
+                      child: Text(
+                        'No collection matches "$_query".',
+                        style: AppText.body(
+                          size: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
                     ConnectionState.done => _Grid(
-                      collections: data!.collections,
+                      collections: _matches(data!),
                       onOpen: (c) => context.push(
                         AppRoutes.portfolioCollection(widget.designerId, c.id),
                       ),

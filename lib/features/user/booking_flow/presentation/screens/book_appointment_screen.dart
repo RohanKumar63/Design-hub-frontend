@@ -9,7 +9,6 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../designer_profile/domain/designer_profile.dart';
 import '../../../designer_profile/domain/designer_repository.dart';
@@ -104,6 +103,11 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
       ? context.pop()
       : context.go(AppRoutes.designerProfile(widget.designerId));
 
+  Future<void> _directions(DesignerProfile profile) async {
+    final ok = await Services.instance.maps.directions(profile.place);
+    if (!ok && mounted) _message('Could not open Google Maps.');
+  }
+
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -168,14 +172,19 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                       slot: _slot,
                       onSlot: (s) => setState(() => _slot = s),
                       note: _note,
-                      onViewAll: () => _message('All services coming soon'),
+                      onViewAll: () => context.push(
+                        AppRoutes.storeServiceList(
+                          AppRoutes.designerProfile(widget.designerId),
+                        ),
+                      ),
                     ),
                     _ => const _LoadingState(),
                   },
                 ),
                 _Footer(
-                  // TODO(confirm): open maps with the store address.
-                  onDirections: () => _message('Directions coming soon'),
+                  onDirections: profile == null
+                      ? null
+                      : () => _directions(profile),
                   onConfirm: profile == null ? null : () => _confirm(profile),
                 ),
               ],
@@ -798,7 +807,7 @@ class _NoteField extends StatelessWidget {
 class _Footer extends StatelessWidget {
   const _Footer({required this.onDirections, required this.onConfirm});
 
-  final VoidCallback onDirections;
+  final VoidCallback? onDirections;
   final VoidCallback? onConfirm;
 
   @override
@@ -819,7 +828,6 @@ class _Footer extends StatelessWidget {
         children: [
           _ActionButton(
             label: 'Get Directions',
-            soon: true,
             icon: AppIcons.navigation,
             filled: false,
             onTap: onDirections,
@@ -845,11 +853,7 @@ class _ActionButton extends StatelessWidget {
     required this.icon,
     required this.filled,
     required this.onTap,
-    this.soon = false,
   });
-
-  /// Feature not built yet: shows a "Soon" tag.
-  final bool soon;
 
   final String label;
   final String icon;
@@ -888,10 +892,6 @@ class _ActionButton extends StatelessWidget {
                     color: color,
                   ),
                 ),
-                if (soon) ...[
-                  const SizedBox(width: 6),
-                  SoonBadge(onDark: filled),
-                ],
               ],
             ),
           ),

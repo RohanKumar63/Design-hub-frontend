@@ -159,12 +159,6 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     }
   }
 
-  void _comingSoon(String what) {
-    // TODO(confirm): open the real document once the legal pages exist.
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$what is coming soon')));
-  }
-
   @override
   Widget build(BuildContext context) {
     final style = DesignerFieldStyle.signup;
@@ -363,7 +357,8 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                             alignment: PlaceholderAlignment.baseline,
                             baseline: TextBaseline.alphabetic,
                             child: GestureDetector(
-                              onTap: () => _comingSoon('Terms & Conditions'),
+                              onTap: () =>
+                                  context.push(AppRoutes.legal('terms')),
                               child: Text(
                                 'Terms & Conditions',
                                 style: linkStyle,
@@ -375,7 +370,8 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                             alignment: PlaceholderAlignment.baseline,
                             baseline: TextBaseline.alphabetic,
                             child: GestureDetector(
-                              onTap: () => _comingSoon('Privacy Policy'),
+                              onTap: () =>
+                                  context.push(AppRoutes.legal('privacy')),
                               child: Text('Privacy Policy', style: linkStyle),
                             ),
                           ),
