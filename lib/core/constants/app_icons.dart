@@ -6,6 +6,7 @@ abstract final class AppIcons {
 
   static const String arrowLeft = '$_dir/arrow-left.svg';
   static const String arrowRight = '$_dir/arrow-right.svg';
+  static const String arrowUpRight = '$_dir/arrow-up-right.svg';
   static const String bell = '$_dir/bell.svg';
   static const String bellRing = '$_dir/bell-ring.svg';
   static const String calendar = '$_dir/calendar.svg';

@@ -1603,8 +1603,8 @@ class BecomeDesignerBanner extends StatelessWidget {
 
 // ── Stores List Card ────────────────────────────────────────────────────────
 
-/// Row card in the home "Stores" list: store photo (heart + logo) on the
-/// left; name, rating, category, place and pitch on the right.
+/// Card in the home "Stores" list: a wide store photo (heart, rating chip
+/// and logo on it) above the name, category, place and pitch.
 class StoreListCard extends StatefulWidget {
   const StoreListCard({
     super.key,
@@ -1623,6 +1623,9 @@ class StoreListCard extends StatefulWidget {
 
 class _StoreListCardState extends State<StoreListCard> {
   bool _favorite = false;
+
+  static const _photoHeight = 132.0;
+  static const _logoSize = 44.0;
 
   @override
   Widget build(BuildContext context) {
@@ -1648,207 +1651,193 @@ class _StoreListCardState extends State<StoreListCard> {
             ],
           ),
           clipBehavior: Clip.antiAlias,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Store photo with heart and logo
-                SizedBox(
-                  width: MediaQuery.sizeOf(context).width * 0.4,
-                  child: Stack(
-                    children: [
-                      const SizedBox(height: 132),
-                      Positioned.fill(
-                        child: Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: AppImage(
-                              s.imageUrl,
-                              fit: BoxFit.cover,
-                              semanticLabel: s.name,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (s.logoUrl != null)
-                        Positioned(
-                          left: 12,
-                          bottom: 12,
-                          child: Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: AppColors.imagePlaceholder,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Store photo with heart, rating and logo
+              SizedBox(
+                height: _photoHeight,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AppImage(
+                      s.imageUrl,
+                      fit: BoxFit.cover,
+                      semanticLabel: s.name,
+                    ),
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Semantics(
+                        button: true,
+                        label: _favorite
+                            ? 'Remove from favourites'
+                            : 'Add to favourites',
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            setState(() => _favorite = !_favorite);
+                            widget.onFavoriteToggle?.call(_favorite);
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Container(
+                              width: 34,
+                              height: 34,
+                              alignment: Alignment.center,
+                              decoration: const BoxDecoration(
                                 color: AppColors.surface,
-                                width: 2,
+                                shape: BoxShape.circle,
                               ),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: AppImage(s.logoUrl, fit: BoxFit.cover),
-                          ),
-                        ),
-                      Positioned(
-                        top: 0,
-                        right: 0,
-                        child: Semantics(
-                          button: true,
-                          label: _favorite
-                              ? 'Remove from favourites'
-                              : 'Add to favourites',
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              setState(() => _favorite = !_favorite);
-                              widget.onFavoriteToggle?.call(_favorite);
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Container(
-                                width: 28,
-                                height: 28,
-                                alignment: Alignment.center,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.surface,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: AppIcon(
-                                  _favorite
-                                      ? AppIcons.heartFilled
-                                      : AppIcons.heart,
-                                  size: 15,
-                                  color: _favorite
-                                      ? AppColors.like
-                                      : AppColors.textPrimary,
-                                ),
+                              child: AppIcon(
+                                _favorite
+                                    ? AppIcons.heartFilled
+                                    : AppIcons.heart,
+                                size: 17,
+                                color: _favorite
+                                    ? AppColors.like
+                                    : AppColors.textPrimary,
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                // Details
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 12, 10, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                    Positioned(
+                      right: 10,
+                      bottom: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.success,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Expanded(
-                              child: Text(
-                                s.name,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.body(
-                                  size: 14,
-                                  weight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
+                            const AppIcon(
+                              AppIcons.starFilled,
+                              size: 11,
+                              color: AppColors.onPrimary,
                             ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.success,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const AppIcon(
-                                    AppIcons.starFilled,
-                                    size: 10,
-                                    color: AppColors.onPrimary,
-                                  ),
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    rating,
-                                    style: AppText.body(
-                                      size: 10,
-                                      weight: FontWeight.w700,
-                                      color: AppColors.onPrimary,
-                                    ),
-                                  ),
-                                ],
+                            const SizedBox(width: 4),
+                            Text(
+                              rating,
+                              style: AppText.body(
+                                size: 11,
+                                weight: FontWeight.w700,
+                                color: AppColors.onPrimary,
                               ),
                             ),
                           ],
                         ),
-                        if (s.category.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            s.category.toUpperCase(),
+                      ),
+                    ),
+                    if (s.logoUrl != null)
+                      Positioned(
+                        left: 12,
+                        bottom: 8,
+                        child: Container(
+                          width: _logoSize,
+                          height: _logoSize,
+                          decoration: BoxDecoration(
+                            color: AppColors.imagePlaceholder,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: AppColors.surface,
+                              width: 2,
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: AppImage(s.logoUrl, fit: BoxFit.cover),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              // Details
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 12, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            s.name.toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppText.body(
-                              size: 10,
-                              weight: FontWeight.w700,
-                              color: AppColors.secondary,
-                            ).copyWith(letterSpacing: 0.4),
+                              size: 15,
+                              weight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
-                        ],
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            const AppIcon(
-                              AppIcons.mapPin,
-                              size: 12,
-                              color: AppColors.textSecondary,
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                s.city,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.body(
-                                  size: 11,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                s.description,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.body(
-                                  size: 11,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            const AppIcon(
-                              AppIcons.chevronRight,
-                              size: 16,
-                              color: AppColors.textSecondary,
-                            ),
-                          ],
+                        const SizedBox(width: 8),
+                        const AppIcon(
+                          AppIcons.arrowUpRight,
+                          size: 18,
+                          color: AppColors.textPrimary,
                         ),
                       ],
                     ),
-                  ),
+                    if (s.category.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        s.category.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body(
+                          size: 11,
+                          weight: FontWeight.w700,
+                          color: AppColors.secondary,
+                        ).copyWith(letterSpacing: 0.4),
+                      ),
+                    ],
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const AppIcon(
+                          AppIcons.mapPin,
+                          size: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            s.city,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body(
+                              size: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (s.description.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        s.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body(
+                          size: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

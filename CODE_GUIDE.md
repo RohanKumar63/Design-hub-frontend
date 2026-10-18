@@ -94,7 +94,7 @@ Designer journey: **Login ⇄ Sign up** → **Verification** (under review / app
 | `lib/features/auth/` | Shared auth: `welcome`, `role_selection`, `forgot_password`, `verify_otp`, `reset_password`, `AuthRepository` + `MockAuthRepository`, widgets (`auth_decorations`, `auth_form_widgets`, `recovery_widgets`) |
 | `lib/features/user/…` | User section (see tree) |
 | `lib/features/designer/…` | Designer section (see tree) |
-| `assets/icons/lucide/` | Icon set: Lucide SVGs from the jsDelivr CDN (+ Google mark from Simple Icons) |
+| `assets/icons/lucide/` | Icon set: Lucide SVGs from the jsDelivr CDN  |
 | `assets/icons/` | Decorative Figma art only (leaves, gold lines, sparkles, welcome overlay) |
 | `assets/images/` | Brand art only: logo, line-art illustrations, profile header texture (see “Images” below); listed in `AppImages`. No photos are bundled. |
 
@@ -299,7 +299,7 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
   5. `Top Designers`: "Top Designers" (Playfair Display, crown icon) + See all, with 5 circular `TopDesignerAvatar` items with gold verified badges (`Aarohi Couture`, `Label Nyra`, `Riwaaz Studio`, `Meher Designs`, `Kavya Designs`) and their real follower counts (`DesignerSummary.followerCount`).
   6. `ExploreCollectionsRow`: "Explore Collections" (Playfair Display, grid icon) + See all, with 3 cards (Bridal Lehengas, Designer Sarees, Custom Designs).
   7. `BecomeDesignerBanner`: "Become a Designer on DesignHub", with draped mannequin image and `Join as a Designer →` gold CTA.
-  8. Stores: "Stores" (store icon) + See all, then a vertical list of `StoreListCard` rows (`HomeFeed.stores`, the best-rated stores in the city). Each row shows the store photo with a heart and the logo (`logoUrl`) on the left; on the right are the name, a green rating chip, the category in upper case (`category`), the area, a two-line pitch (`description`) and a chevron. Tapping a row opens that store.
+  8. Stores: "Stores" (store icon) + See all, then a vertical list of `StoreListCard` cards (`HomeFeed.stores`, the best-rated stores in the city). Each card has a wide store photo on top with a heart (top right), a green rating chip (bottom right) and the logo (`logoUrl`, bottom left); below it are the name in capitals with an ↗ arrow, the category in capitals (`category`), the area and a two-line pitch (`description`). Tapping a card opens that store.
 - Row heights fit their content: Explore by Style is `80 + 16 × textGrowth` and Top Designers is `78 + 30 × textGrowth`, so there is no empty band under either row.
 - Bell → notification settings, avatar → Profile, city → Location Preferences. The logo shrinks to fit narrow phones; hero, editorial and collection cards grow with large text; the hero button has a 48 px tap area. All colours are palette roles (no `Color(0x…)`).
 - Retains compatibility with `UserBottomNav` in `UserShell` and sub-routes.
