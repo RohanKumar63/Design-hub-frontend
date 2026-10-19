@@ -313,12 +313,96 @@ For anything else, such as no internet or a server error, just throw. Every list
 
 ---
 
-## 9. Checklist
+## 9. Example: the store page response
+
+`GET /designers/{id}` is the largest contract, so here is a sample of what the app needs. Field names are a suggestion; whatever the server sends, the `fromJson` mapper turns it into [`DesignerProfile`](lib/features/user/designer_profile/domain/designer_profile.dart).
+
+```json
+{
+  "id": "aarna-couture",
+  "name": "Aarna Couture",
+  "handle": "aarna.couture",
+  "isVerified": true,
+  "tagline": "Premium Bridal & Festive Wear",
+  "bio": "Bridal, festive and contemporary wear designed for your special moments.",
+  "rating": 4.8,
+  "reviewCount": 120,
+  "postCount": 9,
+  "followerCount": 12500,
+  "logoUrl": "https://cdn.designhub.app/stores/aarna/logo.jpg",
+  "bannerUrl": "https://cdn.designhub.app/stores/aarna/banner.jpg",
+  "categories": ["Bridal Wear", "Custom Design"],
+  "area": "Indiranagar, Bangalore",
+  "address": "12th Main Road, Indiranagar, Bangalore - 560038",
+  "latitude": 12.9784,
+  "longitude": 77.6408,
+  "distanceKm": 1.2,
+  "driveMinutes": 5,
+  "opensAt": "2026-10-19T10:00:00+05:30",
+  "closesAt": "2026-10-19T20:00:00+05:30",
+  "owner": {
+    "name": "Aarna Singh",
+    "role": "Founder & Designer",
+    "photoUrl": "https://cdn.designhub.app/stores/aarna/owner.jpg",
+    "about": "Aarna Couture is led by Aarna, a passionate fashion designer…",
+    "experienceYears": 8,
+    "languages": ["English", "Hindi", "Kannada"],
+    "skills": ["Zardozi", "Hand embroidery"],
+    "specializations": ["Bridal Wear", "Custom Design"]
+  },
+  "socialLinks": [
+    { "network": "youtube", "url": "https://youtube.com/@aarnacouture" },
+    { "network": "pinterest", "url": "https://pinterest.com/aarnacouture" }
+  ],
+  "services": [
+    { "id": "aarna-s1", "title": "Bridal Lehenga", "price": 15000, "turnaroundDays": 7, "imageUrl": "https://…" }
+  ],
+  "portfolio": [
+    { "id": "p1", "title": "Bridal", "imageUrl": "https://…", "collectionId": "bridal" }
+  ],
+  "reels": [
+    { "id": "r1", "title": "Timeless bridal elegance", "tag": "Bridal", "views": 2400, "thumbnailUrl": "https://…", "posterUrl": "https://…", "durationSeconds": 18, "postedAt": "2026-10-12T09:30:00Z", "isPinned": false }
+  ]
+}
+```
+
+Things to know:
+
+- **Distance and drive time depend on the customer.** The server works them out from the signed-in customer's saved location (`/me/location`), so they differ per customer.
+- **Hours are for today.** Leave out `opensAt` and `closesAt` (or send `null`) when the store is closed today; the page then shows "Closed Today".
+- **Social links are exactly what the designer saved** on Edit Profile (`youtube`, `facebook`, `pinterest`, `other`, `website`). Leave out empty ones. An unknown network name is shown as "Other".
+- **Customers see only active services.** Drafts and inactive services stay out of this response.
+- **`owner` is optional.** Without it the "About the Designer" section is hidden.
+
+---
+
+## 10. Phone features that need no backend
+
+These open other apps on the phone and work the same with mock or real data. They sit behind small interfaces only so tests can replace them. Do not move them to the server.
+
+| Feature | Interface (in `lib/core/`) | What it does |
+|---|---|---|
+| Get Directions | `MapsLauncher` (`utils/maps_launcher.dart`) | Opens Google Maps with the store's pin or address. |
+| Share store | `ShareLauncher` (`utils/share_launcher.dart`) | Phone share sheet. Only the link domain needs the backend (§5). |
+| Connect with Designer buttons | `LinkLauncher` (`utils/link_launcher.dart`) | Opens YouTube, Facebook, Pinterest or a website. |
+| Add to Calendar | `CalendarLauncher` (`utils/calendar_launcher.dart`) | Adds the appointment to the phone's calendar. |
+| Phone / email links | `ContactLauncher` (`utils/contact_launcher.dart`) | Opens the dialer or mail app. |
+| Current location | `DeviceLocation` (`location/device_location.dart`) | GPS. Only the chosen location is saved to the server, via `/me/location` or the store location. |
+
+---
+
+## 11. Checklist
 
 1. Add `http` (or `dio`) and `flutter_secure_storage` to `pubspec.yaml`.
 2. Create `lib/core/network/api_client.dart` (base URL, token, JSON, `ApiException`).
 3. Add the token to `Session` and secure storage; revoke it on logout.
-4. For each feature: write `Api…Repository` + its JSON mapper, throwing the exceptions in §7.
+4. For each feature: write `Api…Repository` + its JSON mapper, throwing the exceptions in §7. A sensible order, so the app is usable at each step:
+   1. Sign-in (`AuthRepository`).
+   2. Home and search (`DiscoveryRepository`).
+   3. The store page (`DesignerRepository`, §9).
+   4. Booking: slots, create booking (§5) and the bookings list.
+   5. Feed and reels.
+   6. The designer side.
 5. Register each in `Services.api()`; leave unfinished ones on mock.
 6. Add the missing pieces in §5 (create booking first).
 7. Build with `--dart-define=USE_MOCK=false --dart-define=API_BASE_URL=… --dart-define=MEDIA_BASE_URL=…`.
