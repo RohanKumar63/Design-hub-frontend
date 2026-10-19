@@ -364,7 +364,7 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
 - `domain/booking.dart`: `Booking` + `BookingStatus` (requested, confirmed, completed; `isUpcoming`).
 - `BookingRepository` (interface) → `MockBookingRepository` (fake delay, `simulateError`/`simulateEmpty`).
 - `BookingsScreen`: header + bell with dot, filter pills (All / Upcoming / Completed, working), promo banner (Explore Designers → `/home`), then sections. States: loading skeleton, error + Retry, per-section empty text.
-- The user side has no cancel or reschedule: no buttons, no Cancelled filter or status. An upcoming card has only View Details. View Details / Book Again are `// TODO(confirm)` placeholders (Book Again goes to Home).
+- The user side has no cancel or reschedule: no buttons, no Cancelled filter or status. An upcoming card has only View Details (a full-width button under the card details; finished cards get a full-width Book Again). View Details / Book Again are `// TODO(confirm)` placeholders (Book Again goes to Home).
 - `BookingCard` (`presentation/widgets/booking_card.dart`) is reusable for the future designer-side list.
 
 ### Profile tab (Figma 55:853) — `features/user/profile/presentation/screens/profile_screen.dart`
@@ -395,7 +395,7 @@ Every "Soon" tag and "coming soon" message is gone. Shared frame for these pages
 - Search results → **Map View** `/home/search/results/map` (`DesignerMapScreen`): results nearest first, Directions per designer, "Open this area in Google Maps".
 
 **User**
-- Booking Details `/bookings/:id` (`UserBookingDetailsScreen`, `BookingRepository.loadBooking`): status, service, price, date/time, address, note, Get Directions, Call/Email, View store / Book again.
+- Booking Details `/bookings/:id` (`UserBookingDetailsScreen`, `BookingRepository.loadBooking`): status, service, price, date/time, address, note, Get Directions, View store / Book again (no Call / Email buttons; the booking still carries the designer phone and email).
 - Following `/feed/following` (Feed → See All): followed designers, Follow/Following.
 - Post "…" (`showPostOptions`): Share (share sheet), View store, Report (`FeedRepository.reportPost`).
 - Login Activity `/profile/account/activity`, Data & Privacy `/profile/account/privacy` (privacy toggles, request data copy, legal pages).

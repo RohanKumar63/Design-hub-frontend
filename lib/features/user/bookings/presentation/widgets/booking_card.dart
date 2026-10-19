@@ -58,24 +58,13 @@ class BookingCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          if (booking.status.isUpcoming)
-            Align(
-              alignment: Alignment.centerRight,
-              child: _ActionButton(
-                label: 'View Details',
-                horizontalPadding: 20,
-                onTap: onViewDetails,
-              ),
-            )
-          else
-            Align(
-              alignment: Alignment.centerRight,
-              child: _ActionButton(
-                label: 'Book Again',
-                horizontalPadding: 20,
-                onTap: onBookAgain,
-              ),
-            ),
+          // Full card width.
+          SizedBox(
+            width: double.infinity,
+            child: booking.status.isUpcoming
+                ? _ActionButton(label: 'View Details', onTap: onViewDetails)
+                : _ActionButton(label: 'Book Again', onTap: onBookAgain),
+          ),
         ],
       ),
     );
@@ -185,15 +174,10 @@ class _StatusBadge extends StatelessWidget {
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.label,
-    required this.onTap,
-    this.horizontalPadding = 0,
-  });
+  const _ActionButton({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback? onTap;
-  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -210,9 +194,8 @@ class _ActionButton extends StatelessWidget {
           onTap: onTap,
           borderRadius: shape,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Center(
-              widthFactor: horizontalPadding > 0 ? 1 : null,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

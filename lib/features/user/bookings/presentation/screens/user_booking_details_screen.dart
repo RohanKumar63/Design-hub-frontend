@@ -6,7 +6,6 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/utils/contact_launcher.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/simple_page.dart';
@@ -14,21 +13,19 @@ import '../../domain/booking.dart';
 import '../../domain/booking_repository.dart';
 
 /// USER: Bookings → View Details. Everything about one appointment, with
-/// Get Directions (Google Maps), call / email the designer and open the
-/// store. No cancel or reschedule on the user side.
+/// Get Directions (Google Maps) and open the store (Book again once it is
+/// over). No call / email buttons, cancel or reschedule on the user side.
 class UserBookingDetailsScreen extends StatefulWidget {
   const UserBookingDetailsScreen({
     super.key,
     required this.bookingId,
     this.repository,
-    this.contacts = const UrlContactLauncher(),
   });
 
   final String bookingId;
 
   /// `null` = the app-wide one from [Services].
   final BookingRepository? repository;
-  final ContactLauncher contacts;
 
   @override
   State<UserBookingDetailsScreen> createState() =>
@@ -44,20 +41,6 @@ class _UserBookingDetailsScreenState extends State<UserBookingDetailsScreen> {
   Future<void> _directions(Booking b) async {
     final ok = await Services.instance.maps.directions(b.place);
     if (!ok && mounted) showPageToast(context, 'Could not open Google Maps.');
-  }
-
-  Future<void> _call(String phone) async {
-    if (!await widget.contacts.call(phone) && mounted) {
-      showPageToast(context, 'No phone app found. Number: $phone');
-    }
-  }
-
-  Future<void> _email(String email, Booking b) async {
-    final ok = await widget.contacts.email(
-      email,
-      subject: 'Booking on ${Formatters.dateMedium(b.startAt)}',
-    );
-    if (!ok && mounted) showPageToast(context, 'No mail app found: $email');
   }
 
   @override
@@ -166,32 +149,7 @@ class _UserBookingDetailsScreenState extends State<UserBookingDetailsScreen> {
                   ),
                   const SizedBox(height: 10),
                 ],
-                Row(
-                  children: [
-                    if (b.designerPhone != null)
-                      Expanded(
-                        child: PageButton(
-                          label: 'Call',
-                          icon: AppIcons.phone,
-                          outlined: true,
-                          onPressed: () => _call(b.designerPhone!),
-                        ),
-                      ),
-                    if (b.designerPhone != null && b.designerEmail != null)
-                      const SizedBox(width: 10),
-                    if (b.designerEmail != null)
-                      Expanded(
-                        child: PageButton(
-                          label: 'Email',
-                          icon: AppIcons.mail,
-                          outlined: true,
-                          onPressed: () => _email(b.designerEmail!, b),
-                        ),
-                      ),
-                  ],
-                ),
-                if (b.designerId != null) ...[
-                  const SizedBox(height: 10),
+                if (b.designerId != null)
                   PageButton(
                     label: upcoming ? 'View store' : 'Book again',
                     icon: upcoming ? AppIcons.store : AppIcons.calendar,
@@ -202,7 +160,6 @@ class _UserBookingDetailsScreenState extends State<UserBookingDetailsScreen> {
                           : AppRoutes.bookAppointment(b.designerId!),
                     ),
                   ),
-                ],
               ],
             );
           },
