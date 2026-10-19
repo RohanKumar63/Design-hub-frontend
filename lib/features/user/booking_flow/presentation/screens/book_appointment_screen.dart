@@ -205,58 +205,53 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-      child: Stack(
-        alignment: Alignment.topCenter,
+      padding: const EdgeInsets.fromLTRB(4, 4, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned(
-            left: 0,
-            top: 0,
-            child: Semantics(
-              button: true,
-              label: 'Back',
-              excludeSemantics: true,
-              child: GestureDetector(
-                onTap: onBack,
-                behavior: HitTestBehavior.opaque,
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Center(
-                    child: AppIcon(
-                      AppIcons.chevronLeft,
-                      size: 26,
-                      color: AppColors.primary,
-                    ),
+          Semantics(
+            button: true,
+            label: 'Back',
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: onBack,
+              behavior: HitTestBehavior.opaque,
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: AppIcon(
+                    AppIcons.chevronLeft,
+                    size: 26,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 44),
+            padding: const EdgeInsets.only(left: 12),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Book Appointment',
-                  textAlign: TextAlign.center,
                   style: AppText.heading(
-                    size: 22,
+                    size: 26,
                     weight: FontWeight.w600,
                     color: AppColors.primary,
-                    height: 30 / 22,
+                    height: 32 / 26,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   subtitle ?? '',
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.body(
-                    size: 12,
+                    size: 13,
                     color: AppColors.textSecondary,
-                    height: 16 / 12,
+                    height: 18 / 13,
                   ),
                 ),
               ],

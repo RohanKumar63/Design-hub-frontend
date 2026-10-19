@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../core/session/session.dart';
 
@@ -215,7 +214,7 @@ class _Header extends StatelessWidget {
     );
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(24, topInset + 36, 24, 36),
+      padding: EdgeInsets.fromLTRB(24, topInset + 24, 24, 28),
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
         color: AppColors.primary,
@@ -293,26 +292,31 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(width: 18),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  profile.fullName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.heading(
-                    size: 24,
-                    weight: FontWeight.w700,
-                    color: AppColors.surface,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                GestureDetector(
-                  onTap: onEdit,
-                  behavior: HitTestBehavior.opaque,
-                  child: MinTapArea(
-                    minWidth: 0,
-                    child: Row(
+            // Name, "Edit profile" and city are one tap target (over 48 px
+            // tall), so the lines can sit close together.
+            child: Semantics(
+              button: true,
+              label: 'Edit profile',
+              child: GestureDetector(
+                onTap: onEdit,
+                behavior: HitTestBehavior.opaque,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      profile.fullName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.heading(
+                        size: 24,
+                        weight: FontWeight.w700,
+                        color: AppColors.surface,
+                        height: 1.15,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text('Edit profile', style: subtle),
@@ -324,28 +328,28 @@ class _Header extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    AppIcon(
-                      AppIcons.mapPin,
-                      size: 14,
-                      color: AppColors.onPrimary.withValues(alpha: 0.63),
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        '${profile.city}, ${profile.country}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: subtle.copyWith(fontSize: 12),
-                      ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        AppIcon(
+                          AppIcons.mapPin,
+                          size: 14,
+                          color: AppColors.onPrimary.withValues(alpha: 0.63),
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            '${profile.city}, ${profile.country}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: subtle.copyWith(fontSize: 12),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ],

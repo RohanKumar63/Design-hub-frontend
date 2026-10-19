@@ -2,6 +2,7 @@
 
 Updated every time a screen or page is built. Requirements: `PRD (1).md`.
 Figma file: `T22MiT8f6BNzsAymB8sIKO` (designer_website).
+Connecting the real API: see [BACKEND_GUIDE.md](BACKEND_GUIDE.md).
 
 ---
 
