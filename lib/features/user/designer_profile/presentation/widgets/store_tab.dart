@@ -651,7 +651,7 @@ class _SocialButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SvgPicture.asset(socialIcon(link.network), width: 18, height: 18),
+              _SocialMark(network: link.network),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
@@ -673,14 +673,32 @@ class _SocialButton extends StatelessWidget {
   }
 }
 
-/// Brand mark for a network.
-String socialIcon(SocialNetworkKind network) => switch (network) {
-  SocialNetworkKind.instagram => AppIcons.socialInstagram,
-  SocialNetworkKind.facebook => AppIcons.socialFacebook,
-  SocialNetworkKind.pinterest => AppIcons.socialPinterest,
-  SocialNetworkKind.youtube => AppIcons.socialYoutube,
-  SocialNetworkKind.website => AppIcons.socialWebsite,
-};
+/// Brand mark for a network, as on the designer's Edit Profile: Other =
+/// globe, Website = link icon.
+class _SocialMark extends StatelessWidget {
+  const _SocialMark({required this.network});
+
+  final SocialNetworkKind network;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = switch (network) {
+      SocialNetworkKind.youtube => AppIcons.socialYoutube,
+      SocialNetworkKind.facebook => AppIcons.socialFacebook,
+      SocialNetworkKind.pinterest => AppIcons.socialPinterest,
+      SocialNetworkKind.other => AppIcons.socialWebsite,
+      SocialNetworkKind.website => null,
+    };
+    if (brand == null) {
+      return const AppIcon(
+        AppIcons.link,
+        size: 18,
+        color: AppColors.textPrimary,
+      );
+    }
+    return SvgPicture.asset(brand, width: 18, height: 18);
+  }
+}
 
 /// Bottom sheet behind "View Full Profile": the whole about text, skills
 /// and specialities.

@@ -127,7 +127,6 @@ abstract final class AppIcons {
   // Social brand marks (Figma exports; Lucide no longer ships brand icons).
   // Coloured, so draw them with `SvgPicture.asset`, not `AppIcon`.
   static const String _social = 'assets/icons/social';
-  static const String socialInstagram = '$_social/instagram.svg';
   static const String socialFacebook = '$_social/facebook.svg';
   static const String socialPinterest = '$_social/pinterest.svg';
   static const String socialYoutube = '$_social/youtube.svg';

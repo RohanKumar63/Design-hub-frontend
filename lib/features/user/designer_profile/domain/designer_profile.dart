@@ -130,13 +130,15 @@ class StoreOwner {
   final List<String> specializations;
 }
 
-/// Social networks a store can link. Unknown names from the backend map to
-/// [website].
+/// Links a store shows under "Connect with Designer": the same fields the
+/// designer fills on Edit Profile (Social Links: YouTube, Facebook,
+/// Pinterest, Other; plus Website), in that order. Unknown names from the
+/// backend map to [other].
 enum SocialNetworkKind {
-  instagram('Instagram'),
+  youtube('YouTube'),
   facebook('Facebook'),
   pinterest('Pinterest'),
-  youtube('YouTube'),
+  other('Other'),
   website('Website');
 
   const SocialNetworkKind(this.label);
@@ -145,7 +147,7 @@ enum SocialNetworkKind {
 
   static SocialNetworkKind parse(String name) => values.firstWhere(
     (k) => k.name == name,
-    orElse: () => SocialNetworkKind.website,
+    orElse: () => SocialNetworkKind.other,
   );
 }
 

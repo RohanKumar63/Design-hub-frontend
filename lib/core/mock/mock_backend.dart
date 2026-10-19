@@ -1921,8 +1921,8 @@ abstract final class MockBackend {
   static MockStoreOwner ownerOf(MockDesigner d) =>
       owners[d.id] ?? MockStoreOwner(name: d.name);
 
-  /// Links of [designerId]'s store, keyed by network
-  /// ('instagram', 'facebook', 'pinterest', 'website').
+  /// Links of [designerId]'s store, keyed like the designer's Edit Profile
+  /// fields ('youtube', 'facebook', 'pinterest', 'other', 'website').
   static Map<String, String> linksOf(String designerId) =>
       socialLinks[designerId] ?? const {};
 
@@ -2004,7 +2004,7 @@ abstract final class MockBackend {
     ),
   };
 
-  /// Every store links Instagram and Pinterest from its handle; a few add
+  /// Every store links YouTube and Pinterest from its handle; a few add
   /// Facebook or a website.
   static Map<String, Map<String, String>> _defaultSocialLinks() => {
     for (final d in designers)
@@ -2012,13 +2012,12 @@ abstract final class MockBackend {
         final h = d.handle.replaceAll('.', '');
         if (d.id == signedInDesignerId) {
           return {
-            'instagram': 'https://instagram.com/$h',
-            'pinterest': 'https://pinterest.com/$h',
             'youtube': 'https://youtube.com/@$h',
+            'pinterest': 'https://pinterest.com/$h',
           };
         }
         return {
-          'instagram': 'https://instagram.com/$h',
+          'youtube': 'https://youtube.com/@$h',
           'pinterest': 'https://pinterest.com/$h',
           if (d.followerCount > 9000) 'website': 'https://$h.in',
         };

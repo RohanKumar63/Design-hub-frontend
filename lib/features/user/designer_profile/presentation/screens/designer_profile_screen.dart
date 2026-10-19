@@ -411,8 +411,13 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = profile;
     final owner = this.owner;
+    // The owner's Store tab has no footer: keep the last row (Connect with
+    // Designer) above the phone's navigation bar.
+    final noFooter = owner != null && tab == DesignerTab.store;
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.only(
+        bottom: 16 + (noFooter ? MediaQuery.paddingOf(context).bottom : 0),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -10,14 +10,14 @@ import '../../domain/designer_profile.dart';
 /// and the edit form.
 extension SocialNetworkStyle on SocialNetwork {
   String get iconAsset => switch (this) {
-    SocialNetwork.instagram => AppIcons.socialInstagram,
+    SocialNetwork.youtube => AppIcons.socialYoutube,
     SocialNetwork.facebook => AppIcons.socialFacebook,
     SocialNetwork.pinterest => AppIcons.socialPinterest,
     SocialNetwork.other => AppIcons.socialWebsite,
   };
 
   Color get brandColor => switch (this) {
-    SocialNetwork.instagram => AppColors.instagram,
+    SocialNetwork.youtube => AppColors.youtube,
     SocialNetwork.facebook => AppColors.facebook,
     SocialNetwork.pinterest => AppColors.pinterest,
     SocialNetwork.other => AppColors.socialOther,

@@ -12,6 +12,7 @@ import 'package:design_hub/core/mock/mock_backend.dart';
 import 'package:design_hub/core/mock/mock_scenario.dart';
 import 'package:design_hub/core/utils/link_launcher.dart';
 import 'package:design_hub/features/designer/profile/data/mock_designer_profile_repository.dart';
+import 'package:design_hub/features/designer/profile/domain/designer_profile.dart';
 
 import 'support/test_session.dart';
 
@@ -131,9 +132,9 @@ void main() {
     await _openStore(tester, storeId);
 
     await _scrollTo(tester, find.text('Connect with Designer'));
-    await tester.tap(find.text('Instagram'));
+    await tester.tap(find.text('YouTube'));
     await tester.pump();
-    expect(links.opened, [MockBackend.linksOf(storeId)['instagram']]);
+    expect(links.opened, [MockBackend.linksOf(storeId)['youtube']]);
   });
 
   testWidgets('a link no app can open shows a message', (tester) async {
@@ -144,5 +145,36 @@ void main() {
     await tester.tap(find.text('Pinterest'));
     await tester.pump();
     expect(find.text('Could not open Pinterest.'), findsOneWidget);
+  });
+
+  testWidgets('Connect shows exactly the links the designer saved', (
+    tester,
+  ) async {
+    Services.instance = Services.mock();
+    final repo = Services.instance.designerProfile;
+    signInFor('/designer/profile');
+    // Real timers: the mock repository waits a moment like a server.
+    await tester.runAsync(() async {
+      final p = await repo.loadProfile();
+      await repo.saveProfile(
+        p.copyWith(
+          website: 'https://aarna.in',
+          socialLinks: {
+            SocialNetwork.youtube: 'https://youtube.com/@aarna',
+            SocialNetwork.facebook: 'https://facebook.com/aarna',
+          },
+        ),
+      );
+    });
+
+    await _openStore(tester, storeId);
+    await _scrollTo(tester, find.text('Connect with Designer'));
+    expect(find.text('YouTube'), findsOneWidget);
+    expect(find.text('Facebook'), findsOneWidget);
+    expect(find.text('Website'), findsOneWidget);
+    // Removed on the form, so gone from the store; never a network the
+    // form does not have (no Instagram).
+    expect(find.text('Pinterest'), findsNothing);
+    expect(find.text('Instagram'), findsNothing);
   });
 }

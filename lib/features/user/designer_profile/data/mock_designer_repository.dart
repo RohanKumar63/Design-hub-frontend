@@ -127,10 +127,12 @@ class MockDesignerRepository implements DesignerRepository {
           specializations: o.specializations ?? d.categories,
         );
       }(),
+      // Exactly what the designer saved on Edit Profile, in form order.
       socialLinks: [
-        for (final MapEntry(:key, :value) in MockBackend.linksOf(d.id).entries)
-          if (value.isNotEmpty)
-            StoreSocialLink(network: SocialNetworkKind.parse(key), url: value),
+        for (final kind in SocialNetworkKind.values)
+          if (MockBackend.linksOf(d.id)[kind.name] case final url?
+              when url.trim().isNotEmpty)
+            StoreSocialLink(network: kind, url: url.trim()),
       ],
     );
   }

@@ -1,6 +1,6 @@
 /// The social networks a designer can link, in display order.
 enum SocialNetwork {
-  instagram('Instagram'),
+  youtube('YouTube'),
   facebook('Facebook'),
   pinterest('Pinterest'),
   other('Other (Website/Behance)');

@@ -1,6 +1,6 @@
 import 'package:url_launcher/url_launcher.dart';
 
-/// Opens a web link (a designer's Instagram, website…) in its app or the
+/// Opens a web link (a designer's YouTube, website…) in its app or the
 /// browser. Behind an interface so screens can be tested without the
 /// platform plugin.
 abstract interface class LinkLauncher {
