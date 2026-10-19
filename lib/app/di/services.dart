@@ -55,6 +55,7 @@ import '../../features/reels/data/mock_reel_repository.dart';
 import '../../features/user/account/data/mock_user_account_repository.dart';
 import '../../features/user/account/domain/user_account.dart';
 import '../../features/reels/domain/reel.dart';
+import '../../core/utils/link_launcher.dart';
 import '../../core/utils/maps_launcher.dart';
 import '../../features/designer/reviews/data/mock_designer_reviews_repository.dart';
 import '../../features/designer/reviews/domain/reviews.dart';
@@ -110,6 +111,7 @@ class Services {
     this.legal = const MockLegalRepository(),
     this.maps = const GoogleMapsLauncher(),
     this.share = const PlatformShareLauncher(),
+    this.links = const ExternalLinkLauncher(),
     DesignerNotificationRepository notifications =
         const MockDesignerNotificationRepository(),
     required FollowRepository follows,
@@ -124,7 +126,10 @@ class Services {
   /// empty; `slow` is applied to every mock call by `fakeDelay`. Login,
   /// sign-up, pick lists and the signed-in account are left alone so the
   /// screens can still be reached.
-  factory Services.mock({MockScenario? scenario}) {
+  factory Services.mock({
+    MockScenario? scenario,
+    LinkLauncher links = const ExternalLinkLauncher(),
+  }) {
     final s = scenario ?? MockScenario.current;
     final error = s == MockScenario.error;
     final empty = s == MockScenario.empty;
@@ -184,6 +189,7 @@ class Services {
         simulateEmpty: empty,
       ),
       legal: MockLegalRepository(simulateError: error),
+      links: links,
       notifications: MockDesignerNotificationRepository(
         simulateError: error,
         simulateEmpty: empty,
@@ -299,4 +305,7 @@ class Services {
 
   /// Opens the phone's share sheet.
   final ShareLauncher share;
+
+  /// Opens web links (social profiles, websites).
+  final LinkLauncher links;
 }

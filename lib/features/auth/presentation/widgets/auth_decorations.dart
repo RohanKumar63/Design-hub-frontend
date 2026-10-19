@@ -11,16 +11,26 @@ import '../../../../core/constants/app_images.dart';
 class AuthWaveFooter extends StatelessWidget {
   const AuthWaveFooter({super.key, required this.height, this.bottom = 0});
 
+  /// Smallest strip shown; on wider screens it grows so the whole flower
+  /// and wave show (see [_artHeightPerWidth]).
   final double height;
   final double bottom;
 
+  /// The artwork fills the lowest 42 % of `auth_wave.png` (from row ~830
+  /// of 1442, image 1091 wide): its height per pixel of screen width.
+  static const double _artHeightPerWidth = (1442 - 830) / 1091;
+
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    // Sits above the phone's navigation bar so the leaf is never hidden
+    // under it.
+    final navBar = MediaQuery.paddingOf(context).bottom;
     return Positioned(
       left: 0,
       right: 0,
-      bottom: bottom,
-      height: height,
+      bottom: bottom + navBar,
+      height: math.max(height, width * _artHeightPerWidth),
       child: IgnorePointer(
         child: ClipRect(
           child: OverflowBox(

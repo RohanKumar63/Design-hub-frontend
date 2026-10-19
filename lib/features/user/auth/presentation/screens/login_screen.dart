@@ -80,6 +80,15 @@ class _LoginScreenState extends State<LoginScreen> {
       body: Stack(
         children: [
           const AuthWaveFooter(height: 158),
+          // Behind the text, so the subtitle stays readable.
+          const LeafDecoration(
+            asset: 'assets/icons/leaf_login.svg',
+            cx: 380,
+            cy: 139,
+            width: 146.2,
+            height: 141.7,
+            angleDeg: 18.97,
+          ),
           SafeArea(
             child: Column(
               children: [
@@ -92,37 +101,35 @@ class _LoginScreenState extends State<LoginScreen> {
                         AuthBackButton(
                           onPressed: () => context.go(AppRoutes.role),
                         ),
-                        const SizedBox(height: 8),
-                        const StepLabel('Step 2 of 4', size: 10),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 28),
                         Text(
                           'Welcome Back!',
                           style: AppText.heading(
-                            size: 30,
+                            size: 32,
                             color: AppColors.primaryDark,
                             height: 1.1,
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
                         Text(
                           'Login to continue your journey with DesignHub',
                           style: AppText.body(
-                            size: 12,
+                            size: 13,
                             color: AppColors.textSecondary,
                             height: 1.4,
                           ),
                         ),
-                        const SizedBox(height: 15),
+                        const SizedBox(height: 20),
                         Center(
                           child: SizedBox(
-                            height: 161,
+                            height: 170,
                             child: Image.asset(
                               AppImages.loginHero,
                               fit: BoxFit.contain,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 12),
                         LabeledField(
                           label: 'Email address',
                           hint: 'yourname@example.com',
@@ -174,12 +181,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 8),
                         AppButton(
                           label: 'Log In',
-                          iconAsset: AppIcons.arrowRight,
-                          height: 48,
-                          radius: 12,
+                          height: 52,
+                          radius: 14,
+                          background: AppColors.primaryDark,
                           loading: _busy,
                           onPressed: _busy ? null : _logIn,
                         ),
@@ -207,14 +214,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ],
             ),
-          ),
-          const LeafDecoration(
-            asset: 'assets/icons/leaf_login.svg',
-            cx: 380,
-            cy: 139,
-            width: 146.2,
-            height: 141.7,
-            angleDeg: 18.97,
           ),
         ],
       ),

@@ -135,6 +135,55 @@ class MockDesigner {
   );
 }
 
+/// The person behind a store ("About the Designer" on the store page).
+class MockStoreOwner {
+  const MockStoreOwner({
+    required this.name,
+    this.role = 'Founder & Designer',
+    this.photoUrl,
+    this.about,
+    this.experienceYears = 0,
+    this.languages = const [],
+    this.skills = const [],
+    this.specializations,
+  });
+
+  final String name;
+  final String role;
+
+  /// `null` = the store's own avatar.
+  final String? photoUrl;
+
+  /// Long "About me" text; `null` = the store bio.
+  final String? about;
+  final int experienceYears;
+  final List<String> languages;
+
+  /// Techniques, e.g. "Zardozi".
+  final List<String> skills;
+
+  /// What they make; `null` = the store's categories.
+  final List<String>? specializations;
+
+  MockStoreOwner copyWith({
+    String? name,
+    String? about,
+    int? experienceYears,
+    List<String>? languages,
+    List<String>? skills,
+    List<String>? specializations,
+  }) => MockStoreOwner(
+    name: name ?? this.name,
+    role: role,
+    photoUrl: photoUrl,
+    about: about ?? this.about,
+    experienceYears: experienceYears ?? this.experienceYears,
+    languages: languages ?? this.languages,
+    skills: skills ?? this.skills,
+    specializations: specializations ?? this.specializations,
+  );
+}
+
 class MockService {
   const MockService(
     this.id,
@@ -735,9 +784,9 @@ abstract final class MockBackend {
         'Occasion Wear',
       ],
       bio: 'Bridal, festive and contemporary wear designed for your special moments.',
-      avatarUrl: MockMedia.featured1,
-      coverUrl: MockMedia.aarnaStorefront,
-      bannerUrl: MockMedia.aarnaStorefront,
+      avatarUrl: MockMedia.aarnaDesignerPortraitAsset,
+      coverUrl: MockMedia.aarnaStorefrontAsset,
+      bannerUrl: MockMedia.aarnaStorefrontAsset,
       promoUrl: MockMedia.aarnaPromo,
       opensHour: 10,
       closesHour: 20,
@@ -760,13 +809,7 @@ abstract final class MockBackend {
           3,
           MockMedia.blouseDesign,
         ),
-        MockService(
-          'aarna-s4',
-          'Lehenga Choli (Festive)',
-          12000,
-          5,
-          MockMedia.lehengaCholi,
-        ),
+        MockService('aarna-s4', 'Occasion Wear', 12000, 6, MockMedia.sherwani),
         MockService(
           'aarna-s5',
           'Sherwani (Men’s Wear)',
@@ -1757,6 +1800,7 @@ abstract final class MockBackend {
     pinnedReelIds.clear();
     schedules = _newSchedules();
     styleCategories = _defaultStyleCategories();
+    resetOwners();
   }
 
   /// Call before editing a designer's lists in place, so [resetContent]
@@ -1863,6 +1907,129 @@ abstract final class MockBackend {
     for (final id in ids)
       if (_byId[id] != null) _byId[id]!,
   ];
+
+  // ── Store owner ("About the Designer") and social links ──────────────────
+  //
+  // The designer edits these on About Me / Edit Profile; customers see them
+  // on the store page. Kept here so both sides read the same "row".
+
+  static Map<String, MockStoreOwner> owners = _defaultOwners();
+  static Map<String, Map<String, String>> socialLinks = _defaultSocialLinks();
+
+  /// The owner of [d]'s store; a store missing from the table shows its
+  /// own name and bio.
+  static MockStoreOwner ownerOf(MockDesigner d) =>
+      owners[d.id] ?? MockStoreOwner(name: d.name);
+
+  /// Links of [designerId]'s store, keyed by network
+  /// ('instagram', 'facebook', 'pinterest', 'website').
+  static Map<String, String> linksOf(String designerId) =>
+      socialLinks[designerId] ?? const {};
+
+  static void updateOwner(String designerId, MockStoreOwner owner) =>
+      owners[designerId] = owner;
+
+  static void updateSocialLinks(String designerId, Map<String, String> links) =>
+      socialLinks[designerId] = Map.unmodifiable(links);
+
+  static Map<String, MockStoreOwner> _defaultOwners() => {
+    signedInDesignerId: const MockStoreOwner(
+      name: 'Aarna Singh',
+      role: 'Founder & Designer',
+      photoUrl: MockMedia.aarnaDesignerPortraitAsset,
+      about: 'Aarna Couture is led by Aarna, a passionate fashion designer with a vision to create timeless ethnic wear that blends tradition with modern elegance.',
+      experienceYears: 8,
+      languages: ['English', 'Hindi', 'Kannada'],
+      skills: ['Zardozi', 'Hand embroidery', 'Draping'],
+    ),
+    'style-by-neha': const MockStoreOwner(
+      name: 'Neha Sharma',
+      experienceYears: 6,
+      languages: ['English', 'Hindi'],
+    ),
+    'aayra-designs': const MockStoreOwner(
+      name: 'Aayra Khan',
+      experienceYears: 5,
+      languages: ['English', 'Hindi', 'Urdu'],
+    ),
+    'house-of-sana': const MockStoreOwner(
+      name: 'Sana Iyer',
+      experienceYears: 12,
+      languages: ['English', 'Tamil', 'Kannada'],
+    ),
+    'dhan-mill': const MockStoreOwner(
+      name: 'Dhanya Malhotra',
+      experienceYears: 15,
+      languages: ['English', 'Hindi', 'Punjabi'],
+    ),
+    'tarun-tahiliani': const MockStoreOwner(
+      name: 'Tarun Tahiliani',
+      experienceYears: 25,
+      languages: ['English', 'Hindi'],
+    ),
+    'anita-dongre': const MockStoreOwner(
+      name: 'Anita Dongre',
+      experienceYears: 25,
+      languages: ['English', 'Hindi', 'Marathi'],
+    ),
+    'meera-couture': const MockStoreOwner(
+      name: 'Meera Reddy',
+      experienceYears: 9,
+      languages: ['English', 'Telugu', 'Kannada'],
+    ),
+    'the-silk-room': const MockStoreOwner(
+      name: 'Lakshmi Rao',
+      experienceYears: 11,
+      languages: ['English', 'Kannada', 'Tamil'],
+    ),
+    'aarohi-couture': const MockStoreOwner(
+      name: 'Aarohi Menon',
+      experienceYears: 7,
+      languages: ['English', 'Malayalam', 'Hindi'],
+    ),
+    'label-nyra': const MockStoreOwner(
+      name: 'Nyra Kapoor',
+      experienceYears: 4,
+      languages: ['English', 'Hindi'],
+    ),
+    'riwaaz-studio': const MockStoreOwner(
+      name: 'Ritika Jain',
+      experienceYears: 10,
+      languages: ['English', 'Hindi', 'Gujarati'],
+    ),
+    'kavya-designs': const MockStoreOwner(
+      name: 'Kavya Nair',
+      experienceYears: 6,
+      languages: ['English', 'Malayalam', 'Kannada'],
+    ),
+  };
+
+  /// Every store links Instagram and Pinterest from its handle; a few add
+  /// Facebook or a website.
+  static Map<String, Map<String, String>> _defaultSocialLinks() => {
+    for (final d in designers)
+      d.id: () {
+        final h = d.handle.replaceAll('.', '');
+        if (d.id == signedInDesignerId) {
+          return {
+            'instagram': 'https://instagram.com/$h',
+            'pinterest': 'https://pinterest.com/$h',
+            'youtube': 'https://youtube.com/@$h',
+          };
+        }
+        return {
+          'instagram': 'https://instagram.com/$h',
+          'pinterest': 'https://pinterest.com/$h',
+          if (d.followerCount > 9000) 'website': 'https://$h.in',
+        };
+      }(),
+  };
+
+  /// Owners and links back to their starting values (tests).
+  static void resetOwners() {
+    owners = _defaultOwners();
+    socialLinks = _defaultSocialLinks();
+  }
 
   // ── Style Categories (Explore by Style, dress photos only, admin editable) ──
   static List<StyleCategory> styleCategories = _defaultStyleCategories();

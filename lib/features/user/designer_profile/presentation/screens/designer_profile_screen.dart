@@ -247,6 +247,11 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
 
   void _comingSoon(String what) => _toast('$what coming soon');
 
+  Future<void> _openLink(StoreSocialLink link) async {
+    final ok = await Services.instance.links.open(link.url);
+    if (!ok && mounted) _toast('Could not open ${link.network.label}.');
+  }
+
   void _toast(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -327,6 +332,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                             onFollow: _toggleFollow,
                             onReel: _openReel,
                             onComingSoon: _comingSoon,
+                            onSocial: _openLink,
                             owner: _isOwner
                                 ? _OwnerTools(
                                     postsRevision: _postsRevision,
@@ -394,6 +400,7 @@ class _Body extends StatelessWidget {
     required this.onFollow,
     required this.onReel,
     required this.onComingSoon,
+    required this.onSocial,
     this.owner,
   });
 
@@ -406,6 +413,7 @@ class _Body extends StatelessWidget {
   final VoidCallback onFollow;
   final ValueChanged<DesignerReel> onReel;
   final ValueChanged<String> onComingSoon;
+  final ValueChanged<StoreSocialLink> onSocial;
 
   /// `null` for customers.
   final _OwnerTools? owner;
@@ -421,7 +429,7 @@ class _Body extends StatelessWidget {
         children: [
           StoreBanner(profile: p),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
             child: ProfileHeader(
               profile: p,
               following: following,
@@ -430,7 +438,7 @@ class _Body extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: ProfileTabs(current: tab, onTap: onTab),
           ),
           switch (tab) {
@@ -458,6 +466,8 @@ class _Body extends StatelessWidget {
                         AppRoutes.bookAppointment(p.id, serviceId: s.id),
                       ),
               ),
+              onFullProfile: (o) => showDesignerAbout(context, o),
+              onSocial: onSocial,
               onPortfolio: (item) {
                 final collection = item.collectionId;
                 if (collection == null) return onComingSoon(item.title);

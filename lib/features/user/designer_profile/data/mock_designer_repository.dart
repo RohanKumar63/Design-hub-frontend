@@ -77,6 +77,7 @@ class MockDesignerRepository implements DesignerRepository {
       distanceKm: MockBackend.distanceKm(d),
       area: d.area,
       bio: d.bio,
+      tagline: d.tagline,
       bannerUrl: d.bannerUrl,
       logoUrl: d.avatarUrl,
       categories: d.categories,
@@ -113,6 +114,24 @@ class MockDesignerRepository implements DesignerRepository {
       ],
       postCount: d.posts.length,
       followerCount: d.followerCount,
+      owner: () {
+        final o = MockBackend.ownerOf(d);
+        return StoreOwner(
+          name: o.name,
+          role: o.role,
+          photoUrl: o.photoUrl ?? d.avatarUrl,
+          about: o.about ?? d.bio,
+          experienceYears: o.experienceYears,
+          languages: o.languages,
+          skills: o.skills,
+          specializations: o.specializations ?? d.categories,
+        );
+      }(),
+      socialLinks: [
+        for (final MapEntry(:key, :value) in MockBackend.linksOf(d.id).entries)
+          if (value.isNotEmpty)
+            StoreSocialLink(network: SocialNetworkKind.parse(key), url: value),
+      ],
     );
   }
 }

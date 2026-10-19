@@ -14,6 +14,14 @@ abstract final class MockMedia {
   static const String aarnaStorefront =
       'https://images.unsplash.com/photo-1783188223242-07c15cabbf18?w=1200&q=80&auto=format&fit=crop';
 
+  /// Aarna Couture luxury editorial boutique banner
+  static const String aarnaStorefrontAsset =
+      'assets/images/aarna_store_banner.jpg';
+
+  /// Aarna Singh fashion designer portrait
+  static const String aarnaDesignerPortraitAsset =
+      'assets/images/aarna_designer_portrait.jpg';
+
   /// Photo by Marcus Loke (unsplash.com/photos/xXJ6utyoSw0).
   static const String storeBanner =
       'https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?w=1200&q=80&auto=format&fit=crop';

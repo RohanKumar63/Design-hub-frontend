@@ -107,11 +107,11 @@ class ServiceListCard extends StatelessWidget {
                               s.title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: AppText.heading(
-                                size: 17,
+                              style: AppText.body(
+                                size: 15,
                                 weight: FontWeight.w600,
                                 color: AppColors.primary,
-                                height: 22 / 17,
+                                height: 20 / 15,
                               ),
                             ),
                             if (s.description.isNotEmpty) ...[

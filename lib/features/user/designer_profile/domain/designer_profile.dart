@@ -28,6 +28,9 @@ class DesignerProfile {
     this.featuredCollections = const [],
     this.postCount = 0,
     this.followerCount = 0,
+    this.owner,
+    this.socialLinks = const [],
+    this.tagline = '',
   });
 
   final String id;
@@ -48,6 +51,9 @@ class DesignerProfile {
   /// Locality shown under the name, e.g. "Indiranagar, Bangalore".
   final String area;
   final String bio;
+
+  /// One-line pitch over the banner, e.g. "Premium Bridal & Festive Wear".
+  final String tagline;
 
   /// Pictures from the backend (mock data may use bundled asset paths).
   final String? bannerUrl;
@@ -73,6 +79,12 @@ class DesignerProfile {
   final int postCount;
   final int followerCount;
 
+  /// "About the Designer"; `null` hides the section.
+  final StoreOwner? owner;
+
+  /// "Connect with Designer" buttons, in display order.
+  final List<StoreSocialLink> socialLinks;
+
   bool get isOpenToday => opensAt != null && closesAt != null;
 
   /// Where Get Directions goes: the studio pin, else the address.
@@ -85,6 +97,64 @@ class DesignerProfile {
 
   /// Reel filter chips: every distinct tag, in first-seen order.
   List<String> get reelTags => {for (final r in reels) r.tag}.toList();
+}
+
+/// The person behind a store, shown under "About the Designer".
+class StoreOwner {
+  const StoreOwner({
+    required this.name,
+    required this.role,
+    required this.about,
+    this.photoUrl,
+    this.experienceYears = 0,
+    this.languages = const [],
+    this.skills = const [],
+    this.specializations = const [],
+  });
+
+  final String name;
+
+  /// e.g. "Founder & Designer".
+  final String role;
+  final String? photoUrl;
+
+  /// Long "About me" text.
+  final String about;
+  final int experienceYears;
+  final List<String> languages;
+
+  /// Techniques, e.g. "Zardozi".
+  final List<String> skills;
+
+  /// What they make, e.g. "Bridal Wear".
+  final List<String> specializations;
+}
+
+/// Social networks a store can link. Unknown names from the backend map to
+/// [website].
+enum SocialNetworkKind {
+  instagram('Instagram'),
+  facebook('Facebook'),
+  pinterest('Pinterest'),
+  youtube('YouTube'),
+  website('Website');
+
+  const SocialNetworkKind(this.label);
+
+  final String label;
+
+  static SocialNetworkKind parse(String name) => values.firstWhere(
+    (k) => k.name == name,
+    orElse: () => SocialNetworkKind.website,
+  );
+}
+
+/// One "Connect with Designer" link.
+class StoreSocialLink {
+  const StoreSocialLink({required this.network, required this.url});
+
+  final SocialNetworkKind network;
+  final String url;
 }
 
 class DesignerService {

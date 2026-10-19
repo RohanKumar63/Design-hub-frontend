@@ -1769,12 +1769,12 @@ class _StoreListCardState extends State<StoreListCard> {
                       children: [
                         Expanded(
                           child: Text(
-                            s.name.toUpperCase(),
+                            s.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppText.body(
                               size: 15,
-                              weight: FontWeight.w800,
+                              weight: FontWeight.w600,
                               color: AppColors.textPrimary,
                             ),
                           ),

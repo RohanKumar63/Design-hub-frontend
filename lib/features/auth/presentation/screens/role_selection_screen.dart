@@ -32,6 +32,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
+          const AuthWaveFooter(height: 181),
           SafeArea(
             child: Column(
               children: [
@@ -116,7 +117,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               ],
             ),
           ),
-          const AuthWaveFooter(height: 181),
         ],
       ),
     );

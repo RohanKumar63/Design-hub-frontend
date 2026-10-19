@@ -130,6 +130,7 @@ abstract final class AppIcons {
   static const String socialInstagram = '$_social/instagram.svg';
   static const String socialFacebook = '$_social/facebook.svg';
   static const String socialPinterest = '$_social/pinterest.svg';
+  static const String socialYoutube = '$_social/youtube.svg';
   static const String socialWebsite = '$_social/website.svg';
 
   static const String car = '$_dir/car.svg';
