@@ -10,21 +10,16 @@ import '../../../../designer/content/presentation/screens/my_reels_screen.dart'
     show MoreButton;
 import '../../domain/designer_profile.dart';
 
-/// Reels tab body (Figma 182:2225): tag chips + 3-column thumbnail grid.
-/// [filter] null means "All".
+/// Reels tab body (Figma 182:2225): 3-column thumbnail grid of every reel.
 class ReelsTab extends StatelessWidget {
   const ReelsTab({
     super.key,
     required this.profile,
-    required this.filter,
-    required this.onFilter,
     required this.onReel,
     this.onMore,
   });
 
   final DesignerProfile profile;
-  final String? filter;
-  final ValueChanged<String?> onFilter;
   final ValueChanged<DesignerReel> onReel;
 
   /// Owner only: each tile gets a "…" menu.
@@ -32,33 +27,10 @@ class ReelsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reels = filter == null
-        ? profile.reels
-        : profile.reels.where((r) => r.tag == filter).toList();
+    final reels = profile.reels;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Row(
-            children: [
-              _Chip(
-                label: 'All',
-                selected: filter == null,
-                onTap: () => onFilter(null),
-              ),
-              for (final tag in profile.reelTags) ...[
-                const SizedBox(width: 8),
-                _Chip(
-                  label: tag,
-                  selected: filter == tag,
-                  onTap: () => onFilter(tag),
-                ),
-              ],
-            ],
-          ),
-        ),
         const SizedBox(height: 14),
         if (reels.isEmpty)
           Padding(
@@ -141,51 +113,6 @@ class ReelsTab extends StatelessWidget {
             },
           ),
       ],
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primary : AppColors.background,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.border,
-            ),
-          ),
-          child: Center(
-            widthFactor: 1,
-            child: Text(
-              label,
-              style: AppText.body(
-                size: 13,
-                weight: FontWeight.w500,
-                color: selected ? AppColors.background : AppColors.primary,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -128,7 +128,6 @@ class BookingConfirmedScreen extends StatelessWidget {
                     _DetailsCard(request: r),
                     const SizedBox(height: 12),
                     _HelpLink(onTap: () => context.go(AppRoutes.bookings)),
-                    const _SentBanner(),
                   ],
                 ),
               ),
@@ -427,52 +426,6 @@ class _HelpLink extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SentBanner extends StatelessWidget {
-  const _SentBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          AppIcon(AppIcons.mail, size: 26, color: AppColors.primary),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'A confirmation has been sent to your email and WhatsApp.',
-                  style: AppText.body(
-                    size: 12,
-                    weight: FontWeight.w500,
-                    color: AppColors.primary,
-                    height: 17 / 12,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  'The designer will contact you shortly to confirm the details.',
-                  style: AppText.body(
-                    size: 11,
-                    color: AppColors.textSecondary,
-                    height: 15 / 11,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

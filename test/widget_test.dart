@@ -213,21 +213,16 @@ void main() {
     expect(find.text(wasFollowing ? 'Follow' : 'Following'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 400));
 
-    // Reels tab: chips filter the grid; footer becomes one wide button.
+    // Reels tab: every reel in one grid (no filter chips); footer becomes
+    // one wide button.
     await tester.tap(find.text('Reels'));
     await tester.pumpAndSettle();
     expect(find.text('Store Information'), findsNothing);
     expect(find.text('Get Directions'), findsNothing);
+    expect(find.text('All'), findsNothing);
     expect(
       find.bySemanticsLabel(RegExp(r' views$')),
       findsNWidgets(nearest.reels.length),
-    );
-    final tag = nearest.reels.first.tag;
-    await tester.tap(find.widgetWithText(GestureDetector, tag).last);
-    await tester.pumpAndSettle();
-    expect(
-      find.bySemanticsLabel(RegExp(r' views$')),
-      findsNWidgets(nearest.reels.where((r) => r.tag == tag).length),
     );
     expect(tester.takeException(), isNull);
   });

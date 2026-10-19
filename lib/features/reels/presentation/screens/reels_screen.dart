@@ -184,22 +184,6 @@ class _ReelsScreenState extends State<ReelsScreen> {
     });
   }
 
-  void _posts() {
-    switch (widget.scope) {
-      case AllReels():
-        context.go(AppRoutes.feed);
-      case DesignerReels(:final designerId):
-        // Back on the store, switched to its Post tab.
-        if (context.canPop()) {
-          context.pop('post');
-        } else {
-          context.go(AppRoutes.designerProfile(designerId, tab: 'post'));
-        }
-      case MyReels():
-        context.go('${AppRoutes.designerStore}?tab=post');
-    }
-  }
-
   /// `null` hides "View Store" (a designer is already in their own store).
   VoidCallback? _storeOpener(Reel reel) => switch (widget.scope) {
     AllReels() => () => context.push(AppRoutes.reelsDesigner(reel.designerId)),
@@ -326,7 +310,6 @@ class _ReelsScreenState extends State<ReelsScreen> {
                 bottom: false,
                 child: ReelsTopBar(
                   onBack: _back,
-                  onPosts: _posts,
                   onMore: _reels.isEmpty ? null : _more,
                 ),
               ),

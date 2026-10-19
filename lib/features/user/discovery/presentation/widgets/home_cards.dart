@@ -134,7 +134,6 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
       subtitle:
           'Discover verified designers\nnear you for every special moment.',
       buttonLabel: 'Explore Designers',
-      badge: 'Bridal\nSeason',
       imageUrl: MockMedia.bridal01,
       gradientStart: AppColors.primaryDark,
       gradientEnd: AppColors.mediaBackground,
@@ -144,7 +143,6 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
       title: 'Celebrate in\nTimeless Grace',
       subtitle: 'Handcrafted sarees and lehengas\nfor all your celebrations.',
       buttonLabel: 'Explore Designers',
-      badge: 'Festive\nSpecial',
       imageUrl: MockMedia.collectionFestive,
       gradientStart: AppColors.primaryDark,
       gradientEnd: AppColors.mediaBackground,
@@ -154,7 +152,6 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
       title: 'Crafted for\nYour Silhouette',
       subtitle: 'Connect with top couturiers\nand bring your vision to life.',
       buttonLabel: 'Explore Designers',
-      badge: 'Couture\nExclusive',
       imageUrl: MockMedia.serviceBridalStudio,
       gradientStart: AppColors.primaryDark,
       gradientEnd: AppColors.mediaBackground,
@@ -164,7 +161,6 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
       title: 'Royal Craft &\nHeirloom Sarees',
       subtitle: 'Discover authentic silks and\nartisanal weaves for life.',
       buttonLabel: 'Explore Designers',
-      badge: 'Heritage\nEdit',
       imageUrl: MockMedia.collectionSaree,
       gradientStart: AppColors.primaryDark,
       gradientEnd: AppColors.mediaBackground,
@@ -334,43 +330,6 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                  // Top-right luxury stamp/badge
-                  Positioned(
-                    top: 14,
-                    right: 14,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant.withValues(alpha: 0.94),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.border, width: 1),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const AppIcon(
-                            AppIcons.sparkles,
-                            size: 12,
-                            color: AppColors.secondary,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            s.badge,
-                            textAlign: TextAlign.center,
-                            style: AppText.heading(
-                              size: 10,
-                              weight: FontWeight.w600,
-                              color: AppColors.secondary,
-                              height: 1.15,
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                   ),
                   // Bottom center pagination dots
@@ -1605,8 +1564,8 @@ class BecomeDesignerBanner extends StatelessWidget {
 
 // ── Stores List Card ────────────────────────────────────────────────────────
 
-/// Card in the home "Stores" list: a wide store photo (heart, rating chip
-/// and logo on it) above the name, category, place and pitch.
+/// Card in the home "Stores" list: a wide store photo (heart and rating
+/// chip on it) above the name, category, place and pitch.
 class StoreListCard extends StatefulWidget {
   const StoreListCard({
     super.key,
@@ -1627,7 +1586,6 @@ class _StoreListCardState extends State<StoreListCard> {
   bool _favorite = false;
 
   static const _photoHeight = 132.0;
-  static const _logoSize = 44.0;
 
   @override
   Widget build(BuildContext context) {
@@ -1738,25 +1696,6 @@ class _StoreListCardState extends State<StoreListCard> {
                         ),
                       ),
                     ),
-                    if (s.logoUrl != null)
-                      Positioned(
-                        left: 12,
-                        bottom: 8,
-                        child: Container(
-                          width: _logoSize,
-                          height: _logoSize,
-                          decoration: BoxDecoration(
-                            color: AppColors.imagePlaceholder,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: AppColors.surface,
-                              width: 2,
-                            ),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: AppImage(s.logoUrl, fit: BoxFit.cover),
-                        ),
-                      ),
                   ],
                 ),
               ),

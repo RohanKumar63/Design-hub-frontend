@@ -67,7 +67,6 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
 
   late Future<DesignerProfile> _profile = _load();
   late DesignerTab _tab = widget.initialTab;
-  String? _reelFilter;
 
   /// Bumped after the owner changes posts, so the Post tab reloads.
   int _postsRevision = 0;
@@ -139,7 +138,6 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     if (oldWidget.designerId != widget.designerId) {
       _profile = _load();
       _tab = widget.initialTab;
-      _reelFilter = null;
     }
   }
 
@@ -154,18 +152,16 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     }
   }
 
-  /// Player with only this designer's reels, starting at [reel]. It comes
-  /// back with 'post' when the user picks its Posts tab. The owner gets
-  /// their own player (it can delete), so the page reloads afterwards.
+  /// Player with only this designer's reels, starting at [reel]. The owner
+  /// gets their own player (it can delete), so the page reloads afterwards.
   Future<void> _openReel(DesignerReel reel) async {
-    final result = await context.push<String>(
+    await context.push<void>(
       _isOwner
           ? AppRoutes.myReels(startReelId: reel.id)
           : AppRoutes.designerReels(widget.designerId, startReelId: reel.id),
     );
     if (!mounted) return;
     if (_isOwner) _refresh();
-    if (result == 'post') setState(() => _tab = DesignerTab.post);
   }
 
   // ---- Owner tools ----
@@ -324,11 +320,8 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                           builder: (context, _) => _Body(
                             profile: profile,
                             tab: _tab,
-                            reelFilter: _reelFilter,
                             following: _follows.isFollowing(profile.id),
                             onTab: (t) => setState(() => _tab = t),
-                            onReelFilter: (f) =>
-                                setState(() => _reelFilter = f),
                             onFollow: _toggleFollow,
                             onReel: _openReel,
                             onComingSoon: _comingSoon,
@@ -393,10 +386,8 @@ class _Body extends StatelessWidget {
   const _Body({
     required this.profile,
     required this.tab,
-    required this.reelFilter,
     required this.following,
     required this.onTab,
-    required this.onReelFilter,
     required this.onFollow,
     required this.onReel,
     required this.onComingSoon,
@@ -406,10 +397,8 @@ class _Body extends StatelessWidget {
 
   final DesignerProfile profile;
   final DesignerTab tab;
-  final String? reelFilter;
   final bool following;
   final ValueChanged<DesignerTab> onTab;
-  final ValueChanged<String?> onReelFilter;
   final VoidCallback onFollow;
   final ValueChanged<DesignerReel> onReel;
   final ValueChanged<String> onComingSoon;
@@ -487,8 +476,6 @@ class _Body extends StatelessWidget {
             ),
             DesignerTab.reels => ReelsTab(
               profile: p,
-              filter: reelFilter,
-              onFilter: onReelFilter,
               onReel: onReel,
               onMore: owner?.onManageReel,
             ),
