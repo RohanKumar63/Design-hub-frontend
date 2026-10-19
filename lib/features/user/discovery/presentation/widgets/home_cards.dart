@@ -589,8 +589,9 @@ class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
           ],
         ),
         clipBehavior: Clip.antiAlias,
+        // Fills the row height; the button is pinned to the bottom so it
+        // lines up on every card, however many tag rows a card has.
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Storefront image with Verified pill & Heart favorite
@@ -684,128 +685,129 @@ class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
               ),
             ),
             // Body info
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    d.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.body(
-                      size: 15,
-                      weight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      d.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.body(
+                        size: 15,
+                        weight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  // Rating & reviews & distance
-                  Row(
-                    children: [
-                      const AppIcon(
-                        AppIcons.starFilled,
-                        size: 12,
-                        color: AppColors.secondaryFill,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        Formatters.rating(d.rating),
-                        style: AppText.body(
-                          size: 11,
-                          weight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      Flexible(
-                        child: Text(
-                          '(${Formatters.reviews(d.reviewCount)})  ·',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.body(
-                            size: 11,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      const AppIcon(
-                        AppIcons.mapPin,
-                        size: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        Formatters.distanceShort(d.distanceKm),
-                        style: AppText.body(
-                          size: 11,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  // Tag pills (single row or wrap)
-                  Wrap(
-                    spacing: 4,
-                    runSpacing: 4,
-                    children: [
-                      for (final tag in d.tags.take(3))
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceVariant,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Text(
-                            tag,
-                            style: AppText.body(
-                              size: 10,
-                              weight: FontWeight.w600,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  // View Store CTA
-                  Container(
-                    width: double.infinity,
-                    height: 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    const SizedBox(height: 4),
+                    // Rating & reviews & distance
+                    Row(
                       children: [
+                        const AppIcon(
+                          AppIcons.starFilled,
+                          size: 12,
+                          color: AppColors.secondaryFill,
+                        ),
+                        const SizedBox(width: 4),
                         Text(
-                          'View Store',
+                          Formatters.rating(d.rating),
                           style: AppText.body(
                             size: 11,
                             weight: FontWeight.w700,
                             color: AppColors.primary,
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            '(${Formatters.reviews(d.reviewCount)})  ·',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body(
+                              size: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
                         const AppIcon(
-                          AppIcons.arrowRight,
+                          AppIcons.mapPin,
                           size: 12,
-                          color: AppColors.primary,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          Formatters.distanceShort(d.distanceKm),
+                          style: AppText.body(
+                            size: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 6),
+                    // Tag pills (single row or wrap)
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: [
+                        for (final tag in d.tags.take(3))
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceVariant,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Text(
+                              tag,
+                              style: AppText.body(
+                                size: 10,
+                                weight: FontWeight.w600,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const Spacer(),
+                    const SizedBox(height: 8),
+                    // View Store CTA (app primary button colours)
+                    Container(
+                      width: double.infinity,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'View Store',
+                            style: AppText.body(
+                              size: 12,
+                              weight: FontWeight.w600,
+                              color: AppColors.onPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const AppIcon(
+                            AppIcons.arrowRight,
+                            size: 13,
+                            color: AppColors.onPrimary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
