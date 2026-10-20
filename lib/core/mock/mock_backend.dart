@@ -11,6 +11,7 @@ library;
 import 'dart:math' as math;
 
 import '../session/session.dart';
+import '../../features/user/discovery/domain/discovery_models.dart';
 import 'mock_media.dart';
 
 /// One designer row, as the backend would store it. Raw values only.
@@ -93,38 +94,94 @@ class MockDesigner {
   final String tagline;
 
   /// Same designer with the fields a designer can edit on My Profile.
-  MockDesigner copyWith({String? name, String? bio, String? city}) =>
-      MockDesigner(
-        id: id,
-        name: name ?? this.name,
-        handle: handle,
-        city: city ?? this.city,
-        area: area,
-        address: address,
-        latitude: latitude,
-        longitude: longitude,
-        rating: rating,
-        reviewCount: reviewCount,
-        distanceKm: distanceKm,
-        driveMinutes: driveMinutes,
-        tags: tags,
-        categories: categories,
-        bio: bio ?? this.bio,
-        avatarUrl: avatarUrl,
-        coverUrl: coverUrl,
-        bannerUrl: bannerUrl,
-        promoUrl: promoUrl,
-        opensHour: opensHour,
-        closesHour: closesHour,
-        services: services,
-        collections: collections,
-        reels: reels,
-        posts: posts,
-        isVerified: isVerified,
-        isPromoted: isPromoted,
-        followerCount: followerCount,
-        tagline: tagline,
-      );
+  MockDesigner copyWith({
+    String? name,
+    String? bio,
+    String? city,
+    String? area,
+    String? address,
+    double? latitude,
+    double? longitude,
+  }) => MockDesigner(
+    id: id,
+    name: name ?? this.name,
+    handle: handle,
+    city: city ?? this.city,
+    area: area ?? this.area,
+    address: address ?? this.address,
+    latitude: latitude ?? this.latitude,
+    longitude: longitude ?? this.longitude,
+    rating: rating,
+    reviewCount: reviewCount,
+    distanceKm: distanceKm,
+    driveMinutes: driveMinutes,
+    tags: tags,
+    categories: categories,
+    bio: bio ?? this.bio,
+    avatarUrl: avatarUrl,
+    coverUrl: coverUrl,
+    bannerUrl: bannerUrl,
+    promoUrl: promoUrl,
+    opensHour: opensHour,
+    closesHour: closesHour,
+    services: services,
+    collections: collections,
+    reels: reels,
+    posts: posts,
+    isVerified: isVerified,
+    isPromoted: isPromoted,
+    followerCount: followerCount,
+    tagline: tagline,
+  );
+}
+
+/// The person behind a store ("About the Designer" on the store page).
+class MockStoreOwner {
+  const MockStoreOwner({
+    required this.name,
+    this.role = 'Founder & Designer',
+    this.photoUrl,
+    this.about,
+    this.experienceYears = 0,
+    this.languages = const [],
+    this.skills = const [],
+    this.specializations,
+  });
+
+  final String name;
+  final String role;
+
+  /// `null` = the store's own avatar.
+  final String? photoUrl;
+
+  /// Long "About me" text; `null` = the store bio.
+  final String? about;
+  final int experienceYears;
+  final List<String> languages;
+
+  /// Techniques, e.g. "Zardozi".
+  final List<String> skills;
+
+  /// What they make; `null` = the store's categories.
+  final List<String>? specializations;
+
+  MockStoreOwner copyWith({
+    String? name,
+    String? about,
+    int? experienceYears,
+    List<String>? languages,
+    List<String>? skills,
+    List<String>? specializations,
+  }) => MockStoreOwner(
+    name: name ?? this.name,
+    role: role,
+    photoUrl: photoUrl,
+    about: about ?? this.about,
+    experienceYears: experienceYears ?? this.experienceYears,
+    languages: languages ?? this.languages,
+    skills: skills ?? this.skills,
+    specializations: specializations ?? this.specializations,
+  );
 }
 
 class MockService {
@@ -727,9 +784,9 @@ abstract final class MockBackend {
         'Occasion Wear',
       ],
       bio: 'Bridal, festive and contemporary wear designed for your special moments.',
-      avatarUrl: MockMedia.featured1,
-      coverUrl: MockMedia.aarnaStorefront,
-      bannerUrl: MockMedia.aarnaStorefront,
+      avatarUrl: MockMedia.aarnaDesignerPortraitAsset,
+      coverUrl: MockMedia.aarnaStorefrontAsset,
+      bannerUrl: MockMedia.aarnaStorefrontAsset,
       promoUrl: MockMedia.aarnaPromo,
       opensHour: 10,
       closesHour: 20,
@@ -752,13 +809,7 @@ abstract final class MockBackend {
           3,
           MockMedia.blouseDesign,
         ),
-        MockService(
-          'aarna-s4',
-          'Lehenga Choli (Festive)',
-          12000,
-          5,
-          MockMedia.lehengaCholi,
-        ),
+        MockService('aarna-s4', 'Occasion Wear', 12000, 6, MockMedia.sherwani),
         MockService(
           'aarna-s5',
           'Sherwani (Men’s Wear)',
@@ -1291,6 +1342,115 @@ abstract final class MockBackend {
       posts: _archive('the-silk-room', 3),
     ),
     MockDesigner(
+      id: 'aarohi-couture',
+      name: 'Aarohi Couture',
+      handle: 'aarohi.couture',
+      city: 'Bangalore, India',
+      area: 'Indiranagar, Bangalore',
+      address: '12th Main Road, Indiranagar, Bangalore - 560038',
+      latitude: 12.9784,
+      longitude: 77.6408,
+      rating: 4.8,
+      reviewCount: 128,
+      distanceKm: 2.4,
+      driveMinutes: 10,
+      tags: const ['Bridal', 'Lehengas', 'Custom Design'],
+      categories: const [
+        'Bridal Wear',
+        'Custom Design',
+        'Festive Wear',
+        'Occasion Wear',
+      ],
+      bio: 'Bespoke bridal lehengas, festive wear and custom designs.',
+      avatarUrl: MockMedia.featured1,
+      coverUrl: MockMedia.shopInterior,
+      bannerUrl: MockMedia.aarnaStorefront,
+      promoUrl: MockMedia.bridal01,
+      opensHour: 10,
+      closesHour: 20,
+      followerCount: 12500,
+      isVerified: true,
+      services: [
+        MockService(
+          'aarohi-s1',
+          'Bridal Lehenga',
+          45000,
+          21,
+          MockMedia.bridalLehenga,
+        ),
+        MockService(
+          'aarohi-s2',
+          'Custom Saree',
+          18000,
+          7,
+          MockMedia.customSaree,
+        ),
+        MockService(
+          'aarohi-s3',
+          'Blouse Design',
+          4000,
+          3,
+          MockMedia.blouseDesign,
+        ),
+      ],
+      collections: [_bridal(0, 12), _saree, _festive, _custom],
+      reels: [
+        const MockReel(
+          'aarohi-r1',
+          'A bridal look for forever',
+          'Bridal',
+          12400,
+          MockMedia.posterBridalRedLehenga,
+          mediaUrl: MockMedia.posterBridalRedLehenga,
+          videoUrl: MockMedia.videoBridalRedLehenga,
+          caption: 'Timeless bridal elegance ❤️',
+          hashtags: ['BridalWear', 'Lehenga', 'IndianWear'],
+          likes: 2400,
+          daysAgo: 1,
+        ),
+        const MockReel(
+          'aarohi-r2',
+          'Crafted with care',
+          'Behind the Scenes',
+          8700,
+          MockMedia.posterBridalBangles,
+          mediaUrl: MockMedia.posterBridalBangles,
+          videoUrl: MockMedia.videoBridalBangles,
+          caption: 'Every stitch, crafted with care ✨',
+          hashtags: ['Handcrafted', 'BehindTheScenes'],
+          likes: 1300,
+          daysAgo: 2,
+        ),
+        const MockReel(
+          'aarohi-r3',
+          'Emerald saree',
+          'Saree',
+          15200,
+          MockMedia.posterBridalCloseUp,
+          mediaUrl: MockMedia.posterBridalCloseUp,
+          videoUrl: MockMedia.videoBridalCloseUp,
+          caption: 'Emerald silk for the festive season',
+          hashtags: ['Saree', 'Festive'],
+          likes: 2800,
+          daysAgo: 3,
+        ),
+        const MockReel(
+          'aarohi-r4',
+          'Festive edit',
+          'Festive',
+          9300,
+          MockMedia.posterPurpleSaree,
+          mediaUrl: MockMedia.posterPurpleSaree,
+          videoUrl: MockMedia.videoPurpleSaree,
+          caption: 'Our festive edit is live 🪔',
+          hashtags: ['FestiveWear', 'Celebration'],
+          likes: 1700,
+          daysAgo: 4,
+        ),
+      ],
+      posts: _archive('aarohi-couture', 5),
+    ),
+    MockDesigner(
       id: 'label-nyra',
       name: 'Label Nyra',
       handle: 'labelnyra',
@@ -1299,32 +1459,151 @@ abstract final class MockBackend {
       address: '15th Cross, JP Nagar Phase 6, Bangalore - 560078',
       latitude: 12.9063,
       longitude: 77.5857,
-      rating: 4.5,
-      reviewCount: 41,
-      distanceKm: 5.2,
-      driveMinutes: 22,
-      tags: const ['Gown', 'Party Wear'],
-      categories: const ['Occasion Wear', 'Custom Design'],
-      bio: 'Evening gowns and cocktail wear, cut for you.',
+      rating: 4.6,
+      reviewCount: 96,
+      distanceKm: 3.1,
+      driveMinutes: 14,
+      tags: const ['Sarees', 'Indo-Western', 'Festive Wear'],
+      categories: const ['Occasion Wear', 'Custom Design', 'Festive Wear'],
+      bio: 'Bespoke sarees, fusion silhouettes and festive collections.',
       avatarUrl: MockMedia.featured2,
-      coverUrl: MockMedia.featured2,
+      coverUrl: MockMedia.storefront,
       bannerUrl: MockMedia.storeBanner,
-      promoUrl: null,
-      opensHour: null,
-      closesHour: null,
-      followerCount: 2200,
+      promoUrl: MockMedia.collectionSaree,
+      opensHour: 10,
+      closesHour: 20,
+      followerCount: 9800,
+      isVerified: true,
       services: [
         MockService(
           'nyra-s1',
-          'Evening Gown',
+          'Designer Saree',
           16000,
-          10,
+          7,
+          MockMedia.serviceSaree,
+        ),
+        MockService(
+          'nyra-s2',
+          'Indo-Western Co-ord',
+          12000,
+          5,
+          MockMedia.serviceCustomSaree,
+        ),
+      ],
+      collections: [_saree, _occasion, _custom],
+      reels: _reels('label-nyra', 4, 3),
+      posts: _archive('label-nyra', 4),
+    ),
+    MockDesigner(
+      id: 'riwaaz-studio',
+      name: 'Riwaaz Studio',
+      handle: 'riwaaz.studio',
+      city: 'Bangalore, India',
+      area: 'Koramangala, Bangalore',
+      address: '80 Feet Road, Koramangala, Bangalore - 560034',
+      latitude: 12.9352,
+      longitude: 77.6245,
+      rating: 4.7,
+      reviewCount: 228,
+      distanceKm: 4.8,
+      driveMinutes: 19,
+      tags: const ['Bridal', 'Lehengas', 'Couture'],
+      categories: const ['Festive Wear', 'Bridal Wear'],
+      bio: 'Heritage craft and festive wear with a contemporary flair.',
+      avatarUrl: MockMedia.aayraAvatar,
+      coverUrl: MockMedia.aarnaStorefront,
+      bannerUrl: MockMedia.aarnaStorefront,
+      promoUrl: MockMedia.collectionFestive,
+      opensHour: 10,
+      closesHour: 20,
+      followerCount: 8100,
+      isVerified: true,
+      services: [
+        MockService(
+          'riwaaz-s1',
+          'Festive Anarkali',
+          14000,
+          8,
+          MockMedia.serviceCustomSaree,
+        ),
+      ],
+      collections: [_festive, _custom],
+      reels: _reels('riwaaz-studio', 2, 3),
+      posts: _archive('riwaaz-studio', 3),
+    ),
+    MockDesigner(
+      id: 'meher-designs',
+      name: 'Meher Designs',
+      handle: 'meher.designs',
+      city: 'Bangalore, India',
+      area: 'Jayanagar, Bangalore',
+      address: '9th Block, Jayanagar, Bangalore - 560069',
+      latitude: 12.9250,
+      longitude: 77.5938,
+      rating: 4.5,
+      reviewCount: 75,
+      distanceKm: 4.0,
+      driveMinutes: 18,
+      tags: const ['Indo-Western', 'Casual', 'Gowns'],
+      categories: const ['Custom Design', 'Occasion Wear'],
+      bio: 'Breezy silhouettes and modern Indo-Western pieces.',
+      avatarUrl: MockMedia.meherAvatar,
+      coverUrl: MockMedia.designerCard2,
+      bannerUrl: MockMedia.storeBanner,
+      promoUrl: MockMedia.collectionCustom,
+      opensHour: 11,
+      closesHour: 20,
+      followerCount: 6400,
+      isVerified: true,
+      services: [
+        MockService(
+          'meher-s1',
+          'Indo-Western Gown',
+          15000,
+          9,
           MockMedia.serviceOccasionWear,
         ),
       ],
-      collections: [_occasion],
-      reels: _reels('label-nyra', 9, 2),
-      posts: _archive('label-nyra', 2),
+      collections: [_custom, _occasion],
+      reels: _reels('meher-designs', 4, 3),
+      posts: _archive('meher-designs', 3),
+    ),
+    MockDesigner(
+      id: 'kavya-designs',
+      name: 'Kavya Designs',
+      handle: 'kavya.designs',
+      city: 'Bangalore, India',
+      area: 'Whitefield, Bangalore',
+      address: 'Whitefield Main Road, Bangalore - 560066',
+      latitude: 12.9698,
+      longitude: 77.7500,
+      rating: 4.6,
+      reviewCount: 82,
+      distanceKm: 4.5,
+      driveMinutes: 20,
+      tags: const ['Pret Wear', 'Saree', 'Custom'],
+      categories: const ['Festive Wear', 'Bridal Wear'],
+      bio: 'Handcrafted sarees and custom festive wear with artisanal grace.',
+      avatarUrl: MockMedia.sanaAvatar,
+      coverUrl: MockMedia.designerCard3,
+      bannerUrl: MockMedia.profileBanner,
+      promoUrl: MockMedia.collectionSaree,
+      opensHour: 10,
+      closesHour: 19,
+      followerCount: 5900,
+      isVerified: true,
+      services: [
+        MockService(
+          'kavya-s1',
+          'Handcrafted Saree',
+          13500,
+          7,
+          MockMedia.serviceSaree,
+        ),
+      ],
+      collections: [_saree, _festive],
+      reels: _reels('kavya-designs', 6, 3),
+      posts: _archive('kavya-designs', 3),
     ),
   ];
 
@@ -1441,18 +1720,30 @@ abstract final class MockBackend {
   static String get currentDesignerId =>
       Session.user?.designerId ?? signedInDesignerId;
 
-  /// My Profile saved a new brand name / bio / city: the store page and
-  /// every card show it too.
+  /// My Profile / Store Location saved new details: the store page, every
+  /// card, distances and directions show them too.
   static void updateDesigner(
     String id, {
     String? name,
     String? bio,
     String? city,
+    String? area,
+    String? address,
+    double? latitude,
+    double? longitude,
   }) {
     _beforeChange();
     final i = designers.indexWhere((d) => d.id == id);
     if (i < 0) return;
-    final updated = designers[i].copyWith(name: name, bio: bio, city: city);
+    final updated = designers[i].copyWith(
+      name: name,
+      bio: bio,
+      city: city,
+      area: area,
+      address: address,
+      latitude: latitude,
+      longitude: longitude,
+    );
     designers[i] = updated;
     _byId[id] = updated;
   }
@@ -1508,6 +1799,8 @@ abstract final class MockBackend {
     pinnedPostIds.clear();
     pinnedReelIds.clear();
     schedules = _newSchedules();
+    styleCategories = _defaultStyleCategories();
+    resetOwners();
   }
 
   /// Call before editing a designer's lists in place, so [resetContent]
@@ -1590,7 +1883,13 @@ abstract final class MockBackend {
   }
 
   // Ids used by each home / search section, in display order.
-  static const topIds = ['dhan-mill', 'tarun-tahiliani', 'anita-dongre'];
+  static const topIds = [
+    'aarohi-couture',
+    'label-nyra',
+    'riwaaz-studio',
+    'meher-designs',
+    'kavya-designs',
+  ];
 
   /// The designer signed in on the designer side (their dashboard shows
   /// this store). Stand-in for the session until login is connected.
@@ -1608,4 +1907,189 @@ abstract final class MockBackend {
     for (final id in ids)
       if (_byId[id] != null) _byId[id]!,
   ];
+
+  // ── Store owner ("About the Designer") and social links ──────────────────
+  //
+  // The designer edits these on About Me / Edit Profile; customers see them
+  // on the store page. Kept here so both sides read the same "row".
+
+  static Map<String, MockStoreOwner> owners = _defaultOwners();
+  static Map<String, Map<String, String>> socialLinks = _defaultSocialLinks();
+
+  /// The owner of [d]'s store; a store missing from the table shows its
+  /// own name and bio.
+  static MockStoreOwner ownerOf(MockDesigner d) =>
+      owners[d.id] ?? MockStoreOwner(name: d.name);
+
+  /// Links of [designerId]'s store, keyed like the designer's Edit Profile
+  /// fields ('youtube', 'facebook', 'pinterest', 'other', 'website').
+  static Map<String, String> linksOf(String designerId) =>
+      socialLinks[designerId] ?? const {};
+
+  static void updateOwner(String designerId, MockStoreOwner owner) =>
+      owners[designerId] = owner;
+
+  static void updateSocialLinks(String designerId, Map<String, String> links) =>
+      socialLinks[designerId] = Map.unmodifiable(links);
+
+  static Map<String, MockStoreOwner> _defaultOwners() => {
+    signedInDesignerId: const MockStoreOwner(
+      name: 'Aarna Singh',
+      role: 'Founder & Designer',
+      photoUrl: MockMedia.aarnaDesignerPortraitAsset,
+      about: 'Aarna Couture is led by Aarna, a passionate fashion designer with a vision to create timeless ethnic wear that blends tradition with modern elegance.',
+      experienceYears: 8,
+      languages: ['English', 'Hindi', 'Kannada'],
+      skills: ['Zardozi', 'Hand embroidery', 'Draping'],
+    ),
+    'style-by-neha': const MockStoreOwner(
+      name: 'Neha Sharma',
+      experienceYears: 6,
+      languages: ['English', 'Hindi'],
+    ),
+    'aayra-designs': const MockStoreOwner(
+      name: 'Aayra Khan',
+      experienceYears: 5,
+      languages: ['English', 'Hindi', 'Urdu'],
+    ),
+    'house-of-sana': const MockStoreOwner(
+      name: 'Sana Iyer',
+      experienceYears: 12,
+      languages: ['English', 'Tamil', 'Kannada'],
+    ),
+    'dhan-mill': const MockStoreOwner(
+      name: 'Dhanya Malhotra',
+      experienceYears: 15,
+      languages: ['English', 'Hindi', 'Punjabi'],
+    ),
+    'tarun-tahiliani': const MockStoreOwner(
+      name: 'Tarun Tahiliani',
+      experienceYears: 25,
+      languages: ['English', 'Hindi'],
+    ),
+    'anita-dongre': const MockStoreOwner(
+      name: 'Anita Dongre',
+      experienceYears: 25,
+      languages: ['English', 'Hindi', 'Marathi'],
+    ),
+    'meera-couture': const MockStoreOwner(
+      name: 'Meera Reddy',
+      experienceYears: 9,
+      languages: ['English', 'Telugu', 'Kannada'],
+    ),
+    'the-silk-room': const MockStoreOwner(
+      name: 'Lakshmi Rao',
+      experienceYears: 11,
+      languages: ['English', 'Kannada', 'Tamil'],
+    ),
+    'aarohi-couture': const MockStoreOwner(
+      name: 'Aarohi Menon',
+      experienceYears: 7,
+      languages: ['English', 'Malayalam', 'Hindi'],
+    ),
+    'label-nyra': const MockStoreOwner(
+      name: 'Nyra Kapoor',
+      experienceYears: 4,
+      languages: ['English', 'Hindi'],
+    ),
+    'riwaaz-studio': const MockStoreOwner(
+      name: 'Ritika Jain',
+      experienceYears: 10,
+      languages: ['English', 'Hindi', 'Gujarati'],
+    ),
+    'kavya-designs': const MockStoreOwner(
+      name: 'Kavya Nair',
+      experienceYears: 6,
+      languages: ['English', 'Malayalam', 'Kannada'],
+    ),
+  };
+
+  /// Every store links YouTube and Pinterest from its handle; a few add
+  /// Facebook or a website.
+  static Map<String, Map<String, String>> _defaultSocialLinks() => {
+    for (final d in designers)
+      d.id: () {
+        final h = d.handle.replaceAll('.', '');
+        if (d.id == signedInDesignerId) {
+          return {
+            'youtube': 'https://youtube.com/@$h',
+            'pinterest': 'https://pinterest.com/$h',
+          };
+        }
+        return {
+          'youtube': 'https://youtube.com/@$h',
+          'pinterest': 'https://pinterest.com/$h',
+          if (d.followerCount > 9000) 'website': 'https://$h.in',
+        };
+      }(),
+  };
+
+  /// Owners and links back to their starting values (tests).
+  static void resetOwners() {
+    owners = _defaultOwners();
+    socialLinks = _defaultSocialLinks();
+  }
+
+  // ── Style Categories (Explore by Style, dress photos only, admin editable) ──
+  static List<StyleCategory> styleCategories = _defaultStyleCategories();
+
+  static List<StyleCategory> _defaultStyleCategories() => [
+    const StyleCategory(
+      id: 'bridal',
+      name: 'Bridal',
+      imageUrl: MockMedia.styleBridal,
+      tag: 'Bridal',
+    ),
+    const StyleCategory(
+      id: 'sarees',
+      name: 'Sarees',
+      imageUrl: MockMedia.styleSarees,
+      tag: 'Sarees',
+    ),
+    const StyleCategory(
+      id: 'lehengas',
+      name: 'Lehengas',
+      imageUrl: MockMedia.styleLehengas,
+      tag: 'Lehengas',
+    ),
+    const StyleCategory(
+      id: 'blouses',
+      name: 'Blouses',
+      imageUrl: MockMedia.styleBlouses,
+      tag: 'Blouses',
+    ),
+    const StyleCategory(
+      id: 'indo-western',
+      name: 'Indo-Western',
+      imageUrl: MockMedia.styleIndoWestern,
+      tag: 'Indo-Western',
+    ),
+    const StyleCategory(
+      id: 'gowns',
+      name: 'Gowns',
+      imageUrl: MockMedia.styleGowns,
+      tag: 'Gowns',
+    ),
+    const StyleCategory(
+      id: 'custom-design',
+      name: 'Custom Design',
+      imageUrl: MockMedia.styleCustomDesign,
+      tag: 'Custom Design',
+    ),
+  ];
+
+  /// Simulates an administrator updating a style category's cover photo or title
+  /// from the admin panel / CMS.
+  static void updateStyleCategory(String id, {String? name, String? imageUrl}) {
+    final index = styleCategories.indexWhere((c) => c.id == id);
+    if (index != -1) {
+      final current = styleCategories[index];
+      styleCategories[index] = StyleCategory(
+        id: current.id,
+        name: name ?? current.name,
+        imageUrl: imageUrl ?? current.imageUrl,
+        tag: current.tag,
+      );
+    }
+  }
 }

@@ -17,7 +17,10 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
   static DesignerProfile? _saved;
 
   /// Puts the starting profile back (tests).
-  static void reset() => _saved = null;
+  static void reset() {
+    _saved = null;
+    MockBackend.resetOwners();
+  }
 
   /// The signed-in designer: owner details from their account, brand
   /// details from their store, so My Profile, the dashboard and the store
@@ -29,7 +32,6 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
         ? Session.user!
         : MockAccounts.designer.user;
     final store = MockBackend.designer(user.designerId!)!;
-    final handle = store.handle.replaceAll('.', '');
     return DesignerProfile(
       fullName: user.fullName,
       displayName: store.name,
@@ -38,11 +40,10 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
       email: user.email,
       phone: user.phone ?? '',
       bio: store.bio,
-      website: 'https://$handle.in',
+      website: MockBackend.linksOf(store.id)['website'] ?? '',
       socialLinks: {
-        SocialNetwork.instagram: 'https://instagram.com/$handle',
-        SocialNetwork.facebook: 'https://facebook.com/$handle',
-        SocialNetwork.pinterest: 'https://pinterest.com/$handle',
+        for (final n in SocialNetwork.values)
+          n: ?MockBackend.linksOf(store.id)[_key(n)],
       },
       avatarUrl: user.avatarUrl,
       bannerUrl: MockMedia.profileBanner,
@@ -81,6 +82,91 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
       city: profile.location,
     );
     Session.update(fullName: profile.fullName);
+    final store = MockBackend.designer(storeId);
+    if (store != null) {
+      MockBackend.updateOwner(
+        storeId,
+        MockBackend.ownerOf(store).copyWith(name: profile.fullName),
+      );
+    }
+    MockBackend.updateSocialLinks(storeId, {
+      for (final MapEntry(:key, :value) in profile.socialLinks.entries)
+        if (value.trim().isNotEmpty) _key(key): value.trim(),
+      if ((profile.website?.trim() ?? '').isNotEmpty)
+        'website': profile.website!.trim(),
+    });
     return _saved = profile;
   }
+
+  @override
+  Future<DesignerExpertise> loadExpertise() async {
+    await fakeDelay(300);
+    if (simulateError) throw const ProfileException('Could not load.');
+    final id = MockBackend.currentDesignerId;
+    final d = MockBackend.designer(id);
+    if (d == null) throw const ProfileException('Could not load.');
+    final o = MockBackend.ownerOf(d);
+    return DesignerExpertise(
+      about: o.about ?? d.bio,
+      experienceYears: o.experienceYears,
+      languages: o.languages,
+      skills: o.skills,
+      specializations: o.specializations ?? d.categories,
+    );
+  }
+
+  @override
+  Future<DesignerExpertise> saveExpertise(DesignerExpertise value) async {
+    await fakeDelay(500);
+    if (simulateError) {
+      throw const ProfileException('Could not save. Please try again.');
+    }
+    if (value.about.trim().length < 30) {
+      throw const ProfileException(
+        'Write at least 30 characters about your work.',
+      );
+    }
+    if (value.experienceYears < 0 || value.experienceYears > 60) {
+      throw const ProfileException('Enter your years of experience (0–60).');
+    }
+    final id = MockBackend.currentDesignerId;
+    final d = MockBackend.designer(id);
+    if (d != null) {
+      MockBackend.updateOwner(
+        id,
+        MockBackend.ownerOf(d).copyWith(
+          about: value.about,
+          experienceYears: value.experienceYears,
+          languages: value.languages,
+          skills: value.skills,
+          specializations: value.specializations,
+        ),
+      );
+    }
+    return value;
+  }
+
+  @override
+  Future<List<String>> loadSkillOptions() async {
+    await fakeDelay(200);
+    return const [
+      'Zardozi',
+      'Hand embroidery',
+      'Machine embroidery',
+      'Aari work',
+      'Gota patti',
+      'Mirror work',
+      'Draping',
+      'Pattern making',
+      'Fabric dyeing',
+      'Block printing',
+      'Tailoring',
+      'Alterations',
+      'Bridal styling',
+      'Menswear tailoring',
+    ];
+  }
+
+  /// Backend key of a network ('other' = any other site).
+  static String _key(SocialNetwork n) => n.name;
 }

@@ -9,7 +9,6 @@ import '../../../../../core/content/app_photos.dart';
 import '../../../../../core/utils/contact_launcher.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../domain/user_account.dart';
 import '../widgets/account_widgets.dart';
 
@@ -143,7 +142,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
   Future<void> _contact(String value, {required bool phone}) async {
     final opened = phone
         ? await widget.launcher.call(value)
-        : await widget.launcher.email(value, subject: 'DesignHub support');
+        : await widget.launcher.email(value, subject: 'Flaunze support');
     if (opened || !mounted) return;
     await Clipboard.setData(ClipboardData(text: value));
     if (mounted) {
@@ -312,18 +311,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: _ContactCard(
-                icon: AppIcons.messageCircle,
-                title: 'Chat with Us',
-                lines: const ['Get quick help', 'from our team'],
-                // TODO(confirm): in-app chat is not designed yet.
-                onTap: () => accountToast(context, 'Chat is coming soon'),
-                soon: true,
-              ),
-            ),
             if (content.email.isNotEmpty) ...[
-              const SizedBox(width: 6),
               Expanded(
                 child: _ContactCard(
                   icon: AppIcons.mail,
@@ -334,7 +322,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
               ),
             ],
             if (content.phone.isNotEmpty) ...[
-              const SizedBox(width: 6),
+              if (content.email.isNotEmpty) const SizedBox(width: 6),
               Expanded(
                 child: _ContactCard(
                   icon: AppIcons.phone,
@@ -473,11 +461,7 @@ class _ContactCard extends StatelessWidget {
     required this.title,
     required this.lines,
     required this.onTap,
-    this.soon = false,
   });
-
-  /// Feature not built yet: shows a "Soon" tag after the title.
-  final bool soon;
 
   final String icon;
   final String title;
@@ -518,7 +502,6 @@ class _ContactCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (soon) ...[const SizedBox(width: 8), const SoonBadge()],
                   ],
                 ),
                 const SizedBox(height: 3),

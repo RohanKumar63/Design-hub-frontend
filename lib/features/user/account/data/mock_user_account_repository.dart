@@ -29,6 +29,13 @@ class _Record {
 
   /// `null` = any current password is accepted (accounts made by sign-up).
   String? password;
+
+  List<LoginSession>? sessions;
+  PrivacySettings privacy = const PrivacySettings(
+    personalizedRecommendations: true,
+    shareUsageData: false,
+    showProfileToDesigners: true,
+  );
 }
 
 /// In-memory account data per signed-in customer; name, email, city and
@@ -342,7 +349,7 @@ class MockUserAccountRepository implements UserAccountRepository {
   Future<HelpContent> loadHelp() async {
     await _guard();
     return const HelpContent(
-      email: 'support@designhub.in',
+      email: 'support@flaunze.in',
       phone: '+91 98765 43210',
       hours: '10 AM - 7 PM',
       faqs: [
@@ -362,7 +369,7 @@ class MockUserAccountRepository implements UserAccountRepository {
           answer:
               'Appointments take place at the designer\'s studio, or online '
               'when the designer offers it. Designers do not visit homes '
-              'through DesignHub.',
+              'through Flaunze.',
         ),
         HelpFaq(
           id: 'location',
@@ -441,6 +448,71 @@ class MockUserAccountRepository implements UserAccountRepository {
       );
     }
     r.password = next;
+  }
+
+  // ---- Security ----
+
+  List<LoginSession> _sessions() => _record.sessions ??= [
+    LoginSession(
+      id: 's-this',
+      device: 'This phone · Flaunze app',
+      place: '${_user.city}, India',
+      lastActive: DateTime.now(),
+      isCurrent: true,
+    ),
+    LoginSession(
+      id: 's-web',
+      device: 'Chrome on Windows',
+      place: '${_user.city}, India',
+      lastActive: DateTime.now().subtract(const Duration(hours: 5)),
+      isPhone: false,
+    ),
+    LoginSession(
+      id: 's-tab',
+      device: 'iPad · Flaunze app',
+      place: 'Mumbai, India',
+      lastActive: DateTime.now().subtract(const Duration(days: 3)),
+    ),
+  ];
+
+  @override
+  Future<List<LoginSession>> loadSessions() async {
+    await _guard(400);
+    return List.of(_sessions());
+  }
+
+  @override
+  Future<List<LoginSession>> signOutSession(String id) async {
+    await _guard(400);
+    _sessions().removeWhere((s) => s.id == id && !s.isCurrent);
+    return List.of(_sessions());
+  }
+
+  @override
+  Future<List<LoginSession>> signOutOtherSessions() async {
+    await _guard(500);
+    _sessions().removeWhere((s) => !s.isCurrent);
+    return List.of(_sessions());
+  }
+
+  // ---- Privacy ----
+
+  @override
+  Future<PrivacySettings> loadPrivacy() async {
+    await _guard(300);
+    return _record.privacy;
+  }
+
+  @override
+  Future<void> savePrivacy(PrivacySettings value) async {
+    await _guard(300);
+    _record.privacy = value;
+  }
+
+  @override
+  Future<DataExport> requestDataExport() async {
+    await _guard(600);
+    return DataExport(requestedAt: DateTime.now(), email: _user.email);
   }
 
   @override

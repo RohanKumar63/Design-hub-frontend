@@ -63,11 +63,11 @@ class MockDesignerNotificationRepository
       ),
       DesignerNotification(
         id: 'n2',
-        type: NotificationType.message,
-        title: 'New Message',
+        type: NotificationType.review,
+        title: 'New Review',
         body:
-            '${bookings['db3']!.clientName}: Hi! I loved your work. Can we '
-            'discuss a custom design?',
+            '${bookings['db3']!.clientName} gave you a 5★ rating: "Loved the '
+            'fit and the detailing!"',
         createdAt: now.subtract(const Duration(minutes: 15)),
       ),
       DesignerNotification(
@@ -76,15 +76,6 @@ class MockDesignerNotificationRepository
         title: 'New Review',
         body: 'Ritika Kumar gave you a 5★ rating.',
         createdAt: now.subtract(const Duration(hours: 1)),
-      ),
-      DesignerNotification(
-        id: 'n4',
-        type: NotificationType.payment,
-        title: 'Payment Received',
-        body:
-            'You have received a payment of ${Formatters.rupees(5000)} for '
-            '${confirmed.serviceName}.',
-        createdAt: daysAgo(1, 18, 30),
       ),
       DesignerNotification(
         id: 'n5',
@@ -113,15 +104,6 @@ class MockDesignerNotificationRepository
             '${confirmed.serviceName} on ${when(confirmed.startAt)}.',
         createdAt: daysAgo(2, 10, 0),
         bookingId: confirmed.id,
-      ),
-      DesignerNotification(
-        id: 'n8',
-        type: NotificationType.message,
-        title: 'New Message',
-        body:
-            '${bookings['db4']!.clientName}: Do you have this design in a '
-            'different color?',
-        createdAt: daysAgo(3, 16, 0),
       ),
       DesignerNotification(
         id: 'n9',

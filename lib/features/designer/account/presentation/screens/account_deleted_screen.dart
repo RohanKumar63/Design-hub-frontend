@@ -55,7 +55,7 @@ class AccountDeletedScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      "Thank you for being a part of DesignHub. We're grateful "
+                      "Thank you for being a part of Flaunze. We're grateful "
                       'to have had you in our community. Wishing you all the '
                       'best for your future journey! 💚',
                       textAlign: TextAlign.center,
@@ -88,7 +88,7 @@ class AccountDeletedScreen extends StatelessWidget {
                 iconBackground: AppColors.surface,
                 title: 'Goodbye!',
                 body:
-                    "You'll always be a part of the DesignHub family. Keep "
+                    "You'll always be a part of the Flaunze family. Keep "
                     'creating, keep designing! ✨',
               ),
               const SizedBox(height: 24),

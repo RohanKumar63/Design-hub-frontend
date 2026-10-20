@@ -79,4 +79,11 @@ abstract interface class AccountSettingsRepository {
 
   /// Permanently deletes the account. Throws [AccountException] on failure.
   Future<void> deleteAccount();
+
+  /// Hides the store and pauses new bookings until the designer logs back
+  /// in. Throws [AccountException] on failure.
+  Future<void> deactivateAccount({required String reason});
+
+  /// Asks for a copy of the account's data; returns the email it goes to.
+  Future<String> requestDataExport();
 }

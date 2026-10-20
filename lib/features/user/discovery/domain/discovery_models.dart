@@ -35,7 +35,28 @@ class DesignerSummary {
     required this.tags,
     required this.imageUrl,
     this.isPromoted = false,
+    this.latitude,
+    this.longitude,
+    this.followerCount = 0,
+    this.category = '',
+    this.description = '',
+    this.logoUrl,
   });
+
+  final int followerCount;
+
+  /// What the store makes, e.g. "Bridal Wear · Custom Design" (Stores list).
+  final String category;
+
+  /// Short pitch shown on the Stores list.
+  final String description;
+
+  /// Store logo / owner photo shown over the store picture.
+  final String? logoUrl;
+
+  /// Studio pin for the map view / directions; `null` = use the name + city.
+  final double? latitude;
+  final double? longitude;
 
   final String id;
   final String name;
@@ -58,14 +79,57 @@ class HomeFeed {
     required this.reels,
     required this.topDesigners,
     required this.nearbyDesigners,
+    this.styleCategories = const [],
+    this.stores = const [],
   });
 
   final List<ReelPreview> reels;
   final List<DesignerSummary> topDesigners;
   final List<DesignerSummary> nearbyDesigners;
 
+  /// Categories under "Explore by Style", editable by admins via backend CMS.
+  final List<StyleCategory> styleCategories;
+
+  /// "Stores" list at the bottom of home: best-rated stores in the city.
+  final List<DesignerSummary> stores;
+
   bool get isEmpty =>
       reels.isEmpty && topDesigners.isEmpty && nearbyDesigners.isEmpty;
+}
+
+/// A fashion style category under "Explore by Style" on the home screen.
+/// In production, categories and their dress cover photos are editable by administrators
+/// in the admin panel and delivered dynamically over the discovery API.
+class StyleCategory {
+  const StyleCategory({
+    required this.id,
+    required this.name,
+    required this.imageUrl,
+    this.tag = '',
+  });
+
+  final String id;
+  final String name;
+
+  /// Garment / dress picture URL from the backend / CDN (admin-configurable).
+  final String imageUrl;
+
+  /// Search tag associated with this style (e.g. 'Bridal', 'Sarees').
+  final String tag;
+
+  factory StyleCategory.fromJson(Map<String, dynamic> json) => StyleCategory(
+    id: json['id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    imageUrl: json['imageUrl'] as String? ?? json['image_url'] as String? ?? '',
+    tag: json['tag'] as String? ?? '',
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'imageUrl': imageUrl,
+    'tag': tag,
+  };
 }
 
 /// A fashion category the customer can filter by.

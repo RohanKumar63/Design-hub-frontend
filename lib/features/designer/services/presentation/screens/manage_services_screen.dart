@@ -1,7 +1,10 @@
+import '../../../../user/designer_profile/presentation/widgets/service_detail_dialog.dart';
+import '../../../../user/designer_profile/domain/designer_profile.dart'
+    as customer;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
@@ -166,7 +169,21 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
     }
   }
 
-  void _soon(String what) => showDesignerComingSoon(context, what);
+  /// What customers see when they tap this service (no Book Now here).
+  void _preview(DesignerService s) => showServiceDetail(
+    context,
+    service: customer.DesignerService(
+      id: s.id,
+      title: s.title,
+      price: s.price,
+      turnaroundDays: s.deliveryDays,
+      imageUrl: s.imageUrl,
+      description: s.description,
+      about: s.description,
+      photoUrls: s.photoUrls,
+    ),
+    onBook: null,
+  );
 
   /// Add ([id] null) or edit a service; reloads and confirms when saved.
   Future<void> _openForm([String? id]) async {
@@ -255,7 +272,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
                                     onToggle: (v) => _toggle(s, v),
                                     onMore: () => _showMore(s),
                                     onEdit: () => _openForm(s.id),
-                                    onView: () => _soon('Service preview'),
+                                    onView: () => _preview(s),
                                   ),
                                   const SizedBox(height: 16),
                                 ],
@@ -615,7 +632,6 @@ class _ServiceCard extends StatelessWidget {
                 child: _CardButton(
                   icon: AppIcons.eye,
                   label: 'View',
-                  soon: true,
                   outlined: false,
                   onTap: onView,
                 ),
@@ -713,13 +729,9 @@ class _CardButton extends StatelessWidget {
     required this.label,
     required this.outlined,
     required this.onTap,
-    this.soon = false,
   });
 
   final String icon;
-
-  /// Feature not built yet: shows a "Soon" tag.
-  final bool soon;
 
   final String label;
   final bool outlined;
@@ -753,7 +765,6 @@ class _CardButton extends StatelessWidget {
                   color: AppColors.primary,
                 ),
               ),
-              if (soon) ...[const SizedBox(width: 6), const SoonBadge()],
             ],
           ),
         ),

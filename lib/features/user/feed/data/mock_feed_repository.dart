@@ -108,4 +108,13 @@ class MockFeedRepository implements FeedRepository {
     await _guard(200);
     saved ? _saved.add(postId) : _saved.remove(postId);
   }
+
+  /// Reports sent in this session (read by tests / a future admin mock).
+  static final List<({String postId, String reason})> reports = [];
+
+  @override
+  Future<void> reportPost(String postId, String reason) async {
+    await _guard(400);
+    reports.add((postId: postId, reason: reason));
+  }
 }

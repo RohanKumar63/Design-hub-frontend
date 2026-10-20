@@ -1,3 +1,6 @@
+import '../../../../reels/presentation/widgets/reel_video.dart'
+    show showVideoPreview;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -121,13 +124,23 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
     _change(() => _cover = LocalMedia(picked.first));
   }
 
+  Future<void> _preview() async {
+    final ok = await showVideoPreview(
+      context,
+      filePath: _video?.path,
+      url: _videoUrl,
+    );
+    if (!ok && mounted) _toast('Pick a video to preview it.');
+  }
+
   void _tool(_Tool tool) {
     if (tool == _Tool.cover) {
       _pickCover();
       return;
     }
-    // TODO(confirm): trim / filters / text / music need a video editor SDK.
-    _toast('${tool.label} coming soon');
+    // Trim / filters / text / music change the video file itself, which
+    // needs a video-processing SDK (e.g. ffmpeg). Not part of this release.
+    _toast('${tool.label} will come with the video editor.');
   }
 
   Future<void> _pickLocation() async {
@@ -283,7 +296,7 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
             cover: _cover,
             duration: _duration,
             onPickVideo: _pickVideo,
-            onPlay: () => _toast('Video preview coming soon'),
+            onPlay: _preview,
           ),
         ),
         const SizedBox(height: 12),

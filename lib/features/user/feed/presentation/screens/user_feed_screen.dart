@@ -1,3 +1,4 @@
+import '../widgets/post_options.dart';
 import '../../../../../core/widgets/state_views.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/utils/text_scale.dart';
@@ -13,6 +14,7 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/constants/app_images.dart';
+import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
@@ -47,7 +49,10 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
   late Future<FeedPage> _feed = _load();
   Set<String>? _lastFollowing;
 
-  Future<FeedPage> _load() => _repository.loadFeed(_filter);
+  /// Errors are shown by the page's FutureBuilder; `ignore` stops one being
+  /// reported again as uncaught when the page is covered (e.g. Following)
+  /// before it finishes.
+  Future<FeedPage> _load() => _repository.loadFeed(_filter)..ignore();
 
   @override
   void initState() {
@@ -108,12 +113,6 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
     });
   }
 
-  void _comingSoon(String what) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$what coming soon')));
-  }
-
   void _openDesigner(String id) => context.push(AppRoutes.designerProfile(id));
 
   @override
@@ -159,8 +158,8 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
                           children: [
                             if (page.followed.isNotEmpty) ...[
                               _FollowedHeader(
-                                // TODO(confirm): full followed-designers list.
-                                onSeeAll: () => _comingSoon('Following'),
+                                onSeeAll: () =>
+                                    context.push(AppRoutes.following),
                               ),
                               _FollowedRow(
                                 designers: page.followed,
@@ -195,8 +194,8 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
                                         saved: saved,
                                       ),
                                     ),
-                                    // TODO(confirm): report / hide menu.
-                                    onMore: () => _comingSoon('Post options'),
+                                    onMore: () =>
+                                        showPostOptions(context, post),
                                   ),
                                 ),
                           ],
@@ -227,20 +226,9 @@ class _Header extends StatelessWidget {
         child: Row(
           children: [
             Image.asset(
-              AppImages.logoEmblem,
-              width: 31,
-              height: 31,
-              semanticLabel: 'DesignHub',
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'DesignHub',
-              style: AppText.heading(
-                size: 19,
-                weight: FontWeight.w600,
-                color: AppColors.primary,
-                height: 22 / 19,
-              ),
+              AppImages.logoWordmark,
+              height: 38,
+              semanticLabel: AppLogo.name,
             ),
             const Spacer(),
             // TODO(confirm): open notifications once that screen is designed.

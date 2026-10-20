@@ -7,8 +7,6 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/soon_badge.dart';
-import '../../../../../core/widgets/tap_target.dart';
 import '../../domain/designer_profile.dart';
 
 /// Tabs under the profile header. Order = display order.
@@ -19,10 +17,9 @@ enum DesignerTab { store, post, reels }
 enum StoreViewer { customer, owner }
 
 /// Height of the full-width storefront banner below the status bar.
-const double kStoreBannerHeight = 168;
+const double kStoreBannerHeight = 200;
 
-/// Full-width storefront picture at the top of the page. It runs up under
-/// the status bar; [StoreTopButtons] float over it.
+/// Full-width storefront picture at the top of the page.
 class StoreBanner extends StatelessWidget {
   const StoreBanner({super.key, required this.profile});
 
@@ -30,18 +27,82 @@ class StoreBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppImage(
-      profile.bannerUrl,
-      height: MediaQuery.paddingOf(context).top + kStoreBannerHeight,
+    final p = profile;
+    final top = MediaQuery.paddingOf(context).top;
+    final isCustomBanner =
+        p.bannerUrl != null && p.bannerUrl!.contains('aarna_store_banner');
+
+    return SizedBox(
+      height: top + kStoreBannerHeight,
       width: double.infinity,
-      semanticLabel: '${profile.name} storefront',
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            child: AppImage(
+              p.bannerUrl,
+              semanticLabel: '${p.name} storefront',
+              fit: BoxFit.cover,
+            ),
+          ),
+          if (!isCustomBanner) ...[
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppColors.photoScrim, Colors.transparent],
+                  stops: [0.25, 0.75],
+                ),
+              ),
+            ),
+            Positioned(
+              left: 20,
+              right: MediaQuery.sizeOf(context).width * 0.4,
+              bottom: 52,
+              child: ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        p.name.toUpperCase(),
+                        maxLines: 1,
+                        style: AppText.heading(
+                          size: 22,
+                          weight: FontWeight.w600,
+                          color: AppColors.onPrimary,
+                          height: 1.1,
+                        ).copyWith(letterSpacing: 1.6),
+                      ),
+                    ),
+                    if (p.tagline.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        p.tagline,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body(
+                          size: 11,
+                          weight: FontWeight.w500,
+                          color: AppColors.onScrimMuted,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
 
-/// White round Back · Share · "…" buttons floating over the banner. Once the
-/// banner has scrolled away ([solid]) they sit on a page-coloured bar so the
-/// page content does not show through the status bar.
+/// White round Back · Share · "…" buttons floating over the banner.
 class StoreTopButtons extends StatelessWidget {
   const StoreTopButtons({
     super.key,
@@ -116,23 +177,28 @@ class _CircleButton extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          width: 48,
-          height: 48,
+          width: 44,
+          height: 44,
           alignment: Alignment.center,
           decoration: const BoxDecoration(
             color: AppColors.surface,
             shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8)],
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.shadow,
+                blurRadius: 8,
+                offset: Offset(0, 2),
+              ),
+            ],
           ),
-          child: AppIcon(icon, size: 22, color: AppColors.textPrimary),
+          child: AppIcon(icon, size: 20, color: AppColors.textPrimary),
         ),
       ),
     );
   }
 }
 
-/// Logo, name + verified, handle, bio, location, Posts / Followers, and
-/// Follow (customers) or Edit Profile (owner).
+/// Logo, name + verified, handle, bio, and full-width Follow button.
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     super.key,
@@ -152,166 +218,210 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = profile;
-    final muted = AppText.body(
-      size: 12,
-      color: AppColors.textSecondary,
-      height: 17 / 12,
-    );
-    return Row(
+
+    final actionButton = onEditProfile != null
+        ? _PillButton(
+            label: 'Edit Profile',
+            icon: AppIcons.pencil,
+            filled: true,
+            onTap: onEditProfile!,
+          )
+        : _PillButton(
+            label: following ? 'Following' : 'Follow',
+            filled: !following,
+            toggled: following,
+            onTap: onFollow,
+          );
+
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        DesignerLogo(name: p.name, logoUrl: p.logoUrl, size: 80),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      p.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.heading(
-                        size: 22,
-                        weight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                        height: 28 / 22,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Circular logo overlapping the banner
+            SizedBox(
+              width: 90,
+              height: 48,
+              child: OverflowBox(
+                alignment: Alignment.bottomCenter,
+                maxHeight: 90,
+                maxWidth: 90,
+                child: Container(
+                  padding: const EdgeInsets.all(3.5),
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.shadow,
+                        blurRadius: 10,
+                        offset: Offset(0, 3),
                       ),
-                    ),
+                    ],
                   ),
-                  if (p.isVerified) ...[
-                    const SizedBox(width: 6),
-                    SvgPicture.asset(
-                      AppIcons.verified,
-                      width: 18,
-                      height: 18,
-                      semanticsLabel: 'Verified',
-                    ),
-                  ],
-                ],
+                  child: DesignerLogo(
+                    name: p.name,
+                    logoUrl: p.logoUrl,
+                    size: 83,
+                  ),
+                ),
               ),
-              const SizedBox(height: 6),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (p.handle.isNotEmpty) ...[
-                          Text(
-                            '@${p.handle}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: muted,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  p.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.heading(
+                                    size: 19,
+                                    weight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              if (p.isVerified) ...[
+                                const SizedBox(width: 5),
+                                SvgPicture.asset(
+                                  AppIcons.verified,
+                                  width: 17,
+                                  height: 17,
+                                  semanticsLabel: 'Verified',
+                                ),
+                              ],
+                            ],
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
+                          if (p.handle.isNotEmpty)
+                            Text(
+                              '@${p.handle}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.body(
+                                size: 12,
+                                weight: FontWeight.w500,
+                                color: AppColors.textBody,
+                              ),
+                            ),
+                          if (p.bio.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              p.bio,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.body(
+                                size: 11.5,
+                                weight: FontWeight.w400,
+                                color: AppColors.textSecondary,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
                         ],
-                        if (p.bio.isNotEmpty) Text(p.bio, style: muted),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  _Stats(
-                    profile: p,
-                    action: onEditProfile != null
-                        ? _PillButton(
-                            label: 'Edit Profile',
-                            icon: AppIcons.pencil,
-                            filled: false,
-                            onTap: onEditProfile!,
-                          )
-                        : _PillButton(
-                            label: following ? 'Following' : 'Follow',
-                            filled: !following,
-                            toggled: following,
-                            onTap: onFollow,
-                          ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  AppIcon(
-                    AppIcons.mapPin,
-                    size: 15,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Text(
-                      '${p.area} · ${Formatters.distanceShort(p.distanceKm)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.body(
-                        size: 12,
-                        color: AppColors.textSecondary,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    _HeaderStats(profile: p),
+                  ],
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+        const SizedBox(height: 14),
+        SizedBox(width: double.infinity, child: actionButton),
       ],
     );
   }
 }
 
-/// "24 Posts · 12.5K Followers" with Follow / Edit Profile under them.
-class _Stats extends StatelessWidget {
-  const _Stats({required this.profile, required this.action});
+/// "24 Posts | 12.5K Followers" with subtle vertical divider.
+class _HeaderStats extends StatelessWidget {
+  const _HeaderStats({required this.profile});
 
   final DesignerProfile profile;
-  final Widget action;
 
   @override
   Widget build(BuildContext context) {
-    Widget stat(int value, String label) => Column(
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(
-          Formatters.compactCount(value),
-          style: AppText.heading(
-            size: 18,
-            weight: FontWeight.w600,
-            color: AppColors.textPrimary,
-            height: 22 / 18,
-          ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              Formatters.compactCount(profile.postCount),
+              style: AppText.body(
+                size: 14,
+                weight: FontWeight.w700,
+                color: AppColors.textPrimary,
+                height: 1.1,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              profile.postCount == 1 ? 'Post' : 'Posts',
+              style: AppText.body(
+                size: 10,
+                weight: FontWeight.w400,
+                color: AppColors.textSecondary,
+                height: 1.1,
+              ),
+            ),
+          ],
         ),
-        Text(
-          label,
-          style: AppText.body(size: 11, color: AppColors.textSecondary),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 8),
+          width: 1,
+          height: 22,
+          color: AppColors.border,
+        ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              Formatters.compactCount(profile.followerCount),
+              style: AppText.body(
+                size: 14,
+                weight: FontWeight.w700,
+                color: AppColors.textPrimary,
+                height: 1.1,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'Followers',
+              style: AppText.body(
+                size: 10,
+                weight: FontWeight.w400,
+                color: AppColors.textSecondary,
+                height: 1.1,
+              ),
+            ),
+          ],
         ),
       ],
-    );
-    return IntrinsicWidth(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              stat(
-                profile.postCount,
-                profile.postCount == 1 ? 'Post' : 'Posts',
-              ),
-              const SizedBox(width: 16),
-              stat(profile.followerCount, 'Followers'),
-            ],
-          ),
-          const SizedBox(height: 8),
-          action,
-        ],
-      ),
     );
   }
 }
 
-/// Small rounded Follow / Following / Edit Profile button (48 px tap area).
+/// Solid dark teal full-width button matching design screenshot.
 class _PillButton extends StatelessWidget {
   const _PillButton({
     required this.label,
@@ -331,7 +441,12 @@ class _PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = filled ? AppColors.onPrimary : AppColors.primary;
+    const teal = AppColors.primary;
+    final isFollowing = toggled == true;
+    final bg = isFollowing ? AppColors.surface : teal;
+    final fg = isFollowing ? teal : AppColors.onPrimary;
+    final border = isFollowing ? Border.all(color: teal, width: 1.2) : null;
+
     return Semantics(
       button: true,
       toggled: toggled,
@@ -340,35 +455,31 @@ class _PillButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        // 34 px pill inside a 48 px tap area, as wide as the stats above.
-        child: SizedBox(
-          height: kMinTapTarget,
-          child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 7),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: filled ? AppColors.primary : AppColors.surface,
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: AppColors.primary),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  AppIcon(icon!, size: 13, color: fg),
-                  const SizedBox(width: 5),
-                ],
-                Text(
-                  label,
-                  style: AppText.body(
-                    size: 12,
-                    weight: FontWeight.w600,
-                    color: fg,
-                  ),
-                ),
+        child: Container(
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(8),
+            border: border,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                AppIcon(icon!, size: 14, color: fg),
+                const SizedBox(width: 6),
               ],
-            ),
+              Text(
+                label,
+                style: AppText.body(
+                  size: 14,
+                  weight: FontWeight.w600,
+                  color: fg,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -376,14 +487,13 @@ class _PillButton extends StatelessWidget {
   }
 }
 
-/// Round brand logo, or a gold monogram built from the name. Designed at 64;
-/// other [size]s scale the monogram text with it.
+/// Round brand logo with gold monogram built from name.
 class DesignerLogo extends StatelessWidget {
   const DesignerLogo({
     super.key,
     required this.name,
     this.logoUrl,
-    this.size = 64,
+    this.size = 84,
   });
 
   final String name;
@@ -400,6 +510,7 @@ class DesignerLogo extends StatelessWidget {
           width: size,
           height: size,
           semanticLabel: '$name logo',
+          fit: BoxFit.cover,
         ),
       );
     }
@@ -407,13 +518,7 @@ class DesignerLogo extends StatelessWidget {
     final first = words.first.toUpperCase();
     final rest = words.skip(1).join(' ').toUpperCase();
     final k = size / 64;
-    TextStyle gold(double fontSize, double height, [double spacing = 0]) =>
-        AppText.heading(
-          size: fontSize * k,
-          // Light gold on the dark green circle (logo monogram).
-          color: AppColors.secondaryFill,
-          height: height / fontSize,
-        ).copyWith(letterSpacing: spacing * k);
+
     return Semantics(
       image: true,
       label: '$name logo',
@@ -421,19 +526,46 @@ class DesignerLogo extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
+        decoration: BoxDecoration(
+          color: AppColors.primaryDark,
           shape: BoxShape.circle,
+          border: Border.all(color: AppColors.secondaryFill, width: 1.5),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(first.isEmpty ? '' : first[0], style: gold(28, 28)),
-              Text(first, style: gold(8, 10, 1.6)),
-              if (rest.isNotEmpty) Text(rest, style: gold(5, 7, 1.2)),
+              Text(
+                first.isEmpty ? '' : first[0],
+                style: AppText.heading(
+                  size: 26 * k,
+                  weight: FontWeight.w700,
+                  color: AppColors.secondaryFill,
+                  height: 1.0,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                first,
+                style: AppText.heading(
+                  size: 7.5 * k,
+                  weight: FontWeight.w600,
+                  color: AppColors.secondaryFill,
+                  height: 1.1,
+                ).copyWith(letterSpacing: 1.8 * k),
+              ),
+              if (rest.isNotEmpty)
+                Text(
+                  rest,
+                  style: AppText.heading(
+                    size: 5 * k,
+                    weight: FontWeight.w500,
+                    color: AppColors.secondaryFill,
+                    height: 1.1,
+                  ).copyWith(letterSpacing: 1.3 * k),
+                ),
             ],
           ),
         ),
@@ -442,7 +574,7 @@ class DesignerLogo extends StatelessWidget {
   }
 }
 
-/// Store · Posts · Reels tab strip with icons; the current tab is tinted.
+/// Store · Posts · Reels pills bar with active solid teal and vertical divider.
 class ProfileTabs extends StatelessWidget {
   const ProfileTabs({super.key, required this.current, required this.onTap});
 
@@ -464,15 +596,37 @@ class ProfileTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+      height: 48,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
       ),
+      padding: const EdgeInsets.all(3),
       child: Row(
         children: [
-          for (final tab in DesignerTab.values)
-            Expanded(
-              child: _Tab(tab: tab, selected: tab == current, onTap: onTap),
+          Expanded(
+            child: _Tab(
+              tab: DesignerTab.store,
+              selected: current == DesignerTab.store,
+              onTap: onTap,
             ),
+          ),
+          Expanded(
+            child: _Tab(
+              tab: DesignerTab.post,
+              selected: current == DesignerTab.post,
+              onTap: onTap,
+            ),
+          ),
+          Container(width: 1, height: 20, color: AppColors.border),
+          Expanded(
+            child: _Tab(
+              tab: DesignerTab.reels,
+              selected: current == DesignerTab.reels,
+              onTap: onTap,
+            ),
+          ),
         ],
       ),
     );
@@ -488,7 +642,7 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.primary : AppColors.textSecondary;
+    final fg = selected ? AppColors.onPrimary : AppColors.textSecondary;
     return Semantics(
       button: true,
       selected: selected,
@@ -499,34 +653,27 @@ class _Tab extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          height: 52,
+          height: double.infinity,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? AppColors.primaryLight : Colors.transparent,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-            border: Border(
-              bottom: BorderSide(
-                color: selected ? AppColors.primary : Colors.transparent,
-                width: 2,
-              ),
-            ),
+            color: selected ? AppColors.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(9),
           ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppIcon(ProfileTabs.icon(tab), size: 20, color: color),
-                const SizedBox(width: 8),
-                Text(
-                  ProfileTabs.label(tab),
-                  style: AppText.body(
-                    size: 14,
-                    weight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: color,
-                  ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppIcon(ProfileTabs.icon(tab), size: 17, color: fg),
+              const SizedBox(width: 7),
+              Text(
+                ProfileTabs.label(tab),
+                style: AppText.body(
+                  size: 13,
+                  weight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color: fg,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -534,8 +681,7 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// Sticky bottom actions. Store tab: Get Directions + Book Appointment;
-/// other tabs: one wide Book Appointment button.
+/// Sticky bottom actions: Get Directions + Book Appointment.
 class ProfileFooter extends StatelessWidget {
   const ProfileFooter({
     super.key,
@@ -551,26 +697,31 @@ class ProfileFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return DecoratedBox(
+    return Container(
       decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(top: BorderSide(color: AppColors.divider)),
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 10,
+            offset: Offset(0, -2),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, bottomInset + 12),
-        child: withDirections
-            ? Row(
-                children: [
-                  Expanded(
-                    flex: 9,
-                    child: _DirectionsButton(onTap: onDirections),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(flex: 11, child: _BookButton(onTap: onBook)),
-                ],
-              )
-            : _BookButton(onTap: onBook),
-      ),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, bottomInset + 12),
+      child: withDirections
+          ? Row(
+              children: [
+                Expanded(
+                  flex: 9,
+                  child: _DirectionsButton(onTap: onDirections),
+                ),
+                const SizedBox(width: 12),
+                Expanded(flex: 11, child: _BookButton(onTap: onBook)),
+              ],
+            )
+          : _BookButton(onTap: onBook),
     );
   }
 }
@@ -587,13 +738,14 @@ class _DirectionsButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 52,
+          height: 50,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.primary),
+            border: Border.all(color: AppColors.primary, width: 1.5),
           ),
+          // Shrinks to fit on small phones / large text.
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
@@ -613,8 +765,6 @@ class _DirectionsButton extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                 ),
-                const SizedBox(width: 6),
-                const SoonBadge(),
               ],
             ),
           ),
@@ -636,7 +786,7 @@ class _BookButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 52,
+          height: 50,
           width: double.infinity,
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -644,6 +794,7 @@ class _BookButton extends StatelessWidget {
             color: AppColors.primary,
             borderRadius: BorderRadius.circular(12),
           ),
+          // Shrinks to fit on small phones / large text.
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
@@ -651,10 +802,10 @@ class _BookButton extends StatelessWidget {
               children: [
                 AppIcon(
                   AppIcons.calendar,
-                  size: 20,
+                  size: 18,
                   color: AppColors.onPrimary,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Text(
                   'Book Appointment',
                   style: AppText.body(

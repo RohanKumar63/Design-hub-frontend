@@ -1,5 +1,5 @@
 name: design_hub
-description: "A new Flutter project."
+description: "Flaunze: discover and book fashion designers."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -44,6 +44,8 @@ dependencies:
   geocoding: ^5.0.0
   add_2_calendar: ^3.1.1
   video_player: ^2.14.1
+  share_plus: ^13.3.1
+  flutter_cache_manager: ^3.4.5
 
 dev_dependencies:
   flutter_test:
@@ -77,6 +79,8 @@ flutter:
     - assets/icons/social/
     - assets/images/
     - assets/images/account/
+    - assets/images/styles/
+    - assets/images/collections/
     # Photos are not bundled: mock content and artwork photos load from the
     # Unsplash CDN (lib/core/mock/mock_media.dart, lib/core/content/app_photos.dart).
 

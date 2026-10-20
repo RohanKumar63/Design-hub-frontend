@@ -250,7 +250,7 @@ void main() {
   group('portfolio: categories the designer edits = the store portfolio', () {
     const repo = MockDesignerPortfolioRepository();
     const customer = MockPortfolioRepository();
-    const photo = RemoteMedia('assets/images/logo_emblem.png');
+    const photo = RemoteMedia('assets/images/logo_flaunze.png');
 
     test('My Portfolio lists the store collections', () async {
       final mine = await repo.loadCategories();
@@ -439,9 +439,9 @@ void main() {
       tester,
     ) async {
       await _openRoute(tester, AppRoutes.designerNotifications);
-      await tester.tap(find.text('Messages'));
+      await tester.tap(find.text('Reviews'));
       await tester.pumpAndSettle();
-      expect(find.text('New Message'), findsNWidgets(2));
+      expect(find.text('New Review'), findsNWidgets(3));
       expect(find.text('New Booking Request'), findsNothing);
 
       await tester.tap(find.text('Mark all as read'));

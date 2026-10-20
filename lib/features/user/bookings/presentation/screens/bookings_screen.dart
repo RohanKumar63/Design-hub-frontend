@@ -76,12 +76,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
     }
   }
 
-  void _comingSoon(String what) {
-    // TODO(confirm): wire to the real flow once its screen exists.
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$what is coming soon')));
-  }
-
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -122,7 +116,8 @@ class _BookingsScreenState extends State<BookingsScreen> {
                     onEmptyAction: () => context.go(AppRoutes.search),
                     itemBuilder: (b) => BookingCard(
                       booking: b,
-                      onViewDetails: () => _comingSoon('Booking details'),
+                      onViewDetails: () =>
+                          context.push(AppRoutes.userBooking(b.id)),
                     ),
                   ),
                 if (_filter == _Filter.all || _filter == _Filter.completed)

@@ -1,4 +1,4 @@
-import '../../../../../core/widgets/soon_badge.dart';
+import 'designer_map_screen.dart';
 import '../../../../../app/di/services.dart';
 
 import 'package:flutter/material.dart';
@@ -90,10 +90,18 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     _reload();
   }
 
-  void _comingSoon(String what) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$what coming soon')));
+  Future<void> _openMap() async {
+    List<DesignerSummary> list;
+    try {
+      list = await _results;
+    } catch (_) {
+      list = const [];
+    }
+    if (!mounted) return;
+    context.push(
+      AppRoutes.searchMap,
+      extra: MapViewArgs(designers: list, query: _query.text.trim()),
+    );
   }
 
   @override
@@ -157,7 +165,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-                child: _TitleRow(onMapView: () => _comingSoon('Map view')),
+                child: _TitleRow(onMapView: _openMap),
               ),
               FutureBuilder<List<DesignerSummary>>(
                 future: _results,
@@ -466,8 +474,6 @@ class _TitleRow extends StatelessWidget {
                       color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  const SoonBadge(),
                 ],
               ),
             ),

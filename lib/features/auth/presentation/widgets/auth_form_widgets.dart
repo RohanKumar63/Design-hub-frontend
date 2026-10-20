@@ -4,7 +4,6 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/widgets/app_icon.dart';
-import '../../../../core/widgets/soon_badge.dart';
 import '../../../../core/widgets/tap_target.dart';
 
 /// Back arrow used at the top of auth screens.
@@ -316,103 +315,6 @@ class AppCheckbox extends StatelessWidget {
             child: value
                 ? AppIcon(tickAsset, size: tickSize, color: AppColors.onPrimary)
                 : null,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// "—— or ——" separator.
-class OrDivider extends StatelessWidget {
-  const OrDivider({super.key, required this.textStyle});
-
-  final TextStyle textStyle;
-
-  @override
-  Widget build(BuildContext context) {
-    const line = Expanded(
-      child: Divider(height: 1, thickness: 1, color: AppColors.divider),
-    );
-    return Row(
-      children: [
-        line,
-        const SizedBox(width: 8),
-        Text('or', style: textStyle),
-        const SizedBox(width: 8),
-        line,
-      ],
-    );
-  }
-}
-
-/// White "Continue with Google" button.
-/// TODO(confirm): Figma uses a placeholder circle-x icon instead of the Google logo.
-///
-/// Google sign-in is not built yet: without [onPressed] the button is dimmed
-/// with a "Soon" tag and says so when tapped.
-class GoogleButton extends StatelessWidget {
-  const GoogleButton({
-    super.key,
-    this.onPressed,
-    this.height = 48,
-    this.radius = 24,
-    this.iconSize = 18,
-    this.fontSize = 13,
-  });
-
-  final VoidCallback? onPressed;
-  final double height;
-  final double radius;
-  final double iconSize;
-  final double fontSize;
-
-  @override
-  Widget build(BuildContext context) {
-    final shape = BorderRadius.circular(radius);
-    return Material(
-      color: Colors.transparent,
-      child: Ink(
-        // The 1 px border sits inside; the tappable part keeps [height].
-        height: height + 2,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: shape,
-          border: Border.all(color: AppColors.border),
-        ),
-        child: InkWell(
-          onTap: onPressed ?? () => showComingSoon(context, 'Google sign-in'),
-          borderRadius: shape,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Opacity(
-                opacity: onPressed == null ? 0.6 : 1,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppIcon(
-                      AppIcons.google,
-                      size: iconSize,
-                      color: AppColors.primaryDark,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Continue with Google',
-                      style: AppText.body(
-                        size: fontSize,
-                        weight: FontWeight.w600,
-                        color: AppColors.primaryDark,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (onPressed == null) ...[
-                const SizedBox(width: 8),
-                const SoonBadge(),
-              ],
-            ],
           ),
         ),
       ),

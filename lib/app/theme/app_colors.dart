@@ -157,7 +157,7 @@ abstract final class AppColors {
   static const Color mediaBackground = Color(0xFF0B0F0D);
 
   /// Social network brand colours.
-  static const Color instagram = Color(0xFFE1306C);
+  static const Color youtube = Color(0xFFFF0000);
   static const Color facebook = Color(0xFF1877F2);
   static const Color pinterest = Color(0xFFE60023);
   static const Color socialOther = Color(0xFF171515);

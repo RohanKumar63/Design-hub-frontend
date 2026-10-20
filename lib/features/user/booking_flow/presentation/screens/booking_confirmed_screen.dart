@@ -1,8 +1,10 @@
+import '../../../../../app/di/services.dart';
+import '../../../../../core/widgets/simple_page.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -126,7 +128,6 @@ class BookingConfirmedScreen extends StatelessWidget {
                     _DetailsCard(request: r),
                     const SizedBox(height: 12),
                     _HelpLink(onTap: () => context.go(AppRoutes.bookings)),
-                    const _SentBanner(),
                   ],
                 ),
               ),
@@ -143,11 +144,16 @@ class BookingConfirmedScreen extends StatelessWidget {
                   Expanded(
                     child: _ActionButton(
                       label: 'Get Directions',
-                      soon: true,
                       icon: AppIcons.navigation,
                       filled: false,
-                      // TODO(confirm): open maps with the store address.
-                      onTap: () => showComingSoon(context, 'Directions'),
+                      onTap: () async {
+                        final ok = await Services.instance.maps.directions(
+                          request.designer.place,
+                        );
+                        if (!ok && context.mounted) {
+                          showPageToast(context, 'Could not open Google Maps.');
+                        }
+                      },
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -425,63 +431,13 @@ class _HelpLink extends StatelessWidget {
   }
 }
 
-class _SentBanner extends StatelessWidget {
-  const _SentBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          AppIcon(AppIcons.mail, size: 26, color: AppColors.primary),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'A confirmation has been sent to your email and WhatsApp.',
-                  style: AppText.body(
-                    size: 12,
-                    weight: FontWeight.w500,
-                    color: AppColors.primary,
-                    height: 17 / 12,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  'The designer will contact you shortly to confirm the details.',
-                  style: AppText.body(
-                    size: 11,
-                    color: AppColors.textSecondary,
-                    height: 15 / 11,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.label,
     required this.icon,
     required this.filled,
     required this.onTap,
-    this.soon = false,
   });
-
-  /// Feature not built yet: shows a "Soon" tag.
-  final bool soon;
 
   final String label;
   final String icon;
@@ -519,10 +475,6 @@ class _ActionButton extends StatelessWidget {
                     color: color,
                   ),
                 ),
-                if (soon) ...[
-                  const SizedBox(width: 6),
-                  SoonBadge(onDark: filled),
-                ],
               ],
             ),
           ),

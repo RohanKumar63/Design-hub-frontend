@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
@@ -59,25 +58,13 @@ class BookingCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          if (booking.status.isUpcoming)
-            Align(
-              alignment: Alignment.centerRight,
-              child: _ActionButton(
-                label: 'View Details',
-                soon: true,
-                horizontalPadding: 20,
-                onTap: onViewDetails,
-              ),
-            )
-          else
-            Align(
-              alignment: Alignment.centerRight,
-              child: _ActionButton(
-                label: 'Book Again',
-                horizontalPadding: 20,
-                onTap: onBookAgain,
-              ),
-            ),
+          // Full card width.
+          SizedBox(
+            width: double.infinity,
+            child: booking.status.isUpcoming
+                ? _ActionButton(label: 'View Details', onTap: onViewDetails)
+                : _ActionButton(label: 'Book Again', onTap: onBookAgain),
+          ),
         ],
       ),
     );
@@ -187,19 +174,10 @@ class _StatusBadge extends StatelessWidget {
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.label,
-    required this.onTap,
-    this.horizontalPadding = 0,
-    this.soon = false,
-  });
-
-  /// Feature not built yet: shows a "Soon" tag.
-  final bool soon;
+  const _ActionButton({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback? onTap;
-  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -216,9 +194,8 @@ class _ActionButton extends StatelessWidget {
           onTap: onTap,
           borderRadius: shape,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Center(
-              widthFactor: horizontalPadding > 0 ? 1 : null,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -230,10 +207,6 @@ class _ActionButton extends StatelessWidget {
                       color: AppColors.surface,
                     ),
                   ),
-                  if (soon) ...[
-                    const SizedBox(width: 6),
-                    const SoonBadge(onDark: true),
-                  ],
                 ],
               ),
             ),

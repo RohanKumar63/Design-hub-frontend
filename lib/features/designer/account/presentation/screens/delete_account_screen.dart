@@ -1,3 +1,5 @@
+import 'deactivate_account_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -106,8 +108,6 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     }
   }
 
-  void _soon(String what) => showDesignerComingSoon(context, what);
-
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -159,8 +159,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   const _DeletedList(),
                   const SizedBox(height: 20),
                   _Alternatives(
-                    onDeactivate: () => _soon('Account deactivation'),
-                    onDownload: () => _soon('Data download'),
+                    onDeactivate: () =>
+                        context.push(AppRoutes.designerDeactivate),
+                    onDownload: () => requestDesignerDataExport(context),
                   ),
                   const SizedBox(height: 20),
                   GestureDetector(

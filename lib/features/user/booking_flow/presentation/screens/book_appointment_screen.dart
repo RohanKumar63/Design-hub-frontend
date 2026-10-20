@@ -9,7 +9,6 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/soon_badge.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../designer_profile/domain/designer_profile.dart';
 import '../../../designer_profile/domain/designer_repository.dart';
@@ -104,6 +103,11 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
       ? context.pop()
       : context.go(AppRoutes.designerProfile(widget.designerId));
 
+  Future<void> _directions(DesignerProfile profile) async {
+    final ok = await Services.instance.maps.directions(profile.place);
+    if (!ok && mounted) _message('Could not open Google Maps.');
+  }
+
   void _message(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -168,14 +172,19 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                       slot: _slot,
                       onSlot: (s) => setState(() => _slot = s),
                       note: _note,
-                      onViewAll: () => _message('All services coming soon'),
+                      onViewAll: () => context.push(
+                        AppRoutes.storeServiceList(
+                          AppRoutes.designerProfile(widget.designerId),
+                        ),
+                      ),
                     ),
                     _ => const _LoadingState(),
                   },
                 ),
                 _Footer(
-                  // TODO(confirm): open maps with the store address.
-                  onDirections: () => _message('Directions coming soon'),
+                  onDirections: profile == null
+                      ? null
+                      : () => _directions(profile),
                   onConfirm: profile == null ? null : () => _confirm(profile),
                 ),
               ],
@@ -196,58 +205,53 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-      child: Stack(
-        alignment: Alignment.topCenter,
+      padding: const EdgeInsets.fromLTRB(4, 4, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned(
-            left: 0,
-            top: 0,
-            child: Semantics(
-              button: true,
-              label: 'Back',
-              excludeSemantics: true,
-              child: GestureDetector(
-                onTap: onBack,
-                behavior: HitTestBehavior.opaque,
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Center(
-                    child: AppIcon(
-                      AppIcons.chevronLeft,
-                      size: 26,
-                      color: AppColors.primary,
-                    ),
+          Semantics(
+            button: true,
+            label: 'Back',
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: onBack,
+              behavior: HitTestBehavior.opaque,
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: AppIcon(
+                    AppIcons.chevronLeft,
+                    size: 26,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 44),
+            padding: const EdgeInsets.only(left: 12),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Book Appointment',
-                  textAlign: TextAlign.center,
                   style: AppText.heading(
-                    size: 22,
+                    size: 26,
                     weight: FontWeight.w600,
                     color: AppColors.primary,
-                    height: 30 / 22,
+                    height: 32 / 26,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   subtitle ?? '',
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.body(
-                    size: 12,
+                    size: 13,
                     color: AppColors.textSecondary,
-                    height: 16 / 12,
+                    height: 18 / 13,
                   ),
                 ),
               ],
@@ -798,7 +802,7 @@ class _NoteField extends StatelessWidget {
 class _Footer extends StatelessWidget {
   const _Footer({required this.onDirections, required this.onConfirm});
 
-  final VoidCallback onDirections;
+  final VoidCallback? onDirections;
   final VoidCallback? onConfirm;
 
   @override
@@ -819,7 +823,6 @@ class _Footer extends StatelessWidget {
         children: [
           _ActionButton(
             label: 'Get Directions',
-            soon: true,
             icon: AppIcons.navigation,
             filled: false,
             onTap: onDirections,
@@ -845,11 +848,7 @@ class _ActionButton extends StatelessWidget {
     required this.icon,
     required this.filled,
     required this.onTap,
-    this.soon = false,
   });
-
-  /// Feature not built yet: shows a "Soon" tag.
-  final bool soon;
 
   final String label;
   final String icon;
@@ -888,10 +887,6 @@ class _ActionButton extends StatelessWidget {
                     color: color,
                   ),
                 ),
-                if (soon) ...[
-                  const SizedBox(width: 6),
-                  SoonBadge(onDark: filled),
-                ],
               ],
             ),
           ),

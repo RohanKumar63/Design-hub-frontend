@@ -129,7 +129,7 @@ void main() {
     test('a new post leads the store and the feed', () async {
       final id = await content.createPost(
         const PostDraft(
-          media: [RemoteMedia('assets/images/logo_emblem.png')],
+          media: [RemoteMedia('assets/images/logo_flaunze.png')],
           caption: 'Fresh drop\nMore soon',
           hashtags: ['bridal'],
         ),
@@ -177,7 +177,7 @@ void main() {
       final id = await content.createReel(
         const ReelDraft(
           video: PickedVideo(name: 'a.mp4', path: '/a.mp4'),
-          cover: RemoteMedia('assets/images/logo_emblem.png'),
+          cover: RemoteMedia('assets/images/logo_flaunze.png'),
           caption: 'Behind the seams',
         ),
       );
@@ -267,9 +267,9 @@ void main() {
       expect(find.text('Post deleted'), findsOneWidget);
     });
 
-    testWidgets('dashboard View Store opens the owner store', (tester) async {
+    testWidgets('dashboard Store Status opens the owner store', (tester) async {
       await _openRoute(tester, AppRoutes.designerHome);
-      await tester.tap(find.text('View Store'));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^Store Status')));
       await _settle(tester);
       expect(find.text('Edit Profile'), findsOneWidget);
     });

@@ -65,7 +65,7 @@ void main() {
     });
     testWidgets('asset path source uses the bundle', (tester) async {
       await tester.pumpWidget(
-        _host(const AppImage('assets/images/logo_emblem.png')),
+        _host(const AppImage('assets/images/logo_flaunze.png')),
       );
       expect(find.byType(CachedNetworkImage), findsNothing);
       expect(find.byType(Image), findsOneWidget);

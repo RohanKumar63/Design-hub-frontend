@@ -47,10 +47,10 @@ abstract final class MockAccounts {
     user: SignedInUser(
       id: 'designer-aarna',
       role: UserRole.designer,
-      fullName: 'Aarna Mehta',
+      fullName: 'Aarna Singh',
       email: 'designer@designhub.test',
       city: 'Bangalore',
-      avatarUrl: MockMedia.aarnaOwnerAvatar,
+      avatarUrl: MockMedia.aarnaDesignerPortraitAsset,
       phone: '+91 98765 43210',
       designerId: MockBackend.signedInDesignerId,
     ),

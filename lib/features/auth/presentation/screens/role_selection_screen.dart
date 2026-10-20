@@ -5,7 +5,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_icons.dart';
-import '../../../../core/content/app_photos.dart';
+import '../../../../core/constants/app_images.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/session/user_role.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -32,6 +32,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
+          const AuthWaveFooter(height: 181),
           SafeArea(
             child: Column(
               children: [
@@ -54,7 +55,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                         ),
                         const SizedBox(height: 20),
                         Text(
-                          'Choose how you want to be a part of DesignHub',
+                          'Choose how you want to be a part of Flaunze',
                           textAlign: TextAlign.center,
                           style: AppText.body(
                             size: 14,
@@ -71,7 +72,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                 child: _RoleCard(
                                   title: 'User',
                                   description: 'Discover amazing designers and book services',
-                                  image: AppPhotos.roleUser,
+                                  image: AppImages.roleUser,
                                   iconAsset: AppIcons.user,
                                   selected: _role == UserRole.user,
                                   onTap: () =>
@@ -83,7 +84,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                 child: _RoleCard(
                                   title: 'Designer',
                                   description: 'Showcase your work and grow your business',
-                                  image: AppPhotos.roleDesigner,
+                                  image: AppImages.roleDesigner,
                                   iconAsset: AppIcons.store,
                                   selected: _role == UserRole.designer,
                                   onTap: () =>
@@ -116,7 +117,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               ],
             ),
           ),
-          const AuthWaveFooter(height: 181),
         ],
       ),
     );
@@ -136,7 +136,7 @@ class _RoleCard extends StatelessWidget {
   final String title;
   final String description;
 
-  /// Photo URL (or asset path) shown in the card.
+  /// Bundled photo shown in the card.
   final String image;
   final String iconAsset;
   final bool selected;

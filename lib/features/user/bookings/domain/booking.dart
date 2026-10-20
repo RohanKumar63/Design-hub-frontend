@@ -1,3 +1,5 @@
+import '../../../../core/utils/maps_launcher.dart';
+
 /// Appointment status (PRD §6.9).
 enum BookingStatus {
   requested('Requested'),
@@ -23,6 +25,16 @@ class Booking {
     required this.location,
     required this.status,
     required this.thumbnailUrl,
+    this.designerId,
+    this.serviceTitle,
+    this.address,
+    this.latitude,
+    this.longitude,
+    this.designerPhone,
+    this.designerEmail,
+    this.note = '',
+    this.bookedAt,
+    this.price,
   });
 
   final String id;
@@ -32,11 +44,39 @@ class Booking {
   /// Appointment slot from the backend; the card formats it for display.
   final DateTime startAt;
   final DateTime endAt;
+
+  /// Short place line on the card, e.g. "Indiranagar, Bangalore".
   final String location;
   final BookingStatus status;
 
   /// Picture URL from the backend (mock data may use a bundled asset path).
   final String? thumbnailUrl;
+
+  /// Store to open from the details page; `null` when it is gone.
+  final String? designerId;
+  final String? serviceTitle;
+
+  /// Full studio address and pin for Get Directions.
+  final String? address;
+  final double? latitude;
+  final double? longitude;
+  final String? designerPhone;
+  final String? designerEmail;
+
+  /// What the customer wrote when booking.
+  final String note;
+  final DateTime? bookedAt;
+
+  /// Quoted starting price in rupees.
+  final num? price;
+
+  /// Where Get Directions goes.
+  MapPlace get place => MapPlace(
+    name: designerName,
+    address: address ?? location,
+    latitude: latitude,
+    longitude: longitude,
+  );
 
   Booking copyWith({BookingStatus? status}) => Booking(
     id: id,
@@ -47,5 +87,15 @@ class Booking {
     location: location,
     status: status ?? this.status,
     thumbnailUrl: thumbnailUrl,
+    designerId: designerId,
+    serviceTitle: serviceTitle,
+    address: address,
+    latitude: latitude,
+    longitude: longitude,
+    designerPhone: designerPhone,
+    designerEmail: designerEmail,
+    note: note,
+    bookedAt: bookedAt,
+    price: price,
   );
 }

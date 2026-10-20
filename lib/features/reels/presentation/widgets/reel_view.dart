@@ -366,15 +366,9 @@ class _ViewStoreButton extends StatelessWidget {
 
 /// Back · Reels/Posts · more, drawn above the reel pages.
 class ReelsTopBar extends StatelessWidget {
-  const ReelsTopBar({
-    super.key,
-    required this.onBack,
-    required this.onPosts,
-    required this.onMore,
-  });
+  const ReelsTopBar({super.key, required this.onBack, required this.onMore});
 
   final VoidCallback onBack;
-  final VoidCallback onPosts;
 
   /// `null` hides the button (nothing to act on, e.g. no reels).
   final VoidCallback? onMore;
@@ -393,11 +387,7 @@ class ReelsTopBar extends StatelessWidget {
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const _Tab(label: 'Reels', selected: true),
-                const SizedBox(width: 12),
-                _Tab(label: 'Posts', selected: false, onTap: onPosts),
-              ],
+              children: const [_Tab(label: 'Reels', selected: true)],
             ),
           ),
           if (onMore != null)
@@ -449,41 +439,35 @@ class _RoundButton extends StatelessWidget {
 }
 
 class _Tab extends StatelessWidget {
-  const _Tab({required this.label, required this.selected, this.onTap});
+  const _Tab({required this.label, required this.selected});
 
   final String label;
   final bool selected;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: AppText.body(
-                  size: 13,
-                  weight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: selected ? AppColors.surface : AppColors.onScrimMuted,
-                ),
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: AppText.body(
+                size: 13,
+                weight: selected ? FontWeight.w600 : FontWeight.w500,
+                color: selected ? AppColors.surface : AppColors.onScrimMuted,
               ),
-              const SizedBox(height: 6),
-              Container(
-                width: 68,
-                height: 2,
-                color: selected ? AppColors.surface : Colors.transparent,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 6),
+            Container(
+              width: 68,
+              height: 2,
+              color: selected ? AppColors.surface : Colors.transparent,
+            ),
+          ],
         ),
       ),
     );

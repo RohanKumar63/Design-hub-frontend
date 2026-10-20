@@ -171,7 +171,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Help us personalize your experience on DesignHub.',
+                      'Help us personalize your experience on Flaunze.',
                       style: AppText.body(
                         size: 14,
                         color: AppColors.textSecondary,
@@ -337,7 +337,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'I agree to receive recommendations, offers and updates from DesignHub.',
+                              'I agree to receive recommendations, offers and updates from Flaunze.',
                               style: AppText.body(
                                 size: 11,
                                 color: AppColors.textSecondary,

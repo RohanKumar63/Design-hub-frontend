@@ -1,3 +1,5 @@
+import '../../../feed/presentation/widgets/post_options.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -148,8 +150,7 @@ class _DesignerPostsScreenState extends State<DesignerPostsScreen> {
                   _send(() => _repository.setLiked(post.id, liked: liked)),
               onSave: (saved) =>
                   _send(() => _repository.setSaved(post.id, saved: saved)),
-              // TODO(confirm): report / hide menu (same as the Feed).
-              onMore: () => _toast('Post options coming soon'),
+              onMore: () => showPostOptions(context, post, showStore: false),
             ),
             const SizedBox(height: 16),
           ],

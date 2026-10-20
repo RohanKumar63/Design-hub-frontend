@@ -120,7 +120,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Hi Rohan,'), findsOneWidget);
+    expect(find.text('Explore by Style'), findsOneWidget);
     expect(find.text('Bookings'), findsOneWidget);
     await tester.tap(find.text('Bookings'));
     await tester.pump(const Duration(milliseconds: 600));
@@ -146,7 +146,9 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Search'));
+    await tester.tap(
+      find.bySemanticsLabel('Search designers, styles, or stores'),
+    );
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
@@ -160,7 +162,7 @@ void main() {
     expect(find.text('Home'), findsOneWidget); // nav still visible
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('Hi Rohan,'), findsOneWidget);
+    expect(find.text('Explore by Style'), findsOneWidget);
   });
 
   testWidgets('search → results → designer profile → reels', (tester) async {
@@ -211,21 +213,16 @@ void main() {
     expect(find.text(wasFollowing ? 'Follow' : 'Following'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 400));
 
-    // Reels tab: chips filter the grid; footer becomes one wide button.
+    // Reels tab: every reel in one grid (no filter chips); footer becomes
+    // one wide button.
     await tester.tap(find.text('Reels'));
     await tester.pumpAndSettle();
     expect(find.text('Store Information'), findsNothing);
     expect(find.text('Get Directions'), findsNothing);
+    expect(find.text('All'), findsNothing);
     expect(
       find.bySemanticsLabel(RegExp(r' views$')),
       findsNWidgets(nearest.reels.length),
-    );
-    final tag = nearest.reels.first.tag;
-    await tester.tap(find.widgetWithText(GestureDetector, tag).last);
-    await tester.pumpAndSettle();
-    expect(
-      find.bySemanticsLabel(RegExp(r' views$')),
-      findsNWidgets(nearest.reels.where((r) => r.tag == tag).length),
     );
     expect(tester.takeException(), isNull);
   });

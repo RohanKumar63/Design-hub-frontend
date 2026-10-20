@@ -77,12 +77,15 @@ class MockDesignerRepository implements DesignerRepository {
       distanceKm: MockBackend.distanceKm(d),
       area: d.area,
       bio: d.bio,
+      tagline: d.tagline,
       bannerUrl: d.bannerUrl,
       logoUrl: d.avatarUrl,
       categories: d.categories,
       opensAt: at(d.opensHour),
       closesAt: at(d.closesHour),
       address: d.address,
+      latitude: d.latitude,
+      longitude: d.longitude,
       driveMinutes: MockBackend.driveMinutes(d),
       promoUrl: d.promoUrl,
       // Customers only see services the designer has published.
@@ -111,6 +114,26 @@ class MockDesignerRepository implements DesignerRepository {
       ],
       postCount: d.posts.length,
       followerCount: d.followerCount,
+      owner: () {
+        final o = MockBackend.ownerOf(d);
+        return StoreOwner(
+          name: o.name,
+          role: o.role,
+          photoUrl: o.photoUrl ?? d.avatarUrl,
+          about: o.about ?? d.bio,
+          experienceYears: o.experienceYears,
+          languages: o.languages,
+          skills: o.skills,
+          specializations: o.specializations ?? d.categories,
+        );
+      }(),
+      // Exactly what the designer saved on Edit Profile, in form order.
+      socialLinks: [
+        for (final kind in SocialNetworkKind.values)
+          if (MockBackend.linksOf(d.id)[kind.name] case final url?
+              when url.trim().isNotEmpty)
+            StoreSocialLink(network: kind, url: url.trim()),
+      ],
     );
   }
 }

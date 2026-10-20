@@ -14,6 +14,14 @@ abstract final class MockMedia {
   static const String aarnaStorefront =
       'https://images.unsplash.com/photo-1783188223242-07c15cabbf18?w=1200&q=80&auto=format&fit=crop';
 
+  /// Aarna Couture luxury editorial boutique banner
+  static const String aarnaStorefrontAsset =
+      'assets/images/aarna_store_banner.jpg';
+
+  /// Aarna Singh fashion designer portrait
+  static const String aarnaDesignerPortraitAsset =
+      'assets/images/aarna_designer_portrait.jpg';
+
   /// Photo by Marcus Loke (unsplash.com/photos/xXJ6utyoSw0).
   static const String storeBanner =
       'https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?w=1200&q=80&auto=format&fit=crop';
@@ -230,6 +238,43 @@ abstract final class MockMedia {
   /// Photo by Morni Saree (unsplash.com/photos/unFmQCqV8Ow).
   static const String bridal12 =
       'https://images.unsplash.com/photo-1767955694884-d4bf352c23c2?w=800&q=80&auto=format&fit=crop';
+
+  // ── Explore by style (dress & garment only on mannequin, no human models) ──
+  /// Red bridal lehenga dress displayed on wooden mannequin.
+  static const String styleBridal = 'assets/images/styles/style_bridal.jpg';
+
+  /// Emerald green silk saree with gold zari border on boutique mannequin.
+  static const String styleSarees = 'assets/images/styles/style_sarees.jpg';
+
+  /// Rose gold & pink embroidered lehenga choli on boutique mannequin.
+  static const String styleLehengas = 'assets/images/styles/style_lehengas.jpg';
+
+  /// Crimson red designer saree blouse on vintage wooden dress form.
+  static const String styleBlouses = 'assets/images/styles/style_blouses.jpg';
+
+  /// Sage green Indo-Western fusion draped jacket dress on fashion mannequin.
+  static const String styleIndoWestern =
+      'assets/images/styles/style_indo_western.jpg';
+
+  /// Golden evening gown dress with intricate embroidery on tailor dummy.
+  static const String styleGowns = 'assets/images/styles/style_gowns.jpg';
+
+  /// Coral peach bespoke designer dress on tailor dummy with measuring tape.
+  static const String styleCustomDesign =
+      'assets/images/styles/style_custom.jpg';
+
+  // ── Explore collections (dress & garment only on mannequin, no human models) ─
+  /// Crimson red bridal lehenga with heavy gold embroidery on tailor mannequin.
+  static const String collectionBridal =
+      'assets/images/collections/collection_bridal.jpg';
+
+  /// Deep emerald green Kanjeevaram silk saree with gold zari on boutique dress form.
+  static const String collectionSarees =
+      'assets/images/collections/collection_sarees.jpg';
+
+  /// Bespoke blush & peach designer couture gown on tailor dummy with measuring tape.
+  static const String collectionCustomDesigns =
+      'assets/images/collections/collection_custom.jpg';
 
   // ── Feed ──────────────────────────────────────────────────────────────
   /// Photo by Metin Ozer (unsplash.com/photos/fPmQNx7cf0E).

@@ -1,24 +1,26 @@
-import '../../../../../core/widgets/state_views.dart';
-import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/utils/text_scale.dart';
-import '../../../../../app/di/services.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
-import '../../../../auth/presentation/widgets/auth_decorations.dart';
+import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/mock/mock_media.dart';
+import '../../../../../core/session/session.dart';
+import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/app_logo.dart';
+import '../../../../../core/widgets/notification_bell.dart';
+import '../../../../../core/widgets/state_views.dart';
+import '../../../../../core/widgets/tap_target.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
 import '../widgets/home_cards.dart';
-import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/widgets/app_icon.dart';
-import '../../../../../core/session/session.dart';
-import '../../../../../core/widgets/notification_bell.dart';
 
-/// User landing page shown after login (Figma 97:275).
+/// Redesigned user home screen matching the Figma designer marketplace design.
 class UserHomeScreen extends StatefulWidget {
   const UserHomeScreen({super.key, this.repository});
 
@@ -35,8 +37,6 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
 
   late Future<HomeFeed> _feed = _load();
 
-  // `ignore`: a reload started outside a frame (the session changed) can
-  // fail before the FutureBuilder is listening; it still shows the error.
   Future<HomeFeed> _load() =>
       _repository.loadHomeFeed(city: Session.city)..ignore();
 
@@ -47,10 +47,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
   @override
   void initState() {
     super.initState();
-    // City or position changed (located, edited, turned off): nearby
-    // designers and distances are different now.
     Session.changes.addListener(_onSessionChanged);
-    // Open on where the customer is now, not where they last were.
     Services.instance.userAccount.syncLocation();
   }
 
@@ -69,53 +66,49 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return ColoredBox(
       color: AppColors.background,
-      child: Stack(
-        children: [
-          const Positioned.fill(
-            child: LeafDecoration(
-              asset: 'assets/icons/leaf_home.svg',
-              cx: 360,
-              cy: 104,
-              width: 163,
-              height: 128,
-              angleDeg: 13.49,
+      child: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          backgroundColor: AppColors.surface,
+          onRefresh: () async {
+            _retry();
+            await _feed;
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.only(bottom: bottomInset + 96),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _Header(),
+                const _SearchAndFilterRow(),
+                FutureBuilder<HomeFeed>(
+                  future: _feed,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const _LoadingState();
+                    }
+                    if (snapshot.hasError) {
+                      return _ErrorState(onRetry: _retry);
+                    }
+                    final feed = snapshot.requireData;
+                    if (feed.isEmpty) {
+                      return _EmptyState(city: Session.city);
+                    }
+                    return _Sections(feed: feed);
+                  },
+                ),
+              ],
             ),
           ),
-          SafeArea(
-            bottom: false,
-            child: SingleChildScrollView(
-              padding: EdgeInsets.only(bottom: bottomInset + 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _Header(),
-                  const _Welcome(),
-                  const _SearchRow(),
-                  FutureBuilder<HomeFeed>(
-                    future: _feed,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState != ConnectionState.done) {
-                        return const _LoadingState();
-                      }
-                      if (snapshot.hasError) {
-                        return _ErrorState(onRetry: _retry);
-                      }
-                      final feed = snapshot.requireData;
-                      if (feed.isEmpty) {
-                        return _EmptyState(city: Session.city);
-                      }
-                      return _Sections(feed: feed);
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
+
+// ── Top Header Bar ───────────────────────────────────────────────────────────
 
 class _Header extends StatelessWidget {
   const _Header();
@@ -123,17 +116,29 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // The customer's current city; opens Location Preferences.
+          // Left: App Logo with wordmark & 'Designer Marketplace'
           Flexible(
+            flex: 3,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: AppLogo.inline(subtitle: 'Designer Marketplace'),
+            ),
+          ),
+
+          // Middle: Current Location Chip
+          Flexible(
+            flex: 2,
             child: ListenableBuilder(
               listenable: Session.changes,
               builder: (context, _) => Semantics(
                 button: true,
-                label: 'Change location, ${Session.city}',
+                label: 'Change location, current city ${Session.city}',
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => context.push(AppRoutes.homeLocation),
@@ -142,28 +147,30 @@ class _Header extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        AppIcon(
+                        const AppIcon(
                           AppIcons.mapPin,
-                          size: 20,
+                          size: 16,
                           color: AppColors.primary,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            Session.city,
+                            Session.city.isNotEmpty
+                                ? Session.city
+                                : 'Bengaluru',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppText.body(
-                              size: 15,
-                              weight: FontWeight.w600,
+                              size: 13,
+                              weight: FontWeight.w700,
                               color: AppColors.primary,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        AppIcon(
+                        const SizedBox(width: 3),
+                        const AppIcon(
                           AppIcons.chevronDown,
-                          size: 14,
+                          size: 13,
                           color: AppColors.primary,
                         ),
                       ],
@@ -173,64 +180,77 @@ class _Header extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          NotificationBell(unreadCount: Session.unreadNotifications),
+
+          // Right: Notification Bell & User Avatar
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              NotificationBell(
+                unreadCount: Session.unreadNotifications,
+                outlined: false,
+                dotColor: AppColors.like,
+                dotSize: 8,
+                onTap: () => context.push(AppRoutes.userNotificationSettings),
+              ),
+              Semantics(
+                button: true,
+                label: 'My profile',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.go(AppRoutes.profile),
+                  child: MinTapArea(
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.secondaryFill,
+                          width: 1.5,
+                        ),
+                      ),
+                      padding: const EdgeInsets.all(1.5),
+                      child: ClipOval(
+                        child: AppImage(
+                          Session.avatarUrl ?? MockMedia.customerAvatar,
+                          fit: BoxFit.cover,
+                          semanticLabel: 'User avatar',
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _Welcome extends StatelessWidget {
-  const _Welcome();
+// ── Search & Filter Row ──────────────────────────────────────────────────────
+
+class _SearchAndFilterRow extends StatelessWidget {
+  const _SearchAndFilterRow();
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Hi ${Session.firstName},',
-            style: AppText.heading(
-              size: 32,
-              weight: FontWeight.w700,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Discover. Connect. Design.',
-            style: AppText.body(size: 15, color: AppColors.textHint),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SearchRow extends StatelessWidget {
-  const _SearchRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 16),
       child: Row(
         children: [
+          // Search box
           Expanded(
             child: Semantics(
               button: true,
-              label: 'Search',
+              label: 'Search designers, styles, or stores',
               excludeSemantics: true,
               child: GestureDetector(
                 onTap: () => context.push(AppRoutes.search),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
+                  height: 48,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
@@ -238,7 +258,7 @@ class _SearchRow extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      AppIcon(
+                      const AppIcon(
                         AppIcons.search,
                         size: 18,
                         color: AppColors.textHint,
@@ -246,11 +266,11 @@ class _SearchRow extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Search designers, outfits, styles...',
+                          'Find designers, styles, or stores...',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.body(
-                            size: 14,
+                            size: 13,
                             color: AppColors.textHint,
                           ),
                         ),
@@ -261,79 +281,26 @@ class _SearchRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 10),
+          // Filter button
           Semantics(
             button: true,
-            label: 'Filters',
-            child: Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: AppIcon(
-                AppIcons.slidersHorizontal,
-                size: 20,
-                color: AppColors.surface,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, required this.action, this.onTap});
-
-  final String title;
-  final String action;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Wraps under large system text instead of pushing "See all" off.
-          Flexible(
-            child: Text(
-              title,
-              style: AppText.heading(
-                size: 18,
-                weight: FontWeight.w700,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: MinTapArea(
-              minWidth: 0,
-              child: Row(
-                children: [
-                  Text(
-                    action,
-                    style: AppText.body(
-                      size: 13,
-                      weight: FontWeight.w600,
-                      color: AppColors.secondary,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  AppIcon(
-                    AppIcons.chevronRight,
-                    size: 14,
-                    color: AppColors.secondary,
-                  ),
-                ],
+            label: 'Search filters',
+            child: GestureDetector(
+              onTap: () => context.push(AppRoutes.search),
+              child: Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const AppIcon(
+                  AppIcons.slidersHorizontal,
+                  size: 20,
+                  color: AppColors.onPrimary,
+                ),
               ),
             ),
           ),
@@ -342,131 +309,209 @@ class _SectionHeader extends StatelessWidget {
     );
   }
 }
+
+// ── Sections (Feed Data Loaded) ──────────────────────────────────────────────
 
 class _Sections extends StatelessWidget {
   const _Sections({required this.feed});
 
   final HomeFeed feed;
 
-  void _open(BuildContext context, String designerId) =>
-      context.push(AppRoutes.designerProfile(designerId));
+  void _openStore(BuildContext context, String designerId) {
+    context.push(AppRoutes.designerProfile(designerId));
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Caption lines under the pictures grow with the system text size.
-    final grow = textGrowth(context);
+    // Top designers from the feed, or mock fallback
+    final topDesigners = feed.topDesigners;
+    // Nearby designers from the feed
+    final nearby = feed.nearbyDesigners;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (feed.reels.isNotEmpty) ...[
-          _SectionHeader(
-            title: 'Reels for You',
+        // 1. Hero Carousel Banner ("Design your Dream Look")
+        HeroCarouselBanner(onExplore: () => context.push(AppRoutes.search)),
+        const SizedBox(height: 24),
+
+        // 2. Explore by Style Categories Row
+        ExploreByStyleRow(
+          categories: feed.styleCategories,
+          onSeeAll: () => context.push(AppRoutes.search),
+          onStyleSelected: (style) =>
+              context.push(AppRoutes.searchResults, extra: style),
+        ),
+        const SizedBox(height: 24),
+
+        // 3. Designers Near You Section
+        if (nearby.isNotEmpty) ...[
+          HomeSectionHeader(
+            title: 'Designers Near You',
+            subtitle: 'Discover top-rated designers in your area',
+            iconAsset: AppIcons.mapPin,
             action: 'See all',
-            onTap: () => context.go(AppRoutes.reels),
+            onAction: () => context.push(AppRoutes.search),
           ),
           SizedBox(
-            height: 150 + 40 * grow,
+            height: 312 + 150 * (textGrowth(context) - 1),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              itemCount: feed.reels.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, i) => ReelPreviewCard(
-                reel: feed.reels[i],
-                // Reels tab, starting at this reel.
-                onTap: () => context.go(AppRoutes.reelsAt(feed.reels[i].id)),
-              ),
-            ),
-          ),
-        ],
-        if (feed.topDesigners.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          const _SectionHeader(title: 'Top Designers', action: 'See all'),
-          SizedBox(
-            height: 240 + 90 * grow,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              itemCount: feed.topDesigners.length,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: nearby.length,
               separatorBuilder: (_, _) => const SizedBox(width: 14),
-              itemBuilder: (_, i) => TopDesignerCard(
-                designer: feed.topDesigners[i],
-                onTap: () => _open(context, feed.topDesigners[i].id),
-              ),
+              itemBuilder: (context, i) {
+                final d = nearby[i];
+                return NearbyDesignerStoreCard(
+                  designer: d,
+                  onTap: () => _openStore(context, d.id),
+                );
+              },
             ),
           ),
+          const SizedBox(height: 24),
         ],
-        if (feed.nearbyDesigners.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          const _SectionHeader(title: 'Nearby Designers', action: 'View all'),
+
+        // 4. Editorial Curated Banners ("Wedding Edit" & "Festive Finds")
+        EditorialBannersRow(
+          onWeddingEditTap: () =>
+              context.push(AppRoutes.searchResults, extra: 'Bridal'),
+          onFestiveFindsTap: () =>
+              context.push(AppRoutes.searchResults, extra: 'Festive'),
+        ),
+        const SizedBox(height: 24),
+
+        // 5. Top Designers Section
+        if (topDesigners.isNotEmpty) ...[
+          HomeSectionHeader(
+            title: 'Top Designers',
+            subtitle: 'Most loved designers on Flaunze',
+            iconAsset: AppIcons.crown,
+            action: 'See all',
+            onAction: () => context.push(AppRoutes.search),
+          ),
+          SizedBox(
+            height: 78 + 30 * textGrowth(context),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: topDesigners.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) {
+                final d = topDesigners[i];
+                return TopDesignerAvatar(
+                  designer: d,
+                  followerCount: d.followerCount,
+                  onTap: () => _openStore(context, d.id),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+
+        // 6. Explore Collections Row
+        ExploreCollectionsRow(
+          onSeeAll: () => context.push(AppRoutes.search),
+          onCollectionSelected: (col) =>
+              context.push(AppRoutes.searchResults, extra: col),
+        ),
+        const SizedBox(height: 24),
+
+        // 7. Become a Designer on Flaunze Banner
+        BecomeDesignerBanner(onJoin: () => context.push(AppRoutes.role)),
+        const SizedBox(height: 24),
+
+        // 8. Stores list
+        if (feed.stores.isNotEmpty) ...[
+          HomeSectionHeader(
+            title: 'Stores',
+            iconAsset: AppIcons.store,
+            action: 'See all',
+            onAction: () => context.push(AppRoutes.search),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               children: [
-                for (final designer in feed.nearbyDesigners) ...[
-                  NearbyDesignerCard(
-                    designer: designer,
-                    onTap: () => _open(context, designer.id),
+                for (final (i, s) in feed.stores.indexed) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  StoreListCard(
+                    store: s,
+                    onTap: () => _openStore(context, s.id),
                   ),
-                  const SizedBox(height: 12),
                 ],
               ],
             ),
           ),
-        ] else
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
-            child: Text(
-              'No designers near ${Session.city} yet.',
-              style: AppText.body(
-                size: 14,
-                color: AppColors.textHint,
-                height: 1.4,
-              ),
-            ),
-          ),
+          const SizedBox(height: 16),
+        ],
       ],
     );
   }
 }
+
+// ── State Views (Loading, Empty, Error) ───────────────────────────────────────
 
 class _LoadingState extends StatelessWidget {
   const _LoadingState();
 
   @override
   Widget build(BuildContext context) {
-    Widget bar(double w, double h) => Container(
+    Widget bar(double w, double h, {double radius = 12}) => Container(
       width: w,
       height: h,
       decoration: BoxDecoration(
         color: AppColors.imagePlaceholder,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(radius),
       ),
     );
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Hero banner skeleton
+          bar(double.infinity, 195, radius: 20),
+          const SizedBox(height: 24),
+          // Category row skeleton
           bar(140, 18),
           const SizedBox(height: 12),
-          // Runs off the edge like the real reel row; never overflows.
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             physics: const NeverScrollableScrollPhysics(),
             child: Row(
               children: [
-                for (var i = 0; i < 3; i++) ...[
-                  bar(100, 150),
+                for (var i = 0; i < 5; i++) ...[
+                  Column(
+                    children: [
+                      bar(64, 78, radius: 14),
+                      const SizedBox(height: 6),
+                      bar(48, 12),
+                    ],
+                  ),
                   const SizedBox(width: 12),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 28),
-          bar(140, 18),
+          const SizedBox(height: 24),
+          // Store cards skeleton
+          bar(160, 18),
           const SizedBox(height: 12),
-          bar(190, 240),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const NeverScrollableScrollPhysics(),
+            child: Row(
+              children: [
+                for (var i = 0; i < 2; i++) ...[
+                  bar(255, 270, radius: 16),
+                  const SizedBox(width: 14),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );

@@ -1,4 +1,6 @@
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/mock/mock_accounts.dart';
+import '../../../../core/session/session.dart';
 import '../domain/account_settings.dart';
 
 /// In-memory settings with a fake delay.
@@ -64,4 +66,19 @@ class MockAccountSettingsRepository implements AccountSettingsRepository {
 
   @override
   Future<void> deleteAccount() => _guard(900);
+
+  /// Reasons given when deactivating (read by tests).
+  static final List<String> deactivations = [];
+
+  @override
+  Future<void> deactivateAccount({required String reason}) async {
+    await _guard(700);
+    deactivations.add(reason);
+  }
+
+  @override
+  Future<String> requestDataExport() async {
+    await _guard(600);
+    return Session.user?.email ?? MockAccounts.designer.user.email;
+  }
 }

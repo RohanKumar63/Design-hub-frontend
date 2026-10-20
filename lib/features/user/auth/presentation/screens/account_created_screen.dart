@@ -27,6 +27,7 @@ class AccountCreatedScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
+          const AuthWaveFooter(height: 204, bottom: -26),
           SafeArea(
             child: FitScroll(
               padding: EdgeInsets.zero,
@@ -64,7 +65,7 @@ class AccountCreatedScreen extends StatelessWidget {
                         const SizedBox(height: 10),
                         Text.rich(
                           TextSpan(
-                            text: 'Welcome to DesignHub, ',
+                            text: 'Welcome to Flaunze, ',
                             style: AppText.body(
                               size: 15,
                               color: AppColors.textPrimary,
@@ -116,7 +117,6 @@ class AccountCreatedScreen extends StatelessWidget {
               ),
             ),
           ),
-          const AuthWaveFooter(height: 204, bottom: -26),
           const LeafDecoration(
             asset: 'assets/icons/leaf_success_1.svg',
             cx: 13,

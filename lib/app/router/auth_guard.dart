@@ -31,7 +31,11 @@ bool _isShared(String path) =>
 /// go_router `redirect`: signed-out visitors go to the right login, and
 /// each role stays in its own part of the app. `null` = allowed.
 String? authRedirect(String path) {
-  if (_public.contains(path) || _isDesignerOnboarding(path)) return null;
+  if (_public.contains(path) ||
+      _isDesignerOnboarding(path) ||
+      path.startsWith('/legal/')) {
+    return null;
+  }
   final designerArea = path.startsWith('/designer');
   final user = Session.user;
   if (user == null) {

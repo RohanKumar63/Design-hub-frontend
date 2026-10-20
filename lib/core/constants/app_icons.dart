@@ -1,11 +1,12 @@
 /// Icon set: Lucide (https://lucide.dev), downloaded from the jsDelivr CDN
-/// (`cdn.jsdelivr.net/npm/lucide-static`), plus the Google mark from
-/// Simple Icons. All are single-colour and tinted at runtime via `AppIcon`.
+/// (`cdn.jsdelivr.net/npm/lucide-static`). All are single-colour and tinted
+/// at runtime via `AppIcon`.
 abstract final class AppIcons {
   static const String _dir = 'assets/icons/lucide';
 
   static const String arrowLeft = '$_dir/arrow-left.svg';
   static const String arrowRight = '$_dir/arrow-right.svg';
+  static const String arrowUpRight = '$_dir/arrow-up-right.svg';
   static const String bell = '$_dir/bell.svg';
   static const String bellRing = '$_dir/bell-ring.svg';
   static const String calendar = '$_dir/calendar.svg';
@@ -19,7 +20,6 @@ abstract final class AppIcons {
   static const String eye = '$_dir/eye.svg';
   static const String eyeOff = '$_dir/eye-off.svg';
   static const String gem = '$_dir/gem.svg';
-  static const String google = '$_dir/google.svg';
   static const String heart = '$_dir/heart.svg';
   static const String heartFilled = '$_dir/heart-filled.svg';
   static const String house = '$_dir/house.svg';
@@ -30,6 +30,18 @@ abstract final class AppIcons {
   static const String play = '$_dir/play.svg';
   static const String volume = '$_dir/volume-2.svg';
   static const String volumeOff = '$_dir/volume-x.svg';
+  static const String send = '$_dir/send.svg';
+  static const String wallet = '$_dir/wallet.svg';
+  static const String devices = '$_dir/monitor-smartphone.svg';
+  static const String smartphone = '$_dir/smartphone.svg';
+  static const String monitor = '$_dir/monitor.svg';
+  static const String ticket = '$_dir/ticket.svg';
+  static const String flag = '$_dir/flag.svg';
+  static const String userX = '$_dir/user-x.svg';
+  static const String languages = '$_dir/languages.svg';
+  static const String award = '$_dir/award.svg';
+  static const String stickyNote = '$_dir/sticky-note.svg';
+  static const String barChart = '$_dir/chart-column.svg';
   static const String scissors = '$_dir/scissors.svg';
   static const String search = '$_dir/search.svg';
   static const String shirt = '$_dir/shirt.svg';
@@ -115,9 +127,9 @@ abstract final class AppIcons {
   // Social brand marks (Figma exports; Lucide no longer ships brand icons).
   // Coloured, so draw them with `SvgPicture.asset`, not `AppIcon`.
   static const String _social = 'assets/icons/social';
-  static const String socialInstagram = '$_social/instagram.svg';
   static const String socialFacebook = '$_social/facebook.svg';
   static const String socialPinterest = '$_social/pinterest.svg';
+  static const String socialYoutube = '$_social/youtube.svg';
   static const String socialWebsite = '$_social/website.svg';
 
   static const String car = '$_dir/car.svg';

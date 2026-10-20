@@ -1,3 +1,5 @@
+import '../../../../../core/utils/share_launcher.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -65,7 +67,6 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
 
   late Future<DesignerProfile> _profile = _load();
   late DesignerTab _tab = widget.initialTab;
-  String? _reelFilter;
 
   /// Bumped after the owner changes posts, so the Post tab reloads.
   int _postsRevision = 0;
@@ -137,7 +138,6 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     if (oldWidget.designerId != widget.designerId) {
       _profile = _load();
       _tab = widget.initialTab;
-      _reelFilter = null;
     }
   }
 
@@ -152,18 +152,16 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     }
   }
 
-  /// Player with only this designer's reels, starting at [reel]. It comes
-  /// back with 'post' when the user picks its Posts tab. The owner gets
-  /// their own player (it can delete), so the page reloads afterwards.
+  /// Player with only this designer's reels, starting at [reel]. The owner
+  /// gets their own player (it can delete), so the page reloads afterwards.
   Future<void> _openReel(DesignerReel reel) async {
-    final result = await context.push<String>(
+    await context.push<void>(
       _isOwner
           ? AppRoutes.myReels(startReelId: reel.id)
           : AppRoutes.designerReels(widget.designerId, startReelId: reel.id),
     );
     if (!mounted) return;
     if (_isOwner) _refresh();
-    if (result == 'post') setState(() => _tab = DesignerTab.post);
   }
 
   // ---- Owner tools ----
@@ -216,13 +214,39 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     _toast(kind == ContentKind.post ? 'Post published' : 'Reel posted');
   }
 
-  Future<DesignerProfile> _load() => _repository.loadProfile(widget.designerId);
+  /// The last loaded profile (for the footer's Get Directions and Share).
+  DesignerProfile? _loaded;
+
+  Future<DesignerProfile> _load() =>
+      _repository.loadProfile(widget.designerId).then((p) => _loaded = p);
+
+  Future<void> _directions() async {
+    final p = _loaded;
+    if (p == null) return;
+    final ok = await Services.instance.maps.directions(p.place);
+    if (!ok && mounted) _toast('Could not open Google Maps.');
+  }
+
+  Future<void> _shareStore() async {
+    final p = _loaded;
+    if (p == null) return;
+    final ok = await Services.instance.share.shareText(
+      '${p.name} on Flaunze — ${p.area}\n${ShareLinks.store(p.id)}',
+      subject: p.name,
+    );
+    if (!ok && mounted) _toast('Could not open the share sheet.');
+  }
 
   void _retry() => setState(() {
     _profile = _load();
   });
 
   void _comingSoon(String what) => _toast('$what coming soon');
+
+  Future<void> _openLink(StoreSocialLink link) async {
+    final ok = await Services.instance.links.open(link.url);
+    if (!ok && mounted) _toast('Could not open ${link.network.label}.');
+  }
 
   void _toast(String message) {
     ScaffoldMessenger.of(context)
@@ -234,8 +258,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     if (!_isOwner) {
       return ProfileFooter(
         withDirections: _tab == DesignerTab.store,
-        // TODO(confirm): open maps with the store address.
-        onDirections: () => _comingSoon('Directions'),
+        onDirections: _directions,
         onBook: () =>
             context.push(AppRoutes.bookAppointment(widget.designerId)),
       );
@@ -297,14 +320,12 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                           builder: (context, _) => _Body(
                             profile: profile,
                             tab: _tab,
-                            reelFilter: _reelFilter,
                             following: _follows.isFollowing(profile.id),
                             onTab: (t) => setState(() => _tab = t),
-                            onReelFilter: (f) =>
-                                setState(() => _reelFilter = f),
                             onFollow: _toggleFollow,
                             onReel: _openReel,
                             onComingSoon: _comingSoon,
+                            onSocial: _openLink,
                             owner: _isOwner
                                 ? _OwnerTools(
                                     postsRevision: _postsRevision,
@@ -335,8 +356,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                     : context.go(
                         _isOwner ? AppRoutes.designerHome : AppRoutes.home,
                       ),
-                // TODO(confirm): share sheet / deep link.
-                onShare: () => _comingSoon('Sharing'),
+                onShare: _shareStore,
                 onMore: _isOwner ? null : _more,
               ),
             ),
@@ -366,25 +386,23 @@ class _Body extends StatelessWidget {
   const _Body({
     required this.profile,
     required this.tab,
-    required this.reelFilter,
     required this.following,
     required this.onTab,
-    required this.onReelFilter,
     required this.onFollow,
     required this.onReel,
     required this.onComingSoon,
+    required this.onSocial,
     this.owner,
   });
 
   final DesignerProfile profile;
   final DesignerTab tab;
-  final String? reelFilter;
   final bool following;
   final ValueChanged<DesignerTab> onTab;
-  final ValueChanged<String?> onReelFilter;
   final VoidCallback onFollow;
   final ValueChanged<DesignerReel> onReel;
   final ValueChanged<String> onComingSoon;
+  final ValueChanged<StoreSocialLink> onSocial;
 
   /// `null` for customers.
   final _OwnerTools? owner;
@@ -393,14 +411,19 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = profile;
     final owner = this.owner;
+    // The owner's Store tab has no footer: keep the last row (Connect with
+    // Designer) above the phone's navigation bar.
+    final noFooter = owner != null && tab == DesignerTab.store;
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.only(
+        bottom: 16 + (noFooter ? MediaQuery.paddingOf(context).bottom : 0),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           StoreBanner(profile: p),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
             child: ProfileHeader(
               profile: p,
               following: following,
@@ -409,7 +432,7 @@ class _Body extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: ProfileTabs(current: tab, onTap: onTab),
           ),
           switch (tab) {
@@ -437,6 +460,8 @@ class _Body extends StatelessWidget {
                         AppRoutes.bookAppointment(p.id, serviceId: s.id),
                       ),
               ),
+              onFullProfile: (o) => showDesignerAbout(context, o),
+              onSocial: onSocial,
               onPortfolio: (item) {
                 final collection = item.collectionId;
                 if (collection == null) return onComingSoon(item.title);
@@ -456,8 +481,6 @@ class _Body extends StatelessWidget {
             ),
             DesignerTab.reels => ReelsTab(
               profile: p,
-              filter: reelFilter,
-              onFilter: onReelFilter,
               onReel: onReel,
               onMore: owner?.onManageReel,
             ),

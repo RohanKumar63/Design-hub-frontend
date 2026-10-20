@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -222,6 +224,103 @@ class ReelMuteButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Plays a reel's video in a dialog before it is posted: the picked file
+/// ([filePath]) or the uploaded video ([url]). Returns false when there is
+/// nothing playable (or videos are off, as in tests).
+Future<bool> showVideoPreview(
+  BuildContext context, {
+  String? filePath,
+  String? url,
+}) async {
+  if (!ReelVideo.enabled) return false;
+  final VideoPlayerController controller;
+  if (filePath != null && filePath.isNotEmpty) {
+    controller = VideoPlayerController.file(File(filePath));
+  } else if (url != null && url.startsWith('http')) {
+    controller = VideoPlayerController.networkUrl(Uri.parse(url));
+  } else {
+    return false;
+  }
+  await showDialog<void>(
+    context: context,
+    barrierColor: AppColors.scrimStrong,
+    builder: (_) => _PreviewDialog(controller: controller),
+  );
+  await controller.dispose();
+  return true;
+}
+
+class _PreviewDialog extends StatefulWidget {
+  const _PreviewDialog({required this.controller});
+
+  final VideoPlayerController controller;
+
+  @override
+  State<_PreviewDialog> createState() => _PreviewDialogState();
+}
+
+class _PreviewDialogState extends State<_PreviewDialog> {
+  bool _ready = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final c = widget.controller;
+    c
+        .initialize()
+        .then((_) async {
+          await c.setLooping(true);
+          await c.play();
+          if (mounted) setState(() => _ready = true);
+        })
+        .catchError((Object _) {
+          if (mounted) setState(() => _failed = true);
+        });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.controller;
+    return Dialog(
+      backgroundColor: AppColors.mediaBackground,
+      insetPadding: const EdgeInsets.all(20),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          AspectRatio(
+            aspectRatio: _ready ? c.value.aspectRatio : 9 / 16,
+            child: _failed
+                ? const Center(
+                    child: Text(
+                      'Could not play this video.',
+                      style: TextStyle(color: AppColors.onPrimary),
+                    ),
+                  )
+                : !_ready
+                ? const Center(child: CircularProgressIndicator())
+                : GestureDetector(
+                    onTap: () => setState(
+                      () => c.value.isPlaying ? c.pause() : c.play(),
+                    ),
+                    child: VideoPlayer(c),
+                  ),
+          ),
+          Positioned(
+            top: 4,
+            right: 4,
+            child: IconButton(
+              tooltip: 'Close',
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.close, color: AppColors.onPrimary),
+            ),
+          ),
+        ],
       ),
     );
   }
