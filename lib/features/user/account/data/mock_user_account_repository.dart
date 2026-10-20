@@ -349,7 +349,7 @@ class MockUserAccountRepository implements UserAccountRepository {
   Future<HelpContent> loadHelp() async {
     await _guard();
     return const HelpContent(
-      email: 'support@designhub.in',
+      email: 'support@flaunze.in',
       phone: '+91 98765 43210',
       hours: '10 AM - 7 PM',
       faqs: [
@@ -369,7 +369,7 @@ class MockUserAccountRepository implements UserAccountRepository {
           answer:
               'Appointments take place at the designer\'s studio, or online '
               'when the designer offers it. Designers do not visit homes '
-              'through DesignHub.',
+              'through Flaunze.',
         ),
         HelpFaq(
           id: 'location',
@@ -455,7 +455,7 @@ class MockUserAccountRepository implements UserAccountRepository {
   List<LoginSession> _sessions() => _record.sessions ??= [
     LoginSession(
       id: 's-this',
-      device: 'This phone · DesignHub app',
+      device: 'This phone · Flaunze app',
       place: '${_user.city}, India',
       lastActive: DateTime.now(),
       isCurrent: true,
@@ -469,7 +469,7 @@ class MockUserAccountRepository implements UserAccountRepository {
     ),
     LoginSession(
       id: 's-tab',
-      device: 'iPad · DesignHub app',
+      device: 'iPad · Flaunze app',
       place: 'Mumbai, India',
       lastActive: DateTime.now().subtract(const Duration(days: 3)),
     ),

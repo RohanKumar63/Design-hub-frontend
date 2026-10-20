@@ -528,7 +528,7 @@ void main() {
       await tester.tap(find.text('Email Support'));
       await tester.pump();
       expect(launcher.called, '+91 98765 43210');
-      expect(launcher.mailed, 'support@designhub.in');
+      expect(launcher.mailed, 'support@flaunze.in');
 
       await tester.tap(find.text('Share Your Feedback'));
       await tester.pumpAndSettle();

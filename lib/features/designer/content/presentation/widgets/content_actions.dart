@@ -107,7 +107,7 @@ Future<bool> manageContent(
       if (!ok && context.mounted) toast('Could not open the share sheet.');
     case _Action.share:
       final ok = await Services.instance.share.shareText(
-        '${item.title} on DesignHub\n'
+        '${item.title} on Flaunze\n'
         '${kind == ContentKind.reel ? ShareLinks.reel(item.id) : ShareLinks.post(item.id)}',
         subject: item.title,
       );

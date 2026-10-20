@@ -52,7 +52,7 @@ Future<void> showPostOptions(
   switch (action) {
     case 'share':
       final ok = await Services.instance.share.shareText(
-        '${post.title} by @${post.handle} on DesignHub\n'
+        '${post.title} by @${post.handle} on Flaunze\n'
         '${ShareLinks.post(post.id)}',
         subject: post.title,
       );

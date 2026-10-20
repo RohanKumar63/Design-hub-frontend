@@ -1488,7 +1488,7 @@ class BecomeDesignerBanner extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Become a Designer on DesignHub',
+                          'Become a Designer on Flaunze',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.heading(

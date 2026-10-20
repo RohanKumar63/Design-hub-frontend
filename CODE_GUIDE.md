@@ -277,7 +277,7 @@ Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). 
 
 | Widget | File | Notes |
 |---|---|---|
-| `AppLogo.large()` / `.compact()` / `.medium()` / `.inline()` | core/widgets/app_logo.dart | Same emblem image and wordmark everywhere; only size/colours differ. `.inline()` puts the emblem to the left of the wordmark (search header, designer pages); `.inline(subtitle: …)` replaces the tagline line (dashboard: "Designer Panel"). Emblem = `assets/images/logo_emblem.png`. |
+| `AppLogo.large()` / `.compact()` / `.medium()` / `.inline()` | core/widgets/app_logo.dart | The Flaunze wordmark artwork everywhere (`AppImages.logoWordmark` = `assets/images/logo_flaunze.png`, transparent). `.large()` (welcome screen, dark photo) uses the light version `logo_flaunze_light.png` (cream lettering) with the tagline in capitals. `.compact()` / `.medium()` are centred with the tagline. `.inline(subtitle: …)` is left-aligned with the subtitle under it (home: "Designer Marketplace", dashboard: "Designer Panel"). The app name `AppLogo.name` is "Flaunze". The code and package names (`DesignHubApp`, `design_hub`) were kept. |
 | `NotificationBell` | core/widgets/notification_bell.dart | `outlined: false` removes the white circle; `dotColor` / `dotSize` / `dotBorderColor` style the unread dot; `showCount: true` shows a number badge instead ("9+" above 9). |
 | `AppButton` | core/widgets/app_button.dart | `iconAsset` trailing, `gradient` for gold, `labelStyle`, `height`, `radius`. |
 | `FitScroll` | core/widgets/fit_scroll.dart | Replaces plain scroll views. No scrolling on normal phones; scrolls only on very small screens / large text. |
@@ -308,7 +308,7 @@ Log In (User tab) → `/home`. "Explore Designers" on the success screen also go
   4. `EditorialBannersRow`: Editorial curated banners ("Wedding Edit" in emerald green and "Festive Finds" in champagne gold) side-by-side with circular arrow buttons and Indian fashion photos.
   5. `Top Designers`: "Top Designers" (Playfair Display, crown icon) + See all, with 5 circular `TopDesignerAvatar` items with gold verified badges (`Aarohi Couture`, `Label Nyra`, `Riwaaz Studio`, `Meher Designs`, `Kavya Designs`) and their real follower counts (`DesignerSummary.followerCount`).
   6. `ExploreCollectionsRow`: "Explore Collections" (Playfair Display, grid icon) + See all, with 3 cards (Bridal Lehengas, Designer Sarees, Custom Designs).
-  7. `BecomeDesignerBanner`: "Become a Designer on DesignHub", with draped mannequin image and `Join as a Designer →` gold CTA.
+  7. `BecomeDesignerBanner`: "Become a Designer on Flaunze", with draped mannequin image and `Join as a Designer →` gold CTA.
   8. Stores: "Stores" (store icon) + See all, then a vertical list of `StoreListCard` cards (`HomeFeed.stores`, the best-rated stores in the city). Each card has a wide store photo on top with a heart (top right), and a green rating chip (bottom right), no logo; below it are the name (Montserrat 15 semibold, like the other home cards) with an ↗ arrow, the category in capitals (`category`), the area and a two-line pitch (`description`). Tapping a card opens that store.
 - Row heights fit their content: Explore by Style is `80 + 16 × textGrowth` and Top Designers is `78 + 30 × textGrowth`, so there is no empty band under either row.
 - Bell → notification settings, avatar → Profile, city → Location Preferences. The logo shrinks to fit narrow phones; hero, editorial and collection cards grow with large text; the hero button has a 48 px tap area. All colours are palette roles (no `Color(0x…)`).

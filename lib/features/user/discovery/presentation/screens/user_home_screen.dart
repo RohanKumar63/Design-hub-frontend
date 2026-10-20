@@ -385,7 +385,7 @@ class _Sections extends StatelessWidget {
         if (topDesigners.isNotEmpty) ...[
           HomeSectionHeader(
             title: 'Top Designers',
-            subtitle: 'Most loved designers on DesignHub',
+            subtitle: 'Most loved designers on Flaunze',
             iconAsset: AppIcons.crown,
             action: 'See all',
             onAction: () => context.push(AppRoutes.search),
@@ -418,7 +418,7 @@ class _Sections extends StatelessWidget {
         ),
         const SizedBox(height: 24),
 
-        // 7. Become a Designer on DesignHub Banner
+        // 7. Become a Designer on Flaunze Banner
         BecomeDesignerBanner(onJoin: () => context.push(AppRoutes.role)),
         const SizedBox(height: 24),
 

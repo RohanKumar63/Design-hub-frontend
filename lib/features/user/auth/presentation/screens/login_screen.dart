@@ -112,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Login to continue your journey with DesignHub',
+                          'Login to continue your journey with Flaunze',
                           style: AppText.body(
                             size: 13,
                             color: AppColors.textSecondary,

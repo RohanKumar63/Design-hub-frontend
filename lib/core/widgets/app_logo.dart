@@ -4,31 +4,30 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../constants/app_images.dart';
 
-/// The single DesignHub logo: gold "D" emblem + wordmark + tagline.
-/// Use [AppLogo.large] on the welcome screen and [AppLogo.compact] in headers;
-/// [AppLogo.inline] is the one-row version (emblem left of the wordmark).
+/// The single Flaunze logo: the wordmark artwork (needle "l", thread and
+/// globe) with an optional line of text under it.
+/// Use [AppLogo.large] on the welcome screen (dark photo, light artwork),
+/// [AppLogo.medium] / [AppLogo.compact] on light pages and [AppLogo.inline]
+/// in headers (with a subtitle such as "Designer Panel").
 class AppLogo extends StatelessWidget {
   const AppLogo._({
-    required this.emblemSize,
-    required this.titleStyle,
+    required this.width,
     required this.taglineStyle,
     required this.gap,
-    this.horizontal = false,
-    this.emblemWidth,
+    this.asset = AppImages.logoWordmark,
     this.taglineText = tagline,
+    this.uppercase = false,
+    this.alignStart = false,
   });
 
   /// Welcome-screen version (dark photo background).
   factory AppLogo.large() => AppLogo._(
-    emblemSize: 80,
-    gap: 4,
-    titleStyle: AppText.heading(
-      size: 40,
-      weight: FontWeight.w500,
-      color: AppColors.logoGlow,
-    ),
+    width: 240,
+    gap: 6,
+    asset: AppImages.logoWordmarkLight,
+    uppercase: true,
     taglineStyle: AppText.body(
-      size: 15,
+      size: 14,
       weight: FontWeight.w500,
       color: AppColors.logoInner,
     ),
@@ -36,54 +35,47 @@ class AppLogo extends StatelessWidget {
 
   /// Header version (light background).
   factory AppLogo.compact() => AppLogo._(
-    emblemSize: 50,
-    gap: 0,
-    titleStyle: AppText.heading(size: 20, color: AppColors.primary),
+    width: 140,
+    gap: 2,
     taglineStyle: AppText.body(size: 10, color: AppColors.textSecondary),
   );
 
-  /// Mid-size version used on the password-recovery screens.
+  /// Mid-size version used on the password-recovery and designer sign-in
+  /// screens.
   factory AppLogo.medium() => AppLogo._(
-    emblemSize: 52,
+    width: 170,
     gap: 4,
-    titleStyle: AppText.heading(size: 25, color: AppColors.primary),
     taglineStyle: AppText.body(size: 10, color: AppColors.textSecondary),
   );
 
-  /// One-row header version (user search screen, designer pages).
-  /// [subtitle] replaces the tagline (designer dashboard: "Designer Panel").
+  /// Header version: small wordmark with [subtitle] under it, left-aligned
+  /// (home: "Designer Marketplace", designer pages: "Designer Panel").
   factory AppLogo.inline({String subtitle = tagline}) => AppLogo._(
+    width: 92,
+    gap: 1,
+    alignStart: true,
     taglineText: subtitle,
-    emblemSize: 34,
-    emblemWidth: 38,
-    gap: 6,
-    horizontal: true,
-    titleStyle: AppText.heading(
-      size: 19,
-      weight: FontWeight.w600,
-      color: AppColors.primary,
-      height: 22 / 19,
-    ),
     taglineStyle: AppText.body(
       size: 10,
       color: AppColors.textSecondary,
-      height: 10 / 8,
+      height: 12 / 10,
     ),
   );
 
-  final double emblemSize;
-  final double? emblemWidth;
-  final bool horizontal;
-  final TextStyle titleStyle;
+  /// Wordmark width; the height follows the artwork's shape.
+  final double width;
+  final String asset;
   final TextStyle taglineStyle;
   final double gap;
-
-  /// Line under the wordmark in the one-row layout.
   final String taglineText;
+  final bool uppercase;
+  final bool alignStart;
 
-  static const String emblemAsset = AppImages.logoEmblem;
-  static const String name = 'DesignHub';
+  static const String name = 'Flaunze';
   static const String tagline = 'Discover. Connect. Design.';
+
+  /// Width / height of the wordmark artwork.
+  static const double aspectRatio = 816 / 392;
 
   @override
   Widget build(BuildContext context) {
@@ -91,46 +83,31 @@ class AppLogo extends StatelessWidget {
     // so headers keep room for their buttons.
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.15,
-      child: Builder(builder: _build),
-    );
-  }
-
-  Widget _build(BuildContext context) {
-    if (horizontal) {
-      return Semantics(
+      child: Semantics(
         label: name,
-        child: Row(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: alignStart
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
-            Image.asset(
-              emblemAsset,
-              width: emblemWidth ?? emblemSize,
-              height: emblemSize,
+            ExcludeSemantics(
+              child: Image.asset(
+                asset,
+                width: width,
+                height: width / aspectRatio,
+                fit: BoxFit.contain,
+              ),
             ),
-            SizedBox(width: gap),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: titleStyle),
-                const SizedBox(height: 1),
-                Text(taglineText, style: taglineStyle),
-              ],
-            ),
+            if (taglineText.isNotEmpty) ...[
+              SizedBox(height: gap),
+              Text(
+                uppercase ? taglineText.toUpperCase() : taglineText,
+                style: taglineStyle,
+              ),
+            ],
           ],
         ),
-      );
-    }
-    return Semantics(
-      label: name,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Image.asset(emblemAsset, width: emblemSize, height: emblemSize),
-          SizedBox(height: gap),
-          Text(name, style: titleStyle),
-          Text(tagline.toUpperCase(), style: taglineStyle),
-        ],
       ),
     );
   }

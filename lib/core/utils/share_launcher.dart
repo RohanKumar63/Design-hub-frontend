@@ -44,7 +44,7 @@ class PlatformShareLauncher implements ShareLauncher {
 /// Public web links the share sheet sends (the website opens the app when
 /// it is installed). `TODO(backend)`: real domain and deep links.
 abstract final class ShareLinks {
-  static const String _base = 'https://designhub.app';
+  static const String _base = 'https://flaunze.app';
 
   static String store(String designerId) => '$_base/store/$designerId';
   static String post(String postId) => '$_base/post/$postId';

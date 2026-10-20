@@ -247,7 +247,7 @@ class MockSupportRepository implements SupportRepository {
       phoneLabel: 'Toll Free (India)',
       hours: 'Monday – Saturday, 9:00 AM – 7:00 PM (IST)',
       hoursNote: 'Closed on Sundays and public holidays.',
-      email: 'support@designhub.in',
+      email: 'support@flaunze.in',
       checklistIntro:
           'Before calling, please keep the following details ready for '
           'faster assistance:',

@@ -166,7 +166,7 @@ void main() {
     await tester.ensureVisible(contact);
     await tester.pumpAndSettle();
     await tester.tap(contact);
-    expect(launcher.mailed, 'support@designhub.in');
+    expect(launcher.mailed, 'support@flaunze.in');
   });
 
   testWidgets('no dialer → number copied', (tester) async {

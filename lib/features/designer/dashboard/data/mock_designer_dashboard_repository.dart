@@ -63,7 +63,7 @@ class MockDesignerDashboardRepository implements DesignerDashboardRepository {
     id: 'grow',
     title: 'Grow Your Designer Brand',
     subtitle:
-        'Reach more clients, showcase your work and get featured on DesignHub.',
+        'Reach more clients, showcase your work and get featured on Flaunze.',
     buttonLabel: 'Explore Tips',
     action: DashboardAction.tips,
     imageUrl: MockMedia.featured2,

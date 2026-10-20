@@ -42,8 +42,8 @@ void main() {
         'https://cdn.x.com/a.jpg',
       );
       expect(
-        AppImage.resolve('assets/images/logo_emblem.png'),
-        'assets/images/logo_emblem.png',
+        AppImage.resolve('assets/images/logo_flaunze.png'),
+        'assets/images/logo_flaunze.png',
       );
     });
 
@@ -66,9 +66,9 @@ void main() {
 
     testWidgets('null with fallbackAsset shows the fallback', (tester) async {
       await tester.pumpWidget(
-        _host(const AppImage(null, fallbackAsset: AppImages.logoEmblem)),
+        _host(const AppImage(null, fallbackAsset: AppImages.logoWordmark)),
       );
-      expect(_assetNames(tester), contains(AppImages.logoEmblem));
+      expect(_assetNames(tester), contains(AppImages.logoWordmark));
     });
 
     testWidgets('null without fallback shows the neutral tile', (tester) async {

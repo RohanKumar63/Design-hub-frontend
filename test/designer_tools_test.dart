@@ -250,7 +250,7 @@ void main() {
   group('portfolio: categories the designer edits = the store portfolio', () {
     const repo = MockDesignerPortfolioRepository();
     const customer = MockPortfolioRepository();
-    const photo = RemoteMedia('assets/images/logo_emblem.png');
+    const photo = RemoteMedia('assets/images/logo_flaunze.png');
 
     test('My Portfolio lists the store collections', () async {
       final mine = await repo.loadCategories();

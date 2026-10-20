@@ -55,7 +55,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                         ),
                         const SizedBox(height: 20),
                         Text(
-                          'Choose how you want to be a part of DesignHub',
+                          'Choose how you want to be a part of Flaunze',
                           textAlign: TextAlign.center,
                           style: AppText.body(
                             size: 14,

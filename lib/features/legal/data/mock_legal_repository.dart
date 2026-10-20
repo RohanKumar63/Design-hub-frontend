@@ -17,9 +17,9 @@ class MockLegalRepository implements LegalRepository {
         updatedAt: DateTime(2026, 9, 1),
         sections: const [
           (
-            heading: '1. Using DesignHub',
+            heading: '1. Using Flaunze',
             body:
-                'DesignHub connects customers with independent fashion '
+                'Flaunze connects customers with independent fashion '
                 'designers. You must be 18 or older, give true details and '
                 'keep your password private.',
           ),

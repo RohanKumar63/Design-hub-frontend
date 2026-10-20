@@ -231,7 +231,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     final p = _loaded;
     if (p == null) return;
     final ok = await Services.instance.share.shareText(
-      '${p.name} on DesignHub — ${p.area}\n${ShareLinks.store(p.id)}',
+      '${p.name} on Flaunze — ${p.area}\n${ShareLinks.store(p.id)}',
       subject: p.name,
     );
     if (!ok && mounted) _toast('Could not open the share sheet.');

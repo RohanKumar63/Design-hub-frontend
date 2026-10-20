@@ -14,6 +14,7 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/constants/app_images.dart';
+import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
@@ -225,20 +226,9 @@ class _Header extends StatelessWidget {
         child: Row(
           children: [
             Image.asset(
-              AppImages.logoEmblem,
-              width: 31,
-              height: 31,
-              semanticLabel: 'DesignHub',
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'DesignHub',
-              style: AppText.heading(
-                size: 19,
-                weight: FontWeight.w600,
-                color: AppColors.primary,
-                height: 22 / 19,
-              ),
+              AppImages.logoWordmark,
+              height: 38,
+              semanticLabel: AppLogo.name,
             ),
             const Spacer(),
             // TODO(confirm): open notifications once that screen is designed.

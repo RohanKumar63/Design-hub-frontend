@@ -13,7 +13,10 @@ abstract final class AppImages {
   static const String _dir = 'assets/images';
 
   // Brand
-  static const String logoEmblem = '$_dir/logo_emblem.png';
+  /// Flaunze wordmark (needle, thread, globe) on a transparent background;
+  /// the light one has cream lettering for dark photos.
+  static const String logoWordmark = '$_dir/logo_flaunze.png';
+  static const String logoWordmarkLight = '$_dir/logo_flaunze_light.png';
 
   // Onboarding / auth (fixed design artwork; changes only with an app update)
   static const String welcomeBackground = '$_dir/welcome_bg.png';

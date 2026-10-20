@@ -142,7 +142,7 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
   Future<void> _contact(String value, {required bool phone}) async {
     final opened = phone
         ? await widget.launcher.call(value)
-        : await widget.launcher.email(value, subject: 'DesignHub support');
+        : await widget.launcher.email(value, subject: 'Flaunze support');
     if (opened || !mounted) return;
     await Clipboard.setData(ClipboardData(text: value));
     if (mounted) {

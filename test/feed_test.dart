@@ -39,7 +39,7 @@ void main() {
   ) async {
     await _pump(tester);
 
-    expect(find.text('DesignHub'), findsOneWidget);
+    expect(find.bySemanticsLabel('Flaunze'), findsOneWidget);
     expect(find.text('Search designers, styles, or inspiration...'), findsOne);
     for (final label in ['For You', 'Following', 'Trending', 'Bridal']) {
       expect(find.text(label), findsOneWidget);

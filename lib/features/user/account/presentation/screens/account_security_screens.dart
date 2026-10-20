@@ -190,7 +190,7 @@ class _DataPrivacyScreenState extends State<DataPrivacyScreen> {
                 ),
                 toggle(
                   'Share usage data',
-                  'Help improve DesignHub with anonymous usage statistics.',
+                  'Help improve Flaunze with anonymous usage statistics.',
                   s.shareUsageData,
                   (v) => s.copyWith(shareUsageData: v),
                 ),
@@ -219,7 +219,7 @@ class _DataPrivacyScreenState extends State<DataPrivacyScreen> {
                       InfoRow(
                         icon: AppIcons.fileText,
                         title: 'Privacy Policy',
-                        detail: 'How DesignHub collects and uses data.',
+                        detail: 'How Flaunze collects and uses data.',
                         onTap: () => context.push(AppRoutes.legal('privacy')),
                       ),
                       const Divider(),

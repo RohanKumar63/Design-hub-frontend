@@ -65,7 +65,7 @@ class AccountCreatedScreen extends StatelessWidget {
                         const SizedBox(height: 10),
                         Text.rich(
                           TextSpan(
-                            text: 'Welcome to DesignHub, ',
+                            text: 'Welcome to Flaunze, ',
                             style: AppText.body(
                               size: 15,
                               color: AppColors.textPrimary,

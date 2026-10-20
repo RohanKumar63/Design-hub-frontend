@@ -1,6 +1,6 @@
 # Connecting the backend
 
-How the DesignHub app gets its data today, and how to switch it from the bundled mock data to a real API. It is for whoever builds the API (the backend is Node.js; see §11) and whoever wires it into the app. §12 covers security: how to keep data from leaking.
+How the Flaunze app gets its data today, and how to switch it from the bundled mock data to a real API. It is for whoever builds the API (the backend is Node.js; see §11) and whoever wires it into the app. §12 covers security: how to keep data from leaking.
 
 **The short version:** no screen talks to a server or to the mock data directly. Every screen asks a *repository interface* for data. Today each interface has a `Mock…Repository` behind it. To connect the backend, write an `Api…Repository` that implements the same interface and register it in one file ([lib/app/di/services.dart](lib/app/di/services.dart)). No screen code changes.
 

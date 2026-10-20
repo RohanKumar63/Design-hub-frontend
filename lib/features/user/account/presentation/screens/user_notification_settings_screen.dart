@@ -126,7 +126,7 @@ class _UserNotificationSettingsScreenState
               AccountRow(
                 icon: AppIcons.bell,
                 title: 'Allow Notifications',
-                subtitle: 'Turn on/off all notifications from DesignHub.',
+                subtitle: 'Turn on/off all notifications from Flaunze.',
                 headingTitle: true,
                 trailing: AccountSwitch(
                   value: prefs.allowAll,

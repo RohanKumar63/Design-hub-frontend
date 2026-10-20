@@ -304,7 +304,7 @@ class _Content extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
-                    'Thank you for joining DesignHub as a designer. '
+                    'Thank you for joining Flaunze as a designer. '
                     'Your profile is now under review by our team.',
                     textAlign: TextAlign.center,
                     style: AppText.body(

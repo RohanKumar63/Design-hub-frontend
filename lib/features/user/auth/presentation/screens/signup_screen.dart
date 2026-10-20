@@ -138,7 +138,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Join DesignHub and discover amazing designers.',
+                          'Join Flaunze and discover amazing designers.',
                           style: AppText.body(
                             size: 13,
                             color: AppColors.textHint,
