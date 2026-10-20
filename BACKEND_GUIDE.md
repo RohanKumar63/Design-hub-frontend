@@ -1,6 +1,6 @@
 # Connecting the backend
 
-How the DesignHub app gets its data today, and how to switch it from the bundled mock data to a real API. It is for whoever builds the API and whoever wires it into the app.
+How the DesignHub app gets its data today, and how to switch it from the bundled mock data to a real API. It is for whoever builds the API (the backend is Node.js; see §11) and whoever wires it into the app. §12 covers security: how to keep data from leaking.
 
 **The short version:** no screen talks to a server or to the mock data directly. Every screen asks a *repository interface* for data. Today each interface has a `Mock…Repository` behind it. To connect the backend, write an `Api…Repository` that implements the same interface and register it in one file ([lib/app/di/services.dart](lib/app/di/services.dart)). No screen code changes.
 
@@ -232,7 +232,7 @@ Each row is one method of a repository interface. **Paths are suggestions**: the
 | Repository → method | Suggested endpoint | Notes |
 |---|---|---|
 | `DesignerAccountRepository.loadAccount()` | `GET /designer/me` | Gives the store id the designer pages use. |
-| `DesignerDashboardRepository.loadDashboard()` | `GET /designer/dashboard` | Banner, stats, upcoming bookings. |
+| `DesignerDashboardRepository.loadDashboard()` | `GET /designer/dashboard` | Owner first name + store verified status, stats, upcoming bookings, promo slides and the growth tip (admin content), and the booking trend (this month, last month, recent months). |
 | `DesignerProfileRepository.loadProfile / saveProfile` | `GET/PUT /designer/profile` | Name, contact, bio, **website + social links (YouTube, Facebook, Pinterest, Other)**, avatar and banner photos. The customer store page shows exactly these links. Errors → `ProfileException`. |
 | `loadExpertise / saveExpertise / loadSkillOptions` | `GET/PUT /designer/expertise`, `GET /catalog/skills` | About me, experience, languages, skills: shown under "About the Designer". |
 | `DesignerServiceRepository` (list, get, create, update, activate, delete, categories) | `/designer/services…` | Missing id → `ServiceNotFoundException`. |
@@ -391,11 +391,178 @@ These open other apps on the phone and work the same with mock or real data. The
 
 ---
 
-## 11. Checklist
+## 11. Connecting a Node.js (Express) backend
+
+The app does not care what the server is written in; it only sends HTTP requests and reads JSON. This section covers what a Node.js API has to agree on with the app, and how to reach it during development.
+
+### 11.1 What the Node API must agree on
+
+| Topic | The app expects | In Express |
+|---|---|---|
+| Base path | Every route under one prefix, e.g. `/v1`. The app's `API_BASE_URL` ends with it. | `app.use('/v1', router)` |
+| JSON | `Content-Type: application/json`, camelCase keys (`reviewCount`, not `review_count`). | `app.use(express.json({ limit: '1mb' }))` |
+| Dates | ISO 8601 strings with a time zone (`2026-10-19T10:00:00+05:30`). | `date.toISOString()` |
+| Money | Whole rupees as numbers (`15000`), not formatted strings. The app formats them. | |
+| Login | `POST /v1/auth/login` → `{ accessToken, refreshToken, user }`. | See §12.2 |
+| Auth header | `Authorization: Bearer <accessToken>` on every call after login. | Auth middleware |
+| Errors | Non-2xx status + `{ "message": "Text the user can read" }`. 401 = token missing or expired, 403 = not allowed, 404 = not found, 422 = invalid input. | One error handler, below |
+| Lists that grow | `{ items: [...], nextCursor: "…" or null }` | Feed, reels, bookings |
+| Uploads | `multipart/form-data`, field name agreed per route; response = the saved object with its new image URL. | `multer` |
+
+A single error handler keeps every response in that shape. It never sends stack traces:
+
+```js
+// Last middleware in app.js
+app.use((err, req, res, next) => {
+  const status = err.status || 500;
+  if (status >= 500) console.error(err); // server log only
+  res.status(status).json({
+    message: status >= 500 ? 'Something went wrong. Please try again.' : err.message,
+  });
+});
+```
+
+The app's `ApiClient` (§3, Step 2) reads `message` and turns it into the exceptions the screens already show (§7).
+
+### 11.2 Mapping routes to the app
+
+Use the tables in §4: each repository method needs one route. If your Node routes already exist with different paths, keep them. Write each `Api…Repository` against your real paths; no screen changes. For each route, check:
+
+1. **The response has every field the domain model needs.** Compare with the model file linked in §4, and with the store page example in §9.
+2. **The `fromJson` mapper sits in the app's `data/` folder** (`lib/features/<side>/<feature>/data/`), next to the mock.
+
+### 11.3 Reaching your Node server while developing
+
+Your phone or emulator cannot open `localhost` on your PC:
+
+| Device | `API_BASE_URL` |
+|---|---|
+| Android emulator | `http://10.0.2.2:3000/v1` |
+| iOS simulator | `http://localhost:3000/v1` |
+| Real phone on the same Wi-Fi | `http://<your PC's LAN IP>:3000/v1` (start Node with `app.listen(3000, '0.0.0.0')`) |
+| Staging / production | `https://api.your-domain/v1` (always HTTPS) |
+
+```bash
+flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://10.0.2.2:3000/v1
+```
+
+Android blocks plain `http://` by default, and that is how it should stay in release builds. Allow it **only in debug** with a debug-only network config:
+
+1. Create `android/app/src/debug/res/xml/network_security_config.xml`:
+
+   ```xml
+   <network-security-config>
+     <domain-config cleartextTrafficPermitted="true">
+       <domain includeSubdomains="false">10.0.2.2</domain>
+       <domain includeSubdomains="false">localhost</domain>
+       <!-- add your PC's LAN IP here for a real phone -->
+     </domain-config>
+   </network-security-config>
+   ```
+
+2. Create `android/app/src/debug/AndroidManifest.xml`. Release builds never use this file:
+
+   ```xml
+   <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+       xmlns:tools="http://schemas.android.com/tools">
+     <application android:networkSecurityConfig="@xml/network_security_config"
+         tools:ignore="UnusedAttribute" />
+   </manifest>
+   ```
+
+On iOS, the simulator reaches `localhost` without changes. For a real iPhone over plain `http`, add an `NSAppTransportSecurity` exception only in a debug configuration. Never ship `NSAllowsArbitraryLoads`.
+
+---
+
+## 12. Security: keeping data from leaking
+
+Rule zero: **the phone is not trusted.** Anything inside the app (code, strings, `--dart-define` values) can be read by someone who downloads the APK. Anything the app sends can be changed by the sender. So the server decides who may see and change what, and the app only keeps what it must.
+
+### 12.1 Never put secrets in the app
+
+- **`--dart-define` values end up in the app file.** `API_BASE_URL` and `MEDIA_BASE_URL` are fine there because they are public. Never put database URLs, JWT secrets, admin keys, payment keys, email/SMS provider keys or cloud storage keys there, nor anywhere else in the Flutter code.
+- **Those secrets live only on the server**, in environment variables (`process.env.JWT_SECRET`). Keep `.env` out of git.
+- **If the app needs a third-party service that uses a secret** (for example image uploads to S3 or Cloudinary), the Node server signs a short-lived upload URL and the app uses only that URL.
+
+### 12.2 Login tokens
+
+**Server (Node):**
+
+- Hash passwords with `bcrypt` (cost 12) or `argon2`. Never store them in plain text, and never send a hash back.
+- Issue a **short-lived access token** (JWT, about 15 minutes) and a **refresh token** (random, about 30 days). Store only a hash of the refresh token in the database, so it can be revoked. Give each refresh token one use: every refresh returns a new pair and invalidates the old one.
+- `POST /v1/auth/refresh` swaps a refresh token for a new pair. `POST /v1/auth/logout` deletes the refresh token. Changing the password or deleting the account revokes all of that user's refresh tokens (the app's "Log out of all devices" and session list use this).
+- Put only the user id and role in the JWT. It is readable by anyone who has it; it is only signed, not encrypted.
+
+**App (where to change):**
+
+| File | Change |
+|---|---|
+| `pubspec.yaml` | Add `flutter_secure_storage` (Keychain on iOS, Keystore-encrypted storage on Android). |
+| `lib/core/session/token_store.dart` (new) | Read, write and clear the two tokens in secure storage. **Never** use `SharedPreferences` or a plain file for tokens. |
+| [lib/core/session/session.dart](lib/core/session/session.dart) | Keep the access token in memory (`Session.accessToken`); `signOut()` also clears the token store. |
+| `lib/core/network/api_client.dart` (new, §3) | Send the header. On a 401, call `/auth/refresh` once and retry; if that fails, sign out. Set a timeout on every request (e.g. 20 s). |
+| `lib/features/user/profile/presentation/screens/profile_screen.dart`, `lib/features/designer/profile/presentation/screens/my_profile_screen.dart` | Logout: call `POST /auth/logout`, then clear the session, tokens and cached images (`DefaultCacheManager().emptyCache()`). The `TODO(backend)` lines mark the spot. |
+| `main.dart` | On start, read the refresh token and call `/auth/refresh` + `GET /v1/me` to restore the session; on failure show the login screen. |
+
+### 12.3 The server checks every request: the most important part
+
+Most data leaks come from the server trusting ids sent by the app. In Node:
+
+- **Auth middleware on every route** except login, register, password reset, the public store / home routes and legal pages.
+- **Take the user from the token, never from the request body.** `GET /v1/me/bookings` uses `req.user.id`. Never accept a URL like `/bookings?userId=…` for "my" data.
+- **Ownership checks on every write and on private reads.** A designer may edit only their own services, posts, reels, portfolio, availability and store location (`WHERE store_id = req.user.storeId`). A customer may see only their own bookings. Return 404, not 403, for other people's items, so ids cannot be guessed.
+- **Role checks:** customer routes and `/designer/...` routes check `req.user.role`. The app's routing guard is only for convenience; it is not security.
+- **Validate every input** with `zod` or `joi`: types, lengths (bio ≤ 500, caption ≤ 2200, as the app's forms already limit), allowed values, and URL formats for social links (`https://` only). The app's checks help users, but the server must repeat them.
+- **Use parameterized queries or an ORM** (Prisma, Sequelize, Mongoose). Never build SQL from strings.
+- **Rate-limit** login, register, OTP and password reset (`express-rate-limit`), and lock out repeated wrong OTPs.
+- **Uploads:** check file type by content (not by name), size (5 MB per photo, as the app says), and how many; strip location data (EXIF) from photos; store them under random names.
+
+### 12.4 Send only what each screen needs
+
+- **Shape every response** with a function such as `toPublicDesigner(row)`. Never `res.json(dbRow)`, which leaks password hashes, internal flags, emails and phone numbers as soon as a column is added.
+- **Public store data** (`GET /designers/{id}`) is public: name, photos, services, hours, address, social links. Never include the owner's email, phone, account id or verification documents.
+- **Client details** (name, phone, email) go only to the designer of that booking, and only in their booking routes.
+- **Designer verification documents** (ID, GST, uploaded at sign-up) are never returned to any app screen. Only admins see them.
+- **Lists:** cap page size on the server (e.g. `limit ≤ 50`) so no one can download every user in one call.
+
+### 12.5 Transport
+
+- **HTTPS everywhere outside your PC**: TLS 1.2+, HTTP redirected to HTTPS, `helmet()` for headers. Media URLs must also be `https://`.
+- **CORS** does not protect a mobile app. Configure it only if you also have a web front end, and then with an explicit allow-list (never `*` with credentials).
+- **Optional, later:** certificate pinning in `ApiClient`, for extra protection on hostile Wi-Fi. Plan certificate rotation before turning it on.
+
+### 12.6 The app itself
+
+| Where | Change | Why |
+|---|---|---|
+| `android/app/src/main/AndroidManifest.xml` `<application>` | Add `android:allowBackup="false"` (it is missing, so Android backs up app data by default). | Cached data and session files do not end up in cloud or USB backups. |
+| `android/app/build.gradle(.kts)` `release` block | Use your own release signing key (it signs with the **debug** key today), and turn on `isMinifyEnabled = true`. | A debug-signed app can be replaced by anyone; minifying shrinks and hides the Android code. |
+| Release build command | `flutter build apk --release --obfuscate --split-debug-info=build/symbols` (same for `appbundle` / `ipa`). Keep `build/symbols` private; it is needed to read crash reports. | Makes the Dart code much harder to read. |
+| Logging | Never log tokens, passwords, OTPs or full API responses. `debugPrint` is fine for development, but wrap anything sensitive in `if (kDebugMode)`. The only log today is the mock warning in `services.dart`. | Device logs can be read by other tools. |
+| Mock data | `lib/core/mock/mock_accounts.dart` holds the test passwords (`User@1234`, `Designer@1234`). Once `Services.api()` uses real repositories, check that a release build no longer contains them: `strings build/app/outputs/flutter-apk/app-release.apk \| grep Designer@1234` should print nothing. | Test logins must not ship in the store app. |
+| Error messages | Show the server's `message` (written for users); never show raw exceptions or stack traces. The screens already do this (§7). | Internal details help attackers. |
+| Optional | Hide sensitive screens (bookings with client phone numbers) from the app switcher or screenshots with a screen-security plugin. | Shoulder-surfing and screenshots. |
+
+### 12.7 Security checklist before going live
+
+1. No secrets in the Flutter code or `--dart-define`; server secrets only in environment variables.
+2. Passwords hashed; access tokens 15 min; refresh tokens rotating, hashed and revocable.
+3. Tokens only in `flutter_secure_storage`; cleared on logout, with the image cache cleared too.
+4. Every route behind auth middleware, except the public ones listed in §12.3.
+5. User and store ids taken from the token; ownership checked on every private read and write.
+6. Inputs validated on the server; queries parameterized; uploads checked.
+7. Responses shaped per screen: no hashes, documents or other people's contact details.
+8. Rate limits on login, OTP and password reset.
+9. HTTPS only in staging and production; cleartext allowed only by the debug-only Android config.
+10. `allowBackup="false"`, a real release key, an obfuscated build, and no test passwords in the release file.
+
+---
+
+## 13. Checklist
 
 1. Add `http` (or `dio`) and `flutter_secure_storage` to `pubspec.yaml`.
-2. Create `lib/core/network/api_client.dart` (base URL, token, JSON, `ApiException`).
-3. Add the token to `Session` and secure storage; revoke it on logout.
+2. Create `lib/core/network/api_client.dart` (base URL, token, refresh on 401, timeouts, JSON, `ApiException`).
+3. Add the tokens to `Session` and secure storage; revoke them on logout (§12.2).
 4. For each feature: write `Api…Repository` + its JSON mapper, throwing the exceptions in §7. A sensible order, so the app is usable at each step:
    1. Sign-in (`AuthRepository`).
    2. Home and search (`DiscoveryRepository`).
@@ -407,3 +574,5 @@ These open other apps on the phone and work the same with mock or real data. The
 6. Add the missing pieces in §5 (create booking first).
 7. Build with `--dart-define=USE_MOCK=false --dart-define=API_BASE_URL=… --dart-define=MEDIA_BASE_URL=…`.
 8. Keep `flutter test` on the mocks.
+9. For local development against Node, add the debug-only Android network config (§11.3).
+10. Before release, go through the security checklist (§12.7).

@@ -174,7 +174,7 @@ void main() {
 
   group('designer shell routes render without layout errors', () {
     for (final (route, expected) in [
-      ('/designer/home', 'Aarna Couture'),
+      ('/designer/home', 'Hi Aarna'),
       ('/designer/bookings', 'Booking History'),
       ('/designer/bookings/db1', 'Bridal Lehenga Consultation'),
       ('/designer/home/booking/db1', 'Returning Client'),

@@ -267,9 +267,9 @@ void main() {
       expect(find.text('Post deleted'), findsOneWidget);
     });
 
-    testWidgets('dashboard View Store opens the owner store', (tester) async {
+    testWidgets('dashboard Store Status opens the owner store', (tester) async {
       await _openRoute(tester, AppRoutes.designerHome);
-      await tester.tap(find.text('View Store'));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^Store Status')));
       await _settle(tester);
       expect(find.text('Edit Profile'), findsOneWidget);
     });
