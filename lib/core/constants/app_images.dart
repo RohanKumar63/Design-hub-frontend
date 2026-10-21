@@ -17,6 +17,8 @@ abstract final class AppImages {
 
   // Onboarding / auth (fixed design artwork; changes only with an app update)
   static const String welcomeBackground = '$_dir/welcome_bg.png';
+  static const String welcomeLeafRight = '$_dir/welcome_leaf_right.png';
+  static const String welcomeLeafLeft = '$_dir/welcome_leaf_left.png';
   static const String loginHero = '$_dir/login_hero_crop.png';
   static const String designerLoginHero = '$_dir/designer_login_hero.png';
   static const String authWave = '$_dir/auth_wave.png';
