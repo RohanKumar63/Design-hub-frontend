@@ -8,6 +8,7 @@ const _public = {
   AppRoutes.role,
   AppRoutes.login,
   AppRoutes.signup,
+  AppRoutes.signupVerify,
   AppRoutes.forgotPassword,
   AppRoutes.verifyOtp,
   AppRoutes.resetPassword,
@@ -31,6 +32,13 @@ bool _isShared(String path) =>
 /// go_router `redirect`: signed-out visitors go to the right login, and
 /// each role stays in its own part of the app. `null` = allowed.
 String? authRedirect(String path) {
+  // Signed in (e.g. login restored at app start): skip Welcome.
+  final signedIn = Session.user;
+  if (path == AppRoutes.welcome && signedIn != null) {
+    return signedIn.role == UserRole.designer
+        ? AppRoutes.designerHome
+        : AppRoutes.home;
+  }
   if (_public.contains(path) ||
       _isDesignerOnboarding(path) ||
       path.startsWith('/legal/')) {

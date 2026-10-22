@@ -22,6 +22,8 @@ import '../../features/user/auth/presentation/screens/account_created_screen.dar
 import '../../features/user/auth/presentation/screens/login_screen.dart';
 import '../../features/user/auth/presentation/screens/profile_setup_screen.dart';
 import '../../features/auth/presentation/screens/role_selection_screen.dart';
+import '../../features/auth/domain/auth_repository.dart';
+import '../../features/user/auth/presentation/screens/signup_otp_screen.dart';
 import '../../features/user/auth/presentation/screens/signup_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/user/booking_flow/domain/booking_request.dart';
@@ -112,6 +114,14 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
     GoRoute(path: AppRoutes.signup, builder: (_, _) => const SignupScreen()),
+    GoRoute(
+      path: AppRoutes.signupVerify,
+      // Only reachable from Sign Up: a deep link has no sign-up in progress.
+      redirect: (_, state) =>
+          state.extra is SignupChallenge ? null : AppRoutes.signup,
+      builder: (_, state) =>
+          SignupOtpScreen(challenge: state.extra! as SignupChallenge),
+    ),
     GoRoute(
       path: AppRoutes.profileSetup,
       builder: (_, state) => ProfileSetupScreen(

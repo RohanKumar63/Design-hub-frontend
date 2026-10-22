@@ -198,7 +198,9 @@ Each row is one method of a repository interface. **Paths are suggestions**: the
 | Method | Suggested endpoint | Notes |
 |---|---|---|
 | `login(email, password, role)` | `POST /auth/login` | Returns the token + user (`SignedInUser`: id, role, name, email, city, country, avatar, designerId). Wrong password → `AuthException('message')`. |
-| `registerUser(fullName, email, password)` | `POST /auth/register` | Customer sign-up. |
+| `registerUser(fullName, email, password)` | `POST /auth/register` | Starts a **pending** customer sign-up: store the bcrypt hash of the password with the pending row and email a 6-digit code. Do **not** create the account or return a token yet. Returns `{ email, fullName, expiresAt, resendsLeft }` (`SignupChallenge`). Email taken → 409 + message. |
+| `verifySignupOtp(email, otp)` | `POST /auth/register/verify` | Right code → create the account and return `{ accessToken, refreshToken, user }`. Wrong → 400 `{ message, attemptsLeft }`; after 5 wrong codes, or when the pending sign-up is gone → 410 `{ message, mustRestart: true }` (map both to `OtpException`). |
+| `resendSignupOtp(email)` | `POST /auth/register/resend` | New code; the old one stops working. At most 3 per sign-up and one per 30 s → 429 `{ message }`. Returns a new `SignupChallenge`. |
 | `requestPasswordReset(email)` | `POST /auth/password/forgot` | Sends the OTP. |
 | `verifyOtp(email, otp)` | `POST /auth/password/verify` | |
 | `resetPassword(email, otp, newPassword)` | `POST /auth/password/reset` | |
@@ -493,16 +495,23 @@ Rule zero: **the phone is not trusted.** Anything inside the app (code, strings,
 - `POST /v1/auth/refresh` swaps a refresh token for a new pair. `POST /v1/auth/logout` deletes the refresh token. Changing the password or deleting the account revokes all of that user's refresh tokens (the app's "Log out of all devices" and session list use this).
 - Put only the user id and role in the JWT. It is readable by anyone who has it; it is only signed, not encrypted.
 
-**App (where to change):**
+**App: already built (stays signed in until logout):**
+
+| Where | What it does |
+|---|---|
+| [lib/core/session/session_store.dart](lib/core/session/session_store.dart) | `SecureSessionStore` keeps the profile and the two tokens in `flutter_secure_storage`: Android Keystore-backed AES-GCM, and the iOS Keychain with `first_unlock_this_device` (never synced to iCloud or restored to another phone). The phone's position and any password are never written. After a reinstall, any login left in the iOS Keychain is wiped. Tests use `MemorySessionStore`. |
+| [lib/core/session/session.dart](lib/core/session/session.dart) | `Session.signIn(user, tokens: …)` saves the login; `Session.update` saves profile changes. `Session.signOut()` wipes memory and storage and runs `signOutHooks`. `Session.accessToken` / `refreshToken` are for the API client only; `Session.updateTokens` stores refreshed ones. |
+| [lib/main.dart](lib/main.dart) | Before the first screen: `Session.restore()`, so a saved login opens on Home (Welcome is skipped by `authRedirect`). After the first frame, `AuthRepository.resumeSession(saved)` checks it with the server: `null` → sign out and go to Welcome; no network → keep the saved login. The sign-out hooks clear the image caches and replace `Services.instance`, so no data from the previous account stays in memory. |
+| Android | `allowBackup="false"`, `fullBackupContent="false"` and `res/xml/data_extraction_rules.xml`, so the saved login is never backed up or moved to a new phone. `minSdk` 24. |
+
+**App: still to do when the Node API arrives:**
 
 | File | Change |
 |---|---|
-| `pubspec.yaml` | Add `flutter_secure_storage` (Keychain on iOS, Keystore-encrypted storage on Android). |
-| `lib/core/session/token_store.dart` (new) | Read, write and clear the two tokens in secure storage. **Never** use `SharedPreferences` or a plain file for tokens. |
-| [lib/core/session/session.dart](lib/core/session/session.dart) | Keep the access token in memory (`Session.accessToken`); `signOut()` also clears the token store. |
-| `lib/core/network/api_client.dart` (new, §3) | Send the header. On a 401, call `/auth/refresh` once and retry; if that fails, sign out. Set a timeout on every request (e.g. 20 s). |
-| `lib/features/user/profile/presentation/screens/profile_screen.dart`, `lib/features/designer/profile/presentation/screens/my_profile_screen.dart` | Logout: call `POST /auth/logout`, then clear the session, tokens and cached images (`DefaultCacheManager().emptyCache()`). The `TODO(backend)` lines mark the spot. |
-| `main.dart` | On start, read the refresh token and call `/auth/refresh` + `GET /v1/me` to restore the session; on failure show the login screen. |
+| `ApiAuthRepository.login` / `verifySignupOtp` | The server returns `{ accessToken, refreshToken, user }`. Call `Session.signIn(user, tokens: AuthTokens(...))` from the screen, or have the repository return the tokens with the user. |
+| `ApiAuthRepository.resumeSession(saved)` | `POST /v1/auth/refresh` with `Session.refreshToken` → `Session.updateTokens(new pair)`, then `GET /v1/me` → return the user. Return `null` on 401 (revoked or expired), and throw on network errors. |
+| `lib/core/network/api_client.dart` (new, §3) | Send `Authorization: Bearer ${Session.accessToken}`. On a 401, refresh once and retry; if that fails, `Session.signOut()` and go to Welcome. Set a timeout on every request (e.g. 20 s). Never log the tokens. |
+| `profile_screen.dart`, `my_profile_screen.dart` (Logout) | Call `POST /v1/auth/logout` (revokes the refresh token on the server) before `Session.signOut()`. The `TODO(backend)` lines mark the spot. |
 
 ### 12.3 The server checks every request: the most important part
 
@@ -515,6 +524,7 @@ Most data leaks come from the server trusting ids sent by the app. In Node:
 - **Validate every input** with `zod` or `joi`: types, lengths (bio ≤ 500, caption ≤ 2200, as the app's forms already limit), allowed values, and URL formats for social links (`https://` only). The app's checks help users, but the server must repeat them.
 - **Use parameterized queries or an ORM** (Prisma, Sequelize, Mongoose). Never build SQL from strings.
 - **Rate-limit** login, register, OTP and password reset (`express-rate-limit`), and lock out repeated wrong OTPs.
+- **One-time codes:** generate them with `crypto.randomInt(0, 1_000_000)` (never `Math.random`). Store only a hash (e.g. SHA-256 with a server secret), not the code. Expire them after 10 minutes, allow 5 wrong tries, then delete the pending sign-up. Compare with `crypto.timingSafeEqual`. Never return the code in a response or log it. The limits match `lib/core/config/auth_config.dart`.
 - **Uploads:** check file type by content (not by name), size (5 MB per photo, as the app says), and how many; strip location data (EXIF) from photos; store them under random names.
 
 ### 12.4 Send only what each screen needs

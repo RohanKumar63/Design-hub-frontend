@@ -34,7 +34,8 @@ class SettingsHeader extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: DesignerBackLink(onTap: onBack, color: color),
             ),
-            if (showLogo) AppLogo.inline(),
+            // Wordmark only: the tagline does not fit the 48 px bar.
+            if (showLogo) AppLogo.inline(subtitle: ''),
           ],
         ),
       ),

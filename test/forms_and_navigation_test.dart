@@ -20,6 +20,7 @@ import 'package:design_hub/features/designer/shell/presentation/widgets/designer
 import 'package:design_hub/features/reels/presentation/screens/reels_screen.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/login_screen.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/profile_setup_screen.dart';
+import 'package:design_hub/features/user/auth/presentation/screens/signup_otp_screen.dart';
 import 'package:design_hub/features/user/auth/presentation/screens/signup_screen.dart';
 import 'package:design_hub/features/user/bookings/presentation/screens/bookings_screen.dart';
 import 'package:design_hub/features/user/designer_profile/presentation/screens/designer_profile_screen.dart';
@@ -164,6 +165,19 @@ void main() {
         tester,
         name: 'Test Person',
         email: 'new.person@example.com',
+        password: 'onlyletters',
+        confirm: 'onlyletters',
+      );
+      await _submit(tester, 'Sign Up');
+      expect(
+        find.text('Password needs at least one letter and one number'),
+        findsOneWidget,
+      );
+
+      await fill(
+        tester,
+        name: 'Test Person',
+        email: 'new.person@example.com',
         password: 'Longer@123',
         confirm: 'Longer@124',
       );
@@ -199,6 +213,19 @@ void main() {
         confirm: 'Longer@123',
       );
       await _submit(tester, 'Sign Up');
+      // Not signed in until the emailed code is entered.
+      expect(find.byType(SignupOtpScreen), findsOneWidget);
+      expect(Session.isSignedIn, isFalse);
+      await tester.enterText(find.byType(TextField), '000000');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('That code is incorrect'), findsOneWidget);
+      expect(Session.isSignedIn, isFalse);
+      // Test mode: the hint fills a code the mock accepts and submits it.
+      await tester.ensureVisible(find.bySemanticsLabel('Use test code'));
+      await tester.tap(find.bySemanticsLabel('Use test code'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
       expect(find.byType(ProfileSetupScreen), findsOneWidget);
       expect(Session.fullName, 'Test Person');
     });

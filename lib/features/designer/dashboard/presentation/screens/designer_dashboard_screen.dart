@@ -710,7 +710,8 @@ class _PromoCarouselState extends State<_PromoCarousel> {
   Widget build(BuildContext context) {
     final promos = widget.promos;
     return SizedBox(
-      height: 178 + 80 * (textGrowth(context) - 1),
+      // Title (2 lines) + text (2 lines) + 48 px button, with room to spare.
+      height: 206 + 90 * (textGrowth(context) - 1),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: Stack(
@@ -803,10 +804,10 @@ class _PromoSlide extends StatelessWidget {
                 children: [
                   Text(
                     promo.title,
-                    maxLines: 3,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.heading(
-                      size: 21,
+                      size: 20,
                       weight: FontWeight.w700,
                       color: AppColors.textPrimary,
                       height: 1.15,
