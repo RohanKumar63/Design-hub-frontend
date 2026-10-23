@@ -8,6 +8,9 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../domain/discovery_models.dart';
 import 'home_cards.dart';
+import '../../../../../app/di/services.dart';
+import '../../../wishlist/presentation/wishlist_heart.dart';
+import '../../../wishlist/presentation/wishlist_store.dart';
 
 /// Row card in the search results list (Figma 173:913).
 class SearchResultCard extends StatefulWidget {
@@ -21,8 +24,26 @@ class SearchResultCard extends StatefulWidget {
 }
 
 class _SearchResultCardState extends State<SearchResultCard> {
-  // TODO(confirm): persist via the favourites repository; guests get a login prompt.
-  bool _saved = false;
+  /// The app-wide wishlist decides the heart, so it matches every screen.
+  WishlistStore get _wishlist => Services.instance.wishlist;
+  bool get _saved => _wishlist.isSaved(widget.designer.id);
+
+  @override
+  void initState() {
+    super.initState();
+    _wishlist.addListener(_refresh);
+    _wishlist.ensureLoaded().ignore();
+  }
+
+  @override
+  void dispose() {
+    _wishlist.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +106,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                               ? 'Remove ${d.name} from saved'
                               : 'Save ${d.name}',
                           child: GestureDetector(
-                            onTap: () => setState(() => _saved = !_saved),
+                            onTap: () => toggleWishlist(context, d.id),
                             behavior: HitTestBehavior.opaque,
                             child: SizedBox(
                               width: 30,

@@ -22,8 +22,11 @@ class MockBookingRepository implements BookingRepository {
     return DateTime(now.year, now.month, now.day + days, hour);
   }
 
-  /// How many bookings the customer has (the Profile tile).
+  /// How many bookings the customer has.
   static int get bookingCount => _bookings.length;
+
+  /// The bookings as stored (other mocks derive from them, e.g. coins).
+  static List<Booking> get all => List.unmodifiable(_bookings);
 
   // Not const: slots are built with DateTime.
   static final _bookings = [

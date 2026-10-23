@@ -226,7 +226,9 @@ Each row is one method of a repository interface. **Paths are suggestions**: the
 | `ReelRepository.loadReels(scope, startReelId, cursor)` | `GET /reels` ✓, `GET /designers/{id}/reels` ✓, `GET /me/reels` ✓ | Paged. |
 | `setLiked / report / delete` (reels) | `PUT/DELETE /reels/{id}/like`, `POST /reels/{id}/report`, `DELETE /reels/{id}` | |
 | `FollowRepository.loadFollowing / setFollowing` | `GET /me/following`, `PUT/DELETE /designers/{id}/follow` | |
-| `ProfileRepository.loadProfile()` | `GET /me/profile` | Profile tab (wallet, wishlist, bookings counts). |
+| `ProfileRepository.loadProfile()` | `GET /me/profile` | Profile tab (wallet balance, wishlist count, coin balance). |
+| `WishlistRepository.loadSavedIds / loadWishlist / setSaved` | `GET /me/wishlist/ids`, `GET /me/wishlist` (designer cards, newest first), `PUT/DELETE /me/wishlist/{designerId}` | The hearts everywhere and the Wishlist page. Saving the same designer twice is harmless (idempotent). |
+| `RewardsRepository.loadCoins()` | `GET /me/coins` | `{ balance, ways: [{ activity, title, detail, coins, done }], history: [{ activity, title, coins, date }] }`. `activity` is one of `signup`, `booking`, `review`, `referral`, `profile` (anything else shows a coin icon). Award coins on the **server** when the activity is confirmed (e.g. a booking marked completed); the app never adds coins itself. |
 | `UserAccountRepository` (details, cities, location, addresses, notifications, help, feedback, password, sessions, privacy, data export, delete account) | `GET/PUT /me`, `GET /cities`, `GET/PUT /me/location`, `/me/addresses…`, `/me/notification-settings`, `GET /help`, `POST /feedback`, `PUT /me/password`, `GET/DELETE /me/sessions…`, `GET/PUT /me/privacy`, `POST /me/export`, `DELETE /me` | See [lib/features/user/account/domain/user_account.dart](lib/features/user/account/domain/user_account.dart) for every field. Errors → `AccountException('message')`. |
 
 ### Designer side
@@ -267,7 +269,6 @@ These are marked `TODO` in the code. Each needs a new repository method, and an 
 | Feature | Today | Needs |
 |---|---|---|
 | **Create a booking** | Book Appointment goes straight to "Appointment Confirmed"; nothing is saved (`book_appointment_screen.dart`). | `BookingRepository.createBooking(request)` → `POST /bookings`, called before showing the confirmation. |
-| **Wishlist / favourites** | Hearts on cards and the store page only change on screen. | A favourites repository: `GET /me/favourites`, `PUT/DELETE /designers/{id}/favourite`. |
 | **Unread notification count** (user bell) | A fixed number in `Session`. | `GET /me/notifications/unread-count`, or include it in `GET /me`. |
 | **Profile setup** (gender, interests after sign-up) | Not saved (`profile_setup_screen.dart`). | `PUT /me/profile-setup`. |
 | **Logout** | Only clears the app. | `POST /auth/logout` to revoke the token. |

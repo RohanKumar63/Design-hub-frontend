@@ -47,6 +47,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     // Name, photo or city changed elsewhere (e.g. located from Home).
     Session.changes.addListener(_onSessionChanged);
+    // The Wishlist tile counts the saved hearts.
+    Services.instance.wishlist.ensureLoaded().ignore();
   }
 
   @override
@@ -116,7 +118,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     24,
                     0,
                   ),
-                  child: _MetricsRow(profile: profile),
+                  // Wishlist count follows the hearts live.
+                  child: ListenableBuilder(
+                    listenable: Services.instance.wishlist,
+                    builder: (context, _) {
+                      final wishlist = Services.instance.wishlist;
+                      return _MetricsRow(
+                        profile: profile,
+                        wishlistCount: wishlist.isLoaded
+                            ? wishlist.count
+                            : profile.wishlistCount,
+                        onWishlist: () => context.push(AppRoutes.userWishlist),
+                        onCoins: () => context.push(AppRoutes.userCoins),
+                      );
+                    },
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
@@ -429,9 +445,17 @@ class _CompleteProfileBanner extends StatelessWidget {
 }
 
 class _MetricsRow extends StatelessWidget {
-  const _MetricsRow({required this.profile});
+  const _MetricsRow({
+    required this.profile,
+    required this.wishlistCount,
+    required this.onWishlist,
+    required this.onCoins,
+  });
 
   final UserProfile profile;
+  final int wishlistCount;
+  final VoidCallback onWishlist;
+  final VoidCallback onCoins;
 
   @override
   Widget build(BuildContext context) {
@@ -450,25 +474,27 @@ class _MetricsRow extends StatelessWidget {
           child: _MetricCard(
             icon: AppIcons.heart,
             value: Formatters.countOrEmpty(
-              profile.wishlistCount,
+              wishlistCount,
               empty: 'No saved items',
               singular: 'saved item',
               plural: 'saved items',
             ),
             label: 'Wishlist',
+            onTap: onWishlist,
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: _MetricCard(
-            icon: AppIcons.calendar,
+            icon: AppIcons.coins,
             value: Formatters.countOrEmpty(
-              profile.bookingCount,
-              empty: 'No bookings',
-              singular: 'booking',
-              plural: 'bookings',
+              profile.coinBalance,
+              empty: 'Start earning',
+              singular: 'coin',
+              plural: 'coins',
             ),
-            label: 'Bookings',
+            label: 'Coins',
+            onTap: onCoins,
           ),
         ),
       ],
@@ -481,54 +507,78 @@ class _MetricCard extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.label,
+    this.onTap,
   });
 
   final String icon;
   final String value;
   final String label;
 
+  /// `null` = not tappable (Wallet has no page yet).
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          AppIcon(icon, size: 28, color: AppColors.primary),
-          const SizedBox(height: 8),
-          // Room for two lines in every tile, so the three labels below
-          // stay on one line whatever the values say.
-          SizedBox(
-            height: 32,
-            child: Center(
-              child: Text(
-                value,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.body(
-                  size: 12,
-                  weight: FontWeight.w500,
-                  color: AppColors.textSecondary,
-                  height: 16 / 12,
+    return _tappable(
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+        // No fill of its own (same as the page), so the tap ripple shows.
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+        child: Column(
+          children: [
+            AppIcon(icon, size: 28, color: AppColors.primary),
+            const SizedBox(height: 8),
+            // Room for two lines in every tile, so the three labels below
+            // stay on one line whatever the values say.
+            SizedBox(
+              height: 32,
+              child: Center(
+                child: Text(
+                  value,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.body(
+                    size: 12,
+                    weight: FontWeight.w500,
+                    color: AppColors.textSecondary,
+                    height: 16 / 12,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: AppText.body(
-              size: 13,
-              weight: FontWeight.w700,
-              color: AppColors.textPrimary,
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: AppText.body(
+                size: 13,
+                weight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Ripple + button semantics when [onTap] is set.
+  Widget _tappable(Widget child) {
+    final onTap = this.onTap;
+    if (onTap == null) return child;
+    return Semantics(
+      button: true,
+      label: '$label: $value',
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: child,
+        ),
       ),
     );
   }

@@ -29,6 +29,9 @@ import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/user/booking_flow/domain/booking_request.dart';
 import '../../features/user/booking_flow/presentation/screens/book_appointment_screen.dart';
 import '../../features/user/booking_flow/presentation/screens/booking_confirmed_screen.dart';
+import '../../features/user/bookings/presentation/screens/booking_list_screen.dart';
+import '../../features/user/rewards/presentation/screens/coins_screen.dart';
+import '../../features/user/wishlist/presentation/screens/wishlist_screen.dart';
 import '../../features/user/bookings/presentation/screens/bookings_screen.dart';
 import '../../features/user/portfolio/presentation/screens/collection_gallery_screen.dart';
 import '../../features/user/portfolio/presentation/screens/portfolio_screen.dart';
@@ -610,6 +613,17 @@ final GoRouter appRouter = GoRouter(
               path: AppRoutes.bookings,
               builder: (_, _) => const BookingsScreen(),
               routes: [
+                // Before ':id', so these are not read as booking ids.
+                GoRoute(
+                  path: 'upcoming',
+                  builder: (_, _) =>
+                      const BookingListScreen(kind: BookingListKind.upcoming),
+                ),
+                GoRoute(
+                  path: 'past',
+                  builder: (_, _) =>
+                      const BookingListScreen(kind: BookingListKind.past),
+                ),
                 GoRoute(
                   path: ':id',
                   builder: (_, state) => UserBookingDetailsScreen(
@@ -638,6 +652,11 @@ final GoRouter appRouter = GoRouter(
                   path: 'help',
                   builder: (_, _) => const UserHelpScreen(),
                 ),
+                GoRoute(
+                  path: 'wishlist',
+                  builder: (_, _) => const WishlistScreen(),
+                ),
+                GoRoute(path: 'coins', builder: (_, _) => const CoinsScreen()),
                 GoRoute(
                   path: 'notifications',
                   builder: (_, _) => const UserNotificationSettingsScreen(),

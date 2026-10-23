@@ -26,6 +26,7 @@ import '../widgets/posts_tab.dart';
 import '../widgets/reels_tab.dart';
 import '../widgets/service_detail_dialog.dart';
 import '../widgets/store_tab.dart';
+import '../../../wishlist/presentation/wishlist_heart.dart';
 
 /// Designer store page with Store / Posts / Reels tabs: full-width banner
 /// with floating Back, Share and "..." buttons, header, tabs, tab content and
@@ -72,8 +73,9 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   int _postsRevision = 0;
 
   bool get _isOwner => widget.viewer == StoreViewer.owner;
-  // TODO(confirm): persist the wishlist via a favourites repository.
-  bool _saved = false;
+
+  /// Saved in the app-wide wishlist (same heart state as every card).
+  bool get _saved => Services.instance.wishlist.isSaved(widget.designerId);
 
   /// The banner has scrolled away: the top buttons get a solid bar and the
   /// status bar dark icons.
@@ -112,10 +114,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                 ),
                 onTap: () {
                   Navigator.of(sheet).pop();
-                  setState(() => _saved = !_saved);
-                  _toast(
-                    _saved ? 'Saved to wishlist' : 'Removed from wishlist',
-                  );
+                  toggleWishlist(context, widget.designerId, announce: true);
                 },
               ),
             ],
@@ -129,6 +128,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   void initState() {
     super.initState();
     _follows.ensureLoaded().ignore();
+    Services.instance.wishlist.ensureLoaded().ignore();
   }
 
   @override

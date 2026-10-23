@@ -12,6 +12,9 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/tap_target.dart';
+import '../../../../../app/di/services.dart';
+import '../../../wishlist/presentation/wishlist_heart.dart';
+import '../../../wishlist/presentation/wishlist_store.dart';
 import '../../domain/discovery_models.dart';
 
 // ── Reusable Section Header ──────────────────────────────────────────────────
@@ -526,7 +529,26 @@ class NearbyDesignerStoreCard extends StatefulWidget {
 }
 
 class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
-  bool _favorite = false;
+  /// The app-wide wishlist decides the heart, so it matches every screen.
+  WishlistStore get _wishlist => Services.instance.wishlist;
+  bool get _favorite => _wishlist.isSaved(widget.designer.id);
+
+  @override
+  void initState() {
+    super.initState();
+    _wishlist.addListener(_refresh);
+    _wishlist.ensureLoaded().ignore();
+  }
+
+  @override
+  void dispose() {
+    _wishlist.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -577,8 +599,9 @@ class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () {
-                          setState(() => _favorite = !_favorite);
-                          widget.onFavoriteToggle?.call(_favorite);
+                          toggleWishlist(context, widget.designer.id).then(
+                            (_) => widget.onFavoriteToggle?.call(_favorite),
+                          );
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(8),
@@ -1583,7 +1606,26 @@ class StoreListCard extends StatefulWidget {
 }
 
 class _StoreListCardState extends State<StoreListCard> {
-  bool _favorite = false;
+  /// The app-wide wishlist decides the heart, so it matches every screen.
+  WishlistStore get _wishlist => Services.instance.wishlist;
+  bool get _favorite => _wishlist.isSaved(widget.store.id);
+
+  @override
+  void initState() {
+    super.initState();
+    _wishlist.addListener(_refresh);
+    _wishlist.ensureLoaded().ignore();
+  }
+
+  @override
+  void dispose() {
+    _wishlist.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
 
   static const _photoHeight = 132.0;
 
@@ -1636,8 +1678,9 @@ class _StoreListCardState extends State<StoreListCard> {
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () {
-                            setState(() => _favorite = !_favorite);
-                            widget.onFavoriteToggle?.call(_favorite);
+                            toggleWishlist(context, widget.store.id).then(
+                              (_) => widget.onFavoriteToggle?.call(_favorite),
+                            );
                           },
                           child: Padding(
                             padding: const EdgeInsets.all(8),
