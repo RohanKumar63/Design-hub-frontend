@@ -50,17 +50,19 @@ class AppLogo extends StatelessWidget {
 
   /// Header version: small wordmark with [subtitle] under it, left-aligned
   /// (home: "Designer Marketplace", designer pages: "Designer Panel").
-  factory AppLogo.inline({String subtitle = tagline}) => AppLogo._(
-    width: 92,
-    gap: 1,
-    alignStart: true,
-    taglineText: subtitle,
-    taglineStyle: AppText.body(
-      size: 10,
-      color: AppColors.textSecondary,
-      height: 12 / 10,
-    ),
-  );
+  /// [centered] centres the subtitle under the wordmark instead.
+  factory AppLogo.inline({String subtitle = tagline, bool centered = false}) =>
+      AppLogo._(
+        width: 92,
+        gap: 1,
+        alignStart: !centered,
+        taglineText: subtitle,
+        taglineStyle: AppText.body(
+          size: 10,
+          color: AppColors.textSecondary,
+          height: 12 / 10,
+        ),
+      );
 
   /// Wordmark width; the height follows the artwork's shape.
   final double width;

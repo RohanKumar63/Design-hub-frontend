@@ -153,6 +153,23 @@ void main() {
       expect((await repo.loadServices()).map((s) => s.id), contains(hidden.id));
     });
 
+    test('a price under the minimum is refused', () async {
+      final first = (await repo.loadServices()).first;
+      expect(
+        () => repo.updateService(
+          first.id,
+          ServiceDraft(
+            title: first.title,
+            category: first.category,
+            description: first.description,
+            price: minServicePrice - 1,
+            deliveryDays: first.deliveryDays,
+          ),
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('edit and switch off reach the customer store', () async {
       final first = (await repo.loadServices()).first;
       await repo.updateService(
@@ -201,6 +218,44 @@ void main() {
       expect(find.text('Choose a category'), findsOneWidget);
     });
 
+    testWidgets('price must be at least ₹2,000; delivery is typed in days', (
+      tester,
+    ) async {
+      _phone(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(),
+          home: ServiceFormScreen(picker: _Picker()),
+        ),
+      );
+      await _settle(tester);
+
+      // Below the minimum: told straight away, once the price is full length.
+      final price = find.widgetWithText(TextField, 'e.g. 5000');
+      await _reveal(tester, price);
+      await tester.enterText(price, '1500');
+      await tester.pump();
+      expect(find.text('Price must be at least ₹2,000'), findsOneWidget);
+      await tester.enterText(price, '2000');
+      await tester.pump();
+      expect(find.textContaining('Price must be at least'), findsNothing);
+
+      // Delivery is a text box (digits only) with a "Days" unit, not a list.
+      final days = find.widgetWithText(TextField, 'e.g. 7');
+      expect(days, findsOneWidget);
+      expect(find.text('Days'), findsOneWidget);
+      await tester.enterText(days, '4a0');
+      await tester.pump();
+      expect(tester.widget<TextField>(days).controller!.text, '40');
+      await tester.enterText(days, '400');
+      await tester.pump();
+      final save = find.text('Save Service');
+      await _reveal(tester, save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.text('Delivery can be at most 365 days'), findsOneWidget);
+    });
+
     testWidgets('Manage Services → Add → fill → saved and listed', (
       tester,
     ) async {
@@ -229,10 +284,8 @@ void main() {
         find.widgetWithText(TextField, 'e.g. 5000'),
         '3500',
       );
-      await tester.tap(find.text('e.g. 7 Days'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('4 Days').last);
-      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'e.g. 7'), '4');
+      await tester.pump();
 
       final save = find.text('Save Service');
       await _reveal(tester, save);

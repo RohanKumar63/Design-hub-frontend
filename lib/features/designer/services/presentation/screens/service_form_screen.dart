@@ -44,8 +44,6 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   DesignerServiceRepository get _repository =>
       widget.repository ?? Services.instance.designerServices;
 
-  static const _deliveryChoices = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30];
-
   bool get _isEdit => widget.serviceId != null;
 
   late final Future<void> _ready = _load();
@@ -55,7 +53,6 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   final _category = TextEditingController();
   final _delivery = TextEditingController();
   List<String> _categories = const [];
-  int? _days;
   List<DraftMedia> _images = [];
   bool _publish = true;
   bool _busy = false;
@@ -65,7 +62,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   @override
   void initState() {
     super.initState();
-    for (final c in [_title, _description, _price]) {
+    for (final c in [_title, _description, _price, _delivery]) {
       c.addListener(_markDirty);
     }
   }
@@ -78,9 +75,8 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
     super.dispose();
   }
 
-  void _markDirty() {
-    if (!_dirty) setState(() => _dirty = true);
-  }
+  // Rebuilds on every edit so price / delivery errors appear while typing.
+  void _markDirty() => setState(() => _dirty = true);
 
   Future<void> _load() async {
     final (categories, service) = await (
@@ -95,8 +91,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
       _description.text = service.description;
       _price.text = service.price.round().toString();
       _category.text = service.category;
-      _days = service.deliveryDays;
-      _delivery.text = Formatters.days(service.deliveryDays);
+      _delivery.text = service.deliveryDays.toString();
       _images = [for (final u in service.photoUrls) RemoteMedia(u)];
       _publish = service.status == ServiceStatus.active;
     }
@@ -111,12 +106,34 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
       _category.text.isEmpty ? 'Choose a category' : null;
   String? get _descriptionError =>
       _description.text.trim().isEmpty ? 'Describe your service' : null;
+  int? get _priceValue => int.tryParse(_price.text);
   String? get _priceError {
-    final v = int.tryParse(_price.text);
-    return v == null || v <= 0 ? 'Enter a price' : null;
+    final v = _priceValue;
+    if (v == null || v <= 0) return 'Enter a price';
+    if (v < minServicePrice) {
+      return 'Price must be at least ${Formatters.rupees(minServicePrice)}';
+    }
+    return null;
   }
 
-  String? get _daysError => _days == null ? 'Choose a time' : null;
+  /// A full-length price below the minimum is wrong already; shorter ones may
+  /// still be mid-typing, so those wait for the first Save.
+  String? get _livePriceError {
+    final v = _priceValue;
+    return v != null && _price.text.length >= '$minServicePrice'.length
+        ? _priceError
+        : null;
+  }
+
+  int? get _days => int.tryParse(_delivery.text);
+  String? get _daysError {
+    final v = _days;
+    if (v == null || v <= 0) return 'Enter the delivery time in days';
+    if (v > maxDeliveryDays) {
+      return 'Delivery can be at most $maxDeliveryDays days';
+    }
+    return null;
+  }
 
   bool get _valid => [
     _titleError,
@@ -140,22 +157,6 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
     if (choice == null) return;
     setState(() {
       _category.text = choice;
-      _dirty = true;
-    });
-  }
-
-  Future<void> _pickDelivery() async {
-    final labels = [for (final d in _deliveryChoices) Formatters.days(d)];
-    final choice = await showOptionPicker(
-      context,
-      title: 'Delivery Time',
-      options: labels,
-      selected: _days == null ? null : Formatters.days(_days!),
-    );
-    if (choice == null) return;
-    setState(() {
-      _days = _deliveryChoices[labels.indexOf(choice)];
-      _delivery.text = choice;
       _dirty = true;
     });
   }
@@ -353,20 +354,22 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 maxLength: 7,
-                errorText: _show(_priceError),
+                errorText: _show(_priceError) ?? _livePriceError,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: DesignerField(
                 label: 'Delivery Time',
-                hint: 'e.g. 7 Days',
+                hint: 'e.g. 7',
                 controller: _delivery,
                 style: style,
                 isRequired: true,
                 iconAsset: AppIcons.clock,
-                onTap: _pickDelivery,
-                showChevron: true,
+                trailingText: 'Days',
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                maxLength: 3,
                 errorText: _show(_daysError),
               ),
             ),
