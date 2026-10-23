@@ -145,6 +145,8 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
           builder: (context, snapshot) {
             final profile = snapshot.data;
             return Column(
+              // Full width, so the header (back arrow + title) hugs the left.
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Header(
                   subtitle: profile == null

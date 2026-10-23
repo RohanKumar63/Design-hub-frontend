@@ -1,5 +1,3 @@
-import 'client_profile_screen.dart';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -108,22 +106,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      _DetailsCard(
-                        booking: booking,
-                        onEditNotes: () async {
-                          final saved = await editBookingNotes(
-                            context,
-                            booking.id,
-                          );
-                          if (saved != null && context.mounted) {
-                            ScaffoldMessenger.of(context)
-                              ..hideCurrentSnackBar()
-                              ..showSnackBar(
-                                const SnackBar(content: Text('Notes saved')),
-                              );
-                          }
-                        },
-                      ),
+                      _DetailsCard(booking: booking),
                     ],
                   );
                 },
@@ -212,17 +195,17 @@ class _TitleBlock extends StatelessWidget {
 class _Card extends StatelessWidget {
   const _Card({
     required this.title,
-    required this.actionLabel,
-    required this.actionIcon,
-    required this.onAction,
+    this.actionLabel,
+    this.actionIcon,
+    this.onAction,
     required this.gap,
     required this.child,
   });
 
   final String title;
-  final String actionLabel;
-  final String actionIcon;
-  final VoidCallback onAction;
+  final String? actionLabel;
+  final String? actionIcon;
+  final VoidCallback? onAction;
   final double gap;
   final Widget child;
 
@@ -252,39 +235,45 @@ class _Card extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Material(
-                color: AppColors.background,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  side: const BorderSide(color: AppColors.surfaceVariant),
-                ),
-                child: InkWell(
-                  onTap: onAction,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AppIcon(actionIcon, size: 13, color: AppColors.primary),
-                        const SizedBox(width: 4),
-                        Text(
-                          actionLabel,
-                          style: AppText.body(
-                            size: 11,
-                            weight: FontWeight.w600,
+              if (onAction != null) ...[
+                const SizedBox(width: 8),
+                Material(
+                  color: AppColors.background,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: const BorderSide(color: AppColors.surfaceVariant),
+                  ),
+                  child: InkWell(
+                    onTap: onAction,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppIcon(
+                            actionIcon!,
+                            size: 13,
                             color: AppColors.primary,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Text(
+                            actionLabel!,
+                            style: AppText.body(
+                              size: 11,
+                              weight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
           SizedBox(height: gap),
@@ -401,10 +390,9 @@ class _Contact extends StatelessWidget {
 }
 
 class _DetailsCard extends StatelessWidget {
-  const _DetailsCard({required this.booking, required this.onEditNotes});
+  const _DetailsCard({required this.booking});
 
   final DesignerBooking booking;
-  final VoidCallback onEditNotes;
 
   @override
   Widget build(BuildContext context) {
@@ -485,9 +473,6 @@ class _DetailsCard extends StatelessWidget {
     ];
     return _Card(
       title: 'Booking Details',
-      actionLabel: 'Edit Notes',
-      actionIcon: AppIcons.squarePen,
-      onAction: onEditNotes,
       gap: 16,
       child: Column(
         children: [

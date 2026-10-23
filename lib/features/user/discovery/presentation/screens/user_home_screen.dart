@@ -116,114 +116,135 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Left: App Logo with wordmark & 'Designer Marketplace'
-          Flexible(
-            flex: 3,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: AppLogo.inline(subtitle: 'Designer Marketplace'),
-            ),
-          ),
-
-          // Middle: Current Location Chip
-          Flexible(
-            flex: 2,
-            child: ListenableBuilder(
-              listenable: Session.changes,
-              builder: (context, _) => Semantics(
-                button: true,
-                label: 'Change location, current city ${Session.city}',
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => context.push(AppRoutes.homeLocation),
-                  child: MinTapArea(
-                    minWidth: 0,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const AppIcon(
-                          AppIcons.mapPin,
-                          size: 16,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            Session.city.isNotEmpty
-                                ? Session.city
-                                : 'Bengaluru',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.body(
-                              size: 13,
-                              weight: FontWeight.w700,
-                              color: AppColors.primary,
-                            ),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      // The logo keeps the middle; on narrow phones it shrinks so the city
+      // on the left and the bell + avatar on the right always fit.
+      child: LayoutBuilder(
+        builder: (context, box) {
+          const sideNeed = 100.0;
+          const logoNatural = 116.0;
+          final logoWidth = (box.maxWidth - 2 * sideNeed).clamp(
+            0.0,
+            logoNatural,
+          );
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Left: current location
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: ListenableBuilder(
+                    listenable: Session.changes,
+                    builder: (context, _) => Semantics(
+                      button: true,
+                      label: 'Change location, current city ${Session.city}',
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => context.push(AppRoutes.homeLocation),
+                        child: MinTapArea(
+                          minWidth: 0,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const AppIcon(
+                                AppIcons.mapPin,
+                                size: 15,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: 3),
+                              Flexible(
+                                child: Text(
+                                  Session.city.isNotEmpty
+                                      ? Session.city
+                                      : 'Bengaluru',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.body(
+                                    size: 13,
+                                    weight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                              const AppIcon(
+                                AppIcons.chevronDown,
+                                size: 13,
+                                color: AppColors.primary,
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 3),
-                        const AppIcon(
-                          AppIcons.chevronDown,
-                          size: 13,
-                          color: AppColors.primary,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
 
-          // Right: Notification Bell & User Avatar
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              NotificationBell(
-                unreadCount: Session.unreadNotifications,
-                outlined: false,
-                dotColor: AppColors.like,
-                dotSize: 8,
-                onTap: () => context.push(AppRoutes.userNotificationSettings),
+              // Centre: logo
+              SizedBox(
+                width: logoWidth,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: AppLogo.inline(
+                    subtitle: 'Designer Marketplace',
+                    centered: true,
+                  ),
+                ),
               ),
-              Semantics(
-                button: true,
-                label: 'My profile',
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => context.go(AppRoutes.profile),
-                  child: MinTapArea(
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.secondaryFill,
-                          width: 1.5,
+
+              // Right: Notification Bell & User Avatar
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      NotificationBell(
+                        unreadCount: Session.unreadNotifications,
+                        outlined: false,
+                        dotColor: AppColors.like,
+                        dotSize: 8,
+                        onTap: () =>
+                            context.push(AppRoutes.userNotificationSettings),
+                      ),
+                      Semantics(
+                        button: true,
+                        label: 'My profile',
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => context.go(AppRoutes.profile),
+                          child: MinTapArea(
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.secondaryFill,
+                                  width: 1.5,
+                                ),
+                              ),
+                              padding: const EdgeInsets.all(1.5),
+                              child: ClipOval(
+                                child: AppImage(
+                                  Session.avatarUrl ?? MockMedia.customerAvatar,
+                                  fit: BoxFit.cover,
+                                  semanticLabel: 'User avatar',
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      padding: const EdgeInsets.all(1.5),
-                      child: ClipOval(
-                        child: AppImage(
-                          Session.avatarUrl ?? MockMedia.customerAvatar,
-                          fit: BoxFit.cover,
-                          semanticLabel: 'User avatar',
-                        ),
-                      ),
-                    ),
+                    ],
                   ),
                 ),
               ),
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }

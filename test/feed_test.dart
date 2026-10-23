@@ -40,7 +40,11 @@ void main() {
     await _pump(tester);
 
     expect(find.bySemanticsLabel('Flaunze'), findsOneWidget);
-    expect(find.text('Search designers, styles, or inspiration...'), findsOne);
+    // The search bar was removed from the feed.
+    expect(
+      find.text('Search designers, styles, or inspiration...'),
+      findsNothing,
+    );
     for (final label in ['For You', 'Following', 'Trending', 'Bridal']) {
       expect(find.text(label), findsOneWidget);
     }

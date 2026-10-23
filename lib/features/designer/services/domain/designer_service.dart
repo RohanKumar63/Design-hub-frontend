@@ -84,6 +84,12 @@ const maxServiceTitle = 100;
 const maxServiceDescription = 500;
 const maxServiceImages = 5;
 
+/// Lowest price (₹) a service can be listed at.
+const minServicePrice = 2000;
+
+/// Longest delivery time a service can promise.
+const maxDeliveryDays = 365;
+
 /// The service is gone (deleted elsewhere) or not this designer's.
 class ServiceNotFoundException implements Exception {
   const ServiceNotFoundException(this.id);

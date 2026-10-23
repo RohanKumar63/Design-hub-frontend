@@ -203,6 +203,7 @@ class DesignerField extends StatelessWidget {
     required this.style,
     this.iconAsset,
     this.leadingText,
+    this.trailingText,
     this.isRequired = false,
     this.isOptional = false,
     this.obscure = false,
@@ -227,6 +228,9 @@ class DesignerField extends StatelessWidget {
 
   /// Text shown instead of an icon, e.g. the rupee sign.
   final String? leadingText;
+
+  /// Unit shown after the typed text, e.g. "Days".
+  final String? trailingText;
 
   /// Adds a red asterisk after the label.
   final bool isRequired;
@@ -335,6 +339,15 @@ class DesignerField extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (trailingText != null) ...[
+                    SizedBox(width: style.iconGap),
+                    Text(
+                      trailingText!,
+                      style: style.textStyle.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                   if (onToggleObscure != null)
                     InkResponse(
                       onTap: onToggleObscure,
