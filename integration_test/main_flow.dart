@@ -133,6 +133,9 @@ Future<void> runMainUserFlow(WidgetTester tester) async {
   await _tap(tester, slot);
   await _tap(tester, find.text('Confirm Appointment'));
   await _waitFor(tester, find.text('Appointment Confirmed!'));
+  // The success tick plays over the page first; let it finish.
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pump(const Duration(milliseconds: 400));
   expect(find.text('Add to Calendar'), findsOneWidget);
 
   // Back to Home, then Profile → log out.

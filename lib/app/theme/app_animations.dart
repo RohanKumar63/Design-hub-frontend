@@ -16,6 +16,10 @@ abstract final class AppAnimations {
   /// Double-tap a feed photo: the big heart pops, holds, then fades.
   static const Duration likeBurst = Duration(milliseconds: 900);
 
+  /// Booking done: the success tick plays, holds, then the page shows.
+  static const Duration successTick = Duration(milliseconds: 1500);
+  static const Duration successFade = Duration(milliseconds: 300);
+
   /// The small like icon bumping when a like lands.
   static const Duration likeBump = Duration(milliseconds: 180);
 

@@ -2,27 +2,187 @@ import '../../../../../app/di/services.dart';
 import '../../../../../core/widgets/simple_page.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/app_routes.dart';
+import '../../../../../app/theme/app_animations.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/calendar_launcher.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/success_tick.dart';
 import '../../domain/booking_request.dart';
 import '../widgets/designer_summary_card.dart';
 
 /// Appointment Confirmed page (Figma 182:2048), opened after the user
-/// confirms on the Book Appointment page.
-class BookingConfirmedScreen extends StatelessWidget {
+/// confirms on the Book Appointment page. It opens with a full-screen
+/// success tick ([_ConfirmIntro]) that then fades away to show the page.
+class BookingConfirmedScreen extends StatefulWidget {
   const BookingConfirmedScreen({
     super.key,
     required this.request,
     this.calendar = const DeviceCalendarLauncher(),
+    this.playIntro = true,
   });
+
+  final BookingRequest request;
+  final CalendarLauncher calendar;
+
+  /// `false` opens straight on the page (no tick animation).
+  final bool playIntro;
+
+  @override
+  State<BookingConfirmedScreen> createState() => _BookingConfirmedScreenState();
+}
+
+class _BookingConfirmedScreenState extends State<BookingConfirmedScreen> {
+  late bool _intro = widget.playIntro;
+
+  @override
+  Widget build(BuildContext context) {
+    final page = _ConfirmedPage(
+      request: widget.request,
+      calendar: widget.calendar,
+    );
+    if (!_intro) return page;
+    return Stack(
+      children: [
+        page,
+        Positioned.fill(
+          child: _ConfirmIntro(onDone: () => setState(() => _intro = false)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Full-screen success moment: the tick animation with "Appointment
+/// confirmed", then a fade revealing the page. Tap to skip. With reduced
+/// motion it is skipped.
+class _ConfirmIntro extends StatefulWidget {
+  const _ConfirmIntro({required this.onDone});
+
+  final VoidCallback onDone;
+
+  @override
+  State<_ConfirmIntro> createState() => _ConfirmIntroState();
+}
+
+class _ConfirmIntroState extends State<_ConfirmIntro>
+    with TickerProviderStateMixin {
+  late final AnimationController _tick = AnimationController(
+    vsync: this,
+    duration: AppAnimations.successTick,
+  );
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: AppAnimations.successFade,
+    value: 1,
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (AppAnimations.reduceMotion(context)) {
+      // No animation: show the page at once.
+      WidgetsBinding.instance.addPostFrameCallback((_) => widget.onDone());
+      return;
+    }
+    _play();
+  }
+
+  Future<void> _play() async {
+    try {
+      // Buzz once, as the tick finishes drawing.
+      var buzzed = false;
+      _tick.addListener(() {
+        if (!buzzed && _tick.value >= 0.55) {
+          buzzed = true;
+          HapticFeedback.mediumImpact();
+        }
+      });
+      await _tick.forward().orCancel;
+      await _fade.reverse().orCancel;
+    } on TickerCanceled {
+      return; // disposed
+    }
+    if (mounted) widget.onDone();
+  }
+
+  void _skip() {
+    _tick.stop();
+    _fade.stop();
+    widget.onDone();
+  }
+
+  @override
+  void dispose() {
+    _tick.dispose();
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final label = CurvedAnimation(
+      parent: _tick,
+      curve: const Interval(0.45, 0.75, curve: Curves.easeOut),
+    );
+    return Semantics(
+      liveRegion: true,
+      label: 'Appointment confirmed',
+      button: true,
+      onTapHint: 'show details',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: _skip,
+        behavior: HitTestBehavior.opaque,
+        child: FadeTransition(
+          opacity: _fade,
+          child: ColoredBox(
+            color: AppColors.background,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SuccessTick(progress: _tick, size: 112),
+                  FadeTransition(
+                    opacity: label,
+                    child: SlideTransition(
+                      position: Tween(
+                        begin: const Offset(0, 0.4),
+                        end: Offset.zero,
+                      ).animate(label),
+                      child: Text(
+                        'Appointment confirmed',
+                        style: AppText.heading(
+                          size: 24,
+                          weight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The confirmed page itself.
+class _ConfirmedPage extends StatelessWidget {
+  const _ConfirmedPage({required this.request, required this.calendar});
 
   final BookingRequest request;
   final CalendarLauncher calendar;
