@@ -14,9 +14,9 @@ Connecting the real API: see [BACKEND_GUIDE.md](BACKEND_GUIDE.md).
 | Designer | `designer@designhub.test` | `Designer@1234` | Aarna Mehta, owner of the **Aarna Couture** store |
 
 - Defined once in `lib/core/mock/mock_accounts.dart`. Both login screens show a "Test account (tap to fill)" box in mock mode (`DemoLoginHint`, hidden when `USE_MOCK_DATA=false`).
-- `MockAuthRepository.login` accepts only these; a wrong password says "Incorrect email or password.", and a customer account on the designer login (or the other way) is refused with a message. User sign-up creates and signs in a new customer (an email already in use is refused).
+- `MockAuthRepository.login` accepts only these; a wrong password says "Incorrect email or password.", and a customer account on the designer login (or the other way) is refused with a message. User sign-up starts a *pending* sign-up and "emails" a code (an email already in use is refused); the customer is created and signed in only after `verifySignupOtp`. Mock code: any 6 digits except `000000`. `MockAuthRepository.reset()` / `.clock` for tests.
 - **One designer everywhere**: the designer account owns `MockBackend.signedInDesignerId` (`aarna-couture`). The shell header (`MockDesignerAccountRepository`), My Profile (`MockDesignerProfileRepository`: owner details from the account, brand name / bio / city from the store), the dashboard, own store, posts and reels all read that one store via `MockBackend.currentDesignerId`. Saving My Profile renames the store for customers too (`MockBackend.updateDesigner`).
-- **Session** (`lib/core/session/session.dart`): `Session.signIn(user)` on login / sign-up, `Session.signOut()` on Log out (user Profile tab, designer My Profile → Log Out) and Delete Account. Screens read `Session.firstName`, `city`, `avatarUrl` (it replaced `MockSession`). `TODO(backend)`: keep the auth token here too.
+- **Session** (`lib/core/session/session.dart`): `Session.signIn(user)` on login / sign-up, `Session.signOut()` on Log out (user Profile tab, designer My Profile → Log Out) and Delete Account. Screens read `Session.firstName`, `city`, `avatarUrl` (it replaced `MockSession`). **Stays signed in until logout:** `Session.store` (`SecureSessionStore` in the app, `MemorySessionStore` in tests) saves the profile and tokens encrypted. `main()` calls `Session.restore()` before the first screen, so a saved login opens on Home and Welcome is skipped. `AuthRepository.resumeSession` then confirms it with the server in the background. Sign-out wipes the storage, the image caches and `Services.instance` (`Session.signOutHooks`). Details and the backend steps: BACKEND_GUIDE §12.2.
 - **Route guard** (`lib/app/router/auth_guard.dart`, `GoRouter.redirect`): signed out → the right login; a designer can't open customer pages and a customer can't open designer pages; designer onboarding (verification, store setup, store live) and the shared store posts / reels / portfolio pages are allowed. Tests that open a route directly sign in first with `test/support/test_session.dart` (`signInFor(location)`).
 
 ## 1. Architecture at a glance
@@ -101,7 +101,7 @@ Designer journey: **Login ⇄ Sign up** → **Verification** (under review / app
 
 ## 3. Auth / onboarding screens (shared + user + designer)
 
-Flow: **Welcome → Role (step 1) → Login (step 2) ⇄ Signup (step 3) → Profile setup (step 4) → Account created**
+Flow: **Welcome → Role (step 1) → Login (step 2) ⇄ Signup (step 3) → Verify email code (step 3) → Profile setup (step 4) → Account created**
 
 | Route | Screen file | Figma node |
 |---|---|---|
@@ -117,6 +117,7 @@ Flow: **Welcome → Role (step 1) → Login (step 2) ⇄ Signup (step 3) → Pro
 | `/designer/store-setup/preview` | `store_preview_screen.dart` — `StorePreviewScreen` (DESIGNER) | 56:153 |
 | `/designer/store-live` | `store_live_screen.dart` — `StoreLiveScreen` (DESIGNER) | 256:1482 |
 | `/signup` | `signup_screen.dart` — `SignupScreen` | 62:182 |
+| `/signup/verify` | `signup_otp_screen.dart` — `SignupOtpScreen` (extra: `SignupChallenge`; a deep link without it redirects to `/signup`) | — |
 | `/profile-setup` | `profile_setup_screen.dart` — `ProfileSetupScreen` | 49:115 |
 | `/success` | `account_created_screen.dart` — `AccountCreatedScreen` | 537:299 |
 | `/forgot-password` | `forgot_password_screen.dart` — `ForgotPasswordScreen` | 261:472 |
@@ -157,7 +158,17 @@ Full-bleed photo + gradient overlay SVG (`welcome_overlay.svg`) + leaf + "Fashio
 - Hero illustration is `login_hero_crop.png` (cropped from the Figma image).
 
 ### Signup
-`StackedField` ×4 (caption inside box), `AppCheckbox` for terms. `_signUp()` validates: terms ticked, password ≥ 8 chars, passwords match. On success passes `ProfileSetupArgs(name, email)` to `/profile-setup`.
+`StackedField` ×4 (caption inside box), `AppCheckbox` for terms. `_signUp()` validates: name, email format, terms ticked, password ≥ `AuthConfig.minPasswordLength` with at least one letter and one number, passwords match. `AuthRepository.registerUser` only starts a pending sign-up and returns a `SignupChallenge` (email, name, code expiry, resends left); the screen pushes `/signup/verify` with it. The password is never passed on or stored on the phone.
+
+### Verify email (sign-up code): `features/user/auth/presentation/screens/signup_otp_screen.dart`
+- Six boxes (`OtpBoxes`, shared with the password-reset OTP in `auth/presentation/widgets/otp_boxes.dart`): one hidden digits-only field, so typing, paste and SMS / email autofill (`AutofillHints.oneTimeCode`) work. The boxes shrink on narrow phones. A full code submits by itself; the button cannot double-submit.
+- Email shown masked (`maskEmail`: `r****n@example.com`), with "Wrong email? Change it" (back to the filled form).
+- Limits in `AuthConfig` (the server enforces them; the screen explains them):
+  - the code expires after `otpValidFor` (10 min), with a countdown;
+  - `otpMaxAttempts` (5) wrong codes discard the sign-up, so only "Sign Up Again" is left;
+  - "Resend code" waits `otpResendSeconds` (30 s), at most `otpMaxResends` (3) times, and a new code resets expiry and tries.
+- Errors come from `OtpException` (`attemptsLeft`, `mustRestart`). A wrong code clears the boxes and buzzes. In mock mode a green "Test mode: no email is sent (tap to fill)" box (`DemoOtpHint`, next to `DemoLoginHint`) fills `MockAuthRepository.testCode` (123456) and submits it; it is hidden with the real backend. The boxes stay enabled while a code is being checked, so the keyboard stays open after a wrong code.
+- On success: `Session.signIn(user)` → `/profile-setup` with `ProfileSetupArgs(name, email)`.
 
 ### Profile setup
 - Name (editable, prefilled from signup), email (read-only + "Verified" badge), `_GenderOption` ×3, `_InterestChip` multi-select (`_selected` set), city picker (bottom sheet from `_cities`), marketing consent checkbox.

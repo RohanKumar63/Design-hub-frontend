@@ -6,6 +6,9 @@ abstract final class AppRoutes {
   static const String role = '/role';
   static const String login = '/login';
   static const String signup = '/signup';
+
+  /// Sign-up email code (extra: `SignupChallenge`).
+  static const String signupVerify = '/signup/verify';
   static const String profileSetup = '/profile-setup';
   static const String success = '/success';
   static const String forgotPassword = '/forgot-password';

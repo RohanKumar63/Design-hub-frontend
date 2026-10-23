@@ -9,6 +9,7 @@ import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/router/app_routes.dart';
 import 'package:design_hub/app/router/auth_guard.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
+import 'package:design_hub/core/config/auth_config.dart';
 import 'package:design_hub/core/mock/mock_accounts.dart';
 import 'package:design_hub/core/mock/mock_backend.dart';
 import 'package:design_hub/core/session/session.dart';
@@ -114,12 +115,95 @@ void main() {
         ),
         throwsA(isA<AuthException>()),
       );
-      final created = await auth.registerUser(
+      final challenge = await auth.registerUser(
         fullName: 'Meera Rao',
-        email: 'meera@example.com',
+        email: 'Meera@Example.com',
         password: 'Secret@123',
       );
+      expect(challenge.email, 'meera@example.com');
+      final created = await auth.verifySignupOtp(
+        email: challenge.email,
+        otp: '123456',
+      );
       expect(created.firstName, 'Meera');
+    });
+  });
+
+  group('sign-up email code', () {
+    const auth = MockAuthRepository();
+    const email = 'otp.person@example.com';
+
+    setUp(() {
+      MockAuthRepository.reset();
+      MockAuthRepository.clock = DateTime.now;
+    });
+    tearDown(() => MockAuthRepository.clock = DateTime.now);
+
+    Future<void> start() => auth.registerUser(
+      fullName: 'Otp Person',
+      email: email,
+      password: 'Secret@123',
+    );
+
+    test('a code is needed: no pending sign-up, no account', () async {
+      await expectLater(
+        auth.verifySignupOtp(email: email, otp: '123456'),
+        throwsA(
+          isA<OtpException>().having((e) => e.mustRestart, 'restart', true),
+        ),
+      );
+    });
+
+    test('wrong codes count down, then the sign-up is discarded', () async {
+      await start();
+      for (var left = AuthConfig.otpMaxAttempts - 1; left > 0; left--) {
+        await expectLater(
+          auth.verifySignupOtp(email: email, otp: '000000'),
+          throwsA(
+            isA<OtpException>()
+                .having((e) => e.attemptsLeft, 'left', left)
+                .having((e) => e.mustRestart, 'restart', false),
+          ),
+        );
+      }
+      await expectLater(
+        auth.verifySignupOtp(email: email, otp: '000000'),
+        throwsA(
+          isA<OtpException>().having((e) => e.mustRestart, 'restart', true),
+        ),
+      );
+      // Locked out: even a right code no longer works.
+      await expectLater(
+        auth.verifySignupOtp(email: email, otp: '123456'),
+        throwsA(isA<OtpException>()),
+      );
+    });
+
+    test('an expired code is refused; a new one works', () async {
+      final start0 = DateTime(2026, 1, 1, 10);
+      MockAuthRepository.clock = () => start0;
+      await start();
+      MockAuthRepository.clock = () =>
+          start0.add(AuthConfig.otpValidFor + const Duration(seconds: 1));
+      await expectLater(
+        auth.verifySignupOtp(email: email, otp: '123456'),
+        throwsA(isA<OtpException>()),
+      );
+      final again = await auth.resendSignupOtp(email);
+      expect(again.resendsLeft, AuthConfig.otpMaxResends - 1);
+      final user = await auth.verifySignupOtp(email: email, otp: '123456');
+      expect(user.email, email);
+    });
+
+    test('resends are limited', () async {
+      await start();
+      for (var i = 0; i < AuthConfig.otpMaxResends; i++) {
+        await auth.resendSignupOtp(email);
+      }
+      await expectLater(
+        auth.resendSignupOtp(email),
+        throwsA(isA<OtpException>()),
+      );
     });
   });
 
@@ -216,8 +300,9 @@ void main() {
       await tester.tap(find.text('Log In'));
       await _settle(tester);
       expect(_path, AppRoutes.designerHome);
+      // The dashboard greets that designer by first name.
       expect(
-        find.text(MockBackend.designer(MockBackend.signedInDesignerId)!.name),
+        find.text('Hi ${MockAccounts.designer.user.firstName},'),
         findsOneWidget,
       );
     });

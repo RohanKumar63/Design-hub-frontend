@@ -8,9 +8,8 @@ import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
-import 'profile_setup_screen.dart';
 import '../../../../../app/di/services.dart';
-import '../../../../../core/session/session.dart';
+import '../../../../../core/config/auth_config.dart';
 import '../../../../auth/domain/auth_repository.dart';
 import '../../../../../core/constants/app_icons.dart';
 
@@ -36,6 +35,8 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _busy = false;
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final _letter = RegExp(r'[A-Za-z]');
+  static final _digit = RegExp(r'\d');
 
   @override
   void dispose() {
@@ -61,8 +62,14 @@ class _SignupScreenState extends State<SignupScreen> {
       _toast('Please accept the Terms of Service and Privacy Policy');
       return;
     }
-    if (_password.text.length < 8) {
-      _toast('Password must be at least 8 characters');
+    if (_password.text.length < AuthConfig.minPasswordLength) {
+      _toast(
+        'Password must be at least ${AuthConfig.minPasswordLength} characters',
+      );
+      return;
+    }
+    if (!_letter.hasMatch(_password.text) || !_digit.hasMatch(_password.text)) {
+      _toast('Password needs at least one letter and one number');
       return;
     }
     if (_password.text != _confirm.text) {
@@ -71,15 +78,12 @@ class _SignupScreenState extends State<SignupScreen> {
     }
     setState(() => _busy = true);
     try {
-      final user = await (widget.repository ?? Services.instance.auth)
+      final challenge = await (widget.repository ?? Services.instance.auth)
           .registerUser(fullName: name, email: email, password: _password.text);
       if (!mounted) return;
-      // Signed in straight away; profile setup fills in the rest.
-      Session.signIn(user);
-      context.go(
-        AppRoutes.profileSetup,
-        extra: ProfileSetupArgs(name: name, email: email),
-      );
+      // Not signed in yet: the emailed code proves the address first. Only
+      // the email and name go to the next screen, never the password.
+      context.push(AppRoutes.signupVerify, extra: challenge);
     } on AuthException catch (e) {
       if (mounted) _toast(e.message);
     } catch (_) {

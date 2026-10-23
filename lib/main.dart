@@ -1,16 +1,24 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import 'app/di/services.dart';
 import 'app/router/app_router.dart';
+import 'app/router/app_routes.dart';
 import 'app/theme/app_theme.dart';
 import 'core/content/app_banners.dart';
+import 'core/config/api_config.dart';
 import 'core/location/device_location.dart';
+import 'core/session/session.dart';
+import 'core/session/session_store.dart';
 import 'core/widgets/app_frame.dart';
 import 'features/reels/presentation/widgets/reel_video.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await _restoreLogin();
   // Fire and forget: screens use bundled banners until (and unless) the
   // backend returns overrides.
   AppBanners.refresh(Services.instance.banners);
@@ -20,6 +28,44 @@ void main() {
   ReelVideo.enabled = true;
   if (kDebugMode) _labelErrors();
   runApp(const DesignHubApp());
+  unawaited(_confirmLogin());
+}
+
+/// Stay signed in across restarts: the login saved on the phone (encrypted)
+/// is put back before the first screen, so a signed-in user opens on Home.
+Future<void> _restoreLogin() async {
+  Session.store = SecureSessionStore();
+  Session.signOutHooks.addAll([
+    // Nothing of the previous account stays on the phone or in memory.
+    () => DefaultCacheManager().emptyCache(),
+    () async => PaintingBinding.instance.imageCache.clear(),
+    () async => Services.instance = ApiConfig.useMockData
+        ? Services.mock()
+        : Services.api(),
+  ]);
+  await Session.restore();
+}
+
+/// After the first frame: asks the server whether the saved login is still
+/// valid. Revoked (logged out elsewhere, password changed, account gone) →
+/// sign out and show Welcome. No network → keep the saved login.
+Future<void> _confirmLogin() async {
+  final saved = Session.user;
+  if (saved == null) return;
+  try {
+    final fresh = await Services.instance.auth
+        .resumeSession(saved)
+        .timeout(const Duration(seconds: 15));
+    if (Session.user?.id != saved.id) return; // changed meanwhile
+    if (fresh == null) {
+      Session.signOut();
+      appRouter.go(AppRoutes.welcome);
+    } else {
+      Session.refreshProfile(fresh);
+    }
+  } catch (_) {
+    // Offline or server down: carry on with the saved login.
+  }
 }
 
 /// Debug only: after Flutter's normal report, prints every error again as a
