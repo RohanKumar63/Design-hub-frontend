@@ -55,6 +55,9 @@ abstract final class AppIcons {
   static const String clock = '$_dir/clock.svg';
   static const String creditCard = '$_dir/credit-card.svg';
   static const String gift = '$_dir/gift.svg';
+  static const String coins = '$_dir/coins.svg';
+  static const String userPlus = '$_dir/user-plus.svg';
+  static const String calendarCheck = '$_dir/calendar-check.svg';
   static const String logOut = '$_dir/log-out.svg';
   static const String settings = '$_dir/settings.svg';
   static const String briefcase = '$_dir/briefcase.svg';

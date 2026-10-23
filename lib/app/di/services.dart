@@ -37,6 +37,11 @@ import '../../features/user/discovery/data/mock_discovery_repository.dart';
 import '../../features/user/discovery/domain/discovery_repository.dart';
 import '../../features/user/feed/data/mock_feed_repository.dart';
 import '../../features/user/feed/domain/feed_repository.dart';
+import '../../features/user/rewards/data/mock_rewards_repository.dart';
+import '../../features/user/rewards/domain/coins.dart';
+import '../../features/user/wishlist/data/mock_wishlist_repository.dart';
+import '../../features/user/wishlist/domain/wishlist_repository.dart';
+import '../../features/user/wishlist/presentation/wishlist_store.dart';
 import '../../features/user/following/data/mock_follow_repository.dart';
 import '../../features/user/following/domain/follow_repository.dart';
 import '../../features/user/following/presentation/follow_store.dart';
@@ -115,7 +120,10 @@ class Services {
     DesignerNotificationRepository notifications =
         const MockDesignerNotificationRepository(),
     required FollowRepository follows,
+    WishlistRepository? wishlist,
+    this.rewards = const MockRewardsRepository(),
   }) : followStore = FollowStore(follows),
+       wishlist = WishlistStore(wishlist ?? MockWishlistRepository()),
        designerNotifications = NotificationCenter(notifications);
 
   /// Mock repositories, all reading the same `MockBackend` data so one
@@ -155,6 +163,8 @@ class Services {
       ),
       reels: MockReelRepository(simulateError: error, simulateEmpty: empty),
       follows: follows,
+      wishlist: MockWishlistRepository(simulateError: error),
+      rewards: MockRewardsRepository(simulateError: error),
       content: MockContentRepository(simulateError: error),
       bookings: MockBookingRepository(
         simulateError: error,
@@ -287,6 +297,13 @@ class Services {
 
   /// App-wide follow state (shared by store page, feed, …).
   final FollowStore followStore;
+
+  /// App-wide saved designers (every heart, the Profile count and the
+  /// Wishlist page).
+  final WishlistStore wishlist;
+
+  /// Customer reward coins (Profile → Coins).
+  final RewardsRepository rewards;
 
   /// Designer side: where the store is (address + map pin).
   final StoreLocationRepository storeLocation;

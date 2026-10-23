@@ -13,6 +13,12 @@ abstract final class AppAnimations {
   static const double hideAfterScroll = 24;
   static const double showAfterScroll = 6;
 
+  /// Double-tap a feed photo: the big heart pops, holds, then fades.
+  static const Duration likeBurst = Duration(milliseconds: 900);
+
+  /// The small like icon bumping when a like lands.
+  static const Duration likeBump = Duration(milliseconds: 180);
+
   /// [duration], or zero when the device asks for reduced motion
   /// (Settings → Accessibility → Remove animations).
   static Duration of(BuildContext context, Duration duration) =>

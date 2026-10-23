@@ -30,6 +30,10 @@ abstract final class AppImages {
   static const String roleUser = '$_dir/role_user.png';
   static const String roleDesigner = '$_dir/role_designer.png';
 
+  // Bundled banner defaults (the backend may still replace them).
+  static const String accountCreatedBanner = '$_dir/success_banner.png';
+  static const String servicesHero = '$_dir/services_hero.jpg';
+
   // User section
   static const String profileHeader = '$_dir/profile_header_bg.png';
 

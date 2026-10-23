@@ -7,7 +7,7 @@ class UserProfile {
     required this.avatarUrl,
     required this.walletBalance,
     required this.wishlistCount,
-    required this.bookingCount,
+    required this.coinBalance,
     required this.profileCompletion,
     this.email,
   });
@@ -23,7 +23,9 @@ class UserProfile {
   /// Wallet balance in rupees.
   final num walletBalance;
   final int wishlistCount;
-  final int bookingCount;
+
+  /// Reward coins (Coins page).
+  final int coinBalance;
 
   /// 0.0 – 1.0. The "Complete your profile" banner shows while below 1.
   final double profileCompletion;

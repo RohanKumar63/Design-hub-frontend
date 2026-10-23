@@ -193,12 +193,18 @@ abstract final class AppRoutes {
       ? '/store/$designerId/reels'
       : '/store/$designerId/reels?start=$startReelId';
   static const String bookings = '/bookings';
+
+  /// Bookings tab → "See all".
+  static const String bookingsUpcoming = '/bookings/upcoming';
+  static const String bookingsPast = '/bookings/past';
   static const String profile = '/profile';
 
   // Pages opened from the user's Profile tab (keep the bottom nav).
   static const String userEditProfile = '/profile/edit';
   static const String userLocation = '/profile/location';
   static const String userHelp = '/profile/help';
+  static const String userWishlist = '/profile/wishlist';
+  static const String userCoins = '/profile/coins';
   static const String userNotificationSettings = '/profile/notifications';
   static const String userAccountSettings = '/profile/account';
   static const String userChangePassword = '/profile/account/password';

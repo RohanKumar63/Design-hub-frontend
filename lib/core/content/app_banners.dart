@@ -3,15 +3,16 @@ import 'app_photos.dart';
 
 /// Places in the app that show a fixed banner/hero image which the backend
 /// (CMS) may replace — e.g. a seasonal "Book your next appointment" picture.
-/// Each slot has a default: a real photo on the CDN ([AppPhotos]) or, for
-/// the profile header texture, a bundled asset.
+/// Each slot has a default: a real photo on the CDN ([AppPhotos]) or a
+/// bundled asset (profile header texture, account-created banner, services
+/// hero).
 enum BannerSlot {
   bookingsPromo(AppPhotos.bookingsPromo),
   profileHeader(AppImages.profileHeader),
-  accountCreated(AppPhotos.accountCreated),
+  accountCreated(AppImages.accountCreatedBanner),
   storeLiveHero(AppPhotos.storeLiveHero),
   navReels(AppPhotos.navReels),
-  servicesHero(AppPhotos.servicesHero);
+  servicesHero(AppImages.servicesHero);
 
   const BannerSlot(this.defaultSource);
 

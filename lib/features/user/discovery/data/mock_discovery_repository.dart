@@ -135,6 +135,9 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     return _filterOptions;
   }
 
+  /// Card data for [d] (also used by the wishlist mock).
+  static DesignerSummary summaryOf(MockDesigner d) => _summary(d);
+
   static DesignerSummary _summary(MockDesigner d) => DesignerSummary(
     id: d.id,
     name: d.name,
