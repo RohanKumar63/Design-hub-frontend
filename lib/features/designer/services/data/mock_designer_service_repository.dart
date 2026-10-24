@@ -100,7 +100,9 @@ class MockDesignerServiceRepository implements DesignerServiceRepository {
         d.description.length > maxServiceDescription) {
       throw ArgumentError('Invalid description');
     }
-    if (d.price <= 0 || d.deliveryDays <= 0) {
+    if (d.price < minServicePrice ||
+        d.deliveryDays <= 0 ||
+        d.deliveryDays > maxDeliveryDays) {
       throw ArgumentError('Invalid price or delivery time');
     }
     if (d.images.length > maxServiceImages) {

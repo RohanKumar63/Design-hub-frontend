@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_colors.dart';
 import '../config/api_config.dart';
 import '../media/memory_images.dart';
+import '../network/network_status.dart';
 import '../content/app_banners.dart';
 
 /// Single widget for every picture that can come from the backend.
@@ -86,16 +87,25 @@ class AppImage extends StatelessWidget {
       final cacheW = (width != null && width!.isFinite)
           ? (width! * dpr).round()
           : null;
-      image = CachedNetworkImage(
-        imageUrl: src,
-        width: width,
-        height: height,
-        fit: fit,
-        alignment: alignment,
-        memCacheWidth: cacheW,
-        fadeInDuration: const Duration(milliseconds: 150),
-        placeholder: (_, _) => _placeholder(),
-        errorWidget: (_, _, _) => _fallback(),
+      // Rebuilt with a new key when the phone comes back online, so a
+      // photo that failed offline loads by itself. Offline failures show
+      // the soft placeholder, not a "broken image" icon.
+      final network = NetworkStatus.instance;
+      image = ListenableBuilder(
+        listenable: network,
+        builder: (context, _) => CachedNetworkImage(
+          key: ValueKey('$src#${network.generation}'),
+          imageUrl: src,
+          width: width,
+          height: height,
+          fit: fit,
+          alignment: alignment,
+          memCacheWidth: cacheW,
+          fadeInDuration: const Duration(milliseconds: 150),
+          placeholder: (_, _) => _placeholder(),
+          errorWidget: (_, _, _) =>
+              network.isOnline ? _fallback() : _placeholder(),
+        ),
       );
     }
     return Semantics(image: true, label: semanticLabel, child: image);

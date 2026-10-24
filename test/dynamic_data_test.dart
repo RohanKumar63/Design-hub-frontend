@@ -3,6 +3,7 @@ import 'package:design_hub/core/session/user_role.dart';
 import 'package:design_hub/features/user/account/data/mock_user_account_repository.dart';
 import 'package:design_hub/core/utils/formatters.dart';
 import 'package:design_hub/core/widgets/app_image.dart';
+import 'package:design_hub/app/di/services.dart';
 import 'package:design_hub/features/user/bookings/data/mock_booking_repository.dart';
 import 'package:design_hub/features/user/bookings/presentation/screens/bookings_screen.dart';
 import 'package:design_hub/features/user/profile/data/mock_profile_repository.dart';
@@ -147,6 +148,11 @@ void main() {
     });
 
     testWidgets('populated account: real values, no banner', (tester) async {
+      Services.instance = Services.mock();
+      // One heart saved anywhere shows on the Wishlist tile.
+      await tester.runAsync(
+        () => Services.instance.wishlist.toggle('aarna-couture'),
+      );
       await tester.pumpWidget(
         _host(
           const ProfileScreen(
@@ -156,8 +162,11 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('₹1,250'), findsOneWidget);
-      expect(find.text('5 saved items'), findsOneWidget);
-      expect(find.text('3 bookings'), findsOneWidget);
+      expect(find.text('1 saved item'), findsOneWidget);
+      // Bookings tile was replaced by Coins.
+      expect(find.text('Coins'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^\d+ coins$')), findsOneWidget);
+      expect(find.text('Bookings'), findsNothing);
       expect(find.text('Complete your profile'), findsNothing);
     });
   });

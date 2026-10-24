@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'session_store.dart';
 import 'user_role.dart';
 
 /// The account that is signed in, as returned by the auth backend.
@@ -75,31 +76,93 @@ class SignedInUser {
 /// Who is using the app right now. Login fills it, logout clears it; screens
 /// read the name / city / avatar from here instead of keeping their own copy.
 ///
-/// `TODO(backend)`: also keep the auth token here (and in secure storage) so
-/// the API repositories can send it.
+/// The login is kept in [store] (encrypted on the phone), so the app stays
+/// signed in across restarts until the user logs out. Login tokens live
+/// here and in the store only: screens never read them, only the API
+/// client does ([accessToken]).
 abstract final class Session {
   /// Side of the app picked on the role screen (before signing in).
   static UserRole role = UserRole.user;
 
   static SignedInUser? _user;
+  static AuthTokens? _tokens;
 
   static SignedInUser? get user => _user;
   static bool get isSignedIn => _user != null;
+
+  /// Where the login survives restarts. The app sets [SecureSessionStore]
+  /// in `main()`; tests keep the in-memory one.
+  static SessionStore store = MemorySessionStore();
+
+  /// For the API client's `Authorization` header only.
+  static String? get accessToken => _tokens?.accessToken;
+  static String? get refreshToken => _tokens?.refreshToken;
+
+  /// Run after every sign-out (the app clears cached images and the
+  /// previous user's in-memory data). Errors are ignored.
+  static final List<Future<void> Function()> signOutHooks = [];
+
+  /// App start: puts back the login saved by [signIn]. Returns it, or
+  /// `null` when nobody is signed in.
+  static Future<SignedInUser?> restore() async {
+    final saved = await store.read();
+    if (saved == null) return null;
+    _user = saved.user;
+    _tokens = saved.tokens;
+    role = saved.user.role;
+    _changes.value++;
+    return saved.user;
+  }
+
+  /// The API client got fresh tokens (refresh): keep them.
+  static void updateTokens(AuthTokens tokens) {
+    _tokens = tokens;
+    _save();
+  }
+
+  static void _save() {
+    final u = _user;
+    if (u == null) return;
+    store.write(StoredSession(user: u, tokens: _tokens)).catchError((_) {
+      // Could not save: the app still works, it just asks to log in again
+      // next time.
+    });
+  }
 
   /// Fires when the signed-in account or one of its details changes, so
   /// headers and location-based lists refresh (`ListenableBuilder`).
   static Listenable get changes => _changes;
   static final _changes = ValueNotifier<int>(0);
 
-  static void signIn(SignedInUser user) {
+  /// [tokens] come from the backend login (the mock has none).
+  static void signIn(SignedInUser user, {AuthTokens? tokens}) {
+    _user = user;
+    _tokens = tokens;
+    role = user.role;
+    _changes.value++;
+    _save();
+  }
+
+  /// The server returned newer details for the same account (app start):
+  /// keeps the tokens.
+  static void refreshProfile(SignedInUser user) {
+    if (_user?.id != user.id) return;
     _user = user;
     role = user.role;
     _changes.value++;
+    _save();
   }
 
+  /// Logout / account deleted: forgets the user and tokens in memory and
+  /// on the phone, then runs [signOutHooks].
   static void signOut() {
     _user = null;
+    _tokens = null;
     _changes.value++;
+    store.clear().catchError((_) {});
+    for (final hook in signOutHooks) {
+      hook().catchError((_) {});
+    }
   }
 
   /// Profile setup / edit changed some details (`null` = keep).
@@ -132,7 +195,10 @@ abstract final class Session {
         next.latitude != u.latitude ||
         next.longitude != u.longitude;
     _user = next;
-    if (changed) _changes.value++;
+    if (changed) {
+      _changes.value++;
+      _save();
+    }
   }
 
   /// Location was turned off: distances are no longer measured from the
@@ -151,7 +217,4 @@ abstract final class Session {
   static String get city => _user?.city ?? 'Bangalore';
   static String get country => _user?.country ?? 'India';
   static String? get avatarUrl => _user?.avatarUrl;
-
-  // TODO(confirm): from a notifications repository.
-  static int unreadNotifications = 1;
 }

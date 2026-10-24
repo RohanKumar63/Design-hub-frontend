@@ -398,6 +398,9 @@ class _ServiceCard extends StatelessWidget {
   }
 }
 
+/// Portfolio collection cover: large portrait photo with the collection
+/// name on a dark fade. About 2½ fit the screen, so the cut-off last one
+/// shows the row scrolls.
 class _PortfolioTile extends StatelessWidget {
   const _PortfolioTile({required this.item, required this.onTap});
 
@@ -406,19 +409,54 @@ class _PortfolioTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = (MediaQuery.sizeOf(context).width * 0.38).clamp(130.0, 180.0);
+    final height = width * 1.3;
     return Semantics(
       button: true,
       label: item.title,
       excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: AppImage(
-            item.imageUrl,
-            width: 74,
-            height: 88,
-            fit: BoxFit.cover,
+      child: Material(
+        color: AppColors.imagePlaceholder,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AppImage(item.imageUrl, fit: BoxFit.cover),
+                // Fade so the name stays readable on any photo.
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, AppColors.scrimStrong],
+                      stops: [0.55, 1],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 10,
+                  right: 10,
+                  bottom: 10,
+                  child: Text(
+                    item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body(
+                      size: 13,
+                      weight: FontWeight.w600,
+                      color: AppColors.onPrimary,
+                      height: 1.25,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

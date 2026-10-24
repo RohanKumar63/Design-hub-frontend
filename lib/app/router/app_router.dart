@@ -22,11 +22,17 @@ import '../../features/user/auth/presentation/screens/account_created_screen.dar
 import '../../features/user/auth/presentation/screens/login_screen.dart';
 import '../../features/user/auth/presentation/screens/profile_setup_screen.dart';
 import '../../features/auth/presentation/screens/role_selection_screen.dart';
+import '../../features/auth/domain/auth_repository.dart';
+import '../../features/user/auth/presentation/screens/signup_otp_screen.dart';
 import '../../features/user/auth/presentation/screens/signup_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/user/booking_flow/domain/booking_request.dart';
 import '../../features/user/booking_flow/presentation/screens/book_appointment_screen.dart';
 import '../../features/user/booking_flow/presentation/screens/booking_confirmed_screen.dart';
+import '../../features/user/bookings/presentation/screens/booking_list_screen.dart';
+import '../../features/user/notifications/presentation/screens/user_notifications_screen.dart';
+import '../../features/user/rewards/presentation/screens/coins_screen.dart';
+import '../../features/user/wishlist/presentation/screens/wishlist_screen.dart';
 import '../../features/user/bookings/presentation/screens/bookings_screen.dart';
 import '../../features/user/portfolio/presentation/screens/collection_gallery_screen.dart';
 import '../../features/user/portfolio/presentation/screens/portfolio_screen.dart';
@@ -111,7 +117,19 @@ final GoRouter appRouter = GoRouter(
         doc: LegalDoc.fromSlug(state.pathParameters['doc']!) ?? LegalDoc.terms,
       ),
     ),
+    GoRoute(
+      path: AppRoutes.userNotifications,
+      builder: (_, _) => const UserNotificationsScreen(),
+    ),
     GoRoute(path: AppRoutes.signup, builder: (_, _) => const SignupScreen()),
+    GoRoute(
+      path: AppRoutes.signupVerify,
+      // Only reachable from Sign Up: a deep link has no sign-up in progress.
+      redirect: (_, state) =>
+          state.extra is SignupChallenge ? null : AppRoutes.signup,
+      builder: (_, state) =>
+          SignupOtpScreen(challenge: state.extra! as SignupChallenge),
+    ),
     GoRoute(
       path: AppRoutes.profileSetup,
       builder: (_, state) => ProfileSetupScreen(
@@ -600,6 +618,17 @@ final GoRouter appRouter = GoRouter(
               path: AppRoutes.bookings,
               builder: (_, _) => const BookingsScreen(),
               routes: [
+                // Before ':id', so these are not read as booking ids.
+                GoRoute(
+                  path: 'upcoming',
+                  builder: (_, _) =>
+                      const BookingListScreen(kind: BookingListKind.upcoming),
+                ),
+                GoRoute(
+                  path: 'past',
+                  builder: (_, _) =>
+                      const BookingListScreen(kind: BookingListKind.past),
+                ),
                 GoRoute(
                   path: ':id',
                   builder: (_, state) => UserBookingDetailsScreen(
@@ -628,6 +657,11 @@ final GoRouter appRouter = GoRouter(
                   path: 'help',
                   builder: (_, _) => const UserHelpScreen(),
                 ),
+                GoRoute(
+                  path: 'wishlist',
+                  builder: (_, _) => const WishlistScreen(),
+                ),
+                GoRoute(path: 'coins', builder: (_, _) => const CoinsScreen()),
                 GoRoute(
                   path: 'notifications',
                   builder: (_, _) => const UserNotificationSettingsScreen(),

@@ -6,7 +6,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_logo.dart';
-import '../../../../../core/widgets/notification_bell.dart';
+import '../../../notifications/presentation/user_notification_bell.dart';
 
 /// Discovery header (search + results): back, one-row logo, city, bell.
 class DiscoveryHeader extends StatelessWidget {
@@ -100,14 +100,10 @@ class DiscoveryHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          // TODO(confirm): open notifications once that screen is designed.
-          NotificationBell(
-            unreadCount: Session.unreadNotifications,
+          const UserNotificationBell(
             outlined: false,
             size: 44,
             iconSize: 24,
-            iconColor: AppColors.primary,
-            dotColor: AppColors.like,
             dotSize: 11,
             dotBorderColor: AppColors.background,
           ),

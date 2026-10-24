@@ -10,14 +10,13 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../../../../core/session/session.dart';
-import '../../../../../core/widgets/notification_bell.dart';
 
 import '../../domain/booking.dart';
 import '../../domain/booking_repository.dart';
-import '../widgets/booking_card.dart';
+import 'booking_list_screen.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/content/app_banners.dart';
+import '../../../notifications/presentation/user_notification_bell.dart';
 
 enum _Filter {
   all('All'),
@@ -114,21 +113,16 @@ class _BookingsScreenState extends State<BookingsScreen> {
                     emptyText: 'No upcoming bookings',
                     emptyAction: 'Explore designers',
                     onEmptyAction: () => context.go(AppRoutes.search),
-                    itemBuilder: (b) => BookingCard(
-                      booking: b,
-                      onViewDetails: () =>
-                          context.push(AppRoutes.userBooking(b.id)),
-                    ),
+                    onSeeAll: () => context.push(AppRoutes.bookingsUpcoming),
+                    itemBuilder: (b) => bookingCardFor(context, b),
                   ),
                 if (_filter == _Filter.all || _filter == _Filter.completed)
                   _Section(
                     title: 'Past Bookings',
                     items: completed,
                     emptyText: 'No past bookings',
-                    itemBuilder: (b) => BookingCard(
-                      booking: b,
-                      onBookAgain: () => context.go(AppRoutes.home),
-                    ),
+                    onSeeAll: () => context.push(AppRoutes.bookingsPast),
+                    itemBuilder: (b) => bookingCardFor(context, b),
                   ),
               ],
             ],
@@ -169,14 +163,7 @@ class _Header extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          // TODO(confirm): open Notifications (PRD 6.11).
-          NotificationBell(
-            unreadCount: Session.unreadNotifications,
-            size: 44,
-            iconSize: 22,
-            borderColor: AppColors.border,
-            iconColor: AppColors.primary,
-          ),
+          const UserNotificationBell(size: 44, iconSize: 22),
         ],
       ),
     );
@@ -343,9 +330,16 @@ class _Section extends StatelessWidget {
     required this.items,
     required this.emptyText,
     required this.itemBuilder,
+    required this.onSeeAll,
     this.emptyAction,
     this.onEmptyAction,
   });
+
+  /// How many cards the tab shows before "See all".
+  static const _preview = 2;
+
+  /// Opens the full list ("See all").
+  final VoidCallback onSeeAll;
 
   final String title;
   final List<Booking> items;
@@ -378,23 +372,35 @@ class _Section extends StatelessWidget {
               ),
               if (items.isNotEmpty) const SizedBox(width: 8),
               if (items.isNotEmpty)
-                Row(
-                  children: [
-                    Text(
-                      'See all',
-                      style: AppText.body(
-                        size: 13,
-                        weight: FontWeight.w600,
-                        color: AppColors.secondary,
+                Semantics(
+                  button: true,
+                  label: 'See all ${title.toLowerCase()}',
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: onSeeAll,
+                    behavior: HitTestBehavior.opaque,
+                    child: MinTapArea(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'See all',
+                            style: AppText.body(
+                              size: 13,
+                              weight: FontWeight.w600,
+                              color: AppColors.secondary,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const AppIcon(
+                            AppIcons.chevronRight,
+                            size: 12,
+                            color: AppColors.secondary,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    const AppIcon(
-                      AppIcons.chevronRight,
-                      size: 12,
-                      color: AppColors.secondary,
-                    ),
-                  ],
+                  ),
                 ),
             ],
           ),
@@ -408,7 +414,7 @@ class _Section extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
             )
           else
-            for (final booking in items) ...[
+            for (final booking in items.take(_preview)) ...[
               itemBuilder(booking),
               const SizedBox(height: 16),
             ],

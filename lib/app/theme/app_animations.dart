@@ -13,6 +13,20 @@ abstract final class AppAnimations {
   static const double hideAfterScroll = 24;
   static const double showAfterScroll = 6;
 
+  /// Double-tap a feed photo: the big heart pops, holds, then fades.
+  static const Duration likeBurst = Duration(milliseconds: 900);
+
+  /// App start: the logo animation (2.4 s) plus a short hold, then fade.
+  static const Duration splashHold = Duration(milliseconds: 2700);
+  static const Duration splashFade = Duration(milliseconds: 350);
+
+  /// Booking done: the success tick plays, holds, then the page shows.
+  static const Duration successTick = Duration(milliseconds: 1500);
+  static const Duration successFade = Duration(milliseconds: 300);
+
+  /// The small like icon bumping when a like lands.
+  static const Duration likeBump = Duration(milliseconds: 180);
+
   /// [duration], or zero when the device asks for reduced motion
   /// (Settings → Accessibility → Remove animations).
   static Duration of(BuildContext context, Duration duration) =>

@@ -18,8 +18,14 @@ abstract final class AppImages {
   static const String logoWordmark = '$_dir/logo_flaunze.png';
   static const String logoWordmarkLight = '$_dir/logo_flaunze_light.png';
 
+  /// Opening animation: "flaunze" written out, then the globe (2.4 s,
+  /// plays once and holds the last frame).
+  static const String splashAnimation = '$_dir/splash_flaunze.gif';
+
   // Onboarding / auth (fixed design artwork; changes only with an app update)
   static const String welcomeBackground = '$_dir/welcome_bg.png';
+  static const String welcomeLeafRight = '$_dir/welcome_leaf_right.png';
+  static const String welcomeLeafLeft = '$_dir/welcome_leaf_left.png';
   static const String loginHero = '$_dir/login_hero_crop.png';
   static const String designerLoginHero = '$_dir/designer_login_hero.png';
   static const String authWave = '$_dir/auth_wave.png';
@@ -27,6 +33,10 @@ abstract final class AppImages {
   static const String authIllustration = '$_dir/auth_girl.png';
   static const String roleUser = '$_dir/role_user.png';
   static const String roleDesigner = '$_dir/role_designer.png';
+
+  // Bundled banner defaults (the backend may still replace them).
+  static const String accountCreatedBanner = '$_dir/success_banner.png';
+  static const String servicesHero = '$_dir/services_hero.jpg';
 
   // User section
   static const String profileHeader = '$_dir/profile_header_bg.png';

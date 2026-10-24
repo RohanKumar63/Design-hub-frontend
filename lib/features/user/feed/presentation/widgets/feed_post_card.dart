@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../../app/theme/app_animations.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
@@ -37,6 +40,17 @@ class _FeedPostCardState extends State<FeedPostCard> {
   late bool _liked = widget.post.liked;
   late bool _saved = widget.post.saved;
   int _page = 0;
+
+  /// Bumped on every double tap; the big heart replays when it changes.
+  int _burst = 0;
+
+  /// Double-tap the photo: always likes (never unlikes, like Instagram)
+  /// and plays the big heart, even when the post was already liked.
+  void _doubleTapLike() {
+    HapticFeedback.lightImpact();
+    setState(() => _burst++);
+    if (!_liked) _toggleLike();
+  }
 
   /// Optimistic: flips at once, rolls back if the server refuses.
   Future<void> _toggleLike() async {
@@ -80,6 +94,8 @@ class _FeedPostCardState extends State<FeedPostCard> {
             post: p,
             page: _page,
             onPage: (i) => setState(() => _page = i),
+            burst: _burst,
+            onDoubleTap: _doubleTapLike,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
@@ -254,11 +270,21 @@ class _Header extends StatelessWidget {
 }
 
 class _Media extends StatelessWidget {
-  const _Media({required this.post, required this.page, required this.onPage});
+  const _Media({
+    required this.post,
+    required this.page,
+    required this.onPage,
+    required this.burst,
+    required this.onDoubleTap,
+  });
 
   final FeedPost post;
   final int page;
   final ValueChanged<int> onPage;
+
+  /// Changes on each double tap (replays the heart).
+  final int burst;
+  final VoidCallback onDoubleTap;
 
   @override
   Widget build(BuildContext context) {
@@ -270,14 +296,20 @@ class _Media extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            PageView.builder(
-              itemCount: urls.isEmpty ? 1 : urls.length,
-              onPageChanged: onPage,
-              itemBuilder: (_, i) => AppImage(
-                urls.isEmpty ? null : urls[i],
-                semanticLabel: '${post.title} by ${post.handle}',
+            // Double tap anywhere on the photo likes it; swiping still
+            // pages through the photos.
+            GestureDetector(
+              onDoubleTap: onDoubleTap,
+              child: PageView.builder(
+                itemCount: urls.isEmpty ? 1 : urls.length,
+                onPageChanged: onPage,
+                itemBuilder: (_, i) => AppImage(
+                  urls.isEmpty ? null : urls[i],
+                  semanticLabel: '${post.title} by ${post.handle}',
+                ),
               ),
             ),
+            Positioned.fill(child: _LikeBurst(trigger: burst)),
             if (urls.length > 1)
               Positioned(
                 top: 8,
@@ -308,7 +340,7 @@ class _Media extends StatelessWidget {
   }
 }
 
-class _ToggleIcon extends StatelessWidget {
+class _ToggleIcon extends StatefulWidget {
   const _ToggleIcon({
     required this.label,
     required this.selected,
@@ -324,16 +356,164 @@ class _ToggleIcon extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_ToggleIcon> createState() => _ToggleIconState();
+}
+
+/// Bumps only when it turns on (a like from the button or a double tap),
+/// not for posts that were already liked when the feed opened.
+class _ToggleIconState extends State<_ToggleIcon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _bump = AnimationController(
+    vsync: this,
+    duration: AppAnimations.likeBump,
+    value: 1,
+  );
+
+  late final Animation<double> _scale = Tween(
+    begin: 1.35,
+    end: 1.0,
+  ).chain(CurveTween(curve: Curves.easeOutBack)).animate(_bump);
+
+  @override
+  void didUpdateWidget(_ToggleIcon old) {
+    super.didUpdateWidget(old);
+    if (widget.selected &&
+        !old.selected &&
+        !AppAnimations.reduceMotion(context)) {
+      _bump.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _bump.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      toggled: selected,
-      label: label,
+      toggled: widget.selected,
+      label: widget.label,
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: widget.onTap,
         behavior: HitTestBehavior.opaque,
-        child: AppIcon(asset, size: 18, color: color),
+        child: ScaleTransition(
+          scale: _scale,
+          child: AppIcon(widget.asset, size: 18, color: widget.color),
+        ),
+      ),
+    );
+  }
+}
+
+/// The big white heart over the photo after a double tap: pops in with a
+/// little overshoot, holds, then fades and floats up. With reduced motion
+/// it only fades in and out.
+class _LikeBurst extends StatefulWidget {
+  const _LikeBurst({required this.trigger});
+
+  /// Starts the animation whenever it changes (0 = never played).
+  final int trigger;
+
+  @override
+  State<_LikeBurst> createState() => _LikeBurstState();
+}
+
+class _LikeBurstState extends State<_LikeBurst>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: AppAnimations.likeBurst,
+  );
+
+  // 0–30 % grow past full size, 30–45 % settle, hold, 75–100 % fade out.
+  late final Animation<double> _scale = TweenSequence<double>([
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 0.2,
+        end: 1.2,
+      ).chain(CurveTween(curve: Curves.easeOut)),
+      weight: 30,
+    ),
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 1.2,
+        end: 1.0,
+      ).chain(CurveTween(curve: Curves.easeIn)),
+      weight: 15,
+    ),
+    TweenSequenceItem(tween: ConstantTween(1.0), weight: 55),
+  ]).animate(_c);
+
+  late final Animation<double> _opacity = TweenSequence<double>([
+    TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 15),
+    TweenSequenceItem(tween: ConstantTween(1.0), weight: 60),
+    TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 25),
+  ]).animate(_c);
+
+  late final Animation<double> _rise = CurvedAnimation(
+    parent: _c,
+    curve: const Interval(0.75, 1, curve: Curves.easeIn),
+  );
+
+  @override
+  void didUpdateWidget(_LikeBurst old) {
+    super.didUpdateWidget(old);
+    if (widget.trigger != old.trigger) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = AppAnimations.reduceMotion(context);
+    // Decorative: the like itself is announced by the Like button.
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, child) {
+            if (!_c.isAnimating) return const SizedBox.shrink();
+            return Opacity(
+              opacity: _opacity.value,
+              child: Transform.translate(
+                offset: Offset(0, still ? 0 : -24 * _rise.value),
+                child: Transform.scale(
+                  scale: still ? 1 : _scale.value,
+                  child: child,
+                ),
+              ),
+            );
+          },
+          child: const Center(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Soft shadow so the white heart shows on light photos.
+                Opacity(
+                  opacity: 0.25,
+                  child: AppIcon(
+                    AppIcons.heartFilled,
+                    size: 104,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+                AppIcon(
+                  AppIcons.heartFilled,
+                  size: 96,
+                  color: AppColors.onPrimary,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -11,6 +11,41 @@ class AuthException implements Exception {
   String toString() => message;
 }
 
+/// A wrong, expired or used-up sign-up code. [attemptsLeft] is how many more
+/// tries the server allows; [mustRestart] means the pending sign-up is gone
+/// (too many wrong codes, or it expired) and the user has to sign up again.
+class OtpException extends AuthException {
+  const OtpException(
+    super.message, {
+    this.attemptsLeft,
+    this.mustRestart = false,
+  });
+
+  final int? attemptsLeft;
+  final bool mustRestart;
+}
+
+/// A sign-up waiting for its email code. Nothing is signed in yet; the
+/// password stays on the server and is never kept on the phone.
+class SignupChallenge {
+  const SignupChallenge({
+    required this.email,
+    required this.fullName,
+    required this.expiresAt,
+    this.resendsLeft,
+  });
+
+  /// Where the code was sent (as the server stored it).
+  final String email;
+  final String fullName;
+
+  /// When the current code stops working.
+  final DateTime expiresAt;
+
+  /// How many more codes may be requested; `null` = not reported.
+  final int? resendsLeft;
+}
+
 /// Sign-in and password-recovery calls. The mock is swapped for a real data
 /// source later without touching the screens.
 abstract interface class AuthRepository {
@@ -23,13 +58,32 @@ abstract interface class AuthRepository {
     required UserRole role,
   });
 
-  /// Creates a customer account and returns it (already signed in). Throws
-  /// [AuthException] when the email is taken.
-  Future<SignedInUser> registerUser({
+  /// Starts a customer sign-up: the server keeps it pending and emails a
+  /// one-time code. Nobody is signed in until [verifySignupOtp] succeeds.
+  /// Throws [AuthException] when the email is taken.
+  Future<SignupChallenge> registerUser({
     required String fullName,
     required String email,
     required String password,
   });
+
+  /// Checks the sign-up code; on success the account exists and is returned
+  /// signed in. Throws [OtpException] for a wrong / expired code.
+  Future<SignedInUser> verifySignupOtp({
+    required String email,
+    required String otp,
+  });
+
+  /// Emails a fresh sign-up code (the old one stops working). Throws
+  /// [OtpException] when no more codes may be sent.
+  Future<SignupChallenge> resendSignupOtp(String email);
+
+  /// App start with a saved login: confirms it with the server (refresh
+  /// the tokens, reload the profile). Returns the up-to-date account, or
+  /// `null` when the login is no longer valid (logged out elsewhere,
+  /// password changed, account deleted) so the app signs out. Throws when
+  /// the server cannot be reached; the app then keeps the saved login.
+  Future<SignedInUser?> resumeSession(SignedInUser saved);
 
   /// Sends a one-time code to [email].
   Future<void> requestPasswordReset(String email);

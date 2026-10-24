@@ -112,7 +112,6 @@ class DataPrivacyScreen extends StatefulWidget {
 class _DataPrivacyScreenState extends State<DataPrivacyScreen> {
   late Future<PrivacySettings> _settings = _repo.loadPrivacy();
   PrivacySettings? _current;
-  bool _exporting = false;
 
   Future<void> _set(PrivacySettings next) async {
     final before = _current;
@@ -123,23 +122,6 @@ class _DataPrivacyScreenState extends State<DataPrivacyScreen> {
       if (!mounted) return;
       setState(() => _current = before);
       showPageToast(context, e.message);
-    }
-  }
-
-  Future<void> _export() async {
-    setState(() => _exporting = true);
-    try {
-      final r = await _repo.requestDataExport();
-      if (!mounted) return;
-      showPageToast(
-        context,
-        'Request received. We will email your data to ${r.email} within '
-        '48 hours.',
-      );
-    } on AccountException catch (e) {
-      if (mounted) showPageToast(context, e.message);
-    } finally {
-      if (mounted) setState(() => _exporting = false);
     }
   }
 
@@ -205,17 +187,6 @@ class _DataPrivacyScreenState extends State<DataPrivacyScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Column(
                     children: [
-                      InfoRow(
-                        icon: AppIcons.download,
-                        title: _exporting
-                            ? 'Requesting…'
-                            : 'Download a copy of your data',
-                        detail:
-                            'Profile, bookings, saved designers and '
-                            'messages, sent to your email.',
-                        onTap: _exporting ? null : _export,
-                      ),
-                      const Divider(),
                       InfoRow(
                         icon: AppIcons.fileText,
                         title: 'Privacy Policy',

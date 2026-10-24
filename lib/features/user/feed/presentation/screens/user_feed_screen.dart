@@ -18,11 +18,11 @@ import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/notification_bell.dart';
 import '../../domain/feed_models.dart';
 import '../../domain/feed_repository.dart';
 import '../widgets/feed_post_card.dart';
 import '../../../following/presentation/follow_store.dart';
+import '../../../notifications/presentation/user_notification_bell.dart';
 
 /// Feed tab (Figma 515:1047): search, filter chips, followed designers and
 /// designer posts.
@@ -139,9 +139,7 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
                   // Room for the floating bottom nav.
                   padding: EdgeInsets.only(bottom: bottomInset + 120),
                   children: [
-                    const SizedBox(height: 4),
-                    _SearchBar(onTap: () => context.push(AppRoutes.search)),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     _FilterChips(selected: _filter, onSelected: _pickFilter),
                     FutureBuilder<FeedPage>(
                       future: _feed,
@@ -231,15 +229,10 @@ class _Header extends StatelessWidget {
               semanticLabel: AppLogo.name,
             ),
             const Spacer(),
-            // TODO(confirm): open notifications once that screen is designed.
-            NotificationBell(
-              unreadCount: Session.unreadNotifications,
+            const UserNotificationBell(
               outlined: false,
               size: 32,
               iconSize: 24,
-              iconColor: AppColors.primary,
-              dotColor: AppColors.like,
-              dotSize: 8,
               dotBorderColor: AppColors.background,
             ),
             const SizedBox(width: 15),
@@ -261,62 +254,6 @@ class _Header extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SearchBar extends StatelessWidget {
-  const _SearchBar({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Semantics(
-        button: true,
-        label: 'Search designers, styles, or inspiration',
-        excludeSemantics: true,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              children: [
-                AppIcon(AppIcons.search, size: 17, color: AppColors.primary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Search designers, styles, or inspiration...',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.body(
-                      size: 10,
-                      color: AppColors.textHint,
-                      height: 10 / 8,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Container(width: 1, height: 18, color: AppColors.divider),
-                const SizedBox(width: 10),
-                AppIcon(
-                  AppIcons.slidersHorizontal,
-                  size: 17,
-                  color: AppColors.primary,
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

@@ -40,7 +40,11 @@ void main() {
     await _pump(tester);
 
     expect(find.bySemanticsLabel('Flaunze'), findsOneWidget);
-    expect(find.text('Search designers, styles, or inspiration...'), findsOne);
+    // The search bar was removed from the feed.
+    expect(
+      find.text('Search designers, styles, or inspiration...'),
+      findsNothing,
+    );
     for (final label in ['For You', 'Following', 'Trending', 'Bridal']) {
       expect(find.text(label), findsOneWidget);
     }
@@ -67,6 +71,31 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(find.text('Pastel Elegance'), findsOneWidget);
     expect(find.text('Atelier Moments'), findsNothing);
+  });
+
+  testWidgets('double-tap a photo likes it; a second double tap keeps it', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final photo = find.byType(PageView).first;
+    await tester.ensureVisible(photo);
+    await tester.pumpAndSettle();
+    final likesBefore = find.bySemanticsLabel('Unlike').evaluate().length;
+
+    Future<void> doubleTap() async {
+      await tester.tap(photo);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tap(photo);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+    }
+
+    await doubleTap();
+    expect(find.bySemanticsLabel('Unlike'), findsNWidgets(likesBefore + 1));
+    // Never unlikes: still liked after another double tap.
+    await doubleTap();
+    expect(find.bySemanticsLabel('Unlike'), findsNWidgets(likesBefore + 1));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('empty state', (tester) async {
