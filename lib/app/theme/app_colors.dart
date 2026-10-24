@@ -143,6 +143,10 @@ abstract final class AppColors {
   // ── Special cases (artwork and third-party brands, not palette roles) ──
 
   /// Logo emblem glow and inner disc (part of the logo artwork).
+  /// Opening animation background (matches the GIF and the native launch
+  /// screen, so there is no flash between them).
+  static const Color splashBackground = Color(0xFFFEFCFF);
+
   static const Color logoGlow = Color(0xFFFAF5EB);
   static const Color logoInner = Color(0xFFF4F1E6);
 

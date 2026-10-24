@@ -13,7 +13,6 @@ import '../../../../../core/session/session.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/notification_bell.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
@@ -21,6 +20,7 @@ import '../widgets/home_cards.dart';
 import '../widgets/search_filter_sheet.dart';
 import '../../../wishlist/presentation/wishlist_heart.dart';
 import '../../../wishlist/presentation/wishlist_store.dart';
+import '../../../notifications/presentation/user_notification_bell.dart';
 
 /// Search, opened from the Home search bar. Results and suggestions follow
 /// the text as it is typed; "See all" opens the full results page.
@@ -365,7 +365,7 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           const Spacer(),
-          NotificationBell(unreadCount: Session.unreadNotifications),
+          const UserNotificationBell(),
         ],
       ),
     );

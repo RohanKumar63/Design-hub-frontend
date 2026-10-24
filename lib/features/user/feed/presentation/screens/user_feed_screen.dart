@@ -18,11 +18,11 @@ import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/notification_bell.dart';
 import '../../domain/feed_models.dart';
 import '../../domain/feed_repository.dart';
 import '../widgets/feed_post_card.dart';
 import '../../../following/presentation/follow_store.dart';
+import '../../../notifications/presentation/user_notification_bell.dart';
 
 /// Feed tab (Figma 515:1047): search, filter chips, followed designers and
 /// designer posts.
@@ -229,15 +229,10 @@ class _Header extends StatelessWidget {
               semanticLabel: AppLogo.name,
             ),
             const Spacer(),
-            // TODO(confirm): open notifications once that screen is designed.
-            NotificationBell(
-              unreadCount: Session.unreadNotifications,
+            const UserNotificationBell(
               outlined: false,
               size: 32,
               iconSize: 24,
-              iconColor: AppColors.primary,
-              dotColor: AppColors.like,
-              dotSize: 8,
               dotBorderColor: AppColors.background,
             ),
             const SizedBox(width: 15),

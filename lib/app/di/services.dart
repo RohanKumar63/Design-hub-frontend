@@ -37,6 +37,9 @@ import '../../features/user/discovery/data/mock_discovery_repository.dart';
 import '../../features/user/discovery/domain/discovery_repository.dart';
 import '../../features/user/feed/data/mock_feed_repository.dart';
 import '../../features/user/feed/domain/feed_repository.dart';
+import '../../features/user/notifications/data/mock_user_notification_repository.dart';
+import '../../features/user/notifications/domain/user_notification.dart';
+import '../../features/user/notifications/presentation/user_notification_center.dart';
 import '../../features/user/rewards/data/mock_rewards_repository.dart';
 import '../../features/user/rewards/domain/coins.dart';
 import '../../features/user/wishlist/data/mock_wishlist_repository.dart';
@@ -121,9 +124,13 @@ class Services {
         const MockDesignerNotificationRepository(),
     required FollowRepository follows,
     WishlistRepository? wishlist,
+    UserNotificationRepository? userNotifications,
     this.rewards = const MockRewardsRepository(),
   }) : followStore = FollowStore(follows),
        wishlist = WishlistStore(wishlist ?? MockWishlistRepository()),
+       userNotifications = UserNotificationCenter(
+         userNotifications ?? MockUserNotificationRepository(),
+       ),
        designerNotifications = NotificationCenter(notifications);
 
   /// Mock repositories, all reading the same `MockBackend` data so one
@@ -164,6 +171,10 @@ class Services {
       reels: MockReelRepository(simulateError: error, simulateEmpty: empty),
       follows: follows,
       wishlist: MockWishlistRepository(simulateError: error),
+      userNotifications: MockUserNotificationRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
       rewards: MockRewardsRepository(simulateError: error),
       content: MockContentRepository(simulateError: error),
       bookings: MockBookingRepository(
@@ -301,6 +312,9 @@ class Services {
   /// App-wide saved designers (every heart, the Profile count and the
   /// Wishlist page).
   final WishlistStore wishlist;
+
+  /// Customer notifications: every bell's dot and the Notifications page.
+  final UserNotificationCenter userNotifications;
 
   /// Customer reward coins (Profile → Coins).
   final RewardsRepository rewards;

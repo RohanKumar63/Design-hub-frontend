@@ -16,6 +16,10 @@ abstract final class AppAnimations {
   /// Double-tap a feed photo: the big heart pops, holds, then fades.
   static const Duration likeBurst = Duration(milliseconds: 900);
 
+  /// App start: the logo animation (2.4 s) plus a short hold, then fade.
+  static const Duration splashHold = Duration(milliseconds: 2700);
+  static const Duration splashFade = Duration(milliseconds: 350);
+
   /// Booking done: the success tick plays, holds, then the page shows.
   static const Duration successTick = Duration(milliseconds: 1500);
   static const Duration successFade = Duration(milliseconds: 300);

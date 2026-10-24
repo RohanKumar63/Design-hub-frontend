@@ -18,6 +18,10 @@ abstract final class AppImages {
   static const String logoWordmark = '$_dir/logo_flaunze.png';
   static const String logoWordmarkLight = '$_dir/logo_flaunze_light.png';
 
+  /// Opening animation: "flaunze" written out, then the globe (2.4 s,
+  /// plays once and holds the last frame).
+  static const String splashAnimation = '$_dir/splash_flaunze.gif';
+
   // Onboarding / auth (fixed design artwork; changes only with an app update)
   static const String welcomeBackground = '$_dir/welcome_bg.png';
   static const String welcomeLeafRight = '$_dir/welcome_leaf_right.png';

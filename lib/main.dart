@@ -11,9 +11,12 @@ import 'app/theme/app_theme.dart';
 import 'core/content/app_banners.dart';
 import 'core/config/api_config.dart';
 import 'core/location/device_location.dart';
+import 'core/network/network_status.dart';
 import 'core/session/session.dart';
 import 'core/session/session_store.dart';
 import 'core/widgets/app_frame.dart';
+import 'core/widgets/offline_banner.dart';
+import 'core/widgets/splash_gate.dart';
 import 'features/reels/presentation/widgets/reel_video.dart';
 
 Future<void> main() async {
@@ -24,6 +27,10 @@ Future<void> main() async {
   AppBanners.refresh(Services.instance.banners);
   // Real GPS in the app; tests keep the fake that is the default.
   DeviceLocation.instance = const GeolocatorDeviceLocation();
+  // Notice when the phone goes offline / comes back (photos retry);
+  // tests keep the always-online default.
+  NetworkStatus.instance = NetworkStatus()..start();
+  AppLifecycleListener(onResume: NetworkStatus.instance.checkNow);
   // Reels play their videos in the app (tests keep the poster only).
   ReelVideo.enabled = true;
   if (kDebugMode) _labelErrors();
@@ -94,7 +101,10 @@ void _labelErrors() {
 }
 
 class DesignHubApp extends StatelessWidget {
-  const DesignHubApp({super.key});
+  const DesignHubApp({super.key, this.showSplash = true});
+
+  /// The opening logo animation (`false` in tests).
+  final bool showSplash;
 
   @override
   Widget build(BuildContext context) {
@@ -103,8 +113,12 @@ class DesignHubApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: appRouter,
-      // Phone-width column on tablets and in landscape.
-      builder: (context, child) => AppFrame(child: child!),
+      // Phone-width column on tablets and in landscape; the logo animation
+      // plays over the first page while it loads.
+      builder: (context, child) => SplashGate(
+        enabled: showSplash,
+        child: OfflineBanner(child: AppFrame(child: child!)),
+      ),
     );
   }
 }

@@ -86,7 +86,7 @@ void prepareMainUserFlow() {
 /// permission dialog in the middle of the run).
 Future<void> runMainUserFlow(WidgetTester tester) async {
   prepareMainUserFlow();
-  await tester.pumpWidget(const DesignHubApp());
+  await tester.pumpWidget(const DesignHubApp(showSplash: false));
 
   // Welcome → choose the user side → login.
   await _waitFor(tester, find.byType(WelcomeScreen));

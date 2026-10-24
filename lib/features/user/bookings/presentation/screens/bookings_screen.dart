@@ -10,14 +10,13 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../../../../core/session/session.dart';
-import '../../../../../core/widgets/notification_bell.dart';
 
 import '../../domain/booking.dart';
 import '../../domain/booking_repository.dart';
 import 'booking_list_screen.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/content/app_banners.dart';
+import '../../../notifications/presentation/user_notification_bell.dart';
 
 enum _Filter {
   all('All'),
@@ -164,14 +163,7 @@ class _Header extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          // TODO(confirm): open Notifications (PRD 6.11).
-          NotificationBell(
-            unreadCount: Session.unreadNotifications,
-            size: 44,
-            iconSize: 22,
-            borderColor: AppColors.border,
-            iconColor: AppColors.primary,
-          ),
+          const UserNotificationBell(size: 44, iconSize: 22),
         ],
       ),
     );

@@ -59,7 +59,7 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
       'Reel posted',
     ),
     _QuickAction.manageStore => context.go(AppRoutes.designerServices),
-    _QuickAction.manageBookings => context.go(AppRoutes.designerBookings),
+    _QuickAction.myAvailability => context.push(AppRoutes.designerAvailability),
     _QuickAction.viewAnalytics => context.push(AppRoutes.designerAnalytics),
   };
 
@@ -79,9 +79,9 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
       for (final a in _QuickAction.values)
         (a.icon, a.label, () => _quickAction(a)),
       (
-        AppIcons.calendarDays,
-        'My Availability',
-        () => context.push(AppRoutes.designerAvailability),
+        AppIcons.calendarCheck,
+        'Manage Bookings',
+        () => context.go(AppRoutes.designerBookings),
       ),
       (AppIcons.star, 'Reviews', () => context.push(AppRoutes.designerReviews)),
       (
@@ -92,13 +92,45 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
     ];
     await showModalBottomSheet<void>(
       context: context,
+      // Above the designer bottom bar, and scrolls when the list is taller
+      // than the space (small phones, large text).
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: AppColors.background,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+      ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (sheet) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 10, bottom: 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.borderStrong,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                child: Text(
+                  'All Actions',
+                  style: AppText.heading(
+                    size: 20,
+                    weight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
               for (final (icon, label, onTap) in more)
                 ListTile(
                   leading: AppIcon(icon, size: 22, color: AppColors.primary),
@@ -202,7 +234,7 @@ enum _QuickAction {
   createPost('Create\nPost', 'Create Post', AppIcons.plus),
   createReel('Create\nReel', 'Create Reel', AppIcons.circlePlay),
   manageStore('Manage\nStore', 'Manage Store', AppIcons.store),
-  manageBookings('Manage\nBookings', 'Manage Bookings', AppIcons.calendarDays),
+  myAvailability('My\nAvailability', 'My Availability', AppIcons.calendarDays),
   viewAnalytics('View\nAnalytics', 'View Analytics', AppIcons.chartColumn);
 
   const _QuickAction(this.tileLabel, this.label, this.icon);

@@ -35,6 +35,7 @@ const userRoutes = [
   '/bookings/past',
   '/profile',
   '/profile/wishlist',
+  '/notifications',
   '/profile/coins',
   '/profile/edit',
   '/profile/location',

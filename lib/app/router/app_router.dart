@@ -30,6 +30,7 @@ import '../../features/user/booking_flow/domain/booking_request.dart';
 import '../../features/user/booking_flow/presentation/screens/book_appointment_screen.dart';
 import '../../features/user/booking_flow/presentation/screens/booking_confirmed_screen.dart';
 import '../../features/user/bookings/presentation/screens/booking_list_screen.dart';
+import '../../features/user/notifications/presentation/screens/user_notifications_screen.dart';
 import '../../features/user/rewards/presentation/screens/coins_screen.dart';
 import '../../features/user/wishlist/presentation/screens/wishlist_screen.dart';
 import '../../features/user/bookings/presentation/screens/bookings_screen.dart';
@@ -115,6 +116,10 @@ final GoRouter appRouter = GoRouter(
       builder: (_, state) => LegalScreen(
         doc: LegalDoc.fromSlug(state.pathParameters['doc']!) ?? LegalDoc.terms,
       ),
+    ),
+    GoRoute(
+      path: AppRoutes.userNotifications,
+      builder: (_, _) => const UserNotificationsScreen(),
     ),
     GoRoute(path: AppRoutes.signup, builder: (_, _) => const SignupScreen()),
     GoRoute(

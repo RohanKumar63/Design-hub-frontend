@@ -217,7 +217,4 @@ abstract final class Session {
   static String get city => _user?.city ?? 'Bangalore';
   static String get country => _user?.country ?? 'India';
   static String? get avatarUrl => _user?.avatarUrl;
-
-  // TODO(confirm): from a notifications repository.
-  static int unreadNotifications = 1;
 }

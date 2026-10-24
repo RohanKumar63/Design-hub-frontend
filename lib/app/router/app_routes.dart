@@ -203,6 +203,9 @@ abstract final class AppRoutes {
   static const String userEditProfile = '/profile/edit';
   static const String userLocation = '/profile/location';
   static const String userHelp = '/profile/help';
+
+  /// Customer notifications (full screen, from any bell).
+  static const String userNotifications = '/notifications';
   static const String userWishlist = '/profile/wishlist';
   static const String userCoins = '/profile/coins';
   static const String userNotificationSettings = '/profile/notifications';

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cream of the Flaunze emblem, behind the adaptive icon. -->
+    <color name="ic_launcher_background">#FCFAF3</color>
+    <!-- Launch screen: the same near-white as the opening animation. -->
+    <color name="splash_background">#FEFCFF</color>
+</resources>

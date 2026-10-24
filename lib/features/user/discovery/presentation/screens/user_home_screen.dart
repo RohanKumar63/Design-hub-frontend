@@ -13,12 +13,12 @@ import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_logo.dart';
-import '../../../../../core/widgets/notification_bell.dart';
 import '../../../../../core/widgets/state_views.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
 import '../widgets/home_cards.dart';
+import '../../../notifications/presentation/user_notification_bell.dart';
 
 /// Redesigned user home screen matching the Figma designer marketplace design.
 class UserHomeScreen extends StatefulWidget {
@@ -201,14 +201,7 @@ class _Header extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      NotificationBell(
-                        unreadCount: Session.unreadNotifications,
-                        outlined: false,
-                        dotColor: AppColors.like,
-                        dotSize: 8,
-                        onTap: () =>
-                            context.push(AppRoutes.userNotificationSettings),
-                      ),
+                      const UserNotificationBell(outlined: false),
                       Semantics(
                         button: true,
                         label: 'My profile',
