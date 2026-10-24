@@ -101,19 +101,23 @@ void main() {
             '{"id":"old","role":"user","fullName":"Old",'
             '"email":"old@x.test","city":"Pune"}',
       });
-      final store = SecureSessionStore();
+      final store = SecureSessionStore(keychainOutlivesUninstall: true);
       // Fresh install: the old login is not reused.
       expect(await store.read(), isNull);
 
       await store.write(
         StoredSession(user: MockAccounts.user.user, tokens: _tokens),
       );
-      final again = await SecureSessionStore().read();
+      final again = await SecureSessionStore(keychainOutlivesUninstall: true)
+          .read();
       expect(again?.user.email, MockAccounts.user.email);
       expect(again?.tokens?.refreshToken, 'ref-1');
 
       await store.clear();
-      expect(await SecureSessionStore().read(), isNull);
+      expect(
+        await SecureSessionStore(keychainOutlivesUninstall: true).read(),
+        isNull,
+      );
     });
   });
 }
