@@ -1,3 +1,4 @@
+import '../../core/config/app_features.dart';
 import '../../core/session/session.dart';
 import '../../core/session/user_role.dart';
 import 'app_routes.dart';
@@ -28,6 +29,29 @@ bool _isDesignerOnboarding(String path) =>
 /// portfolio through the customer pages).
 bool _isShared(String path) =>
     path.startsWith('/store/') || path.startsWith('/portfolio/');
+
+/// Pages that only exist while booking is switched on ([AppFeatures]).
+bool isBookingPath(String path) =>
+    path.startsWith('/book/') ||
+    path == AppRoutes.bookings ||
+    path.startsWith('${AppRoutes.bookings}/') ||
+    path.startsWith(AppRoutes.designerBookings) ||
+    path.startsWith('/designer/home/booking/') ||
+    path.startsWith(AppRoutes.designerAvailability) ||
+    path.startsWith(AppRoutes.designerProfileCalendar);
+
+/// go_router `redirect`: [authRedirect], then booking pages go back to
+/// Home while booking is switched off (old links, notifications).
+String? appRedirect(String path) {
+  final auth = authRedirect(path);
+  if (auth != null) return auth;
+  if (!AppFeatures.instance.booking && isBookingPath(path)) {
+    return path.startsWith('/designer')
+        ? AppRoutes.designerHome
+        : AppRoutes.home;
+  }
+  return null;
+}
 
 /// go_router `redirect`: signed-out visitors go to the right login, and
 /// each role stays in its own part of the app. `null` = allowed.

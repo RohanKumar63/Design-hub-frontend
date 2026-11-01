@@ -12,6 +12,10 @@ abstract interface class DiscoveryRepository {
     required String city,
   });
 
+  /// Every "Explore by Style" category, each with how many designers near
+  /// the customer offer it (Home → Explore by Style → See all).
+  Future<List<StyleCategory>> loadStyleCategories({required String city});
+
   /// Distances, categories and the price range of the Filters sheet.
   Future<SearchFilterOptions> loadFilterOptions();
 

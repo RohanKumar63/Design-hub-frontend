@@ -69,7 +69,7 @@ class ServiceListCard extends StatelessWidget {
     return Semantics(
       button: true,
       label:
-          '${s.title}, ${Formatters.rupees(s.price)}, '
+          '${s.title}, ${Formatters.priceRange(s.price, s.priceMax)}, '
           '${Formatters.days(s.turnaroundDays)}',
       excludeSemantics: true,
       child: Material(
@@ -172,7 +172,7 @@ class _PriceDays extends StatelessWidget {
       runSpacing: 2,
       children: [
         Text(
-          Formatters.rupees(service.price),
+          Formatters.priceRange(service.price, service.priceMax),
           style: AppText.body(
             size: 14,
             weight: FontWeight.w700,

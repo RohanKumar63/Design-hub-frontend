@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../widgets/user_bottom_nav.dart';
 
@@ -68,6 +70,14 @@ class _UserShellState extends State<UserShell> {
                 minimum: const EdgeInsets.only(bottom: 8),
                 child: UserBottomNav(
                   currentTab: tab,
+                  // Booking off: Coins (My Wallet) takes the Bookings slot.
+                  coinsSelected:
+                      !AppFeatures.instance.booking &&
+                      widget.location.startsWith(AppRoutes.userCoins),
+                  onCoins: () {
+                    _chrome.show();
+                    context.go(AppRoutes.userCoins);
+                  },
                   onSelected: (t) {
                     _chrome.show();
                     shell.goBranch(

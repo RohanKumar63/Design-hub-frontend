@@ -36,6 +36,10 @@ void main() {
     });
     test('rupees and empty-count text', () {
       expect(Formatters.rupees(0), '₹0');
+      expect(Formatters.priceRange(15000, 25000), '₹15,000 – ₹25,000');
+      expect(Formatters.priceRange(15000, null), '₹15,000');
+      expect(Formatters.priceRange(15000, 15000), '₹15,000');
+      expect(Formatters.priceRange(15000, 25000, compact: true), '₹15K – ₹25K');
       expect(Formatters.rupees(1250), '₹1,250');
       expect(
         Formatters.countOrEmpty(
@@ -142,7 +146,8 @@ void main() {
       await tester.pumpWidget(_host(const ProfileScreen()));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Meera Rao'), findsOneWidget);
-      expect(find.text('₹0'), findsOneWidget);
+      // No Wallet tile on the profile any more.
+      expect(find.text('Wallet'), findsNothing);
       expect(find.text('No saved items'), findsOneWidget);
       expect(find.text('Complete your profile'), findsOneWidget);
     });
@@ -161,7 +166,7 @@ void main() {
         ),
       );
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('₹1,250'), findsOneWidget);
+      expect(find.text('₹1,250'), findsNothing);
       expect(find.text('1 saved item'), findsOneWidget);
       // Bookings tile was replaced by Coins.
       expect(find.text('Coins'), findsOneWidget);

@@ -1,7 +1,7 @@
 import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/session/session.dart';
 import '../../account/data/mock_user_account_repository.dart';
-import '../../rewards/data/mock_rewards_repository.dart';
+import '../../rewards/data/mock_wallet_repository.dart';
 import '../domain/profile_repository.dart';
 import '../domain/user_profile.dart';
 
@@ -29,10 +29,8 @@ class MockProfileRepository implements ProfileRepository {
       avatarUrl: details.avatarUrl,
       walletBalance: fullyPopulated ? 1250 : 0,
       wishlistCount: fullyPopulated ? 5 : 0,
-      // Same coins as the Coins page.
-      coinBalance: MockRewardsRepository.summaryFor(
-        profileDone: details.completion >= 1,
-      ).balance,
+      // Same total as My Wallet.
+      coinBalance: MockWalletRepository.totalNow,
       // Counted from the details the user has filled in.
       profileCompletion: fullyPopulated ? 1 : details.completion,
     );

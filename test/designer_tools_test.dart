@@ -111,7 +111,7 @@ void main() {
     signInFor(AppRoutes.designerHome);
   });
 
-  group('services: one list for designer and customers', () {
+  group('collections: one list for designer and customers', () {
     const repo = MockDesignerServiceRepository();
     const customer = MockDesignerRepository();
     const draft = ServiceDraft(
@@ -122,7 +122,7 @@ void main() {
       deliveryDays: 3,
     );
 
-    test('Manage Services shows the store services', () async {
+    test('Manage Collections shows the store collections', () async {
       final mine = await repo.loadServices();
       expect(mine.map((s) => s.id), _store.services.map((s) => s.id));
     });
@@ -195,7 +195,7 @@ void main() {
     });
   });
 
-  group('service form', () {
+  group('collection form', () {
     testWidgets('empty Save shows what is missing', (tester) async {
       _phone(tester);
       await tester.pumpWidget(
@@ -205,8 +205,8 @@ void main() {
         ),
       );
       await _settle(tester);
-      expect(find.text('Add New Service'), findsOneWidget);
-      final save = find.text('Save Service');
+      expect(find.text('Add New Collection'), findsOneWidget);
+      final save = find.text('Save Collection');
       await _reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
@@ -214,7 +214,7 @@ void main() {
       // Back to the top: the first fields say what is missing.
       await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
       await tester.pumpAndSettle();
-      expect(find.text('Enter a service title'), findsOneWidget);
+      expect(find.text('Enter a collection title'), findsOneWidget);
       expect(find.text('Choose a category'), findsOneWidget);
     });
 
@@ -240,6 +240,16 @@ void main() {
       await tester.pump();
       expect(find.textContaining('Price must be at least'), findsNothing);
 
+      // The top of the range cannot be below the start.
+      final priceMax = find.widgetWithText(TextField, 'e.g. 12000');
+      await _reveal(tester, priceMax);
+      await tester.enterText(priceMax, '1500');
+      await tester.pump();
+      expect(find.text('Must be at least the starting price'), findsOneWidget);
+      await tester.enterText(priceMax, '4000');
+      await tester.pump();
+      expect(find.text('Must be at least the starting price'), findsNothing);
+
       // Delivery is a text box (digits only) with a "Days" unit, not a list.
       final days = find.widgetWithText(TextField, 'e.g. 7');
       expect(days, findsOneWidget);
@@ -249,20 +259,20 @@ void main() {
       expect(tester.widget<TextField>(days).controller!.text, '40');
       await tester.enterText(days, '400');
       await tester.pump();
-      final save = find.text('Save Service');
+      final save = find.text('Save Collection');
       await _reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(find.text('Delivery can be at most 365 days'), findsOneWidget);
     });
 
-    testWidgets('Manage Services → Add → fill → saved and listed', (
+    testWidgets('Manage Collections → Add → fill → saved and listed', (
       tester,
     ) async {
       await _openRoute(tester, AppRoutes.designerServices);
-      await tester.tap(find.text('Add New\nService'));
+      await tester.tap(find.text('Add New\nCollection'));
       await _settle(tester);
-      expect(find.text('Add New Service'), findsOneWidget);
+      expect(find.text('Add New Collection'), findsOneWidget);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'e.g. Bridal Lehenga Design'),
@@ -284,17 +294,22 @@ void main() {
         find.widgetWithText(TextField, 'e.g. 5000'),
         '3500',
       );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'e.g. 12000'),
+        '6000',
+      );
       await tester.enterText(find.widgetWithText(TextField, 'e.g. 7'), '4');
       await tester.pump();
 
-      final save = find.text('Save Service');
+      final save = find.text('Save Collection');
       await _reveal(tester, save);
       await tester.tap(save);
       await _settle(tester);
-      expect(find.text('Service added'), findsOneWidget);
+      expect(find.text('Collection added'), findsOneWidget);
       final added = _store.services.last;
       expect(added.title, 'Kurta Tailoring');
       expect(added.price, 3500);
+      expect(added.priceMax, 6000);
       expect(added.days, 4);
       expect(added.category, 'Menswear');
     });

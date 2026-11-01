@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -190,9 +191,9 @@ class _FilterSheetState extends State<_FilterSheet> {
                     children: [
                       const Expanded(
                         child: _SectionTitle(
-                          title: 'Service Budget',
+                          title: 'Collection Budget',
                           subtitle:
-                              'Select your preferred service price range.',
+                              'Select your preferred collection price range.',
                           bottom: 4,
                         ),
                       ),
@@ -216,17 +217,23 @@ class _FilterSheetState extends State<_FilterSheet> {
                     values: _budget,
                     onChanged: (v) => setState(() => _budget = v),
                   ),
-                  const _Divider(),
-                  const _SectionTitle(title: 'Additional Filters', bottom: 12),
-                  _SwitchCard(
-                    icon: AppIcons.calendar,
-                    title: 'Has appointment availability',
-                    subtitle:
-                        'Show only designers who are currently accepting '
-                        'appointments.',
-                    value: _availableOnly,
-                    onChanged: (v) => setState(() => _availableOnly = v),
-                  ),
+                  // Appointment availability only matters with booking on.
+                  if (AppFeatures.instance.booking) ...[
+                    const _Divider(),
+                    const _SectionTitle(
+                      title: 'Additional Filters',
+                      bottom: 12,
+                    ),
+                    _SwitchCard(
+                      icon: AppIcons.calendar,
+                      title: 'Has appointment availability',
+                      subtitle:
+                          'Show only designers who are currently accepting '
+                          'appointments.',
+                      value: _availableOnly,
+                      onChanged: (v) => setState(() => _availableOnly = v),
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -54,7 +54,8 @@ Future<void> _openRoute(WidgetTester tester, String location) async {
     final element = tester.element(find.byType(Scaffold).first);
     for (final f in [
       ...Directory('assets/images').listSync(),
-    ].whereType<File>()) {
+    ].whereType<File>().where((f) => !f.path.endsWith('.gif'))) {
+      // The animated splash GIF never finishes precaching in tests.
       await precacheImage(
         AssetImage(f.path.replaceAll(Platform.pathSeparator, '/')),
         element,

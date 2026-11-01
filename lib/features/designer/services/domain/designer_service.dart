@@ -23,14 +23,19 @@ class DesignerService {
     required this.status,
     this.imageUrl,
     this.photoUrls = const [],
+    this.priceMax,
   });
 
   final String id;
   final String title;
   final String description;
 
-  /// Whole rupees; shown with `Formatters.rupees`.
+  /// Lowest price, whole rupees. Shown with [priceMax] as a range
+  /// (`Formatters.priceRange`).
   final num price;
+
+  /// Highest price; `null` or equal to [price] = one fixed price.
+  final num? priceMax;
   final int deliveryDays;
   final String category;
   final ServiceStatus status;
@@ -46,6 +51,7 @@ class DesignerService {
     title: title,
     description: description,
     price: price,
+    priceMax: priceMax,
     deliveryDays: deliveryDays,
     category: category,
     status: status ?? this.status,
@@ -62,6 +68,7 @@ class ServiceDraft {
     required this.description,
     required this.price,
     required this.deliveryDays,
+    this.priceMax,
     this.images = const [],
     this.publish = true,
   });
@@ -69,7 +76,10 @@ class ServiceDraft {
   final String title;
   final String category;
   final String description;
+
+  /// Price range in rupees: from [price] up to [priceMax].
   final num price;
+  final num? priceMax;
   final int deliveryDays;
 
   /// Up to [maxServiceImages]; the first is the cover.

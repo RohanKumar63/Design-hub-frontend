@@ -8,9 +8,11 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/utils/text_scale.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/assistance_card.dart';
 import '../../domain/designer_profile.dart';
 
-/// Store tab body: store information, about the designer, services,
+/// Store tab body: store information, store assistance (optional number),
+/// about the designer, services,
 /// portfolio highlights and social links.
 class StoreTab extends StatelessWidget {
   const StoreTab({
@@ -49,6 +51,13 @@ class StoreTab extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: _StoreInfo(profile: p),
         ),
+        if (p.assistantPhone case final phone?) ...[
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: AssistanceCard(phone: phone, storeName: p.name),
+          ),
+        ],
         if (p.owner case final owner?) ...[
           const SizedBox(height: 22),
           _SectionTitle(
@@ -65,8 +74,8 @@ class StoreTab extends StatelessWidget {
         if (p.services.isNotEmpty) ...[
           const SizedBox(height: 22),
           _SectionTitle(
-            'Our Services',
-            onViewAll: () => onViewAll('Our Services'),
+            'Our Collections',
+            onViewAll: () => onViewAll('Our Collections'),
           ),
           const SizedBox(height: 10),
           _Strip(
@@ -357,12 +366,21 @@ class _ServiceCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      Formatters.rupees(s.price),
-                      style: AppText.body(
-                        size: 14,
-                        weight: FontWeight.w700,
-                        color: AppColors.primary,
+                    // Short form ("₹15K – ₹25K") so it fits the card.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        Formatters.priceRange(
+                          s.price,
+                          s.priceMax,
+                          compact: true,
+                        ),
+                        style: AppText.body(
+                          size: 14,
+                          weight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 3),

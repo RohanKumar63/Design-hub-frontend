@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/config/app_features.dart';
 import '../domain/user_notification.dart';
 
 /// App-wide notification state for the customer: every bell's unread dot
@@ -15,10 +16,16 @@ class UserNotificationCenter extends ChangeNotifier {
   bool _loading = false;
   Object? _error;
 
-  List<UserNotification> get items => _items;
+  /// Booking notifications only while booking is switched on.
+  List<UserNotification> get items => AppFeatures.instance.booking
+      ? _items
+      : [
+          for (final n in _items)
+            if (!UserNotificationFilter.bookings.matches(n.type)) n,
+        ];
   bool get isLoaded => _loaded;
   Object? get error => _error;
-  int get unreadCount => _items.where((n) => !n.read).length;
+  int get unreadCount => items.where((n) => !n.read).length;
 
   /// Loads once (safe to call from build; notifies after the load).
   Future<void> ensureLoaded() =>

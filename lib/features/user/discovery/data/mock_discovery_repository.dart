@@ -114,7 +114,8 @@ class MockDiscoveryRepository implements DiscoveryRepository {
       final inBudget = d.services.any(
         (s) =>
             s.status == 'active' &&
-            s.price >= (f.minBudget ?? 0) &&
+            // The service's range overlaps the budget.
+            (s.priceMax ?? s.price) >= (f.minBudget ?? 0) &&
             s.price <= (f.maxBudget ?? double.infinity),
       );
       if (!inBudget) return false;
@@ -127,6 +128,35 @@ class MockDiscoveryRepository implements DiscoveryRepository {
       if (!accepting) return false;
     }
     return true;
+  }
+
+  @override
+  Future<List<StyleCategory>> loadStyleCategories({
+    required String city,
+  }) async {
+    await _guard(300);
+    if (simulateEmpty) return const [];
+    // Counted like a search for the style's tag (singular form too, so
+    // "Sarees" also finds "saree").
+    final near = MockBackend.nearby(limit: 1000);
+    int count(StyleCategory c) {
+      final word = (c.tag.isNotEmpty ? c.tag : c.name).toLowerCase();
+      final stem = word.endsWith('s')
+          ? word.substring(0, word.length - 1)
+          : word;
+      return near.where((d) => _searchText(d).contains(stem)).length;
+    }
+
+    return [
+      for (final c in MockBackend.styleCategories)
+        StyleCategory(
+          id: c.id,
+          name: c.name,
+          imageUrl: c.imageUrl,
+          tag: c.tag,
+          designerCount: count(c),
+        ),
+    ];
   }
 
   @override

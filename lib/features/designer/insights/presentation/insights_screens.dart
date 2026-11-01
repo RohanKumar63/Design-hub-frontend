@@ -7,6 +7,7 @@ import '../../../../app/di/services.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/config/app_features.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_image.dart';
@@ -80,12 +81,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     value: Formatters.compactCount(a.newFollowers),
                     icon: AppIcons.users,
                   ),
-                  StatTile(
-                    label: 'Bookings',
-                    value: '${a.bookings}',
-                    icon: AppIcons.calendar,
-                    note: '${a.conversion.toStringAsFixed(1)}% of visits',
-                  ),
+                  if (AppFeatures.instance.booking)
+                    StatTile(
+                      label: 'Bookings',
+                      value: '${a.bookings}',
+                      icon: AppIcons.calendar,
+                      note: '${a.conversion.toStringAsFixed(1)}% of visits',
+                    ),
                 ],
               ),
               const SizedBox(height: 10),

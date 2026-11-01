@@ -106,10 +106,15 @@ class StyleCategory {
     required this.name,
     required this.imageUrl,
     this.tag = '',
+    this.designerCount,
   });
 
   final String id;
   final String name;
+
+  /// Designers offering this style near the customer ("All Styles" page);
+  /// `null` when the backend did not count them.
+  final int? designerCount;
 
   /// Garment / dress picture URL from the backend / CDN (admin-configurable).
   final String imageUrl;
@@ -122,6 +127,7 @@ class StyleCategory {
     name: json['name'] as String? ?? '',
     imageUrl: json['imageUrl'] as String? ?? json['image_url'] as String? ?? '',
     tag: json['tag'] as String? ?? '',
+    designerCount: (json['designerCount'] as num?)?.toInt(),
   );
 
   Map<String, dynamic> toJson() => {
@@ -129,6 +135,7 @@ class StyleCategory {
     'name': name,
     'imageUrl': imageUrl,
     'tag': tag,
+    'designerCount': ?designerCount,
   };
 }
 

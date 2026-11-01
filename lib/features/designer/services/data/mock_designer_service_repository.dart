@@ -101,6 +101,7 @@ class MockDesignerServiceRepository implements DesignerServiceRepository {
       throw ArgumentError('Invalid description');
     }
     if (d.price < minServicePrice ||
+        (d.priceMax != null && d.priceMax! < d.price) ||
         d.deliveryDays <= 0 ||
         d.deliveryDays > maxDeliveryDays) {
       throw ArgumentError('Invalid price or delivery time');
@@ -128,6 +129,7 @@ class MockDesignerServiceRepository implements DesignerServiceRepository {
       d.price,
       d.deliveryDays,
       urls.firstOrNull ?? '',
+      priceMax: d.priceMax ?? d.price,
       description: d.description.trim(),
       // Customers' "About this Service" keeps any longer text it had.
       about: keep?.about ?? '',
@@ -145,6 +147,7 @@ class MockDesignerServiceRepository implements DesignerServiceRepository {
         s.price,
         s.days,
         s.imageUrl,
+        priceMax: s.priceMax,
         description: s.description,
         about: s.about,
         iconKey: s.iconKey,
@@ -161,6 +164,7 @@ class MockDesignerServiceRepository implements DesignerServiceRepository {
       title: s.title,
       description: row.description.isNotEmpty ? row.description : s.description,
       price: s.price,
+      priceMax: s.priceMax,
       deliveryDays: s.days,
       category: row.category.isNotEmpty ? row.category : _category(s.iconKey),
       status: switch (row.status) {
@@ -182,7 +186,6 @@ class MockDesignerServiceRepository implements DesignerServiceRepository {
     'blouse' => 'Blouse Design',
     'menswear' => 'Menswear',
     'fabric' => 'Fabric & Styling',
-    'gown' => 'Occasion Wear',
     _ => 'Custom Design',
   };
 }

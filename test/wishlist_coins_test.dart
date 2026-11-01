@@ -6,7 +6,6 @@ import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/router/app_routes.dart';
 import 'package:design_hub/app/theme/app_theme.dart';
 import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/features/user/rewards/data/mock_rewards_repository.dart';
 import 'package:design_hub/features/user/wishlist/data/mock_wishlist_repository.dart';
 import 'package:design_hub/features/user/wishlist/presentation/wishlist_store.dart';
 
@@ -67,23 +66,6 @@ void main() {
     }
     expect(find.text(name), findsNothing);
     expect(find.textContaining('No saved designers yet'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Coins page: balance, ways to earn, history', (tester) async {
-    late int balance;
-    await tester.runAsync(
-      () async =>
-          balance = (await const MockRewardsRepository().loadCoins()).balance,
-    );
-    await _open(tester, AppRoutes.userCoins);
-    expect(find.text('How to earn'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Welcome bonus'), findsOneWidget);
-    expect(
-      find.bySemanticsLabel(RegExp('Coin balance: $balance coins')),
-      findsOneWidget,
-    );
     expect(tester.takeException(), isNull);
   });
 

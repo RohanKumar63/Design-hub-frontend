@@ -39,6 +39,7 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
       location: store.city,
       email: user.email,
       phone: user.phone ?? '',
+      assistantPhone: MockBackend.assistantPhoneOf(store.id) ?? '',
       bio: store.bio,
       website: MockBackend.linksOf(store.id)['website'] ?? '',
       socialLinks: {
@@ -89,6 +90,7 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
         MockBackend.ownerOf(store).copyWith(name: profile.fullName),
       );
     }
+    MockBackend.updateAssistantPhone(storeId, profile.assistantPhone);
     MockBackend.updateSocialLinks(storeId, {
       for (final MapEntry(:key, :value) in profile.socialLinks.entries)
         if (value.trim().isNotEmpty) _key(key): value.trim(),

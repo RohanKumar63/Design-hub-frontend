@@ -23,6 +23,7 @@ class _ServiceForm {
   final title = TextEditingController();
   final description = TextEditingController();
   final price = TextEditingController();
+  final priceMax = TextEditingController();
   final delivery = TextEditingController();
   final List<PickedImage> images = [];
   final Map<String, String> errors = {};
@@ -31,6 +32,7 @@ class _ServiceForm {
     title.dispose();
     description.dispose();
     price.dispose();
+    priceMax.dispose();
     delivery.dispose();
   }
 
@@ -38,6 +40,7 @@ class _ServiceForm {
     title.clear();
     description.clear();
     price.clear();
+    priceMax.clear();
     delivery.clear();
     images.clear();
     errors.clear();
@@ -151,13 +154,21 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
     for (final f in _forms) {
       f.errors.clear();
       if (f.title.text.trim().isEmpty) {
-        f.errors['title'] = 'Enter a service title';
+        f.errors['title'] = 'Enter a collection title';
       }
       if (f.description.text.trim().isEmpty) {
-        f.errors['description'] = 'Describe your service';
+        f.errors['description'] = 'Describe your collection';
       }
       final price = int.tryParse(f.price.text.trim());
-      if (price == null || price <= 0) f.errors['price'] = 'Enter a price';
+      if (price == null || price <= 0) {
+        f.errors['price'] = 'Enter the starting price';
+      }
+      final priceMax = int.tryParse(f.priceMax.text.trim());
+      if (priceMax == null || priceMax <= 0) {
+        f.errors['priceMax'] = 'Enter the highest price';
+      } else if (price != null && priceMax < price) {
+        f.errors['priceMax'] = 'Must be at least the starting price';
+      }
       if (f.delivery.text.isEmpty) f.errors['delivery'] = 'Select a duration';
       if (f.errors.isNotEmpty) valid = false;
     }
@@ -173,6 +184,7 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
           title: f.title.text.trim(),
           description: f.description.text.trim(),
           priceInr: int.parse(f.price.text.trim()),
+          priceMaxInr: int.parse(f.priceMax.text.trim()),
           deliveryTime: f.delivery.text,
           images: List.of(f.images),
         ),
@@ -195,7 +207,7 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
             children: [
               StoreSetupHeader(
                 look: look,
-                subtitle: 'Add the services you offer to let clients know how you can help.',
+                subtitle: 'Add the collections you offer to let clients know how you can help.',
                 currentStep: 1,
                 onBack: () => context.canPop()
                     ? context.pop()
@@ -289,7 +301,7 @@ class _CardHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Add Services',
+                'Add Collections',
                 style: AppText.heading(
                   size: 20,
                   weight: FontWeight.w700,
@@ -298,7 +310,7 @@ class _CardHeader extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'List the design services you offer.',
+                'List the design collections you offer.',
                 style: AppText.body(
                   size: 13,
                   color: AppColors.textSecondary,
@@ -327,7 +339,7 @@ class _CardHeader extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Add Service',
+                    'Add Collection',
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w600,
@@ -380,7 +392,7 @@ class _ServiceBlock extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               DesignerField(
-                label: 'Service Title',
+                label: 'Collection Title',
                 isRequired: true,
                 hint: 'E.g. Bridal Lehenga Design',
                 iconAsset: AppIcons.layoutGrid,
@@ -405,7 +417,7 @@ class _ServiceBlock extends StatelessWidget {
                 children: [
                   Expanded(
                     child: DesignerField(
-                      label: 'Price (INR)',
+                      label: 'Price From (INR)',
                       isRequired: true,
                       hint: 'e.g. 15000',
                       leadingText: '₹',
@@ -420,6 +432,26 @@ class _ServiceBlock extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: DesignerField(
+                      label: 'Price Up To (INR)',
+                      isRequired: true,
+                      hint: 'e.g. 25000',
+                      leadingText: '₹',
+                      controller: form.priceMax,
+                      style: style,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.next,
+                      errorText: form.errors['priceMax'],
+                      onChanged: (_) => _clear('priceMax'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: DesignerField(
                       label: 'Delivery Time',
                       isRequired: true,
                       hint: 'Select duration',
@@ -431,10 +463,12 @@ class _ServiceBlock extends StatelessWidget {
                       onTap: onPickDelivery,
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  const Spacer(),
                 ],
               ),
               const SizedBox(height: 16),
-              Text('Service Images (Optional)', style: style.labelStyle),
+              Text('Collection Images (Optional)', style: style.labelStyle),
               const SizedBox(height: 6),
               _UploadBox(onChoose: onChooseImages),
               if (form.images.isNotEmpty) ...[
@@ -463,7 +497,7 @@ class _ServiceBlock extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'Remove Service',
+                      'Remove Collection',
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w600,
@@ -542,7 +576,7 @@ class _DescriptionField extends StatelessWidget {
                           counterText: '',
                           contentPadding: EdgeInsets.zero,
                           border: InputBorder.none,
-                          hintText: "Describe your service, what's included, duration, etc.",
+                          hintText: "Describe your collection, what's included, duration, etc.",
                           hintStyle: style.hintStyle.copyWith(height: 1.4),
                         ),
                       ),

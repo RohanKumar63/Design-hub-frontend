@@ -31,6 +31,7 @@ class DesignerProfile {
     this.owner,
     this.socialLinks = const [],
     this.tagline = '',
+    this.assistantPhone,
   });
 
   final String id;
@@ -84,6 +85,9 @@ class DesignerProfile {
 
   /// "Connect with Designer" buttons, in display order.
   final List<StoreSocialLink> socialLinks;
+
+  /// Optional store assistant number ("Store Assistance"); `null` hides it.
+  final String? assistantPhone;
 
   bool get isOpenToday => opensAt != null && closesAt != null;
 
@@ -166,6 +170,7 @@ class DesignerService {
     required this.price,
     required this.turnaroundDays,
     required this.imageUrl,
+    this.priceMax,
     this.description = '',
     this.about = '',
     this.iconKey,
@@ -175,8 +180,10 @@ class DesignerService {
   final String id;
   final String title;
 
-  /// Starting price in raw rupees; format with `Formatters.rupees`.
+  /// Price range in raw rupees, from [price] up to [priceMax] (`null` =
+  /// one fixed price); format with `Formatters.priceRange`.
   final num price;
+  final num? priceMax;
   final int turnaroundDays;
 
   /// Card / list picture.

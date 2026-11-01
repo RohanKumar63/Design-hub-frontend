@@ -283,7 +283,7 @@ void main() {
       );
       for (final (label, page) in [
         ('Bookings', BookingHistoryScreen),
-        ('Services', ManageServicesScreen),
+        ('Collections', ManageServicesScreen),
         ('Portfolio', MyPortfolioScreen),
         ('Profile', MyProfileScreen),
         ('Home', DesignerDashboardScreen),

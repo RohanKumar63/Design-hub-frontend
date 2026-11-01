@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -17,6 +18,8 @@ Future<void> showServiceDetail(
   required DesignerService service,
   required VoidCallback? onBook,
 }) async {
+  // No Book Now while booking is switched off.
+  if (!AppFeatures.instance.booking) onBook = null;
   final book = await showDialog<bool>(
     context: context,
     barrierColor: AppColors.photoScrim,
@@ -136,7 +139,7 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
               if (s.about.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 Text(
-                  'About this Service',
+                  'About this Collection',
                   style: AppText.heading(
                     size: 18,
                     weight: FontWeight.w600,
@@ -408,8 +411,8 @@ class _Facts extends StatelessWidget {
           children: [
             fact(
               AppIcons.indianRupee,
-              'Starting from',
-              Formatters.rupees(service.price),
+              'Price Range',
+              Formatters.priceRange(service.price, service.priceMax),
             ),
             Container(width: 1, color: AppColors.imagePlaceholder),
             fact(

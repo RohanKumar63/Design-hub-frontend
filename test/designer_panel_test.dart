@@ -33,7 +33,8 @@ Future<void> _precacheMock(WidgetTester tester) => tester.runAsync(() async {
   final element = tester.element(find.byType(Scaffold).first);
   for (final f in [
     ...Directory('assets/images').listSync(),
-  ].whereType<File>()) {
+  ].whereType<File>().where((f) => !f.path.endsWith('.gif'))) {
+    // The animated splash GIF never finishes precaching in tests.
     await precacheImage(
       AssetImage(f.path.replaceAll(Platform.pathSeparator, '/')),
       element,
@@ -66,7 +67,7 @@ class _FakeServices implements DesignerServiceRepository {
     ])
       DesignerService(
         id: id,
-        title: 'Service $id',
+        title: 'Collection $id',
         description: 'About $id',
         price: 1000,
         deliveryDays: 2,
@@ -178,7 +179,7 @@ void main() {
       ('/designer/bookings', 'Booking History'),
       ('/designer/bookings/db1', 'Bridal Lehenga Consultation'),
       ('/designer/home/booking/db1', 'Returning Client'),
-      ('/designer/services', 'Manage Services'),
+      ('/designer/services', 'Manage Collections'),
     ]) {
       testWidgets(route, (tester) async {
         await _openRoute(tester, route);
@@ -261,7 +262,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  group('manage services', () {
+  group('manage collections', () {
     Future<_FakeServices> pump(
       WidgetTester tester, {
       bool failToggle = false,
@@ -285,13 +286,13 @@ void main() {
       expect(_chipCount(tester, 'Drafts'), '1');
       await tester.tap(find.text('Drafts'));
       await tester.pumpAndSettle();
-      expect(find.text('Service c'), findsOneWidget);
-      expect(find.text('Service a'), findsNothing);
+      expect(find.text('Collection c'), findsOneWidget);
+      expect(find.text('Collection a'), findsNothing);
     });
 
-    testWidgets('switching a service on updates the counts', (tester) async {
+    testWidgets('switching a collection on updates the counts', (tester) async {
       final repo = await pump(tester);
-      await tester.tap(find.bySemanticsLabel('Show Service b to clients'));
+      await tester.tap(find.bySemanticsLabel('Show Collection b to clients'));
       await tester.pumpAndSettle();
       expect(repo.items[1].status, ServiceStatus.active);
       expect(_chipCount(tester, 'Active'), '2');
@@ -300,7 +301,7 @@ void main() {
 
     testWidgets('a failed switch rolls back', (tester) async {
       await pump(tester, failToggle: true);
-      await tester.tap(find.bySemanticsLabel('Show Service b to clients'));
+      await tester.tap(find.bySemanticsLabel('Show Collection b to clients'));
       await tester.pumpAndSettle();
       expect(_chipCount(tester, 'Inactive'), '1');
       expect(find.textContaining('Could not update'), findsOneWidget);
@@ -310,12 +311,12 @@ void main() {
       final repo = await pump(tester);
       await tester.tap(find.byTooltip('More options').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete service'));
+      await tester.tap(find.text('Delete collection'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
       expect(repo.items.any((s) => s.id == 'a'), isFalse);
-      expect(find.text('Service a'), findsNothing);
+      expect(find.text('Collection a'), findsNothing);
     });
   });
 }

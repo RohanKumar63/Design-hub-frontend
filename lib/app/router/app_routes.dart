@@ -118,6 +118,11 @@ abstract final class AppRoutes {
   static const String designerAnalytics = '/designer/home/analytics';
   static const String designerReviews = '/designer/home/reviews';
 
+  /// Store Coupons: coupons customers unlock with coins.
+  static const String designerCoupons = '/designer/home/coupons';
+  static const String designerCouponNew = '/designer/home/coupons/new';
+  static String designerCouponEdit(String id) => '/designer/home/coupons/$id';
+
   /// Post / reel insights; [kind] is `post` or `reel`.
   static String designerContentInsights(String kind, String id) =>
       '/designer/home/insights/$kind/$id';
@@ -204,10 +209,21 @@ abstract final class AppRoutes {
   static const String userLocation = '/profile/location';
   static const String userHelp = '/profile/help';
 
+  /// Home → Explore by Style → See all. Inside the Home tab (like Search),
+  /// so a style's results open on top of it and Back returns here.
+  static const String allStyles = '/home/styles';
+
   /// Customer notifications (full screen, from any bell).
   static const String userNotifications = '/notifications';
   static const String userWishlist = '/profile/wishlist';
+
+  /// My Wallet (coins by designer) and its pages.
   static const String userCoins = '/profile/coins';
+  static const String userMyCoupons = '/profile/coins/my-coupons';
+  static String userWalletDesigner(String designerId) =>
+      '/profile/coins/designer/$designerId';
+  static String userCoupon(String couponId) =>
+      '/profile/coins/coupon/$couponId';
   static const String userNotificationSettings = '/profile/notifications';
   static const String userAccountSettings = '/profile/account';
   static const String userChangePassword = '/profile/account/password';

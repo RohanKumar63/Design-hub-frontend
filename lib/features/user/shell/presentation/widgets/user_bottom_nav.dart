@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/content/app_banners.dart';
 
 /// Tabs of the user section, in display order. [reels] is the raised centre
-/// button and has no label.
+/// button and has no label. While booking is switched off the [bookings]
+/// slot shows Coins (My Wallet) instead, so the bar keeps its shape.
 enum UserTab { home, feed, reels, bookings, profile }
 
 /// The one navigation bar used by every user-section page.
@@ -19,7 +21,15 @@ class UserBottomNav extends StatelessWidget {
     required this.currentTab,
     required this.onSelected,
     this.reelsThumbnailUrl,
+    this.onCoins,
+    this.coinsSelected = false,
   });
+
+  /// The Coins item shown in place of Bookings while booking is off.
+  final VoidCallback? onCoins;
+
+  /// My Wallet is open (Coins is highlighted, not Profile).
+  final bool coinsSelected;
 
   /// Latest reel picture from the backend. `null` shows the bundled artwork
   /// (or a backend override of [BannerSlot.navReels]).
@@ -78,16 +88,26 @@ class UserBottomNav extends StatelessWidget {
                         onTap: () => onSelected(UserTab.feed),
                       ),
                       const SizedBox(width: 64),
-                      _NavItem(
-                        label: 'Bookings',
-                        iconAsset: AppIcons.calendarDays,
-                        selected: currentTab == UserTab.bookings,
-                        onTap: () => onSelected(UserTab.bookings),
+                      BookingFeature(
+                        builder: (context, booking) => booking
+                            ? _NavItem(
+                                label: 'Bookings',
+                                iconAsset: AppIcons.calendarDays,
+                                selected: currentTab == UserTab.bookings,
+                                onTap: () => onSelected(UserTab.bookings),
+                              )
+                            : _NavItem(
+                                label: 'Coins',
+                                iconAsset: AppIcons.coins,
+                                selected: coinsSelected,
+                                onTap: onCoins ?? () {},
+                              ),
                       ),
                       _NavItem(
                         label: 'Profile',
                         iconAsset: AppIcons.user,
-                        selected: currentTab == UserTab.profile,
+                        selected:
+                            currentTab == UserTab.profile && !coinsSelected,
                         onTap: () => onSelected(UserTab.profile),
                       ),
                     ],

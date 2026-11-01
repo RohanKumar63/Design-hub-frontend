@@ -194,13 +194,13 @@ void main() {
     ) async {
       _phone(tester);
       await tester.pumpWidget(const MaterialApp(home: StoreBasicInfoScreen()));
-      await tester.ensureVisible(find.text('Next: Add Services'));
-      await tester.tap(find.text('Next: Add Services'));
+      await tester.ensureVisible(find.text('Next: Add Collections'));
+      await tester.tap(find.text('Next: Add Collections'));
       await tester.pump();
       expect(find.text('Select your years of experience'), findsOneWidget);
     });
 
-    testWidgets('services: validation, counter, add/remove, images', (
+    testWidgets('collections: validation, counter, add/remove, images', (
       tester,
     ) async {
       _phone(tester);
@@ -210,9 +210,10 @@ void main() {
       await tester.ensureVisible(find.text('Next: Add Portfolio'));
       await tester.tap(find.text('Next: Add Portfolio'));
       await tester.pump();
-      expect(find.text('Enter a service title'), findsOneWidget);
-      expect(find.text('Describe your service'), findsOneWidget);
-      expect(find.text('Enter a price'), findsOneWidget);
+      expect(find.text('Enter a collection title'), findsOneWidget);
+      expect(find.text('Describe your collection'), findsOneWidget);
+      expect(find.text('Enter the starting price'), findsOneWidget);
+      expect(find.text('Enter the highest price'), findsOneWidget);
       expect(find.text('Select a duration'), findsOneWidget);
 
       expect(find.text('0/300'), findsOneWidget);
@@ -220,14 +221,14 @@ void main() {
       await tester.pump();
       expect(find.text('16/300'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Add Service'));
-      await tester.tap(find.text('Add Service'));
+      await tester.ensureVisible(find.text('Add Collection'));
+      await tester.tap(find.text('Add Collection'));
       await tester.pump();
-      expect(find.text('Remove Service'), findsNWidgets(2));
-      await tester.ensureVisible(find.text('Remove Service').last);
-      await tester.tap(find.text('Remove Service').last);
+      expect(find.text('Remove Collection'), findsNWidgets(2));
+      await tester.ensureVisible(find.text('Remove Collection').last);
+      await tester.tap(find.text('Remove Collection').last);
       await tester.pump();
-      expect(find.text('Remove Service'), findsOneWidget);
+      expect(find.text('Remove Collection'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Choose Files'));
       await tester.tap(find.text('Choose Files'));

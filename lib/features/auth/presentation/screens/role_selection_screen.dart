@@ -71,7 +71,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                               Expanded(
                                 child: _RoleCard(
                                   title: 'User',
-                                  description: 'Discover amazing designers and book services',
+                                  description: 'Discover amazing designers and their collections',
                                   image: AppImages.roleUser,
                                   iconAsset: AppIcons.user,
                                   selected: _role == UserRole.user,

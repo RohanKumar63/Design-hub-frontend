@@ -22,6 +22,12 @@ enum UserNotificationFilter {
 
   final String label;
 
+  /// The chips to show; [bookings] only while booking is switched on.
+  static List<UserNotificationFilter> shown({required bool booking}) => [
+    for (final f in values)
+      if (booking || f != bookings) f,
+  ];
+
   bool matches(UserNotificationType t) => switch (this) {
     all => true,
     bookings =>

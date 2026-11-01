@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
 
@@ -10,7 +11,7 @@ import '../../../../../core/widgets/app_icon.dart';
 enum DesignerTab {
   home('Home', AppIcons.house),
   bookings('Bookings', AppIcons.calendar),
-  services('Services', AppIcons.briefcase),
+  services('Collections', AppIcons.briefcase),
   portfolio('Portfolio', AppIcons.image),
   profile('Profile', AppIcons.user);
 
@@ -52,17 +53,21 @@ class DesignerBottomNav extends StatelessWidget {
             ),
           ],
         ),
-        child: Row(
-          children: [
-            for (final tab in DesignerTab.values)
-              Expanded(
-                child: _NavItem(
-                  tab: tab,
-                  selected: tab == currentTab,
-                  onTap: () => onSelected(tab),
-                ),
-              ),
-          ],
+        // Bookings only while booking is switched on.
+        child: BookingFeature(
+          builder: (context, booking) => Row(
+            children: [
+              for (final tab in DesignerTab.values)
+                if (booking || tab != DesignerTab.bookings)
+                  Expanded(
+                    child: _NavItem(
+                      tab: tab,
+                      selected: tab == currentTab,
+                      onTap: () => onSelected(tab),
+                    ),
+                  ),
+            ],
+          ),
         ),
       ),
     );

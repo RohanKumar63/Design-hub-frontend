@@ -83,7 +83,14 @@ class AppButton extends StatelessWidget {
                       ),
                       SizedBox(width: gap),
                     ],
-                    Text(label, style: style),
+                    // A label too wide for the button shrinks to fit
+                    // instead of overflowing (small phones, large text).
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label, style: style, maxLines: 1),
+                      ),
+                    ),
                     if (iconAsset != null) ...[
                       SizedBox(width: gap),
                       AppIcon(

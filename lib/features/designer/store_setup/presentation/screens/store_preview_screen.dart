@@ -343,12 +343,12 @@ class _PreviewCard extends StatelessWidget {
         ],
         const _CardDivider(),
         _SectionHeader(
-          title: 'Our Services',
+          title: 'Our Collections',
           showViewAll: draft.services.length > 3,
         ),
         const SizedBox(height: 12),
         if (draft.services.isEmpty)
-          const _EmptyText('No services added yet.')
+          const _EmptyText('No collections added yet.')
         else
           SizedBox(
             height: 180,
@@ -535,7 +535,11 @@ class _ServiceCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  Formatters.rupees(service.priceInr),
+                  Formatters.priceRange(
+                    service.priceInr,
+                    service.priceMaxInr,
+                    compact: true,
+                  ),
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w700,

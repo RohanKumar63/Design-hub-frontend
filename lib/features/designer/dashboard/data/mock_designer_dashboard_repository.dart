@@ -51,9 +51,9 @@ class MockDesignerDashboardRepository implements DesignerDashboardRepository {
     ),
     DashboardPromo(
       id: 'services',
-      title: 'Refresh\nYour Services',
+      title: 'Refresh\nYour Collections',
       subtitle: 'Update prices and photos for the season ahead.',
-      buttonLabel: 'Manage Services',
+      buttonLabel: 'Manage Collections',
       action: DashboardAction.services,
       imageUrl: MockMedia.collectionFestive,
     ),

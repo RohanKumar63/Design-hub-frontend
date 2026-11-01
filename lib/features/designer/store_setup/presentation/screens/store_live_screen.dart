@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -114,15 +115,17 @@ class StoreLiveScreen extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        child: _NextCard(
-                          icon: AppIcons.calendar,
-                          title: 'Manage Bookings',
-                          body: 'Track and respond to client requests effortlessly.',
-                          onTap: () => context.go(AppRoutes.designerBookings),
+                      if (AppFeatures.instance.booking) ...[
+                        Expanded(
+                          child: _NextCard(
+                            icon: AppIcons.calendar,
+                            title: 'Manage Bookings',
+                            body: 'Track and respond to client requests effortlessly.',
+                            onTap: () => context.go(AppRoutes.designerBookings),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 4),
+                        const SizedBox(width: 4),
+                      ],
                       Expanded(
                         child: _NextCard(
                           icon: AppIcons.trendingUp,
@@ -136,7 +139,7 @@ class StoreLiveScreen extends StatelessWidget {
                         child: _NextCard(
                           icon: AppIcons.pencil,
                           title: 'Keep Creating',
-                          body: 'Add new designs, services and offers anytime.',
+                          body: 'Add new designs, collections and offers anytime.',
                           onTap: () =>
                               context.go(AppRoutes.designerProfileEdit),
                         ),
@@ -247,7 +250,7 @@ class _Hero extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   'Your creative space is now ready to be discovered. '
-                  'Clients can explore your work, services and book directly.',
+                  'Clients can explore your work, collections and book directly.',
                   style: AppText.body(
                     size: 12,
                     color: AppColors.textSecondary,
@@ -498,7 +501,7 @@ class _ProTip extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Keep your portfolio and services updated to attract more clients.',
+                  'Keep your portfolio and collections updated to attract more clients.',
                   style: AppText.body(
                     size: 12,
                     color: AppColors.primary,

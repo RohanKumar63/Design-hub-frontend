@@ -66,7 +66,7 @@ void main() {
     expect(find.text('Could not load your profile.'), findsOneWidget);
   });
 
-  testWidgets('designer dashboard, bookings and services read from Services', (
+  testWidgets('designer dashboard, bookings and collections read from Services', (
     tester,
   ) async {
     Session.signIn(MockAccounts.designer.user);
@@ -85,7 +85,7 @@ void main() {
 
     await _pump(tester, const ManageServicesScreen());
     expect(
-      find.textContaining('Could not load your services.'),
+      find.textContaining('Could not load your collections.'),
       findsOneWidget,
     );
   });

@@ -33,7 +33,7 @@ class MockLegalRepository implements LegalRepository {
           (
             heading: '3. Designers',
             body:
-                'Designers are responsible for their store details, services, '
+                'Designers are responsible for their store details, collections, '
                 'prices and the work they deliver. Stores are verified before '
                 'they go live.',
           ),

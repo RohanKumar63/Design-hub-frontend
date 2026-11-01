@@ -4,6 +4,7 @@ import '../../features/designer/insights/presentation/insights_screens.dart';
 import '../../features/designer/content/presentation/widgets/content_actions.dart'
     show ContentKind;
 import '../../features/designer/reviews/presentation/reviews_screen.dart';
+import '../../features/designer/coupons/presentation/screens/designer_coupon_screens.dart';
 import '../../features/designer/bookings/presentation/screens/client_profile_screen.dart';
 import '../../features/designer/account/presentation/screens/deactivate_account_screen.dart';
 import '../../features/designer/store_location/presentation/screens/store_location_screen.dart';
@@ -30,8 +31,9 @@ import '../../features/user/booking_flow/domain/booking_request.dart';
 import '../../features/user/booking_flow/presentation/screens/book_appointment_screen.dart';
 import '../../features/user/booking_flow/presentation/screens/booking_confirmed_screen.dart';
 import '../../features/user/bookings/presentation/screens/booking_list_screen.dart';
+import '../../features/user/discovery/presentation/screens/all_styles_screen.dart';
 import '../../features/user/notifications/presentation/screens/user_notifications_screen.dart';
-import '../../features/user/rewards/presentation/screens/coins_screen.dart';
+import '../../features/user/rewards/presentation/screens/wallet_screens.dart';
 import '../../features/user/wishlist/presentation/screens/wishlist_screen.dart';
 import '../../features/user/bookings/presentation/screens/bookings_screen.dart';
 import '../../features/user/portfolio/presentation/screens/collection_gallery_screen.dart';
@@ -93,6 +95,7 @@ import '../../features/user/account/presentation/screens/user_help_screen.dart';
 import '../../features/user/account/presentation/screens/user_notification_settings_screen.dart';
 import 'app_routes.dart';
 import 'auth_guard.dart';
+import '../../core/config/app_features.dart';
 
 /// The top-level navigator. Pages placed on it cover the bottom nav.
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -101,7 +104,10 @@ final GoRouter appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: AppRoutes.welcome,
   // Login required, and each role stays on its own side (auth_guard.dart).
-  redirect: (_, state) => authRedirect(state.uri.path),
+  // Booking pages also need booking switched on (auth_guard.dart); the
+  // router re-checks when the switch changes.
+  redirect: (_, state) => appRedirect(state.uri.path),
+  refreshListenable: AppFeatures.instance,
   // An address that matches no page.
   errorBuilder: (_, _) => const NotFoundScreen(),
   routes: [
@@ -291,6 +297,22 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'reviews',
                   builder: (_, _) => const ReviewsScreen(),
+                ),
+                GoRoute(
+                  path: 'coupons',
+                  builder: (_, _) => const DesignerCouponsScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'new',
+                      builder: (_, _) => const CouponFormScreen(),
+                    ),
+                    GoRoute(
+                      path: ':id',
+                      builder: (_, state) => CouponFormScreen(
+                        couponId: state.pathParameters['id']!,
+                      ),
+                    ),
+                  ],
                 ),
 
                 GoRoute(
@@ -527,6 +549,11 @@ final GoRouter appRouter = GoRouter(
                   path: 'location',
                   builder: (_, _) => const LocationPreferencesScreen(),
                 ),
+                // Explore by Style → See all; keeps the bottom nav.
+                GoRoute(
+                  path: 'styles',
+                  builder: (_, _) => const AllStylesScreen(),
+                ),
                 // Pushed from the home search bar; keeps the bottom nav.
                 GoRoute(
                   path: 'search',
@@ -661,7 +688,28 @@ final GoRouter appRouter = GoRouter(
                   path: 'wishlist',
                   builder: (_, _) => const WishlistScreen(),
                 ),
-                GoRoute(path: 'coins', builder: (_, _) => const CoinsScreen()),
+                GoRoute(
+                  path: 'coins',
+                  builder: (_, _) => const WalletScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'my-coupons',
+                      builder: (_, _) => const MyCouponsScreen(),
+                    ),
+                    GoRoute(
+                      path: 'designer/:id',
+                      builder: (_, state) => DesignerWalletScreen(
+                        designerId: state.pathParameters['id']!,
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'coupon/:id',
+                      builder: (_, state) => CouponDetailsScreen(
+                        couponId: state.pathParameters['id']!,
+                      ),
+                    ),
+                  ],
+                ),
                 GoRoute(
                   path: 'notifications',
                   builder: (_, _) => const UserNotificationSettingsScreen(),

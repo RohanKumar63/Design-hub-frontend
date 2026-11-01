@@ -55,7 +55,7 @@ void main() {
   group('data', () {
     const repo = MockDesignerRepository();
 
-    test('every designer gets their own services, with details', () async {
+    test('every designer gets their own collections, with details', () async {
       for (final d in MockBackend.designers) {
         final services = await repo.loadServices(d.id);
         expect(services.map((s) => s.id), d.services.map((s) => s.id));
@@ -95,7 +95,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Crafted for\nEvery Occasion'), findsOneWidget);
-    expect(find.text('${d.services.length} Services'), findsOneWidget);
+    expect(find.text('${d.services.length} Collections'), findsOneWidget);
     expect(
       tester.widget<ServicesScreen>(find.byType(ServicesScreen)).designerId,
       d.id,
@@ -108,10 +108,10 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pumpAndSettle();
-    expect(find.text('No services match "zzz".'), findsOneWidget);
+    expect(find.text('No collections match "zzz".'), findsOneWidget);
   });
 
-  testWidgets('a service opens its popup; Book Now books that service', (
+  testWidgets('a collection opens its popup; Book Now books that collection', (
     tester,
   ) async {
     final d = MockBackend.designer('aarna-couture')!;
@@ -120,7 +120,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel(RegExp('^${service.title},')));
     await tester.pumpAndSettle();
-    expect(find.text('About this Service'), findsOneWidget);
+    expect(find.text('About this Collection'), findsOneWidget);
     expect(find.text(service.about), findsOneWidget);
     expect(find.text('1/${service.photoUrls.length}'), findsOneWidget);
 
@@ -147,10 +147,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.text('About this Service'), findsNothing);
+    expect(find.text('About this Collection'), findsNothing);
   });
 
-  testWidgets('booking page opens with the chosen service selected', (
+  testWidgets('booking page opens with the chosen collection selected', (
     tester,
   ) async {
     final d = MockBackend.designer('aarna-couture')!;

@@ -40,6 +40,7 @@ class MockDesignerRepository implements DesignerRepository {
       id: s.id,
       title: s.title,
       price: s.price,
+      priceMax: s.priceMax,
       turnaroundDays: s.days,
       imageUrl: s.imageUrl,
       description: s.description,
@@ -127,6 +128,7 @@ class MockDesignerRepository implements DesignerRepository {
           specializations: o.specializations ?? d.categories,
         );
       }(),
+      assistantPhone: MockBackend.assistantPhoneOf(d.id),
       // Exactly what the designer saved on Edit Profile, in form order.
       socialLinks: [
         for (final kind in SocialNetworkKind.values)

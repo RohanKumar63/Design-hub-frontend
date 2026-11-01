@@ -130,8 +130,10 @@ class MockUserNotificationRepository implements UserNotificationRepository {
       UserNotification(
         id: 'n-coins-welcome',
         type: UserNotificationType.coins,
-        title: 'You earned 50 coins',
-        body: 'Welcome bonus added to your balance.',
+        title: 'Earn coins with every like',
+        body:
+            'Like a designer’s posts and reels to earn coins, then unlock '
+            'their coupons in your wallet.',
         createdAt: now.subtract(const Duration(days: 40)),
       ),
       UserNotification(

@@ -681,7 +681,9 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// Sticky bottom actions: Get Directions + Book Appointment.
+/// Sticky bottom actions: Get Directions + Book Appointment. [onBook]
+/// `null` (booking switched off) leaves Get Directions only, or nothing
+/// when there are no directions.
 class ProfileFooter extends StatelessWidget {
   const ProfileFooter({
     super.key,
@@ -692,11 +694,16 @@ class ProfileFooter extends StatelessWidget {
 
   final bool withDirections;
   final VoidCallback onDirections;
-  final VoidCallback onBook;
+  final VoidCallback? onBook;
 
   @override
   Widget build(BuildContext context) {
+    final onBook = this.onBook;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    if (onBook == null && !withDirections) {
+      // Nothing to show: keep the content above the phone's nav bar.
+      return SizedBox(height: bottomInset);
+    }
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -710,7 +717,9 @@ class ProfileFooter extends StatelessWidget {
         ],
       ),
       padding: EdgeInsets.fromLTRB(16, 12, 16, bottomInset + 12),
-      child: withDirections
+      child: onBook == null
+          ? _DirectionsButton(onTap: onDirections)
+          : withDirections
           ? Row(
               children: [
                 Expanded(

@@ -352,7 +352,7 @@ class _Sections extends StatelessWidget {
         // 2. Explore by Style Categories Row
         ExploreByStyleRow(
           categories: feed.styleCategories,
-          onSeeAll: () => context.push(AppRoutes.search),
+          onSeeAll: () => context.push(AppRoutes.allStyles),
           onStyleSelected: (style) =>
               context.push(AppRoutes.searchResults, extra: style),
         ),

@@ -464,14 +464,6 @@ class _MetricsRow extends StatelessWidget {
       children: [
         Expanded(
           child: _MetricCard(
-            icon: AppIcons.creditCard,
-            value: Formatters.rupees(profile.walletBalance),
-            label: 'Wallet',
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _MetricCard(
             icon: AppIcons.heart,
             value: Formatters.countOrEmpty(
               wishlistCount,
@@ -514,7 +506,7 @@ class _MetricCard extends StatelessWidget {
   final String value;
   final String label;
 
-  /// `null` = not tappable (Wallet has no page yet).
+  /// `null` = not tappable.
   final VoidCallback? onTap;
 
   @override
@@ -528,7 +520,7 @@ class _MetricCard extends StatelessWidget {
           children: [
             AppIcon(icon, size: 28, color: AppColors.primary),
             const SizedBox(height: 8),
-            // Room for two lines in every tile, so the three labels below
+            // Room for two lines in every tile, so the labels below
             // stay on one line whatever the values say.
             SizedBox(
               height: 32,

@@ -23,6 +23,7 @@ import '../../domain/feed_repository.dart';
 import '../widgets/feed_post_card.dart';
 import '../../../following/presentation/follow_store.dart';
 import '../../../notifications/presentation/user_notification_bell.dart';
+import '../../../rewards/presentation/like_rewards.dart';
 
 /// Feed tab (Figma 515:1047): search, filter chips, followed designers and
 /// designer posts.
@@ -180,12 +181,25 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
                                     post: post,
                                     onAuthor: () =>
                                         _openDesigner(post.designerId),
-                                    onLike: (liked) => _send(
-                                      () => _repository.setLiked(
-                                        post.id,
-                                        liked: liked,
-                                      ),
-                                    ),
+                                    onLike: (liked) async {
+                                      final ok = await _send(
+                                        () => _repository.setLiked(
+                                          post.id,
+                                          liked: liked,
+                                        ),
+                                      );
+                                      // 1 coin from the designer (once
+                                      // per post).
+                                      if (ok && liked && context.mounted) {
+                                        LikeRewards.onLiked(
+                                          context,
+                                          designerId: post.designerId,
+                                          contentId: post.id,
+                                          isReel: false,
+                                        );
+                                      }
+                                      return ok;
+                                    },
                                     onSave: (saved) => _send(
                                       () => _repository.setSaved(
                                         post.id,

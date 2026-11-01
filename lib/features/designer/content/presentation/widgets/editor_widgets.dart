@@ -560,7 +560,7 @@ Future<List<String>?> showProductPicker(
                 Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Add services to your store to tag them here.',
+                    'Add collections to your store to tag them here.',
                     style: AppText.body(size: 13, color: AppColors.textHint),
                   ),
                 ),

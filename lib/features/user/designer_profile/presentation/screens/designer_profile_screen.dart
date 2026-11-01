@@ -9,6 +9,7 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../designer/content/domain/content_models.dart';
@@ -256,11 +257,16 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
 
   Widget _footer() {
     if (!_isOwner) {
-      return ProfileFooter(
-        withDirections: _tab == DesignerTab.store,
-        onDirections: _directions,
-        onBook: () =>
-            context.push(AppRoutes.bookAppointment(widget.designerId)),
+      // Book Appointment only while booking is switched on; without it
+      // the Store tab keeps Get Directions and the other tabs have none.
+      return BookingFeature(
+        builder: (context, booking) => ProfileFooter(
+          withDirections: _tab == DesignerTab.store,
+          onDirections: _directions,
+          onBook: booking
+              ? () => context.push(AppRoutes.bookAppointment(widget.designerId))
+              : null,
+        ),
       );
     }
     // The owner does not book themselves; Post / Reels get Create.
@@ -441,10 +447,10 @@ class _Body extends StatelessWidget {
               onViewAll: (section) => switch (section) {
                 'Portfolio' => context.push(AppRoutes.portfolio(p.id)),
                 // The owner manages services on their Services tab.
-                'Our Services' when owner != null => context.go(
+                'Our Collections' when owner != null => context.go(
                   AppRoutes.designerServices,
                 ),
-                'Our Services' => context.push(
+                'Our Collections' => context.push(
                   AppRoutes.storeServiceList(
                     GoRouterState.of(context).uri.path,
                   ),

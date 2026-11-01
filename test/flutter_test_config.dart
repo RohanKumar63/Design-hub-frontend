@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:design_hub/core/config/app_features.dart';
+
 /// Runs before every test file.
 ///
 /// Mock data uses real photos on a CDN (`MockMedia`), so `AppImage` builds
@@ -19,5 +21,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
         const MethodChannel('plugins.flutter.io/path_provider'),
         (call) async => cacheDir.path,
       );
+  // Booking is off for the launch, but most tests cover the booking
+  // pages: start with it on (booking_switch_test turns it off).
+  MockAppConfigRepository.booking = true;
+  AppFeatures.instance.debugSet(const FeatureFlags(booking: true));
   await testMain();
 }

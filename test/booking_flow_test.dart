@@ -100,7 +100,7 @@ void main() {
     await _pump(tester);
 
     expect(find.text('Book Appointment'), findsOneWidget);
-    expect(find.text('Select Service'), findsOneWidget);
+    expect(find.text('Select Collection'), findsOneWidget);
     expect(find.text('Select Date'), findsOneWidget);
     expect(find.text('Select Time'), findsOneWidget);
     // One-hour slots inside Aarna's 9 AM – 1 PM window (MockBackend).

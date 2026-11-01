@@ -25,8 +25,8 @@ const _deletedItems = [
   ),
   (
     AppIcons.briefcase,
-    'Your Services',
-    'All service listings, pricing and related information.',
+    'Your Collections',
+    'All collection listings, pricing and related information.',
   ),
   (
     AppIcons.layoutGrid,

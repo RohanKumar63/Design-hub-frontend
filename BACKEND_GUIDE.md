@@ -212,6 +212,7 @@ Each row is one method of a repository interface. **Paths are suggestions**: the
 | Repository → method | Suggested endpoint | Notes |
 |---|---|---|
 | `DiscoveryRepository.loadHomeFeed(city)` | `GET /home?city=` | Hero, style categories, nearby + top designers, stores. |
+| `loadStyleCategories(city)` | `GET /styles?city=` | All "Explore by Style" categories (admin-managed): `{ id, name, imageUrl, tag, designerCount }`, where `designerCount` is designers near the customer offering that style. |
 | `loadSearchSuggestions(query, city)` | `GET /search/suggestions?q=&city=` | |
 | `loadFilterOptions()` | `GET /search/filters` | Distances, categories, budget range. |
 | `searchDesigners(query, city, sort, filters)` | `GET /designers?q=&city=&sort=&…` | |
@@ -219,7 +220,7 @@ Each row is one method of a repository interface. **Paths are suggestions**: the
 | `loadServices(designerId)` | `GET /designers/{id}/services` ✓ | Active services only. |
 | `PortfolioRepository.loadCollections / loadCollection` | `GET /designers/{id}/portfolio`, `…/portfolio/{collectionId}` | |
 | `AvailabilityRepository.loadSlots(designerId, date)` | `GET /designers/{id}/slots?date=` | Free time slots on that day. |
-| `BookingRepository.loadBookings / loadBooking(id)` | `GET /me/bookings`, `GET /me/bookings/{id}` | |
+| `BookingRepository.loadBookings / loadBooking(id)` | `GET /me/bookings`, `GET /me/bookings/{id}` | Include the store's current `assistantPhone` (optional) for the Store Assistance card. |
 | `FeedRepository.loadFeed(filter)` | `GET /feed?filter=` | Followed designers + posts (`FeedPage`). Not paged yet; add a cursor like `ReelPage.nextCursor` when the feed grows. |
 | `loadDesignerPosts(designerId)` | `GET /designers/{id}/posts` ✓ | |
 | `setLiked / setSaved / reportPost` | `PUT/DELETE /posts/{id}/like`, `…/save`, `POST /posts/{id}/report` | |
@@ -229,7 +230,11 @@ Each row is one method of a repository interface. **Paths are suggestions**: the
 | `ProfileRepository.loadProfile()` | `GET /me/profile` | Profile tab (wallet balance, wishlist count, coin balance). |
 | `UserNotificationRepository.loadNotifications / markRead / markAllRead` | `GET /me/notifications`, `PUT /me/notifications/{id}/read`, `PUT /me/notifications/read-all` | Newest first: `{ id, type, title, body, createdAt, read, bookingId?, designerId?, contentId? }`. `type` is one of `appointmentReminder`, `bookingConfirmed`, `reviewRequest`, `newPost`, `newReel`, `coins`, `offer`, `system`. The unread dot on every bell comes from this list. |
 | `WishlistRepository.loadSavedIds / loadWishlist / setSaved` | `GET /me/wishlist/ids`, `GET /me/wishlist` (designer cards, newest first), `PUT/DELETE /me/wishlist/{designerId}` | The hearts everywhere and the Wishlist page. Saving the same designer twice is harmless (idempotent). |
-| `RewardsRepository.loadCoins()` | `GET /me/coins` | `{ balance, ways: [{ activity, title, detail, coins, done }], history: [{ activity, title, coins, date }] }`. `activity` is one of `signup`, `booking`, `review`, `referral`, `profile` (anything else shows a coin icon). Award coins on the **server** when the activity is confirmed (e.g. a booking marked completed); the app never adds coins itself. |
+| `WalletRepository.loadWallet` | `GET /me/wallet` | `{ totalCoins, byDesigner: [{ designerId, designerName, coins, logoUrl, coverUrl, category }], activity: [{ move, designerId, designerName, title, coins, date }], activeCoupons }`. |
+| `loadDesignerWallet(designerId)` | `GET /me/wallet/designers/{id}` | That designer's coins, the coupons **that designer created** which are active, not expired and not yet unlocked by this customer (cheapest first), and activity. |
+| `earnForLike(designerId, contentId, isReel)` | Best done **on the server inside the like call** (`PUT /posts/{id}/like`, `PUT /reels/{id}/like`), returning `{ earned, designerCoins }` | **1 coin per post / reel per customer, ever**: store a `(userId, contentId)` row with a unique index, so unlike / like again cannot farm coins. Never award coins for liking your own content. |
+| `loadCoupon(id)` / `unlockCoupon(id)` | `GET /coupons/{id}`, `POST /coupons/{id}/unlock` | Unlock in **one transaction**: check the designer's coupon is still active, check the coins with that designer ≥ cost, check it is not expired or already unlocked, deduct, then create the customer's coupon with a **unique code**. Errors → 409 / 422 `{ message }` (→ `CouponException`). |
+| `loadMyCoupons()` | `GET /me/coupons` | Active and used. A coupon becomes used when the **designer redeems the code at the store** (a designer-side "Redeem code" call, still to build). |
 | `UserAccountRepository` (details, cities, location, addresses, notifications, help, feedback, password, sessions, privacy, data export, delete account) | `GET/PUT /me`, `GET /cities`, `GET/PUT /me/location`, `/me/addresses…`, `/me/notification-settings`, `GET /help`, `POST /feedback`, `PUT /me/password`, `GET/DELETE /me/sessions…`, `GET/PUT /me/privacy`, `POST /me/export`, `DELETE /me` | See [lib/features/user/account/domain/user_account.dart](lib/features/user/account/domain/user_account.dart) for every field. Errors → `AccountException('message')`. |
 
 ### Designer side
@@ -238,7 +243,7 @@ Each row is one method of a repository interface. **Paths are suggestions**: the
 |---|---|---|
 | `DesignerAccountRepository.loadAccount()` | `GET /designer/me` | Gives the store id the designer pages use. |
 | `DesignerDashboardRepository.loadDashboard()` | `GET /designer/dashboard` | Owner first name + store verified status, stats, upcoming bookings, promo slides and the growth tip (admin content), and the booking trend (this month, last month, recent months). |
-| `DesignerProfileRepository.loadProfile / saveProfile` | `GET/PUT /designer/profile` | Name, contact, bio, **website + social links (YouTube, Facebook, Pinterest, Other)**, avatar and banner photos. The customer store page shows exactly these links. Errors → `ProfileException`. |
+| `DesignerProfileRepository.loadProfile / saveProfile` | `GET/PUT /designer/profile` | Name, contact, optional **`assistantPhone`** (10–13 digits, not the designer's own number; empty = none; public on the store page `GET /designers/{id}` and on customers' bookings), bio, **website + social links (YouTube, Facebook, Pinterest, Other)**, avatar and banner photos. The customer store page shows exactly these links. Errors → `ProfileException`. |
 | `loadExpertise / saveExpertise / loadSkillOptions` | `GET/PUT /designer/expertise`, `GET /catalog/skills` | About me, experience, languages, skills: shown under "About the Designer". |
 | `DesignerServiceRepository` (list, get, create, update, activate, delete, categories) | `/designer/services…` | Missing id → `ServiceNotFoundException`. |
 | `DesignerPortfolioRepository` (categories, images) | `/designer/portfolio…` | Duplicate name → `DuplicateCategoryException`; missing → `PortfolioCategoryNotFoundException`. |
@@ -250,6 +255,9 @@ Each row is one method of a repository interface. **Paths are suggestions**: the
 | `DesignerNotificationRepository` (list, mark read, mark all) | `GET /designer/notifications`, `PUT …/{id}/read`, `PUT …/read-all` | |
 | `DesignerInsightsRepository` | `GET /designer/analytics` ✓, `GET /designer/content/{id}/insights` ✓ | |
 | `DesignerReviewsRepository.loadReviews()` | `GET /designer/reviews` ✓ | |
+| `DesignerCouponRepository.loadCoupons / loadCoupon` | `GET /designer/coupons`, `GET /designer/coupons/{id}` | `{ id, code, discountPercent, minOrder, costCoins, validUntil, status: active\|paused\|expired, applicableOn, unlockedCount, redeemedCount }`. Only the signed-in designer's own coupons (404 otherwise → `CouponNotFoundException`). |
+| `createCoupon / updateCoupon(CouponDraft)` | `POST /designer/coupons`, `PUT /designer/coupons/{id}` | Body `{ discountPercent, minOrder, costCoins, validUntil, applicableOn, active }`. **Validate on the server**: percent 1–90, minOrder 0–10,00,000, costCoins 1–10,000, validUntil after today and at most 1 year ahead, applicableOn ≤ 80 chars. The server makes the code unique. Edits only change **new** unlocks: copy the terms into the customer's coupon row at unlock time. |
+| `setActive(id, active)` / `deleteCoupon(id)` | `PATCH /designer/coupons/{id}` `{ active }`, `DELETE /designer/coupons/{id}` | Paused or deleted coupons disappear from customers' wallets and cannot be unlocked; coupons already unlocked stay usable until they expire (soft delete). |
 | `AccountSettingsRepository` (notification settings, password, deactivate, delete, data export) | `/designer/settings…` | Errors → `AccountException`. |
 | `SupportRepository` (topics, articles, feedback) | `GET /support`, `GET /support/articles…`, `POST …/feedback` | |
 | `DesignerCatalogRepository` (categories, experience ranges, delivery times, professions) | `GET /catalog/…` | Admin-managed pick lists. |
@@ -260,6 +268,26 @@ Each row is one method of a repository interface. **Paths are suggestions**: the
 |---|---|---|
 | `LegalRepository.load(doc)` | `GET /legal/{slug}` ✓ | Terms, privacy policy. |
 | `BannerRepository.loadBanners()` | `GET /banners` | Map of banner slot → image URL, so marketing can swap banners without an app update. |
+| `AppConfigRepository.loadFeatures()` | `GET /app/config` (public, no login needed, cache it a few minutes) | `{ "features": { "booking": false } }` → `FeatureFlags`. **Turns booking on without an app update**: set `booking` to `true` in your database / admin and every app shows booking the next time it starts or comes back to the foreground. Missing or non-`true` values mean off. While booking is off the server should also **refuse booking calls** (`POST /bookings`, availability, slots → 403 `{ message }`) and **not send booking notifications**, because an old or modified app could still call them. |
+
+#### Feature switch example (Node.js / Express)
+
+```js
+// Stored in your database (or an env var) so you can flip it any time.
+app.get('/app/config', async (req, res) => {
+  const booking = await settings.get('feature.booking'); // true / false
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json({ features: { booking: booking === true } });
+});
+
+// Guard every booking endpoint the same way.
+const requireBooking = async (req, res, next) =>
+  (await settings.get('feature.booking')) === true
+    ? next()
+    : res.status(403).json({ message: 'Booking is not available yet.' });
+app.use(['/bookings', '/me/bookings', '/designer/bookings',
+         '/designer/availability', '/designers/:id/slots'], requireBooking);
+```
 
 ---
 
@@ -359,7 +387,7 @@ For anything else, such as no internet or a server error, just throw. Every list
     { "network": "pinterest", "url": "https://pinterest.com/aarnacouture" }
   ],
   "services": [
-    { "id": "aarna-s1", "title": "Bridal Lehenga", "price": 15000, "turnaroundDays": 7, "imageUrl": "https://…" }
+    { "id": "aarna-s1", "title": "Bridal Lehenga", "price": 15000, "priceMax": 25000, "turnaroundDays": 7, "imageUrl": "https://…" }
   ],
   "portfolio": [
     { "id": "p1", "title": "Bridal", "imageUrl": "https://…", "collectionId": "bridal" }
@@ -375,6 +403,7 @@ Things to know:
 - **Distance and drive time depend on the customer.** The server works them out from the signed-in customer's saved location (`/me/location`), so they differ per customer.
 - **Hours are for today.** Leave out `opensAt` and `closesAt` (or send `null`) when the store is closed today; the page then shows "Closed Today".
 - **Social links are exactly what the designer saved** on Edit Profile (`youtube`, `facebook`, `pinterest`, `other`, `website`). Leave out empty ones. An unknown network name is shown as "Other".
+- **Services have a price range:** `price` is the lowest and `priceMax` the highest, in whole rupees. Send `priceMax` equal to `price` (or omit it) for a fixed price. The designer's create / update service calls send both and the server must check `priceMax >= price`. The budget search should match services whose range overlaps the budget.
 - **Customers see only active services.** Drafts and inactive services stay out of this response.
 - **`owner` is optional.** Without it the "About the Designer" section is hidden.
 

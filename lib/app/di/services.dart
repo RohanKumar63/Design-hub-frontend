@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/config/api_config.dart';
+import '../../core/config/app_features.dart';
 import '../../core/content/app_banners.dart';
 import '../../core/mock/mock_scenario.dart';
 import '../../features/auth/data/mock_auth_repository.dart';
@@ -11,6 +12,8 @@ import '../../features/designer/auth/domain/designer_auth_repository.dart';
 import '../../features/designer/bookings/data/mock_designer_booking_repository.dart';
 import '../../features/designer/bookings/domain/designer_booking_repository.dart';
 import '../../features/designer/catalog/data/mock_designer_catalog_repository.dart';
+import '../../features/designer/coupons/data/mock_designer_coupon_repository.dart';
+import '../../features/designer/coupons/domain/designer_coupon.dart';
 import '../../features/designer/catalog/domain/designer_catalog_repository.dart';
 import '../../features/designer/dashboard/data/mock_designer_dashboard_repository.dart';
 import '../../features/designer/dashboard/domain/designer_dashboard.dart';
@@ -40,8 +43,8 @@ import '../../features/user/feed/domain/feed_repository.dart';
 import '../../features/user/notifications/data/mock_user_notification_repository.dart';
 import '../../features/user/notifications/domain/user_notification.dart';
 import '../../features/user/notifications/presentation/user_notification_center.dart';
-import '../../features/user/rewards/data/mock_rewards_repository.dart';
-import '../../features/user/rewards/domain/coins.dart';
+import '../../features/user/rewards/data/mock_wallet_repository.dart';
+import '../../features/user/rewards/domain/wallet.dart';
 import '../../features/user/wishlist/data/mock_wishlist_repository.dart';
 import '../../features/user/wishlist/domain/wishlist_repository.dart';
 import '../../features/user/wishlist/presentation/wishlist_store.dart';
@@ -64,6 +67,7 @@ import '../../features/user/account/data/mock_user_account_repository.dart';
 import '../../features/user/account/domain/user_account.dart';
 import '../../features/reels/domain/reel.dart';
 import '../../core/utils/link_launcher.dart';
+import '../../core/utils/contact_launcher.dart';
 import '../../core/utils/maps_launcher.dart';
 import '../../features/designer/reviews/data/mock_designer_reviews_repository.dart';
 import '../../features/designer/reviews/domain/reviews.dart';
@@ -108,6 +112,7 @@ class Services {
     this.designerDashboard = const MockDesignerDashboardRepository(),
     this.designerBookings = const MockDesignerBookingRepository(),
     this.designerServices = const MockDesignerServiceRepository(),
+    this.designerCoupons = const MockDesignerCouponRepository(),
     this.designerProfile = const MockDesignerProfileRepository(),
     this.accountSettings = const MockAccountSettingsRepository(),
     this.storeSetup = const MockStoreSetupRepository(),
@@ -118,6 +123,8 @@ class Services {
     this.reviews = const MockDesignerReviewsRepository(),
     this.legal = const MockLegalRepository(),
     this.maps = const GoogleMapsLauncher(),
+    this.appConfig = const MockAppConfigRepository(),
+    this.contacts = const UrlContactLauncher(),
     this.share = const PlatformShareLauncher(),
     this.links = const ExternalLinkLauncher(),
     DesignerNotificationRepository notifications =
@@ -125,7 +132,7 @@ class Services {
     required FollowRepository follows,
     WishlistRepository? wishlist,
     UserNotificationRepository? userNotifications,
-    this.rewards = const MockRewardsRepository(),
+    this.wallet = const MockWalletRepository(),
   }) : followStore = FollowStore(follows),
        wishlist = WishlistStore(wishlist ?? MockWishlistRepository()),
        userNotifications = UserNotificationCenter(
@@ -175,7 +182,7 @@ class Services {
         simulateError: error,
         simulateEmpty: empty,
       ),
-      rewards: MockRewardsRepository(simulateError: error),
+      wallet: MockWalletRepository(simulateError: error),
       content: MockContentRepository(simulateError: error),
       bookings: MockBookingRepository(
         simulateError: error,
@@ -198,6 +205,10 @@ class Services {
         simulateEmpty: empty,
       ),
       designerServices: MockDesignerServiceRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
+      designerCoupons: MockDesignerCouponRepository(
         simulateError: error,
         simulateEmpty: empty,
       ),
@@ -282,6 +293,10 @@ class Services {
   /// Designer side: the services they offer.
   final DesignerServiceRepository designerServices;
 
+  /// Designer side: coupons customers unlock with the coins they earn on
+  /// this designer's posts and reels (Store Coupons).
+  final DesignerCouponRepository designerCoupons;
+
   /// Designer side: My Profile / Edit Profile.
   final DesignerProfileRepository designerProfile;
 
@@ -316,8 +331,9 @@ class Services {
   /// Customer notifications: every bell's dot and the Notifications page.
   final UserNotificationCenter userNotifications;
 
-  /// Customer reward coins (Profile → Coins).
-  final RewardsRepository rewards;
+  /// Coins earned by liking designers' posts / reels, and their coupons
+  /// (Profile → Coins → My Wallet).
+  final WalletRepository wallet;
 
   /// Designer side: where the store is (address + map pin).
   final StoreLocationRepository storeLocation;
@@ -333,6 +349,13 @@ class Services {
 
   /// Opens Google Maps (directions, a place, a search).
   final MapsLauncher maps;
+
+  /// Feature switches from the backend (e.g. booking on / off), read by
+  /// [AppFeatures].
+  final AppConfigRepository appConfig;
+
+  /// Opens the phone dialer / mail app (e.g. Call store assistance).
+  final ContactLauncher contacts;
 
   /// Opens the phone's share sheet.
   final ShareLauncher share;

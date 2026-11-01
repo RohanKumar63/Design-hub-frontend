@@ -24,14 +24,16 @@ class ServiceDraft {
     required this.description,
     required this.priceInr,
     required this.deliveryTime,
+    this.priceMaxInr,
     this.images = const [],
   });
 
   final String title;
   final String description;
 
-  /// Whole rupees.
+  /// Price range in whole rupees: from [priceInr] up to [priceMaxInr].
   final int priceInr;
+  final int? priceMaxInr;
   final String deliveryTime;
   final List<PickedImage> images;
 }

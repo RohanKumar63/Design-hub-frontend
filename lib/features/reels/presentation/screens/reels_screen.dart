@@ -10,6 +10,7 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../domain/reel.dart';
 import '../widgets/reel_view.dart';
+import '../../../user/rewards/presentation/like_rewards.dart';
 
 /// Full-screen vertical reel player, shared by both sides of the app.
 /// Only [scope] differs:
@@ -158,6 +159,17 @@ class _ReelsScreenState extends State<ReelsScreen> {
       if (!mounted) return;
       _replace(reel);
       _toast('Could not update. Try again.');
+      return;
+    }
+    // 1 coin from this designer (once per reel); the first coin after the
+    // app starts shows the "+1 Coin Earned!" popup.
+    if (liked && mounted) {
+      LikeRewards.onLiked(
+        context,
+        designerId: reel.designerId,
+        contentId: reel.id,
+        isReel: true,
+      );
     }
   }
 

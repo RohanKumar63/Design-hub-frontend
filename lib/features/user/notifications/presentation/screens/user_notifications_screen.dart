@@ -5,6 +5,7 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -45,6 +46,9 @@ class _UserNotificationsScreenState extends State<UserNotificationsScreen> {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
 
+  /// Bookings, the store page and Coins live inside the bottom-bar tabs:
+  /// `go` switches to that tab (stacking a tab page on this full-screen page
+  /// breaks the navigator). Posts and reels are full screen, so `push`.
   void _open(UserNotification n) {
     if (!n.read) _center.markRead(n.id);
     final designer = n.designerId;
@@ -52,9 +56,9 @@ class _UserNotificationsScreenState extends State<UserNotificationsScreen> {
       case UserNotificationType.appointmentReminder ||
               UserNotificationType.bookingConfirmed
           when n.bookingId != null:
-        context.push(AppRoutes.userBooking(n.bookingId!));
+        context.go(AppRoutes.userBooking(n.bookingId!));
       case UserNotificationType.reviewRequest when designer != null:
-        context.push(AppRoutes.designerProfile(designer));
+        context.go(AppRoutes.designerProfile(designer));
       case UserNotificationType.newPost when designer != null:
         context.push(
           AppRoutes.designerPosts(designer, startPostId: n.contentId),
@@ -64,7 +68,7 @@ class _UserNotificationsScreenState extends State<UserNotificationsScreen> {
           AppRoutes.designerReels(designer, startReelId: n.contentId),
         );
       case UserNotificationType.coins:
-        context.push(AppRoutes.userCoins);
+        context.go(AppRoutes.userCoins);
       case UserNotificationType.offer:
         context.go(AppRoutes.home);
       default:
@@ -231,6 +235,8 @@ class _MarkAll extends StatelessWidget {
   }
 }
 
+/// All four chips always visible: they wrap onto a second line on narrow
+/// phones instead of scrolling off the edge.
 class _Filters extends StatelessWidget {
   const _Filters({required this.current, required this.onChanged});
 
@@ -239,51 +245,52 @@ class _Filters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 48,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: UserNotificationFilter.values.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (_, i) {
-          final f = UserNotificationFilter.values[i];
-          final selected = f == current;
-          return Semantics(
+    return Wrap(
+      spacing: 8,
+      children: [
+        for (final f in UserNotificationFilter.shown(
+          booking: AppFeatures.instance.booking,
+        ))
+          Semantics(
             button: true,
-            selected: selected,
+            selected: f == current,
             label: f.label,
             excludeSemantics: true,
             child: GestureDetector(
               onTap: () => onChanged(f),
               behavior: HitTestBehavior.opaque,
               // 36 px chip in a 48 px tap area.
-              child: Center(
-                child: Container(
-                  height: 36,
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? AppColors.primary
-                        : AppColors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Text(
-                    f.label,
-                    style: AppText.body(
-                      size: 13,
-                      weight: selected ? FontWeight.w600 : FontWeight.w500,
-                      color: selected
-                          ? AppColors.onPrimary
-                          : AppColors.textSecondary,
+              child: SizedBox(
+                height: 48,
+                child: Center(
+                  child: Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: f == current
+                          ? AppColors.primary
+                          : AppColors.surfaceVariant,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Text(
+                      f.label,
+                      style: AppText.body(
+                        size: 13,
+                        weight: f == current
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        color: f == current
+                            ? AppColors.onPrimary
+                            : AppColors.textSecondary,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          );
-        },
-      ),
+          ),
+      ],
     );
   }
 }

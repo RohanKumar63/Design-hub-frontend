@@ -50,13 +50,15 @@ void main() {
   testWidgets('page: groups, filters, mark all as read', (tester) async {
     await _open(tester, AppRoutes.userNotifications);
     expect(find.text('Notifications'), findsOneWidget);
-    expect(find.text('Today'), findsOneWidget);
+    // The newest items are under "Today" and / or "Yesterday", depending
+    // on the time of day.
+    expect(find.textContaining(RegExp(r'^(Today|Yesterday)$')), findsWidgets);
     expect(find.text('Upcoming appointment'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Rewards'));
     await tester.pump();
     expect(find.text('Upcoming appointment'), findsNothing);
-    expect(find.text('You earned 50 coins'), findsOneWidget);
+    expect(find.text('Earn coins with every like'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('All'));
     await tester.pump();

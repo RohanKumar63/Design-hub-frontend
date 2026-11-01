@@ -31,6 +31,7 @@ final _draft = StoreSetupDraft(
       title: 'Bridal Lehenga',
       description: 'd',
       priceInr: 15000,
+      priceMaxInr: 25000,
       deliveryTime: '4–7 days',
       images: [_asset('photo_1.jpg')],
     ),
@@ -133,8 +134,9 @@ void main() {
       expect(find.text('Fashion for a better you'), findsOneWidget);
       expect(find.text('Noida, UP'), findsOneWidget);
       expect(find.text('3–5 years experience'), findsOneWidget);
-      expect(find.text('₹15,000'), findsOneWidget);
-      expect(find.text('₹8,000'), findsOneWidget);
+      // Price ranges, short form on the preview cards.
+      expect(find.text('₹15K – ₹25K'), findsOneWidget);
+      expect(find.text('₹8K'), findsOneWidget);
     });
 
     testWidgets('publish goes to the store-live page', (tester) async {

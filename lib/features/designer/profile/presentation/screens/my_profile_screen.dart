@@ -10,6 +10,7 @@ import '../../../../../core/session/session.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
@@ -40,6 +41,11 @@ class _MenuItem {
 
   /// Signs out instead of opening a page.
   final bool isLogout;
+
+  /// Availability and Booking Calendar: only while booking is on.
+  bool get needsBooking =>
+      route == AppRoutes.designerAvailability ||
+      route == AppRoutes.designerProfileCalendar;
 }
 
 // Fixed navigation entries of the app, not backend data.
@@ -228,10 +234,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                     else ...[
                       _ProfileCard(profile: _profile!, onEdit: _edit),
                       const SizedBox(height: 10),
-                      for (final item in _menu) ...[
-                        _MenuRow(item: item, onTap: () => _open(item)),
-                        const SizedBox(height: 10),
-                      ],
+                      for (final item in _menu)
+                        if (!item.needsBooking ||
+                            AppFeatures.instance.booking) ...[
+                          _MenuRow(item: item, onTap: () => _open(item)),
+                          const SizedBox(height: 10),
+                        ],
                     ],
                   ],
                 ),
@@ -586,6 +594,8 @@ class _Details extends StatelessWidget {
         if (p.location.isNotEmpty) line(AppIcons.mapPin, p.location),
         if (p.email.isNotEmpty) line(AppIcons.mail, p.email),
         if (p.phone.isNotEmpty) line(AppIcons.phone, p.phone),
+        if (p.assistantPhone.isNotEmpty)
+          line(AppIcons.headset, 'Assistant: ${p.assistantPhone}'),
       ],
     );
   }

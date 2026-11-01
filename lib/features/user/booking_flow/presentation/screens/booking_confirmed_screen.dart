@@ -433,7 +433,7 @@ class _DetailsCard extends StatelessWidget {
         Formatters.slotRangeLong(r.slot.start, r.slot.end),
       ),
       if (r.service != null)
-        (AppIcons.categoryHanger, 'Service', r.service!.title),
+        (AppIcons.categoryHanger, 'Collection', r.service!.title),
       (AppIcons.mapPin, 'Store Address', r.designer.address),
       if (r.note.isNotEmpty) (AppIcons.fileText, 'Special Request', r.note),
     ];

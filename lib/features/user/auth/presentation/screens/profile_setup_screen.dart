@@ -35,7 +35,6 @@ const _interests = [
   _Interest('Western Wear', AppIcons.shirt),
   _Interest('Indo-Western', AppIcons.gem),
   _Interest('Bridal Wear', AppIcons.bellRing),
-  _Interest('Occasion Wear', AppIcons.calendar),
   _Interest('Custom Design', AppIcons.scissors),
 ];
 

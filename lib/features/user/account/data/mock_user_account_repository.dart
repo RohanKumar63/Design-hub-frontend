@@ -359,7 +359,7 @@ class MockUserAccountRepository implements UserAccountRepository {
           question: 'How do I book an appointment?',
           answer:
               "Open a designer's store and tap Book Appointment. Pick a "
-              'service, a date and one of the open time slots, then confirm. '
+              'collection, a date and one of the open time slots, then confirm. '
               'You will find the booking under the Bookings tab.',
         ),
         HelpFaq(
@@ -403,7 +403,7 @@ class MockUserAccountRepository implements UserAccountRepository {
           question: 'How do I pay for a booking?',
           answer:
               'You pay the designer directly at or after your appointment. '
-              'The price shown on a service is the starting price.',
+              'The price shown on a collection is the starting price.',
         ),
         HelpFaq(
           id: 'account',

@@ -23,7 +23,7 @@ import '../../domain/designer_service.dart';
 
 /// Filter tabs; [status] null = all services.
 enum _Filter {
-  all('All Services', null),
+  all('All Collections', null),
   active('Active', ServiceStatus.active),
   inactive('Inactive', ServiceStatus.inactive),
   drafts('Drafts', ServiceStatus.draft);
@@ -114,7 +114,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
   Future<void> _delete(DesignerService s) async {
     final ok = await showConfirmDialog(
       context,
-      title: 'Delete service?',
+      title: 'Delete collection?',
       message: '"${s.title}" will be removed from your store.',
       confirmLabel: 'Delete',
       cancelLabel: 'Keep it',
@@ -147,12 +147,12 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
           children: [
             _SheetItem(
               icon: AppIcons.pencil,
-              label: 'Edit service',
+              label: 'Edit collection',
               onTap: () => Navigator.pop(sheet, 'edit'),
             ),
             _SheetItem(
               icon: AppIcons.trash2,
-              label: 'Delete service',
+              label: 'Delete collection',
               color: AppColors.error,
               onTap: () => Navigator.pop(sheet, 'delete'),
             ),
@@ -176,6 +176,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
       id: s.id,
       title: s.title,
       price: s.price,
+      priceMax: s.priceMax,
       turnaroundDays: s.deliveryDays,
       imageUrl: s.imageUrl,
       description: s.description,
@@ -199,7 +200,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(id == null ? 'Service added' : 'Service updated'),
+          content: Text(id == null ? 'Collection added' : 'Collection updated'),
         ),
       );
   }
@@ -252,7 +253,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
                           ? const DesignerLoading(color: AppColors.primary)
                           : _failed
                           ? DesignerMessage(
-                              text: 'Could not load your services.',
+                              text: 'Could not load your collections.',
                               actionLabel: 'Retry',
                               onAction: _load,
                               color: AppColors.primary,
@@ -260,8 +261,8 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
                           : visible.isEmpty
                           ? DesignerMessage(
                               text: _services.isEmpty
-                                  ? 'No services yet. Add your first one.'
-                                  : 'No ${_filter.label.toLowerCase()} services.',
+                                  ? 'No collections yet. Add your first one.'
+                                  : 'No ${_filter.label.toLowerCase()} collections.',
                             )
                           : Column(
                               children: [
@@ -304,7 +305,7 @@ class _Title extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Manage Services',
+                'Manage Collections',
                 style: AppText.heading(
                   size: 28,
                   weight: FontWeight.w700,
@@ -334,7 +335,7 @@ class _Title extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Add New\nService',
+                        'Add New\nCollection',
                         textAlign: TextAlign.center,
                         style: AppText.body(
                           size: 10,
@@ -351,7 +352,7 @@ class _Title extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'Add, edit or remove your services. Showcase what you do best.',
+          'Add, edit or remove your collections. Showcase what you do best.',
           style: AppText.body(
             size: 12,
             weight: FontWeight.w500,
@@ -600,7 +601,7 @@ class _ServiceCard extends StatelessWidget {
             children: [
               _Meta(
                 icon: AppIcons.tag,
-                text: Formatters.rupees(s.price),
+                text: Formatters.priceRange(s.price, s.priceMax),
                 style: meta.copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,

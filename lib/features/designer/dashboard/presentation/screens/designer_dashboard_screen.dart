@@ -5,6 +5,7 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/utils/text_scale.dart';
@@ -75,15 +76,22 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
 
   /// "See All" next to Quick Actions: every shortcut in one sheet.
   Future<void> _allActions() async {
+    final booking = AppFeatures.instance.booking;
     final more = [
-      for (final a in _QuickAction.values)
+      for (final a in _QuickAction.shown)
         (a.icon, a.label, () => _quickAction(a)),
-      (
-        AppIcons.calendarCheck,
-        'Manage Bookings',
-        () => context.go(AppRoutes.designerBookings),
-      ),
+      if (booking)
+        (
+          AppIcons.calendarCheck,
+          'Manage Bookings',
+          () => context.go(AppRoutes.designerBookings),
+        ),
       (AppIcons.star, 'Reviews', () => context.push(AppRoutes.designerReviews)),
+      (
+        AppIcons.badgePercent,
+        'Store Coupons',
+        () => context.push(AppRoutes.designerCoupons),
+      ),
       (
         AppIcons.mapPin,
         'Store Location',
@@ -194,19 +202,24 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
                         onAction: _retry,
                       );
                     } else {
-                      body = _Content(
-                        data: snapshot.requireData,
-                        onStore: () => context.push(AppRoutes.designerStore),
-                        onAction: _quickAction,
-                        onAllActions: _allActions,
-                        onPromo: _promoAction,
-                        onPosts: () =>
-                            context.push('${AppRoutes.designerStore}?tab=post'),
-                        onReels: () =>
-                            context.push(AppRoutes.designerReelsManage),
-                        onViewAll: () => context.go(AppRoutes.designerBookings),
-                        onBooking: (b) =>
-                            context.push(AppRoutes.designerHomeBooking(b.id)),
+                      // Booking sections follow the booking switch.
+                      body = BookingFeature(
+                        builder: (context, _) => _Content(
+                          data: snapshot.requireData,
+                          onStore: () => context.push(AppRoutes.designerStore),
+                          onAction: _quickAction,
+                          onAllActions: _allActions,
+                          onPromo: _promoAction,
+                          onPosts: () => context.push(
+                            '${AppRoutes.designerStore}?tab=post',
+                          ),
+                          onReels: () =>
+                              context.push(AppRoutes.designerReelsManage),
+                          onViewAll: () =>
+                              context.go(AppRoutes.designerBookings),
+                          onBooking: (b) =>
+                              context.push(AppRoutes.designerHomeBooking(b.id)),
+                        ),
                       );
                     }
                     return ListView(
@@ -242,6 +255,12 @@ enum _QuickAction {
   final String tileLabel;
   final String label;
   final String icon;
+
+  /// The actions to show: My Availability only while booking is on.
+  static List<_QuickAction> get shown => [
+    for (final a in values)
+      if (a != myAvailability || AppFeatures.instance.booking) a,
+  ];
 }
 
 class _Content extends StatelessWidget {
@@ -275,9 +294,17 @@ class _Content extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final booking = AppFeatures.instance.booking;
     final bookings = data.upcomingBookings;
-    final tip = data.tip;
-    final trend = data.trend;
+    // Slides / tips that lead to availability need booking on.
+    bool shown(DashboardAction a) =>
+        booking || a != DashboardAction.availability;
+    final tip = data.tip != null && shown(data.tip!.action) ? data.tip : null;
+    final trend = booking ? data.trend : null;
+    final promos = [
+      for (final p in data.promos)
+        if (shown(p.action)) p,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -293,28 +320,31 @@ class _Content extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         _QuickActions(onTap: onAction),
-        if (data.promos.isNotEmpty) ...[
+        if (promos.isNotEmpty) ...[
           const SizedBox(height: 22),
-          _PromoCarousel(promos: data.promos, onAction: onPromo),
+          _PromoCarousel(promos: promos, onAction: onPromo),
         ],
-        const SizedBox(height: 22),
-        _SectionHeader(
-          title: 'Upcoming Bookings',
-          action: bookings.isEmpty ? null : 'View All',
-          onAction: onViewAll,
-        ),
-        const SizedBox(height: 4),
-        if (bookings.isEmpty)
-          DesignerMessage(
-            text: 'No upcoming bookings yet.',
-            actionLabel: 'Set your availability',
-            onAction: () => context.push(AppRoutes.designerAvailability),
-          )
-        else
-          for (final b in bookings) ...[
-            _BookingTile(booking: b, onTap: () => onBooking(b)),
-            const SizedBox(height: 8),
-          ],
+        if (booking) ...[
+          const SizedBox(height: 22),
+          _SectionHeader(
+            title: 'Upcoming Bookings',
+            action: bookings.isEmpty ? null : 'View All',
+            onAction: onViewAll,
+          ),
+          const SizedBox(height: 4),
+          if (bookings.isEmpty)
+            DesignerMessage(
+              text: 'No upcoming bookings yet.',
+              actionLabel: 'Set your availability',
+              onAction: () => context.push(AppRoutes.designerAvailability),
+            )
+          else
+            for (final b in bookings) ...[
+              _BookingTile(booking: b, onTap: () => onBooking(b)),
+              const SizedBox(height: 8),
+            ],
+        ] else
+          const SizedBox(height: 10),
         if (trend != null) ...[
           const SizedBox(height: 6),
           _TotalBookings(trend: trend),
@@ -651,8 +681,8 @@ class _QuickActions extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final a in _QuickAction.values) ...[
-            if (a.index > 0) const SizedBox(width: 6),
+          for (final (i, a) in _QuickAction.shown.indexed) ...[
+            if (i > 0) const SizedBox(width: 6),
             Expanded(
               child: _ActionTile(action: a, onTap: () => onTap(a)),
             ),
