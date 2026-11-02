@@ -13,4 +13,8 @@ class MockStoreSetupRepository implements StoreSetupRepository {
     await fakeDelay();
     if (simulateError) throw Exception('Mock error');
   }
+
+  /// The mock designer already has a store.
+  @override
+  Future<bool> needsSetup() async => false;
 }

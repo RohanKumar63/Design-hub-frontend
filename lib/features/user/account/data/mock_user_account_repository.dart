@@ -20,6 +20,7 @@ class _Record {
   String phone;
   DateTime? dateOfBirth;
   Gender? gender;
+  Set<FashionInterest> interests = const {};
   CurrentLocation location;
   List<SavedAddress> addresses;
   NotificationPreferences notifications = const NotificationPreferences(
@@ -177,6 +178,19 @@ class MockUserAccountRepository implements UserAccountRepository {
       r.location = CurrentLocation(enabled: false, city: details.city);
     }
     return _details();
+  }
+
+  @override
+  Future<void> saveSetup({
+    Gender? gender,
+    required String city,
+    required Set<FashionInterest> interests,
+  }) async {
+    await _guard();
+    _record
+      ..gender = gender ?? _record.gender
+      ..interests = interests;
+    Session.update(city: city);
   }
 
   @override

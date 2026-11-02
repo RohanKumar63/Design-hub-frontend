@@ -212,8 +212,6 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
                 onBack: () => context.canPop()
                     ? context.pop()
                     : context.go(AppRoutes.storeBasicInfo),
-                // TODO(confirm): where skipping store setup should lead.
-                onSkip: () => context.go(AppRoutes.designerHome),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

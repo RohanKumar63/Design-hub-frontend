@@ -9,7 +9,8 @@ abstract final class ApiConfig {
   /// e.g. `/uploads/reels/12.jpg`. Empty means "use the path as given".
   static const String mediaBaseUrl = String.fromEnvironment('MEDIA_BASE_URL');
 
-  /// Root of the REST API, e.g. `https://api.flaunze.app/v1`.
+  /// Server address without `/api` (the paths include it), e.g.
+  /// `https://darkened-sagging-bristle.ngrok-free.dev`.
   static const String baseUrl = String.fromEnvironment('API_BASE_URL');
 
   /// `true` (default) = the app runs on the bundled mock data.

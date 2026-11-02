@@ -52,11 +52,15 @@ class _StorePreviewScreenState extends State<StorePreviewScreen> {
       await _repository.publish(widget.draft);
       if (!mounted) return;
       context.go(AppRoutes.storeLive);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not publish your store. Please try again.'),
+        SnackBar(
+          content: Text(
+            e is StoreSetupException
+                ? e.message
+                : 'Could not publish your store. Please try again.',
+          ),
         ),
       );
     } finally {

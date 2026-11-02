@@ -54,6 +54,10 @@ Future<void> main() async {
 /// is put back before the first screen, so a signed-in user opens on Home.
 Future<void> _restoreLogin() async {
   Session.store = SecureSessionStore();
+  // Backend: logout also ends the session on the server.
+  if (!ApiConfig.useMockData) {
+    Session.revokeHooks.add(Services.apiClient.logout);
+  }
   Session.signOutHooks.addAll([
     // Nothing of the previous account stays on the phone or in memory.
     () => DefaultCacheManager().emptyCache(),

@@ -66,7 +66,12 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
       );
       if (!mounted) return;
       Session.signIn(user);
-      context.go(AppRoutes.designerHome);
+      // A newly approved designer sets up their store first.
+      final setup = await Services.instance.storeSetup.needsSetup().catchError(
+        (_) => false,
+      );
+      if (!mounted) return;
+      context.go(setup ? AppRoutes.storeBasicInfo : AppRoutes.designerHome);
     } on AuthException catch (e) {
       if (mounted) setState(() => _formError = e.message);
     } finally {

@@ -16,13 +16,11 @@ class StoreSetupLook {
     required this.titleSize,
     required this.subtitleSize,
     required this.backShowsLabel,
-    required this.skipUnderlined,
     required this.idleStepFill,
     required this.idleStepText,
     required this.idleLine,
     this.idleLabel,
     this.inlineLogo = false,
-    this.showSkip = true,
     this.circleSize = 28,
   });
 
@@ -34,7 +32,6 @@ class StoreSetupLook {
 
   /// Services screen shows "‹ Back"; the basic-info screen only a chevron.
   final bool backShowsLabel;
-  final bool skipUnderlined;
   final Color idleStepFill;
   final Color idleStepText;
   final Color idleLine;
@@ -43,9 +40,8 @@ class StoreSetupLook {
   /// [idleStepText]).
   final Color? idleLabel;
 
-  /// Logo sits between Back and Skip (portfolio / preview frames).
+  /// Logo sits in the Back row (portfolio / preview frames).
   final bool inlineLogo;
-  final bool showSkip;
   final double circleSize;
 
   /// Step 1 (Figma 55:1696).
@@ -56,7 +52,6 @@ class StoreSetupLook {
     titleSize: 32,
     subtitleSize: 14,
     backShowsLabel: false,
-    skipUnderlined: false,
     idleStepFill: AppColors.primaryLight,
     idleStepText: AppColors.textSecondary,
     idleLine: AppColors.primaryLight,
@@ -70,7 +65,6 @@ class StoreSetupLook {
     titleSize: 28,
     subtitleSize: 13,
     backShowsLabel: true,
-    skipUnderlined: true,
     idleStepFill: AppColors.border,
     idleStepText: AppColors.textSecondary,
     idleLine: AppColors.border,
@@ -84,7 +78,6 @@ class StoreSetupLook {
     titleSize: 28,
     subtitleSize: 13,
     backShowsLabel: true,
-    skipUnderlined: false,
     idleStepFill: AppColors.primaryLight,
     idleStepText: AppColors.textDisabled,
     idleLine: AppColors.primaryLight,
@@ -101,18 +94,16 @@ class StoreSetupLook {
     titleSize: 28,
     subtitleSize: 14,
     backShowsLabel: true,
-    skipUnderlined: false,
     idleStepFill: AppColors.primaryLight,
     idleStepText: AppColors.textDisabled,
     idleLine: AppColors.primaryLight,
     idleLabel: AppColors.textSecondary,
     inlineLogo: true,
-    showSkip: false,
     circleSize: 32,
   );
 }
 
-/// Back / Skip row, logo, title, subtitle and the 4-step progress bar.
+/// Back row, logo, title, subtitle and the 4-step progress bar.
 class StoreSetupHeader extends StatelessWidget {
   const StoreSetupHeader({
     super.key,
@@ -120,7 +111,6 @@ class StoreSetupHeader extends StatelessWidget {
     required this.subtitle,
     required this.currentStep,
     required this.onBack,
-    this.onSkip,
   });
 
   static const List<String> stepLabels = [
@@ -136,7 +126,6 @@ class StoreSetupHeader extends StatelessWidget {
   /// 0-based index of the active step.
   final int currentStep;
   final VoidCallback onBack;
-  final VoidCallback? onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -179,32 +168,8 @@ class StoreSetupHeader extends StatelessWidget {
                 ),
               ),
               if (look.inlineLogo) AppLogo.inline(),
-              if (!look.showSkip)
-                const SizedBox(width: 55)
-              else
-                InkWell(
-                  onTap: onSkip,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 12,
-                    ),
-                    child: Text(
-                      'Skip for now',
-                      style:
-                          AppText.body(
-                            size: look.skipUnderlined ? 14 : 13,
-                            weight: FontWeight.w600,
-                            color: look.muted,
-                          ).copyWith(
-                            decoration: look.skipUnderlined
-                                ? TextDecoration.underline
-                                : null,
-                          ),
-                    ),
-                  ),
-                ),
+              // Balances Back so the inline logo stays centred.
+              const SizedBox(width: 55),
             ],
           ),
         ),

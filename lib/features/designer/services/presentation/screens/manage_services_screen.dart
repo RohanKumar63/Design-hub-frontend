@@ -12,6 +12,7 @@ import '../../../../../app/router/app_routes.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/network/api_json.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -102,10 +103,10 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
     setState(() => _busy.add(s.id));
     try {
       _replace(await _repository.setActive(s.id, active: active));
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       _replace(before);
-      _snack('Could not update "${s.title}". Try again.');
+      _snack(errorMessage(e, 'Could not update "${s.title}". Try again.'));
     } finally {
       if (mounted) setState(() => _busy.remove(s.id));
     }

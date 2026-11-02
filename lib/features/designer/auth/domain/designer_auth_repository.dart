@@ -1,3 +1,5 @@
+import '../../../auth/domain/auth_repository.dart';
+
 /// Where a designer is in the review process.
 enum VerificationStatus {
   /// Details submitted, our team is checking them.
@@ -32,8 +34,17 @@ class DesignerRegistration {
 /// without touching the screens.
 abstract interface class DesignerAuthRepository {
   /// Creates the account and submits it for review. Throws `AuthException`
-  /// with a user-safe message when the backend rejects it.
-  Future<void> register(DesignerRegistration registration);
+  /// with a user-safe message when the backend rejects it. Returns the
+  /// email-code step when the backend sends one (the app then shows the
+  /// code screen), `null` when the account is submitted at once.
+  Future<SignupChallenge?> register(DesignerRegistration registration);
+
+  /// Checks the emailed sign-up code. The account then waits for review
+  /// (no sign-in). Throws `OtpException` for a wrong / expired code.
+  Future<void> verifyEmail({required String email, required String otp});
+
+  /// Emails a fresh sign-up code.
+  Future<SignupChallenge> resendCode(String email);
 
   Future<VerificationStatus> loadVerificationStatus();
 }

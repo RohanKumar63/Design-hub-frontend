@@ -1,0 +1,233 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'package:design_hub/core/network/api_client.dart';
+import 'package:design_hub/core/session/session.dart';
+import 'package:design_hub/core/session/user_role.dart';
+import 'package:design_hub/features/auth/data/api_auth_repository.dart';
+import 'package:design_hub/features/auth/domain/auth_repository.dart';
+import 'package:design_hub/features/designer/auth/data/api_designer_auth_repository.dart';
+import 'package:design_hub/features/designer/auth/domain/designer_auth_repository.dart';
+
+/// A fake Design Hub server that answers like the README describes.
+class _Server {
+  final calls = <http.Request>[];
+  var access = 'access-1';
+  var refresh = 'refresh-1';
+  var refreshAllowed = true;
+  var meCalls = 0;
+
+  http.Response _json(Object body, int status, {String? cookie}) =>
+      http.Response(
+        jsonEncode(body),
+        status,
+        headers: {
+          'content-type': 'application/json',
+          'set-cookie': ?(cookie == null
+              ? null
+              : 'refreshToken=$cookie; Path=/api/auth; HttpOnly'),
+        },
+      );
+
+  late final client = MockClient((r) async {
+    calls.add(r);
+    final body = r.body.isEmpty ? <String, dynamic>{} : jsonDecode(r.body);
+    switch ('${r.method} ${r.url.path}') {
+      case 'POST /api/auth/login':
+        if (body['password'] != 'Password123!') {
+          return _json({'message': 'Invalid email or password'}, 401);
+        }
+        return _json(
+          {
+            'accessToken': access,
+            'user': {
+              'id': 14,
+              'fullName': 'Jane Doe',
+              'email': 'janedoe@gmail.com',
+              'role': 'USER',
+            },
+          },
+          200,
+          cookie: refresh,
+        );
+      case 'POST /api/auth/designer/login':
+        return _json({
+          'message': 'Your designer application is currently under review.',
+          'approvalStatus': 'PENDING',
+        }, 403);
+      case 'GET /api/profile':
+        return _json({
+          'profile': {'location': 'Mumbai'},
+        }, 200);
+      case 'POST /api/auth/register':
+      case 'POST /api/auth/designer/register':
+        return _json({
+          'email': 'janedoe@gmail.com',
+          'expiresInMinutes': 10,
+          'registrationToken': 'reg-1',
+        }, 202);
+      case 'POST /api/auth/verify-email':
+        if (body['otp'] != '123456' || body['registrationToken'] != 'reg-1') {
+          return _json({'message': 'Invalid verification code'}, 400);
+        }
+        return _json({'message': 'ok'}, 201);
+      case 'POST /api/auth/refresh':
+        if (!refreshAllowed ||
+            r.headers['Cookie'] != 'refreshToken=$refresh') {
+          return _json({'message': 'Missing or invalid refresh token'}, 401);
+        }
+        access = 'access-2';
+        refresh = 'refresh-2';
+        return _json({'accessToken': access}, 200, cookie: refresh);
+      case 'GET /api/auth/me':
+        meCalls++;
+        if (r.headers['Authorization'] != 'Bearer $access') {
+          return _json({'message': 'expired'}, 401);
+        }
+        return _json({
+          'user': {
+            'id': 14,
+            'fullName': 'Jane D',
+            'email': 'janedoe@gmail.com',
+            'role': 'USER',
+          },
+        }, 200);
+    }
+    return _json({'message': 'Not found'}, 404);
+  });
+}
+
+void main() {
+  late _Server server;
+  late ApiClient api;
+  late ApiAuthRepository auth;
+
+  setUp(() {
+    server = _Server();
+    api = ApiClient(baseUrl: 'https://api.test/', client: server.client);
+    auth = ApiAuthRepository(api);
+  });
+  tearDown(Session.signOut);
+
+  test('login keeps the access token and the refresh cookie', () async {
+    final user = await auth.login(
+      email: 'janedoe@gmail.com',
+      password: 'Password123!',
+      role: UserRole.user,
+    );
+    Session.signIn(user); // what the login screen does
+    expect(user.id, '14');
+    expect(user.city, 'Mumbai');
+    expect(Session.accessToken, 'access-1');
+    expect(Session.refreshToken, 'refresh-1');
+    expect(
+      server.calls.first.headers['ngrok-skip-browser-warning'],
+      'true',
+    );
+  });
+
+  test('the server message is shown for a wrong password', () async {
+    expect(
+      () => auth.login(
+        email: 'janedoe@gmail.com',
+        password: 'nope',
+        role: UserRole.user,
+      ),
+      throwsA(
+        isA<AuthException>().having(
+          (e) => e.message,
+          'message',
+          'Invalid email or password',
+        ),
+      ),
+    );
+  });
+
+  test('a pending designer gets the review message', () async {
+    expect(
+      () => auth.login(
+        email: 'a@gmail.com',
+        password: 'Password123!',
+        role: UserRole.designer,
+      ),
+      throwsA(
+        isA<AuthException>().having(
+          (e) => e.message,
+          'message',
+          contains('under review'),
+        ),
+      ),
+    );
+  });
+
+  test('an expired token is refreshed once and the call retried', () async {
+    Session.signIn(
+      await auth.login(
+        email: 'janedoe@gmail.com',
+        password: 'Password123!',
+        role: UserRole.user,
+      ),
+    );
+    server.access = 'access-rotated'; // the old token no longer works
+    final json = await api.get('/api/auth/me');
+    expect(json['user']['fullName'], 'Jane D');
+    expect(Session.accessToken, 'access-2');
+    expect(Session.refreshToken, 'refresh-2');
+  });
+
+  test('a refused refresh signs out', () async {
+    Session.signIn(
+      await auth.login(
+        email: 'janedoe@gmail.com',
+        password: 'Password123!',
+        role: UserRole.user,
+      ),
+    );
+    server
+      ..access = 'other'
+      ..refreshAllowed = false;
+    await expectLater(api.get('/api/auth/me'), throwsA(isA<ApiException>()));
+    expect(Session.isSignedIn, isFalse);
+  });
+
+  test('sign-up: code verified, then signed in', () async {
+    final challenge = await auth.registerUser(
+      fullName: 'Jane Doe',
+      email: 'jane.doe@gmail.com',
+      password: 'Password123!',
+    );
+    expect(challenge.email, 'janedoe@gmail.com');
+    await expectLater(
+      auth.verifySignupOtp(email: challenge.email, otp: '000000'),
+      throwsA(isA<OtpException>()),
+    );
+    final user = await auth.verifySignupOtp(
+      email: challenge.email,
+      otp: '123456',
+    );
+    expect(user.fullName, 'Jane Doe');
+  });
+
+  test('designer sign-up returns the email-code step', () async {
+    final designer = ApiDesignerAuthRepository(api, auth);
+    final challenge = await designer.register(
+      const DesignerRegistration(
+        fullName: 'Rohit Verma',
+        email: 'rohitcouture@gmail.com',
+        password: 'DesignPassword123!',
+        brandName: 'Rohit Verma Couture',
+        category: 'Bridal Wear',
+        gstNumber: '27ABCDE1234F1Z5',
+        address: 'Mumbai',
+      ),
+    );
+    expect(challenge!.role, UserRole.designer);
+    final sent = jsonDecode(server.calls.last.body) as Map;
+    expect(sent['businessName'], 'Rohit Verma Couture');
+    expect(sent['confirmPassword'], 'DesignPassword123!');
+    await designer.verifyEmail(email: challenge.email, otp: '123456');
+  });
+}

@@ -31,7 +31,7 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
     final user = Session.user?.designerId != null
         ? Session.user!
         : MockAccounts.designer.user;
-    final store = MockBackend.designer(user.designerId!)!;
+    final store = MockBackend.designer(MockBackend.currentDesignerId)!;
     return DesignerProfile(
       fullName: user.fullName,
       displayName: store.name,
@@ -74,8 +74,7 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
     // The real backend uploads the picked photos and returns their URLs;
     // the mock keeps the current ones.
     // The "server" keeps the account and the store in step.
-    final storeId =
-        Session.user?.designerId ?? MockAccounts.designer.user.designerId!;
+    final storeId = MockBackend.currentDesignerId;
     MockBackend.updateDesigner(
       storeId,
       name: profile.displayName,

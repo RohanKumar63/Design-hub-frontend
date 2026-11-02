@@ -115,7 +115,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     if (!_validate()) return;
     setState(() => _busy = true);
     try {
-      await _authRepository.register(
+      final challenge = await _authRepository.register(
         DesignerRegistration(
           fullName: _name.text.trim(),
           email: _email.text.trim(),
@@ -127,7 +127,12 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
         ),
       );
       if (!mounted) return;
-      context.go(AppRoutes.designerVerification);
+      // Backend: confirm the email first (same code screen as customers).
+      if (challenge != null) {
+        context.go(AppRoutes.signupVerify, extra: challenge);
+      } else {
+        context.go(AppRoutes.designerVerification);
+      }
     } on AuthException catch (e) {
       if (mounted) setState(() => _formError = e.message);
     } finally {

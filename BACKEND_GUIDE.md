@@ -33,7 +33,7 @@ All settings are `--dart-define` flags, so dev, staging and production builds ne
 | Flag | Default | Meaning |
 |---|---|---|
 | `USE_MOCK` (or `USE_MOCK_DATA`) | `true` | `false` makes the app use `Services.api()`. |
-| `API_BASE_URL` | empty | Root of the REST API, e.g. `https://api.designhub.app/v1`. |
+| `API_BASE_URL` | empty | Server address **without** `/api` (the app's paths include it), e.g. `https://darkened-sagging-bristle.ngrok-free.dev`. |
 | `MEDIA_BASE_URL` | empty | Prefix for media paths the API returns without a host (see §6). |
 | `MOCK_SCENARIO` | `normal` | Mock only: `slow`, `empty` or `error`, to see loading, empty and error states. |
 
@@ -47,7 +47,75 @@ flutter run --dart-define=USE_MOCK=false \
             --dart-define=MEDIA_BASE_URL=https://cdn.designhub.app
 ```
 
-**Current state:** `Services.api()` exists but no API repository is written yet, so it prints a warning and falls back to mock data. The mock-only "Test account (tap to fill)" box on the login screens disappears automatically when `USE_MOCK=false`.
+**Current state:** see §2.1 below. The mock-only "Test account (tap to fill)" box on the login screens disappears automatically when `USE_MOCK=false`.
+
+### 2.1 The Design Hub API (Node / Express, `/api/...`)
+
+```bash
+flutter run --dart-define=USE_MOCK=false             --dart-define=API_BASE_URL=https://darkened-sagging-bristle.ngrok-free.dev
+```
+
+The ngrok address changes whenever the tunnel restarts: pass the new one, never write it in code. Swagger: `<API_BASE_URL>/api-docs`; field details are in the backend README.
+
+**Shared client:** `core/network/api_client.dart` (`Services.apiClient`).
+- JSON in and out. Errors become `ApiException(status, message)`, using the server's `{ "message" }`.
+- `Authorization: Bearer` comes from `Session`, plus the `ngrok-skip-browser-warning` header.
+- The access token lasts 15 minutes. On a 401 the client calls `POST /api/auth/refresh` once and retries the call; a refused refresh signs the user out.
+- The refresh token comes as an HttpOnly cookie. The phone has no cookie jar, so the client reads `Set-Cookie: refreshToken=…`, keeps it in secure storage and sends it back as a `Cookie` header.
+- Logout calls `POST /api/auth/logout` (`Session.revokeHooks`).
+
+**Connected (`Services.api()`):**
+
+| App call | Endpoint | Notes |
+|---|---|---|
+| `AuthRepository.login` | `POST /api/auth/login`, `/designer/login` | Tokens go to `Session.stageTokens`; the screen's `Session.signIn` takes them. Customers also read their city from `GET /api/profile`. A pending designer sees the server's 403 review message. |
+| `registerUser` / `resendSignupOtp` | `POST /api/auth/register` | There is no resend endpoint: resending registers again (new code and `registrationToken`). |
+| `verifySignupOtp` | `POST /api/auth/verify-email` | It does not sign in, so the app logs in right after with the form's password (kept in memory only). |
+| `DesignerAuthRepository.register` / `verifyEmail` / `resendCode` | `POST /api/auth/designer/register`, `/verify-email` | Designer sign-up now shows the email-code screen, then "under review". |
+| `loadVerificationStatus` | — | No endpoint: always "under review". Approval shows when the designer logs in. |
+| `resumeSession` | `POST /api/auth/refresh` + `GET /api/auth/me` / `designer/me` | Run at app start. |
+| `requestPasswordReset` / `resetPassword` | `/api/auth/forgot-password/request-otp`, `/reset-password` | `verifyOtp` only checks the 6-digit format; the server checks the code at reset. |
+| `UserAccountRepository.saveSetup` (Profile Setup) | `PUT /api/profile` | `gender` (`MALE` / `FEMALE` / `PREFER_NOT_TO_SAY`), `location` (the city), `interests` (`FashionInterest` codes). Fields not given are left out. |
+| `StoreSetupRepository.needsSetup` | `GET /api/auth/designer/me` → `setupRequired` | After a designer logs in: `true` opens store setup (Basic Info) instead of the dashboard. |
+| `StoreSetupRepository.publish` (Preview → Publish) | `POST /api/designer/setup/collection-images`, `/portfolio/images?category=…`, then `/complete` | The wizard keeps every step on the phone. Publishing uploads the photos (multipart field `images`, at most 5 per request, one request at a time), then sends `basicInfo`, `collections` and `portfolio` with the returned `imageId`s in one `complete`. The experience range is sent as whole years (its lower end). The price is the lowest of the app's price range (the server has one price). The portfolio becomes one category named after the store's category. The server's error message is shown on Preview. The `validate` / `preview` endpoints are not used: `complete` checks everything. |
+| `DesignerServiceRepository` (Manage Collections, Add / Edit Collection) | `GET /api/designer/store`, `POST` / `PUT` / `DELETE /api/designer/store/collections/:id`, photos to `/collection-images` | Kept photos send their id (read from their URL), new ones are uploaded first. The price sent is the lowest of the range. Delivery is sent as "N days" and read back from the number. The server has no category or status: every collection shows the store's category and is active, and hiding one shows "Hiding a collection is not available yet." |
+| `DesignerPortfolioRepository` (My Portfolio) | `GET /api/designer/store`, `POST` / `PUT` / `DELETE /api/designer/store/portfolio/:id`, photos to `/portfolio/images?category=…` | `PUT` replaces the photo list, so adding or removing a photo sends the whole new list. A name the store already has → `DuplicateCategoryException` (also on 409). |
+| `DesignerProfileRepository` (My Profile / Edit Profile) | `GET` / `PUT /api/designer/profile`, `PUT /photo`, `PUT /banner` (field `image`) | Facebook, Pinterest, "Other" and website map to `facebookUrl`, `pinterestUrl`, `otherUrl`, `website`. The server's `instagramUrl` has no app field and is sent back unchanged. The photo and banner are shown from `/api/designer/profile/photo` / `banner` unless the answer has a URL. Assistant number, YouTube and expertise are still mock. |
+| `ContentRepository` (Create / Edit Post, Create Reel, My Reels) | `/api/designer/store/posts` (`POST /images`, `POST /videos`, `POST`, `PUT`, `DELETE`, `GET`) | The cover photo is sent first (no cover setting). A reel is a post with one video. Pinning, audience, tagged collections and reel covers are still mock. |
+| `loadDetails` / `saveDetails` (Edit Profile) | `GET` / `PUT /api/profile` | Gender and city go to the server, and the current interests are sent back because PUT replaces the profile. The app's "Other" gender is sent as `PREFER_NOT_TO_SAY`. Name or email changes are refused with a message (no endpoint). Phone, date of birth and photo stay on the phone. `ApiUserAccountRepository` extends the mock, so every other account call is still mock. |
+
+**Still mock, next to connect (endpoints exist):**
+1. Designer store details (`PUT /api/designer/store/basic-info`), and the store page's post grid from `GET /api/stores/:id/posts`. The rest of the designer store and collections (`/api/designer/store`), portfolio, posts, and profile with photo and banner.
+2. Follow / like (`/api/stores/:id/...`).
+3. Availability and appointments (booking stays off at launch).
+
+**Missing on the backend (the app keeps mock data until they exist):**
+- Customer discovery: home, search, designer list, nearby designers.
+- The **public store page**: details, collections, portfolio, about, hours, location.
+- The feed across followed stores, reels, reviews, wishlist, the "following" list.
+- Customer and designer notifications, and `GET /app/config` (booking switch).
+- Coins, wallet, coupons; designer dashboard and insights.
+- Help/FAQ, legal pages, banners; store location (lat/lng).
+- Change password, delete or deactivate account, notification settings.
+- Customer: change name or email, phone, date of birth, profile photo, saved addresses, list of cities.
+- Resend sign-up code, designer review status before login.
+- The designer login also needs `setupRequired` used by the app to open store setup.
+
+**Responses are partly guessed.** The README documents requests but not most answers (for example `GET /api/designer/store` and `GET /api/designer/profile`). The readers in `core/network/api_json.dart` (`ApiMap`) accept the likely key names (`id` / `serviceId`, `category` / `title`, `{ "store": {…} }` wrappers). After the first real answers, fix the key lists there.
+
+**Pictures:** `AppImage` turns `/api/…` paths into `<API_BASE_URL>/api/…` and sends the login token and ngrok header. A token that expired while only pictures load shows the placeholder until the next API call refreshes it.
+
+**Mock screens for a real designer:** `MockBackend.currentDesignerId` falls back to the sample store when the signed-in designer is not in the mock data, so the screens not connected yet (dashboard, bookings, insights, …) show sample data instead of failing.
+
+**Services are called collections.** The backend is renaming "services" to "collections". The app already sends the new names: `/api/designer/store/collections/:id`, `/collection-images` (setup and store), and the `collections` list in `POST /api/designer/setup/complete`. Answers are read with either name (`collections` / `services`, `collection` / `service`, `collectionId` / `serviceId`). All of them live in `core/network/api_names.dart`. **Until the backend rename is deployed, collection calls fail with 404**; to use the old names meanwhile, change the constants there.
+
+**Backend notes:**
+- Upload field name: the README says `images` and Swagger says `image`. The app sends `images`; confirm with the backend.
+- Only JPEG and PNG are accepted. iPhone photos (HEIC) are refused with the server's message.
+- The setup has no "price up to" and no free-form portfolio categories; add them if the app's price range should be kept.
+- Only Gmail addresses are accepted.
+- Every image and video needs the Bearer token, so the image loader (`AppImage`) must send `ApiClient.authHeaders()` when stores are connected.
+- Phone requests send no `Origin` header; keep that allowed in `originPolicy`.
 
 ---
 

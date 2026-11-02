@@ -26,6 +26,19 @@ enum Gender {
   final String label;
 }
 
+/// Styles a customer picks in Profile Setup (backend `FashionInterest`).
+enum FashionInterest {
+  ethnicWear('Ethnic Wear'),
+  westernWear('Western Wear'),
+  indoWestern('Indo-Western'),
+  bridalWear('Bridal Wear'),
+  customDesign('Custom Design');
+
+  const FashionInterest(this.label);
+
+  final String label;
+}
+
 /// The signed-in customer's personal details.
 class UserDetails {
   const UserDetails({
@@ -229,6 +242,14 @@ abstract interface class UserAccountRepository {
 
   /// Cities the app serves.
   Future<List<String>> loadCities();
+
+  /// Profile Setup (after sign-up): gender, city and the styles they like.
+  /// Throws [AccountException] when the backend refuses.
+  Future<void> saveSetup({
+    Gender? gender,
+    required String city,
+    required Set<FashionInterest> interests,
+  });
 
   Future<LocationPreferences> loadLocation();
 

@@ -1,4 +1,5 @@
 import '../../../../core/mock/fake_delay.dart';
+import '../../../../core/session/user_role.dart';
 import '../../../auth/domain/auth_repository.dart';
 import '../domain/designer_auth_repository.dart';
 
@@ -25,11 +26,27 @@ class MockDesignerAuthRepository implements DesignerAuthRepository {
   static void resetStatusCalls() => _statusCalls = 0;
 
   @override
-  Future<void> register(DesignerRegistration registration) async {
+  Future<SignupChallenge?> register(DesignerRegistration registration) async {
     await fakeDelay();
     if (simulateError) {
       throw const AuthException('Something went wrong. Please try again.');
     }
+    return null; // The mock has no email code: straight to "under review".
+  }
+
+  @override
+  Future<void> verifyEmail({required String email, required String otp}) =>
+      fakeDelay();
+
+  @override
+  Future<SignupChallenge> resendCode(String email) async {
+    await fakeDelay();
+    return SignupChallenge(
+      email: email,
+      fullName: '',
+      expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+      role: UserRole.designer,
+    );
   }
 
   @override

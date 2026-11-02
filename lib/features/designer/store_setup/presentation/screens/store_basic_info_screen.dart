@@ -123,8 +123,6 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                 onBack: () => context.canPop()
                     ? context.pop()
                     : context.go(AppRoutes.designerVerification),
-                // TODO(confirm): where skipping store setup should lead.
-                onSkip: () => context.go(AppRoutes.designerHome),
               ),
               Container(
                 width: double.infinity,

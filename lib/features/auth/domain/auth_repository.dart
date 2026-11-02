@@ -33,7 +33,12 @@ class SignupChallenge {
     required this.fullName,
     required this.expiresAt,
     this.resendsLeft,
+    this.role = UserRole.user,
   });
+
+  /// Whose sign-up: a designer's code screen leads to "under review"
+  /// instead of signing in.
+  final UserRole role;
 
   /// Where the code was sent (as the server stored it).
   final String email;

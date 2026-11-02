@@ -134,10 +134,25 @@ abstract final class Session {
   static Listenable get changes => _changes;
   static final _changes = ValueNotifier<int>(0);
 
-  /// [tokens] come from the backend login (the mock has none).
+  /// Tokens a backend login received, waiting for the screen's [signIn]
+  /// (the screens only pass the account; see [stageTokens]).
+  static AuthTokens? _staged;
+
+  /// The API login keeps its tokens here; the next [signIn] takes them.
+  static void stageTokens(AuthTokens tokens) => _staged = tokens;
+
+  /// Run with the ending login's tokens on [signOut], before they are
+  /// forgotten (the API ends the session on the server). Errors are
+  /// ignored.
+  static final List<Future<void> Function(AuthTokens tokens)> revokeHooks =
+      [];
+
+  /// [tokens] come from the backend login (the mock has none); without
+  /// them the ones from [stageTokens] are used.
   static void signIn(SignedInUser user, {AuthTokens? tokens}) {
     _user = user;
-    _tokens = tokens;
+    _tokens = tokens ?? _staged;
+    _staged = null;
     role = user.role;
     _changes.value++;
     _save();
@@ -156,6 +171,12 @@ abstract final class Session {
   /// Logout / account deleted: forgets the user and tokens in memory and
   /// on the phone, then runs [signOutHooks].
   static void signOut() {
+    final ending = _tokens;
+    if (ending != null) {
+      for (final hook in revokeHooks) {
+        hook(ending).catchError((_) {});
+      }
+    }
     _user = null;
     _tokens = null;
     _changes.value++;

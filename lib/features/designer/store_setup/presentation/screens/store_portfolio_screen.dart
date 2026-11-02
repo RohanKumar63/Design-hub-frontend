@@ -110,8 +110,6 @@ class _StorePortfolioScreenState extends State<StorePortfolioScreen> {
                 onBack: () => context.canPop()
                     ? context.pop()
                     : context.go(AppRoutes.storeBasicInfo),
-                // TODO(confirm): where skipping store setup should lead.
-                onSkip: () => context.go(AppRoutes.designerHome),
               ),
               Container(
                 width: double.infinity,

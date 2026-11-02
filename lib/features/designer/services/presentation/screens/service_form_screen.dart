@@ -6,6 +6,7 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/network/api_json.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/media/media_picker.dart';
 import '../../../../../core/utils/formatters.dart';
@@ -234,10 +235,10 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
           ? await _repository.updateService(widget.serviceId!, draft)
           : await _repository.createService(draft);
       if (mounted) context.pop(saved);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _toast('Could not save the collection. Try again.');
+      _toast(errorMessage(e, 'Could not save the collection. Try again.'));
     }
   }
 

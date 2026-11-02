@@ -5,6 +5,7 @@ import '../../app/theme/app_colors.dart';
 import '../config/api_config.dart';
 import '../media/memory_images.dart';
 import '../network/network_status.dart';
+import '../session/session.dart';
 import '../content/app_banners.dart';
 
 /// Single widget for every picture that can come from the backend.
@@ -12,6 +13,8 @@ import '../content/app_banners.dart';
 /// [source] is whatever the data layer provides:
 /// - `https://…` / `http://…` → downloaded and cached on disk,
 /// - `/uploads/…` (no host)    → prefixed with `ApiConfig.mediaBaseUrl`,
+/// - `/api/…` (no host)        → the Design Hub API ([ApiConfig.baseUrl]);
+///   sent with the login token, which the API needs for every picture,
 /// - `assets/…`                → bundled file (mock data, brand fallbacks),
 /// - `null` / empty / garbage  → [fallbackAsset] if given, else a neutral tile.
 ///
@@ -52,6 +55,9 @@ class AppImage extends StatelessWidget {
     if (s.startsWith('http://') || s.startsWith('https://')) {
       return (Uri.tryParse(s)?.host ?? '').isNotEmpty ? s : null;
     }
+    if (s.startsWith('/api/') && ApiConfig.baseUrl.isNotEmpty) {
+      return '${_noSlash(ApiConfig.baseUrl)}$s';
+    }
     if (s.startsWith('/') && ApiConfig.mediaBaseUrl.isNotEmpty) {
       final base = ApiConfig.mediaBaseUrl.endsWith('/')
           ? ApiConfig.mediaBaseUrl.substring(
@@ -62,6 +68,20 @@ class AppImage extends StatelessWidget {
       return '$base$s';
     }
     return null;
+  }
+
+  static String _noSlash(String url) =>
+      url.endsWith('/') ? url.substring(0, url.length - 1) : url;
+
+  /// Pictures from the Design Hub API need the login token (and the ngrok
+  /// header); other hosts get no headers.
+  static Map<String, String>? headersFor(String url) {
+    final api = ApiConfig.baseUrl;
+    if (api.isEmpty || !url.startsWith(_noSlash(api))) return null;
+    return {
+      'ngrok-skip-browser-warning': 'true',
+      if (Session.accessToken case final t?) 'Authorization': 'Bearer $t',
+    };
   }
 
   @override
@@ -96,6 +116,7 @@ class AppImage extends StatelessWidget {
         builder: (context, _) => CachedNetworkImage(
           key: ValueKey('$src#${network.generation}'),
           imageUrl: src,
+          httpHeaders: headersFor(src),
           width: width,
           height: height,
           fit: fit,
@@ -180,7 +201,7 @@ ImageProvider bannerImageProvider(BannerSlot slot) {
       AppImage.resolve(AppBanners.urlFor(slot)) ??
       AppImage.resolve(slot.defaultSource);
   if (src != null && !src.startsWith('assets/')) {
-    return CachedNetworkImageProvider(src);
+    return CachedNetworkImageProvider(src, headers: AppImage.headersFor(src));
   }
   return AssetImage(src ?? slot.defaultSource);
 }

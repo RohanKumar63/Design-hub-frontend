@@ -4,6 +4,16 @@ import '../../core/config/api_config.dart';
 import '../../core/config/app_features.dart';
 import '../../core/content/app_banners.dart';
 import '../../core/mock/mock_scenario.dart';
+import '../../core/network/api_client.dart';
+import '../../features/auth/data/api_auth_repository.dart';
+import '../../features/designer/auth/data/api_designer_auth_repository.dart';
+import '../../features/designer/content/data/api_content_repository.dart';
+import '../../features/designer/portfolio/data/api_designer_portfolio_repository.dart';
+import '../../features/designer/profile/data/api_designer_profile_repository.dart';
+import '../../features/designer/services/data/api_designer_service_repository.dart';
+import '../../features/designer/store_setup/data/api_designer_store.dart';
+import '../../features/designer/store_setup/data/api_store_setup_repository.dart';
+import '../../features/user/account/data/api_user_account_repository.dart';
 import '../../features/auth/data/mock_auth_repository.dart';
 import '../../features/designer/account/data/mock_account_settings_repository.dart';
 import '../../features/designer/account/domain/account_settings.dart';
@@ -151,6 +161,14 @@ class Services {
   factory Services.mock({
     MockScenario? scenario,
     LinkLauncher links = const ExternalLinkLauncher(),
+    AuthRepository auth = const MockAuthRepository(),
+    DesignerAuthRepository designerAuth = const MockDesignerAuthRepository(),
+    UserAccountRepository userAccount = const MockUserAccountRepository(),
+    StoreSetupRepository storeSetup = const MockStoreSetupRepository(),
+    DesignerServiceRepository? designerServices,
+    DesignerPortfolioRepository? designerPortfolio,
+    DesignerProfileRepository? designerProfile,
+    ContentRepository? content,
   }) {
     final s = scenario ?? MockScenario.current;
     final error = s == MockScenario.error;
@@ -183,16 +201,18 @@ class Services {
         simulateEmpty: empty,
       ),
       wallet: MockWalletRepository(simulateError: error),
-      content: MockContentRepository(simulateError: error),
+      content: content ?? MockContentRepository(simulateError: error),
       bookings: MockBookingRepository(
         simulateError: error,
         simulateEmpty: empty,
       ),
       profile: MockProfileRepository(simulateError: error),
-      designerPortfolio: MockDesignerPortfolioRepository(
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
+      designerPortfolio:
+          designerPortfolio ??
+          MockDesignerPortfolioRepository(
+            simulateError: error,
+            simulateEmpty: empty,
+          ),
       designerAvailability: MockDesignerAvailabilityRepository(
         simulateError: error,
       ),
@@ -204,15 +224,19 @@ class Services {
         simulateError: error,
         simulateEmpty: empty,
       ),
-      designerServices: MockDesignerServiceRepository(
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
+      designerServices:
+          designerServices ??
+          MockDesignerServiceRepository(
+            simulateError: error,
+            simulateEmpty: empty,
+          ),
       designerCoupons: MockDesignerCouponRepository(
         simulateError: error,
         simulateEmpty: empty,
       ),
-      designerProfile: MockDesignerProfileRepository(simulateError: error),
+      designerProfile:
+          designerProfile ??
+          MockDesignerProfileRepository(simulateError: error),
       support: MockSupportRepository(simulateError: error),
       storeLocation: MockStoreLocationRepository(simulateError: error),
       insights: MockDesignerInsightsRepository(simulateError: error),
@@ -222,6 +246,10 @@ class Services {
       ),
       legal: MockLegalRepository(simulateError: error),
       links: links,
+      auth: auth,
+      designerAuth: designerAuth,
+      userAccount: userAccount,
+      storeSetup: storeSetup,
       notifications: MockDesignerNotificationRepository(
         simulateError: error,
         simulateEmpty: empty,
@@ -229,23 +257,37 @@ class Services {
     );
   }
 
-  /// Real backend. Each `Mock…` below is replaced by its `Api…` class as
-  /// that endpoint is built (same interface, so no screen changes):
-  ///
-  /// ```dart
-  /// designers: ApiDesignerRepository(http, ApiConfig.baseUrl),
-  /// ```
-  ///
-  /// Until then the mock stays in place for that repository, and a warning
-  /// is printed in debug builds so it is obvious which parts are still mock.
+  /// Real backend ([ApiConfig.baseUrl]). Each `Mock…` is replaced by its
+  /// `Api…` class as the backend gets that endpoint (same interface, so no
+  /// screen changes). Connected so far: login, sign-up, email codes,
+  /// password reset, session refresh / logout (customer and designer),
+  /// the customer profile (gender, city, interests), designer store setup,
+  /// and the designer's collections, portfolio, profile and posts / reels.
+  /// Everything else still runs on mock data; see BACKEND_GUIDE.md for
+  /// the list.
   factory Services.api() {
-    // TODO(backend): replace each mock with its API implementation.
-    debugPrint(
-      'Services.api(): no API repositories are implemented yet; '
-      'falling back to mock data (API_BASE_URL=${ApiConfig.baseUrl}).',
+    final auth = ApiAuthRepository(apiClient);
+    final store = ApiDesignerStore(apiClient);
+    if (ApiConfig.baseUrl.isEmpty) {
+      debugPrint(
+        'Services.api(): API_BASE_URL is empty; '
+        'run with --dart-define=API_BASE_URL=https://…',
+      );
+    }
+    return Services.mock(
+      auth: auth,
+      designerAuth: ApiDesignerAuthRepository(apiClient, auth),
+      userAccount: ApiUserAccountRepository(apiClient),
+      storeSetup: ApiStoreSetupRepository(apiClient),
+      designerServices: ApiDesignerServiceRepository(store),
+      designerPortfolio: ApiDesignerPortfolioRepository(store),
+      designerProfile: ApiDesignerProfileRepository(apiClient),
+      content: ApiContentRepository(store),
     );
-    return Services.mock();
   }
+
+  /// The one HTTP client for every `Api…` repository (tokens, refresh).
+  static final ApiClient apiClient = ApiClient();
 
   static Services instance = ApiConfig.useMockData
       ? Services.mock()

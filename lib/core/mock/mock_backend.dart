@@ -1702,9 +1702,14 @@ abstract final class MockBackend {
   ];
 
   /// The store of whoever is signed in on the designer side (the server
-  /// knows this from the login token). Falls back to the test designer.
-  static String get currentDesignerId =>
-      Session.user?.designerId ?? signedInDesignerId;
+  /// knows this from the login token). Falls back to the test designer,
+  /// also for a real backend designer, whose id is not in the mock data:
+  /// screens not connected yet then show the sample store instead of
+  /// failing.
+  static String get currentDesignerId {
+    final id = Session.user?.designerId;
+    return id != null && designer(id) != null ? id : signedInDesignerId;
+  }
 
   /// My Profile / Store Location saved new details: the store page, every
   /// card, distances and directions show them too.
