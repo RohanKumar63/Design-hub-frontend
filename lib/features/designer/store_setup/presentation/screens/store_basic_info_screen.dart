@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/di/services.dart';
@@ -7,10 +8,12 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../../core/widgets/option_picker.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
+import '../../data/store_setup_draft_store.dart';
 import '../../domain/store_setup_models.dart';
 import '../widgets/store_setup_widgets.dart';
 
@@ -34,11 +37,70 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
   final _category = TextEditingController();
   final _experience = TextEditingController();
   final _address = TextEditingController();
+  final _mobile = TextEditingController();
   final Map<String, String> _errors = {};
+
+  /// Indian mobile: 10 digits starting 6–9.
+  static final _mobilePattern = RegExp(r'^[6-9]\d{9}$');
+
+  List<TextEditingController> get _fields => [
+    _brand,
+    _tagline,
+    _category,
+    _experience,
+    _address,
+    _mobile,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _fill();
+    // After an app restart the saved draft comes from the phone.
+    StoreSetupDraftStore.restore().then((_) {
+      if (mounted && _fields.every((c) => c.text.isEmpty)) _fill();
+    });
+    for (final c in _fields) {
+      c.addListener(_remember);
+    }
+  }
+
+  /// Puts back what was typed before (Previous, or the app was closed).
+  void _fill() {
+    final info = StoreSetupDraftStore.basicInfo;
+    if (info == null) return;
+    _brand.text = info.brandName;
+    _tagline.text = info.tagline;
+    _category.text = info.category;
+    _experience.text = info.experience;
+    _address.text = info.studioAddress;
+    _mobile.text = info.mobile;
+  }
+
+  StoreBasicInfo get _info => StoreBasicInfo(
+    brandName: _brand.text.trim(),
+    tagline: _tagline.text.trim(),
+    category: _category.text,
+    experience: _experience.text,
+    mobile: _mobile.text,
+    studioAddress: _address.text.trim(),
+  );
+
+  void _remember() {
+    StoreSetupDraftStore.basicInfo = _info;
+    StoreSetupDraftStore.changed();
+  }
 
   @override
   void dispose() {
-    for (final c in [_brand, _tagline, _category, _experience, _address]) {
+    for (final c in [
+      _brand,
+      _tagline,
+      _category,
+      _experience,
+      _address,
+      _mobile,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -84,6 +146,10 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
       if (_category.text.isEmpty) 'category': 'Select your design category',
       if (_experience.text.isEmpty)
         'experience': 'Select your years of experience',
+      if (_mobile.text.isEmpty)
+        'mobile': 'Enter your mobile number'
+      else if (!_mobilePattern.hasMatch(_mobile.text))
+        'mobile': 'Enter a valid 10-digit mobile number',
     };
     setState(() {
       _errors
@@ -93,15 +159,7 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
     if (errors.isNotEmpty) return;
     context.push(
       AppRoutes.storeServices,
-      extra: StoreSetupDraft(
-        basicInfo: StoreBasicInfo(
-          brandName: _brand.text.trim(),
-          tagline: _tagline.text.trim(),
-          category: _category.text,
-          experience: _experience.text,
-          studioAddress: _address.text.trim(),
-        ),
-      ),
+      extra: StoreSetupDraft(basicInfo: _info),
     );
   }
 
@@ -212,6 +270,44 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                         title: 'Years of experience',
                         controller: _experience,
                         load: _catalog.loadExperienceRanges,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    DesignerField(
+                      label: 'Mobile Number',
+                      isRequired: true,
+                      hint: '10-digit mobile number',
+                      leadingText: '+91',
+                      controller: _mobile,
+                      style: style,
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      maxLength: 10,
+                      textInputAction: TextInputAction.next,
+                      errorText: _errors['mobile'],
+                      onChanged: (_) => _clearError('mobile'),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6, left: 4),
+                      child: Row(
+                        children: [
+                          const AppIcon(
+                            AppIcons.lock,
+                            size: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'Only our team sees this to review your store. '
+                              'It is not shown on your store.',
+                              style: AppText.body(
+                                size: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 16),

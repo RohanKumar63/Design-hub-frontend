@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:design_hub/core/config/app_features.dart';
+import 'package:design_hub/features/designer/store_setup/data/store_setup_draft_store.dart';
 
 /// Runs before every test file.
 ///
@@ -25,5 +26,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // pages: start with it on (booking_switch_test turns it off).
   MockAppConfigRepository.booking = true;
   AppFeatures.instance.debugSet(const FeatureFlags(booking: true));
+  // The store-setup draft stays in memory (no phone storage in tests) and
+  // starts empty in every test.
+  StoreSetupDraftStore.persist = false;
+  setUp(StoreSetupDraftStore.clear);
   await testMain();
 }

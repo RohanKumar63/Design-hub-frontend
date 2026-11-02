@@ -13,8 +13,8 @@ import '../domain/store_setup_repository.dart';
 /// 2. sends everything with the returned image ids to `POST /complete`,
 ///    which creates the store in one transaction.
 ///
-/// The setup wizard has one portfolio list; it is sent as one category
-/// named after the store's category (e.g. "Bridal Wear").
+/// Portfolio categories are sent as the designer named them on step 3.
+/// Delivery is sent as "N days", like Add / Edit Collection.
 class ApiStoreSetupRepository implements StoreSetupRepository {
   ApiStoreSetupRepository(this._api);
 
@@ -47,20 +47,26 @@ class ApiStoreSetupRepository implements StoreSetupRepository {
           'description': s.description,
           // One price on the server: the lowest of the app's range.
           'price': '${s.priceInr}.00',
-          'deliveryTime': s.deliveryTime,
+          'deliveryTime': '${s.deliveryDays} days',
           'images': [
             for (final id in ids) {'imageId': id},
           ],
         });
       }
-      final category = info.category.trim().isEmpty
-          ? 'Portfolio'
-          : info.category.trim();
-      final portfolioIds = await _upload(
-        '$_base/portfolio/images',
-        draft.portfolio,
-        query: {'category': category},
-      );
+      final portfolio = <Map<String, dynamic>>[];
+      for (final c in draft.portfolio) {
+        final ids = await _upload(
+          '$_base/portfolio/images',
+          c.images,
+          query: {'category': c.title},
+        );
+        portfolio.add({
+          'category': c.title,
+          'images': [
+            for (final id in ids) {'imageId': id},
+          ],
+        });
+      }
       await _api.post(
         '$_base/complete',
         body: {
@@ -70,17 +76,11 @@ class ApiStoreSetupRepository implements StoreSetupRepository {
             'yearsOfExperience': yearsOf(info.experience),
             'tagline': info.tagline,
             'studioAddress': info.studioAddress,
+            // For the admin's review only; the store never shows it.
+            'phoneNumber': '+91${info.mobile}',
           },
           ApiNames.collectionsKey: services,
-          'portfolio': [
-            if (portfolioIds.isNotEmpty)
-              {
-                'category': category,
-                'images': [
-                  for (final id in portfolioIds) {'imageId': id},
-                ],
-              },
-          ],
+          'portfolio': portfolio,
         },
       );
     } on ApiException catch (e) {

@@ -16,6 +16,7 @@ import 'core/network/network_status.dart';
 import 'core/session/session.dart';
 import 'core/session/session_store.dart';
 import 'core/widgets/app_frame.dart';
+import 'features/designer/store_setup/data/store_setup_draft_store.dart';
 import 'features/user/rewards/data/mock_wallet_repository.dart';
 import 'core/widgets/offline_banner.dart';
 import 'core/widgets/splash_gate.dart';
@@ -63,6 +64,7 @@ Future<void> _restoreLogin() async {
     () => DefaultCacheManager().emptyCache(),
     () async => PaintingBinding.instance.imageCache.clear(),
     () async => MockWalletRepository.reset(),
+    StoreSetupDraftStore.clear,
     () async => Services.instance = ApiConfig.useMockData
         ? Services.mock()
         : Services.api(),

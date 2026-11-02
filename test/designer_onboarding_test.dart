@@ -198,6 +198,7 @@ void main() {
       await tester.tap(find.text('Next: Add Collections'));
       await tester.pump();
       expect(find.text('Select your years of experience'), findsOneWidget);
+      expect(find.text('Enter your mobile number'), findsOneWidget);
     });
 
     testWidgets('collections: validation, counter, add/remove, images', (
@@ -214,12 +215,15 @@ void main() {
       expect(find.text('Describe your collection'), findsOneWidget);
       expect(find.text('Enter the starting price'), findsOneWidget);
       expect(find.text('Enter the highest price'), findsOneWidget);
-      expect(find.text('Select a duration'), findsOneWidget);
+      expect(find.text('Enter the delivery time in days'), findsOneWidget);
+      // No store category from step 1 here, so none is filled in.
+      expect(find.text('Choose a category'), findsOneWidget);
 
-      expect(find.text('0/300'), findsOneWidget);
-      await tester.enterText(find.byType(TextField).at(1), 'Hand-embroidered');
+      expect(find.text('0/500'), findsOneWidget);
+      // Fields: title, category, description, …
+      await tester.enterText(find.byType(TextField).at(2), 'Hand-embroidered');
       await tester.pump();
-      expect(find.text('16/300'), findsOneWidget);
+      expect(find.text('16/500'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Add Collection'));
       await tester.tap(find.text('Add Collection'));

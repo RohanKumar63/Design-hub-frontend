@@ -20,7 +20,7 @@ import 'package:design_hub/features/designer/services/data/api_designer_service_
 import 'package:design_hub/features/designer/services/domain/designer_service.dart';
 import 'package:design_hub/features/designer/store_setup/data/api_designer_store.dart';
 
-const _img = '/api/designer/store/collection-images';
+const _img = '/api/designer/store/service-images';
 const _pimg = '/api/designer/store/portfolio/images';
 
 /// A fake server holding one live store, answering like the README.
@@ -74,7 +74,7 @@ class _Server {
     if (r.body.isNotEmpty) sent[key] = jsonDecode(r.body);
     return switch (key) {
       'GET /api/designer/store' => json(store),
-      'POST /api/designer/store/collections' => json({
+      'POST /api/designer/store/services' => json({
         'collection': {'id': 9, 'title': 'New', 'price': '3000.00'},
       }, 201),
       'GET /api/designer/profile' => json({
@@ -87,7 +87,7 @@ class _Server {
       'POST /api/designer/store/posts' => json({
         'post': {'id': 42},
       }, 201),
-      'DELETE /api/designer/store/collections/99' => json({
+      'DELETE /api/designer/store/services/99' => json({
         'message': 'Not found',
       }, 404),
       _ => json({'ok': true}),
@@ -146,7 +146,7 @@ void main() {
         ),
       );
       expect(saved.id, '9');
-      expect(server.sent['POST /api/designer/store/collections'], {
+      expect(server.sent['POST /api/designer/store/services'], {
         'title': 'New',
         'description': 'd',
         'price': '3000.00',

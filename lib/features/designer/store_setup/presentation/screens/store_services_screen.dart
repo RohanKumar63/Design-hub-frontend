@@ -9,18 +9,42 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/config/designer_config.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/media/media_picker.dart';
+import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/dashed_border.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../../core/widgets/option_picker.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
+import '../../../services/domain/designer_service.dart'
+    show
+        maxDeliveryDays,
+        maxServiceDescription,
+        maxServiceTitle,
+        minServicePrice;
+import '../../data/store_setup_draft_store.dart';
 import '../../domain/store_setup_models.dart';
 import '../widgets/store_setup_widgets.dart';
 
-/// Form state for one service block.
+/// Form state for one collection block. Same fields and limits as Add /
+/// Edit Collection.
 class _ServiceForm {
+  _ServiceForm(String category)
+    : category = TextEditingController(text: category);
+
+  /// Puts back a block typed earlier.
+  _ServiceForm.from(ServiceFormValues v)
+    : category = TextEditingController(text: v.category) {
+    title.text = v.title;
+    description.text = v.description;
+    price.text = v.price;
+    priceMax.text = v.priceMax;
+    delivery.text = v.delivery;
+    images.addAll(v.images);
+  }
+
   final title = TextEditingController();
+  final TextEditingController category;
   final description = TextEditingController();
   final price = TextEditingController();
   final priceMax = TextEditingController();
@@ -28,16 +52,37 @@ class _ServiceForm {
   final List<PickedImage> images = [];
   final Map<String, String> errors = {};
 
+  List<TextEditingController> get fields => [
+    title,
+    category,
+    description,
+    price,
+    priceMax,
+    delivery,
+  ];
+
+  ServiceFormValues get values => ServiceFormValues(
+    title: title.text,
+    category: category.text,
+    description: description.text,
+    price: price.text,
+    priceMax: priceMax.text,
+    delivery: delivery.text,
+    images: List.of(images),
+  );
+
   void dispose() {
     title.dispose();
+    category.dispose();
     description.dispose();
     price.dispose();
     priceMax.dispose();
     delivery.dispose();
   }
 
-  void clear() {
+  void clear(String defaultCategory) {
     title.clear();
+    category.text = defaultCategory;
     description.clear();
     price.clear();
     priceMax.clear();
@@ -71,7 +116,31 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
   DesignerCatalogRepository get _catalog =>
       widget.catalog ?? Services.instance.designerCatalog;
 
-  final List<_ServiceForm> _forms = [_ServiceForm()];
+  /// New collections start in the store's category from step 1.
+  String get _storeCategory => widget.draft.basicInfo?.category ?? '';
+
+  /// What was typed before (Previous then Next, or the app was closed),
+  /// else one empty block.
+  late final List<_ServiceForm> _forms = StoreSetupDraftStore.services.isEmpty
+      ? [_ServiceForm(_storeCategory)]
+      : [for (final v in StoreSetupDraftStore.services) _ServiceForm.from(v)];
+
+  @override
+  void initState() {
+    super.initState();
+    _forms.forEach(_listen);
+  }
+
+  void _listen(_ServiceForm form) {
+    for (final c in form.fields) {
+      c.addListener(_remember);
+    }
+  }
+
+  void _remember() {
+    StoreSetupDraftStore.services = [for (final f in _forms) f.values];
+    StoreSetupDraftStore.changed();
+  }
 
   @override
   void dispose() {
@@ -85,33 +154,39 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
 
-  void _addService() => setState(() => _forms.add(_ServiceForm()));
+  void _addService() {
+    final form = _ServiceForm(_storeCategory);
+    _listen(form);
+    setState(() => _forms.add(form));
+    _remember();
+  }
 
   void _removeService(_ServiceForm form) {
     setState(() {
       if (_forms.length == 1) {
-        form.clear();
+        form.clear(_storeCategory);
       } else {
         _forms.remove(form);
         form.dispose();
       }
     });
+    _remember();
   }
 
-  Future<void> _pickDelivery(_ServiceForm form) async {
+  Future<void> _pickCategory(_ServiceForm form) async {
     try {
-      final options = await _catalog.loadDeliveryTimes();
+      final options = await _catalog.loadCategories();
       if (!mounted) return;
       final picked = await showOptionPicker(
         context,
-        title: 'Delivery time',
+        title: 'Category',
         options: options,
-        selected: form.delivery.text.isEmpty ? null : form.delivery.text,
+        selected: form.category.text.isEmpty ? null : form.category.text,
       );
       if (picked != null) {
         setState(() {
-          form.delivery.text = picked;
-          form.errors.remove('delivery');
+          form.category.text = picked;
+          form.errors.remove('category');
         });
       }
     } catch (_) {
@@ -138,6 +213,7 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
         }
       }
       setState(() => form.images.addAll(accepted));
+      _remember();
       if (tooBig > 0) {
         _snack(
           '$tooBig image${tooBig == 1 ? '' : 's'} skipped: '
@@ -156,12 +232,16 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
       if (f.title.text.trim().isEmpty) {
         f.errors['title'] = 'Enter a collection title';
       }
+      if (f.category.text.isEmpty) f.errors['category'] = 'Choose a category';
       if (f.description.text.trim().isEmpty) {
         f.errors['description'] = 'Describe your collection';
       }
       final price = int.tryParse(f.price.text.trim());
       if (price == null || price <= 0) {
         f.errors['price'] = 'Enter the starting price';
+      } else if (price < minServicePrice) {
+        f.errors['price'] =
+            'Price must be at least ${Formatters.rupees(minServicePrice)}';
       }
       final priceMax = int.tryParse(f.priceMax.text.trim());
       if (priceMax == null || priceMax <= 0) {
@@ -169,7 +249,12 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
       } else if (price != null && priceMax < price) {
         f.errors['priceMax'] = 'Must be at least the starting price';
       }
-      if (f.delivery.text.isEmpty) f.errors['delivery'] = 'Select a duration';
+      final days = int.tryParse(f.delivery.text.trim());
+      if (days == null || days <= 0) {
+        f.errors['delivery'] = 'Enter the delivery time in days';
+      } else if (days > maxDeliveryDays) {
+        f.errors['delivery'] = 'Delivery can be at most $maxDeliveryDays days';
+      }
       if (f.errors.isNotEmpty) valid = false;
     }
     setState(() {});
@@ -182,10 +267,11 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
       for (final f in _forms)
         ServiceDraft(
           title: f.title.text.trim(),
+          category: f.category.text,
           description: f.description.text.trim(),
           priceInr: int.parse(f.price.text.trim()),
           priceMaxInr: int.parse(f.priceMax.text.trim()),
-          deliveryTime: f.delivery.text,
+          deliveryDays: int.parse(f.delivery.text.trim()),
           images: List.of(f.images),
         ),
     ];
@@ -239,10 +325,12 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
                         _ServiceBlock(
                           form: form,
                           onChanged: () => setState(() {}),
-                          onPickDelivery: () => _pickDelivery(form),
+                          onPickCategory: () => _pickCategory(form),
                           onChooseImages: () => _chooseImages(form),
-                          onRemoveImage: (i) =>
-                              setState(() => form.images.removeAt(i)),
+                          onRemoveImage: (i) {
+                            setState(() => form.images.removeAt(i));
+                            _remember();
+                          },
                           onRemove: () => _removeService(form),
                         ),
                       ],
@@ -358,7 +446,7 @@ class _ServiceBlock extends StatelessWidget {
   const _ServiceBlock({
     required this.form,
     required this.onChanged,
-    required this.onPickDelivery,
+    required this.onPickCategory,
     required this.onChooseImages,
     required this.onRemoveImage,
     required this.onRemove,
@@ -366,7 +454,7 @@ class _ServiceBlock extends StatelessWidget {
 
   final _ServiceForm form;
   final VoidCallback onChanged;
-  final VoidCallback onPickDelivery;
+  final VoidCallback onPickCategory;
   final VoidCallback onChooseImages;
   final ValueChanged<int> onRemoveImage;
   final VoidCallback onRemove;
@@ -396,9 +484,22 @@ class _ServiceBlock extends StatelessWidget {
                 iconAsset: AppIcons.layoutGrid,
                 controller: form.title,
                 style: style,
+                maxLength: maxServiceTitle,
                 textInputAction: TextInputAction.next,
                 errorText: form.errors['title'],
                 onChanged: (_) => _clear('title'),
+              ),
+              const SizedBox(height: 16),
+              DesignerField(
+                label: 'Category',
+                isRequired: true,
+                hint: 'Select Category',
+                iconAsset: AppIcons.layoutGrid,
+                controller: form.category,
+                style: style,
+                showChevron: true,
+                errorText: form.errors['category'],
+                onTap: onPickCategory,
               ),
               const SizedBox(height: 16),
               _DescriptionField(
@@ -419,6 +520,8 @@ class _ServiceBlock extends StatelessWidget {
                       isRequired: true,
                       hint: 'e.g. 15000',
                       leadingText: '₹',
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      maxLength: 7,
                       controller: form.price,
                       style: style,
                       keyboardType: TextInputType.number,
@@ -434,6 +537,8 @@ class _ServiceBlock extends StatelessWidget {
                       isRequired: true,
                       hint: 'e.g. 25000',
                       leadingText: '₹',
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      maxLength: 7,
                       controller: form.priceMax,
                       style: style,
                       keyboardType: TextInputType.number,
@@ -452,13 +557,16 @@ class _ServiceBlock extends StatelessWidget {
                     child: DesignerField(
                       label: 'Delivery Time',
                       isRequired: true,
-                      hint: 'Select duration',
+                      hint: 'e.g. 7',
                       iconAsset: AppIcons.clock,
+                      trailingText: 'Days',
                       controller: form.delivery,
                       style: style,
-                      showChevron: true,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      maxLength: 3,
                       errorText: form.errors['delivery'],
-                      onTap: onPickDelivery,
+                      onChanged: (_) => _clear('delivery'),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -561,10 +669,10 @@ class _DescriptionField extends StatelessWidget {
                         maxLines: null,
                         expands: true,
                         textAlignVertical: TextAlignVertical.top,
-                        maxLength: DesignerConfig.serviceDescriptionMaxLength,
+                        maxLength: maxServiceDescription,
                         inputFormatters: [
                           LengthLimitingTextInputFormatter(
-                            DesignerConfig.serviceDescriptionMaxLength,
+                            maxServiceDescription,
                           ),
                         ],
                         onChanged: (_) => onChanged(),
@@ -587,7 +695,7 @@ class _DescriptionField extends StatelessWidget {
                 child: ValueListenableBuilder<TextEditingValue>(
                   valueListenable: controller,
                   builder: (context, value, _) => Text(
-                    '${value.text.length}/${DesignerConfig.serviceDescriptionMaxLength}',
+                    '${value.text.length}/$maxServiceDescription',
                     style: AppText.body(
                       size: 11,
                       color: AppColors.textSecondary,

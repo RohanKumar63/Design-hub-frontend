@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,10 +8,10 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/media/media_picker.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
+import '../../data/store_setup_draft_store.dart';
 import '../../domain/store_setup_models.dart';
 import '../../domain/store_setup_repository.dart';
 import '../widgets/store_setup_widgets.dart';
@@ -50,6 +52,8 @@ class _StorePreviewScreenState extends State<StorePreviewScreen> {
     setState(() => _publishing = true);
     try {
       await _repository.publish(widget.draft);
+      // Published: the saved form is no longer needed.
+      unawaited(StoreSetupDraftStore.clear());
       if (!mounted) return;
       context.go(AppRoutes.storeLive);
     } catch (e) {
@@ -165,17 +169,9 @@ class _PreviewCard extends StatelessWidget {
     return letters.isEmpty ? '?' : letters;
   }
 
-  /// Cover: first portfolio image, otherwise the first service image.
-  PickedImage? get _cover {
-    if (draft.portfolio.isNotEmpty) return draft.portfolio.first;
-    for (final s in draft.services) {
-      if (s.images.isNotEmpty) return s.images.first;
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final portfolio = draft.portfolio;
     final info = draft.basicInfo;
     final brand = info?.brandName ?? '';
     return Column(
@@ -256,15 +252,10 @@ class _PreviewCard extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      if (_cover != null)
-                        Image.memory(
-                          _cover!.bytes,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) =>
-                              const ColoredBox(color: AppColors.primaryLight),
-                        )
-                      else
-                        const ColoredBox(color: AppColors.primaryLight),
+                      // No banner in setup: the portfolio is dresses and
+                      // designs, and a collection photo is not a banner.
+                      // The designer adds one on Edit Profile.
+                      const ColoredBox(color: AppColors.primaryLight),
                       ColoredBox(color: _ink.withValues(alpha: 0.35)),
                     ],
                   ),
@@ -366,36 +357,21 @@ class _PreviewCard extends StatelessWidget {
         const _CardDivider(),
         _SectionHeader(
           title: 'Portfolio Highlights',
-          showViewAll: draft.portfolio.length > 4,
+          showViewAll: portfolio.length > 3,
         ),
         const SizedBox(height: 12),
-        if (draft.portfolio.isEmpty)
+        if (portfolio.isEmpty)
           const _EmptyText('No portfolio images added yet.')
         else
-          // Four equal square slots that fit any card width.
-          Row(
-            children: [
-              for (var i = 0; i < 4; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: i < draft.portfolio.length
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.memory(
-                              draft.portfolio[i].bytes,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => const ColoredBox(
-                                color: AppColors.primaryLight,
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ),
-              ],
-            ],
+          // One card per category, as on My Portfolio.
+          SizedBox(
+            height: 150,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: portfolio.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (_, i) => _PortfolioCard(category: portfolio[i]),
+            ),
           ),
       ],
     );
@@ -482,6 +458,68 @@ class _EmptyText extends StatelessWidget {
       Text(text, style: AppText.body(size: 12, color: AppColors.textSecondary));
 }
 
+/// A portfolio category: first image, name and photo count (as on My
+/// Portfolio).
+class _PortfolioCard extends StatelessWidget {
+  const _PortfolioCard({required this.category});
+
+  final PortfolioDraft category;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = category.images.length;
+    return Container(
+      width: 120,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 100,
+            width: double.infinity,
+            child: count == 0
+                ? const ColoredBox(color: AppColors.primaryLight)
+                : Image.memory(
+                    category.images.first.bytes,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) =>
+                        const ColoredBox(color: AppColors.primaryLight),
+                  ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  category.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.heading(
+                    size: 12,
+                    weight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$count ${count == 1 ? 'Photo' : 'Photos'}',
+                  style: AppText.body(size: 10, color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ServiceCard extends StatelessWidget {
   const _ServiceCard({required this.service});
 
@@ -561,7 +599,7 @@ class _ServiceCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        service.deliveryTime,
+                        Formatters.days(service.deliveryDays),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.body(

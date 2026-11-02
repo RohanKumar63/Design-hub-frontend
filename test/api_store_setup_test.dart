@@ -33,7 +33,7 @@ void main() {
           headers: {'content-type': 'application/json'},
         );
         final path = r.url.path;
-        if (path.endsWith('/collection-images') ||
+        if (path.endsWith('/service-images') ||
             path.endsWith('/portfolio/images')) {
           // Multipart: count the files by their part headers.
           final body = latin1.decode(r.bodyBytes);
@@ -75,6 +75,7 @@ void main() {
       brandName: 'Rohit Verma Couture',
       category: 'Bridal Wear',
       experience: '5–10 years',
+      mobile: '9876543210',
       tagline: 'Handcrafted',
       studioAddress: 'Mumbai',
     ),
@@ -84,33 +85,50 @@ void main() {
         description: 'Hand-embroidered',
         priceInr: 45000,
         priceMaxInr: 60000,
-        deliveryTime: '15-20 days',
+        deliveryDays: 15,
         images: [_jpeg('a.jpg'), _jpeg('b.jpg')],
       ),
     ],
-    portfolio: [for (var i = 0; i < 7; i++) _jpeg('p$i.jpg')],
+    portfolio: [
+      PortfolioDraft(
+        title: 'Bridal Couture',
+        images: [for (var i = 0; i < 7; i++) _jpeg('p$i.jpg')],
+      ),
+      PortfolioDraft(title: 'Sarees', images: [_jpeg('s.jpg')]),
+    ],
   );
 
   test('uploads photos, then completes the store with their ids', () async {
     await repo().publish(draft);
-    // 1 collection upload + 2 portfolio uploads (5 + 2), then complete.
-    expect(requests.length, 4);
-    expect(requests[1].url.queryParameters['category'], 'Bridal Wear');
+    // 1 collection upload, portfolio uploads (5 + 2, then 1), complete.
+    // No banner: the portfolio is not the profile.
+    expect(requests.length, 5);
+    expect(requests[0].url.path, '/api/designer/setup/service-images');
+    expect(requests[3].url.queryParameters['category'], 'Sarees');
+    expect(requests.last.url.path, '/api/designer/setup/complete');
+    expect(requests[1].url.queryParameters['category'], 'Bridal Couture');
     expect(completed!['basicInfo'], {
       'businessName': 'Rohit Verma Couture',
       'category': 'Bridal Wear',
       'yearsOfExperience': 5,
       'tagline': 'Handcrafted',
       'studioAddress': 'Mumbai',
+      'phoneNumber': '+919876543210',
     });
-    final service = (completed!['collections'] as List).single as Map;
+    final service = (completed!['services'] as List).single as Map;
     expect(service['price'], '45000.00');
+    // Same as Add / Edit Collection, so it reads back as 15 days.
+    expect(service['deliveryTime'], '15 days');
     expect(service['images'], [
       {'imageId': 'img-0'},
       {'imageId': 'img-1'},
     ]);
-    final portfolio = (completed!['portfolio'] as List).single as Map;
-    expect((portfolio['images'] as List).length, 7);
+    final portfolio = completed!['portfolio'] as List;
+    expect([for (final c in portfolio) (c as Map)['category']], [
+      'Bridal Couture',
+      'Sarees',
+    ]);
+    expect(((portfolio.first as Map)['images'] as List).length, 7);
   });
 
   test('the server message is shown when publishing fails', () async {
