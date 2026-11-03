@@ -74,6 +74,46 @@ class DesignerSummary {
 }
 
 /// Everything the user home screen renders.
+/// One slide of the customer home slider ("Design your Dream Look").
+/// Admin content: the backend decides the text, picture, order and where
+/// the button goes.
+class HeroSlide {
+  const HeroSlide({
+    required this.id,
+    required this.title,
+    required this.imageUrl,
+    this.eyebrow = '',
+    this.subtitle = '',
+    this.buttonLabel = 'Explore Designers',
+    this.styleId,
+  });
+
+  final String id;
+
+  /// Small line above the title, e.g. "BRIDAL COLLECTION ——".
+  final String eyebrow;
+
+  /// May contain a line break, e.g. "Celebrate in\nTimeless Grace".
+  final String title;
+  final String subtitle;
+  final String buttonLabel;
+  final String imageUrl;
+
+  /// The button opens this "Explore by Style" category ([StyleCategory.id]);
+  /// `null` or unknown opens search.
+  final String? styleId;
+
+  factory HeroSlide.fromJson(Map<String, dynamic> json) => HeroSlide(
+    id: '${json['id'] ?? ''}',
+    eyebrow: json['eyebrow'] as String? ?? '',
+    title: json['title'] as String? ?? '',
+    subtitle: json['subtitle'] as String? ?? '',
+    buttonLabel: json['buttonLabel'] as String? ?? 'Explore Designers',
+    imageUrl: json['imageUrl'] as String? ?? '',
+    styleId: json['styleId'] as String?,
+  );
+}
+
 class HomeFeed {
   const HomeFeed({
     required this.reels,
@@ -81,6 +121,7 @@ class HomeFeed {
     required this.nearbyDesigners,
     this.styleCategories = const [],
     this.stores = const [],
+    this.heroSlides = const [],
   });
 
   final List<ReelPreview> reels;
@@ -92,6 +133,9 @@ class HomeFeed {
 
   /// "Stores" list at the bottom of home: best-rated stores in the city.
   final List<DesignerSummary> stores;
+
+  /// Home slider at the top, in order; empty hides it. Admin content.
+  final List<HeroSlide> heroSlides;
 
   bool get isEmpty =>
       reels.isEmpty && topDesigners.isEmpty && nearbyDesigners.isEmpty;

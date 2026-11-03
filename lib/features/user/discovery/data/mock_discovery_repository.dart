@@ -1,5 +1,6 @@
 import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/mock/mock_backend.dart';
+import '../../../../core/mock/mock_media.dart';
 import '../domain/discovery_models.dart';
 import '../domain/discovery_repository.dart';
 
@@ -191,6 +192,39 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     if (simulateError) throw Exception('Mock error');
   }
 
+  /// Home slider; the admin panel edits these on the server.
+  static const _heroSlides = [
+    HeroSlide(
+      id: 'bridal',
+      eyebrow: 'BRIDAL COLLECTION ——',
+      title: 'Design\nyour Dream Look',
+      subtitle:
+          'Discover verified designers\nnear you for every special moment.',
+      imageUrl: MockMedia.bridal01,
+    ),
+    HeroSlide(
+      id: 'festive',
+      eyebrow: 'FESTIVE EDIT ——',
+      title: 'Celebrate in\nTimeless Grace',
+      subtitle: 'Handcrafted sarees and lehengas\nfor all your celebrations.',
+      imageUrl: MockMedia.collectionFestive,
+    ),
+    HeroSlide(
+      id: 'bespoke',
+      eyebrow: 'BESPOKE ATELIER ——',
+      title: 'Crafted for\nYour Silhouette',
+      subtitle: 'Connect with top couturiers\nand bring your vision to life.',
+      imageUrl: MockMedia.serviceBridalStudio,
+    ),
+    HeroSlide(
+      id: 'heritage',
+      eyebrow: 'HERITAGE WEAVES ——',
+      title: 'Royal Craft &\nHeirloom Sarees',
+      subtitle: 'Discover authentic silks and\nartisanal weaves for life.',
+      imageUrl: MockMedia.collectionSaree,
+    ),
+  ];
+
   @override
   Future<HomeFeed> loadHomeFeed({required String city}) async {
     await _guard();
@@ -237,6 +271,7 @@ class MockDiscoveryRepository implements DiscoveryRepository {
       // session (the mock reads it from `Session`).
       nearbyDesigners: MockBackend.nearby().map(_summary).toList(),
       styleCategories: List.unmodifiable(MockBackend.styleCategories),
+      heroSlides: _heroSlides,
       stores:
           (MockBackend.nearby(limit: 20)
                 ..sort((a, b) => b.rating.compareTo(a.rating)))

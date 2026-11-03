@@ -345,9 +345,21 @@ class _Sections extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Hero Carousel Banner ("Design your Dream Look")
-        HeroCarouselBanner(onExplore: () => context.push(AppRoutes.search)),
-        const SizedBox(height: 24),
+        // 1. Hero Carousel Banner ("Design your Dream Look"): admin slides.
+        if (feed.heroSlides.isNotEmpty) ...[
+          HeroCarouselBanner(
+            slides: feed.heroSlides,
+            onExplore: (slide) {
+              final style = feed.styleCategories
+                  .where((c) => c.id == slide.styleId)
+                  .firstOrNull;
+              style == null
+                  ? context.push(AppRoutes.search)
+                  : context.push(AppRoutes.searchResults, extra: style);
+            },
+          ),
+          const SizedBox(height: 24),
+        ],
 
         // 2. Explore by Style Categories Row
         ExploreByStyleRow(

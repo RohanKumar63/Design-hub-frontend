@@ -279,7 +279,7 @@ Each row is one method of a repository interface. **Paths are suggestions**: the
 
 | Repository → method | Suggested endpoint | Notes |
 |---|---|---|
-| `DiscoveryRepository.loadHomeFeed(city)` | `GET /home?city=` | Hero, style categories, nearby + top designers, stores. |
+| `DiscoveryRepository.loadHomeFeed(city)` | `GET /home?city=` | Hero slides, style categories, nearby + top designers, stores. `heroSlides`: `[{ id, eyebrow, title, subtitle, buttonLabel, imageUrl, styleId }]` in display order, only active ones; managed in the admin panel (Content → Home slider). `styleCategories` are also admin-managed. |
 | `loadStyleCategories(city)` | `GET /styles?city=` | All "Explore by Style" categories (admin-managed): `{ id, name, imageUrl, tag, designerCount }`, where `designerCount` is designers near the customer offering that style. |
 | `loadSearchSuggestions(query, city)` | `GET /search/suggestions?q=&city=` | |
 | `loadFilterOptions()` | `GET /search/filters` | Distances, categories, budget range. |

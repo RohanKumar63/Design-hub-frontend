@@ -116,10 +116,13 @@ class HomeSectionHeader extends StatelessWidget {
 
 // ── Hero Carousel Banner ─────────────────────────────────────────────────────
 
+/// The customer home slider. [slides] come from the home feed (admin
+/// content); the colours are the app's.
 class HeroCarouselBanner extends StatefulWidget {
-  const HeroCarouselBanner({super.key, this.onExplore});
+  const HeroCarouselBanner({super.key, required this.slides, this.onExplore});
 
-  final VoidCallback? onExplore;
+  final List<HeroSlide> slides;
+  final ValueChanged<HeroSlide>? onExplore;
 
   @override
   State<HeroCarouselBanner> createState() => _HeroCarouselBannerState();
@@ -130,45 +133,7 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
   int _currentPage = 0;
   Timer? _timer;
 
-  static const _slides = [
-    (
-      eyebrow: 'BRIDAL COLLECTION ——',
-      title: 'Design\nyour Dream Look',
-      subtitle:
-          'Discover verified designers\nnear you for every special moment.',
-      buttonLabel: 'Explore Designers',
-      imageUrl: MockMedia.bridal01,
-      gradientStart: AppColors.primaryDark,
-      gradientEnd: AppColors.mediaBackground,
-    ),
-    (
-      eyebrow: 'FESTIVE EDIT ——',
-      title: 'Celebrate in\nTimeless Grace',
-      subtitle: 'Handcrafted sarees and lehengas\nfor all your celebrations.',
-      buttonLabel: 'Explore Designers',
-      imageUrl: MockMedia.collectionFestive,
-      gradientStart: AppColors.primaryDark,
-      gradientEnd: AppColors.mediaBackground,
-    ),
-    (
-      eyebrow: 'BESPOKE ATELIER ——',
-      title: 'Crafted for\nYour Silhouette',
-      subtitle: 'Connect with top couturiers\nand bring your vision to life.',
-      buttonLabel: 'Explore Designers',
-      imageUrl: MockMedia.serviceBridalStudio,
-      gradientStart: AppColors.primaryDark,
-      gradientEnd: AppColors.mediaBackground,
-    ),
-    (
-      eyebrow: 'HERITAGE WEAVES ——',
-      title: 'Royal Craft &\nHeirloom Sarees',
-      subtitle: 'Discover authentic silks and\nartisanal weaves for life.',
-      buttonLabel: 'Explore Designers',
-      imageUrl: MockMedia.collectionSaree,
-      gradientStart: AppColors.primaryDark,
-      gradientEnd: AppColors.mediaBackground,
-    ),
-  ];
+  List<HeroSlide> get _slides => widget.slides;
 
   @override
   void initState() {
@@ -219,7 +184,10 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [s.gradientStart, s.gradientEnd],
+                        colors: [
+                          AppColors.primaryDark,
+                          AppColors.mediaBackground,
+                        ],
                       ),
                     ),
                   ),
@@ -290,7 +258,7 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
                           button: true,
                           label: s.buttonLabel,
                           child: GestureDetector(
-                            onTap: widget.onExplore,
+                            onTap: () => widget.onExplore?.call(s),
                             behavior: HitTestBehavior.opaque,
                             child: MinTapArea(
                               child: Container(
