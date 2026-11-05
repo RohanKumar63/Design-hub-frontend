@@ -77,7 +77,7 @@ class AppLogo extends StatelessWidget {
   static const String tagline = 'Discover. Connect. Design.';
 
   /// Width / height of the wordmark artwork.
-  static const double aspectRatio = 816 / 392;
+  static const double aspectRatio = 817 / 399;
 
   @override
   Widget build(BuildContext context) {

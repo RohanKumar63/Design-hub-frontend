@@ -683,18 +683,23 @@ class _Tab extends StatelessWidget {
 
 /// Sticky bottom actions: Get Directions + Book Appointment. [onBook]
 /// `null` (booking switched off) leaves Get Directions only, or nothing
-/// when there are no directions.
+/// when there are no directions. Alone, Get Directions is the full-width
+/// main button with [distanceLabel] under it.
 class ProfileFooter extends StatelessWidget {
   const ProfileFooter({
     super.key,
     required this.withDirections,
     required this.onDirections,
     required this.onBook,
+    this.distanceLabel,
   });
 
   final bool withDirections;
   final VoidCallback onDirections;
   final VoidCallback? onBook;
+
+  /// e.g. "3.2 km · ~ 12 min drive"; `null` hides the line.
+  final String? distanceLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -705,6 +710,7 @@ class ProfileFooter extends StatelessWidget {
       return SizedBox(height: bottomInset);
     }
     return Container(
+      width: double.infinity,
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
@@ -718,7 +724,7 @@ class ProfileFooter extends StatelessWidget {
       ),
       padding: EdgeInsets.fromLTRB(16, 12, 16, bottomInset + 12),
       child: onBook == null
-          ? _DirectionsButton(onTap: onDirections)
+          ? _DirectionsMainButton(onTap: onDirections, detail: distanceLabel)
           : withDirections
           ? Row(
               children: [
@@ -731,6 +737,104 @@ class ProfileFooter extends StatelessWidget {
               ],
             )
           : _BookButton(onTap: onBook),
+    );
+  }
+}
+
+/// Get Directions on its own: filled, full width, with the distance and
+/// drive time so the customer knows how far it is before leaving the app.
+class _DirectionsMainButton extends StatelessWidget {
+  const _DirectionsMainButton({required this.onTap, this.detail});
+
+  final VoidCallback onTap;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = this.detail;
+    return Semantics(
+      button: true,
+      label: detail == null ? 'Get Directions' : 'Get Directions, $detail',
+      excludeSemantics: true,
+      child: Material(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: const BoxDecoration(
+                      color: AppColors.onScrimLine,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Center(
+                      child: AppIcon(
+                        AppIcons.navigation,
+                        size: 18,
+                        color: AppColors.onPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Get Directions',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.body(
+                            size: 15,
+                            weight: FontWeight.w600,
+                            color: AppColors.onPrimary,
+                          ),
+                        ),
+                        if (detail != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            detail,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body(
+                              size: 12,
+                              color: AppColors.secondaryLight,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Open Maps',
+                    style: AppText.body(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: AppColors.onScrimMuted,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const AppIcon(
+                    AppIcons.arrowRight,
+                    size: 16,
+                    color: AppColors.onScrimMuted,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

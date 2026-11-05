@@ -11,6 +11,7 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../designer/content/domain/content_models.dart';
 import '../../../../designer/content/presentation/screens/my_reels_screen.dart'
@@ -218,8 +219,12 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   /// The last loaded profile (for the footer's Get Directions and Share).
   DesignerProfile? _loaded;
 
+  /// Also rebuilds the footer, which shows the distance once it is known.
   Future<DesignerProfile> _load() =>
-      _repository.loadProfile(widget.designerId).then((p) => _loaded = p);
+      _repository.loadProfile(widget.designerId).then((p) {
+        if (mounted) setState(() => _loaded = p);
+        return p;
+      });
 
   Future<void> _directions() async {
     final p = _loaded;
@@ -263,6 +268,12 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
         builder: (context, booking) => ProfileFooter(
           withDirections: _tab == DesignerTab.store,
           onDirections: _directions,
+          distanceLabel: switch (_loaded) {
+            final p? =>
+              '${Formatters.distanceShort(p.distanceKm)} · '
+                  '${Formatters.driveTime(p.driveMinutes)}',
+            null => null,
+          },
           onBook: booking
               ? () => context.push(AppRoutes.bookAppointment(widget.designerId))
               : null,

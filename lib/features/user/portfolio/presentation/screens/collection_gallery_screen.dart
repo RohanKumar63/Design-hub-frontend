@@ -9,6 +9,7 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/photo_viewer.dart';
 import '../../domain/portfolio_models.dart';
 import '../../domain/portfolio_repository.dart';
 
@@ -232,11 +233,22 @@ class _Gallery extends StatelessWidget {
         childAspectRatio: 133.5 / 164,
       ),
       itemCount: urls.length,
-      itemBuilder: (_, i) => ClipRRect(
-        borderRadius: BorderRadius.circular(9.85),
-        child: AppImage(
-          urls[i],
-          semanticLabel: '${collection.title} photo ${i + 1}',
+      // Tap a photo to see it full screen.
+      itemBuilder: (context, i) => Semantics(
+        button: true,
+        label: '${collection.title} photo ${i + 1}',
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: () => showPhotoViewer(
+            context,
+            photos: urls,
+            initialIndex: i,
+            title: collection.title,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(9.85),
+            child: AppImage(urls[i]),
+          ),
         ),
       ),
     );

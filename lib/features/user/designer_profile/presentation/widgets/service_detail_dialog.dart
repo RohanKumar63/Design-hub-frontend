@@ -7,6 +7,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/photo_viewer.dart';
 import '../../domain/designer_profile.dart';
 import 'service_widgets.dart';
 
@@ -90,6 +91,12 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
                 onPage: (i) => setState(() => _photo = i),
                 onPrevious: () => _go(_photo - 1),
                 onNext: () => _go(_photo + 1),
+                onOpen: (i) => showPhotoViewer(
+                  context,
+                  photos: _photos,
+                  initialIndex: i,
+                  title: s.title,
+                ),
               ),
               if (_photos.length > 1) ...[
                 const SizedBox(height: 8),
@@ -177,6 +184,7 @@ class _Gallery extends StatelessWidget {
     required this.onPage,
     required this.onPrevious,
     required this.onNext,
+    required this.onOpen,
   });
 
   final List<String> photos;
@@ -186,10 +194,13 @@ class _Gallery extends StatelessWidget {
   final VoidCallback onPrevious;
   final VoidCallback onNext;
 
+  /// Tap on a photo: open it full screen.
+  final ValueChanged<int> onOpen;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 192,
+      height: 240,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
         child: Stack(
@@ -202,7 +213,14 @@ class _Gallery extends StatelessWidget {
                 controller: controller,
                 onPageChanged: onPage,
                 itemCount: photos.length,
-                itemBuilder: (_, i) => AppImage(photos[i]),
+                itemBuilder: (_, i) => Semantics(
+                  button: true,
+                  label: 'View photo ${i + 1} full screen',
+                  child: GestureDetector(
+                    onTap: () => onOpen(i),
+                    child: AppImage(photos[i]),
+                  ),
+                ),
               ),
             Positioned(
               top: 8,
@@ -220,7 +238,7 @@ class _Gallery extends StatelessWidget {
               if (index > 0)
                 Positioned(
                   left: 10,
-                  top: 76,
+                  top: 100,
                   child: _CircleButton(
                     icon: AppIcons.chevronLeft,
                     tooltip: 'Previous photo',
@@ -230,7 +248,7 @@ class _Gallery extends StatelessWidget {
               if (index < photos.length - 1)
                 Positioned(
                   right: 10,
-                  top: 76,
+                  top: 100,
                   child: _CircleButton(
                     icon: AppIcons.chevronRight,
                     tooltip: 'Next photo',

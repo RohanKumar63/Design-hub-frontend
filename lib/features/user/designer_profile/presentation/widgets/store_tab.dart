@@ -318,6 +318,8 @@ class _InfoItem extends StatelessWidget {
   }
 }
 
+/// Collection card: a big photo, then name, price and delivery. About
+/// 2¼ fit the screen, so the cut-off last one shows the row scrolls.
 class _ServiceCard extends StatelessWidget {
   const _ServiceCard({required this.service, required this.onTap});
 
@@ -327,12 +329,13 @@ class _ServiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = service;
+    final width = (MediaQuery.sizeOf(context).width * 0.44).clamp(160.0, 210.0);
     return Semantics(
       button: true,
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 126,
+          width: width,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: AppColors.surface,
@@ -349,9 +352,14 @@ class _ServiceCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppImage(s.imageUrl, width: 126, height: 88, fit: BoxFit.cover),
+              AppImage(
+                s.imageUrl,
+                width: width,
+                height: width * 0.9,
+                fit: BoxFit.cover,
+              ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -360,12 +368,12 @@ class _ServiceCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.body(
-                        size: 11.5,
+                        size: 13.5,
                         weight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 4),
                     // Short form ("₹15K – ₹25K") so it fits the card.
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -377,28 +385,28 @@ class _ServiceCard extends StatelessWidget {
                           compact: true,
                         ),
                         style: AppText.body(
-                          size: 14,
+                          size: 16,
                           weight: FontWeight.w700,
                           color: AppColors.primary,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
                         const AppIcon(
                           AppIcons.clock,
-                          size: 11,
+                          size: 13,
                           color: AppColors.textSecondary,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 5),
                         Flexible(
                           child: Text(
                             Formatters.days(s.turnaroundDays),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppText.body(
-                              size: 10.5,
+                              size: 12,
                               color: AppColors.textSecondary,
                             ),
                           ),
