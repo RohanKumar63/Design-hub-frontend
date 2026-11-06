@@ -180,7 +180,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Your profile, bookings, saved addresses and wishlist will be '
+              'Your profile, bookings, location and wishlist will be '
               'removed permanently. This cannot be undone.',
               style: AppText.body(
                 size: 13,

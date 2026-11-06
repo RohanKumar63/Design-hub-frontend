@@ -140,8 +140,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       _MenuRow(
                         icon: AppIcons.mapPin,
-                        title: 'My Addresses',
-                        subtitle: 'Your location and saved addresses',
+                        title: 'My Location',
+                        subtitle: 'Live location or a city to explore',
                         onTap: () => _open(AppRoutes.userLocation),
                       ),
                       _MenuRow(

@@ -16,6 +16,7 @@ import '../../../../../core/widgets/app_image.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
+import '../widgets/location_picker_sheet.dart';
 import '../widgets/home_cards.dart';
 import '../widgets/search_filter_sheet.dart';
 import '../../../wishlist/presentation/wishlist_heart.dart';
@@ -213,7 +214,7 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
                     onBack: () => context.canPop()
                         ? context.pop()
                         : context.go(AppRoutes.home),
-                    onCity: () => context.push(AppRoutes.homeLocation),
+                    onCity: () => showLocationPicker(context),
                   ),
                   _SearchRow(
                     controller: _query,

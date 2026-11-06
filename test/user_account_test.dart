@@ -21,6 +21,7 @@ import 'package:design_hub/core/utils/contact_launcher.dart';
 import 'package:design_hub/features/user/account/data/mock_user_account_repository.dart';
 import 'package:design_hub/features/user/account/domain/user_account.dart';
 import 'package:design_hub/features/user/account/presentation/screens/location_preferences_screen.dart';
+import 'package:design_hub/features/user/discovery/presentation/widgets/location_picker_sheet.dart';
 import 'package:design_hub/features/user/account/presentation/screens/user_account_settings_screen.dart';
 import 'package:design_hub/features/user/account/presentation/screens/user_edit_profile_screen.dart';
 import 'package:design_hub/features/user/account/presentation/screens/user_help_screen.dart';
@@ -175,19 +176,6 @@ void main() {
       );
     });
 
-    test('addresses: one default, deleting it promotes the next', () async {
-      var list = await _repo.saveAddress(
-        kind: AddressKind.other,
-        address: '5 Park Street, Kolkata 700016',
-        makeDefault: true,
-      );
-      expect(list.length, 3);
-      expect(list.where((a) => a.isDefault).single.kind, AddressKind.other);
-
-      list = await _repo.deleteAddress(list.last.id);
-      expect(list.where((a) => a.isDefault).single.kind, AddressKind.home);
-    });
-
     test('current location sets the city used for nearby designers', () async {
       Session.update(city: 'Mumbai');
       final off = await _repo.setLocationEnabled(enabled: false);
@@ -296,7 +284,7 @@ void main() {
 
   testWidgets('every Profile row opens its page', (tester) async {
     for (final (row, page) in [
-      ('My Addresses', LocationPreferencesScreen),
+      ('My Location', LocationPreferencesScreen),
       ('Help & Support', UserHelpScreen),
       ('Notifications', UserNotificationSettingsScreen),
       ('Account Settings', UserAccountSettingsScreen),
@@ -313,7 +301,7 @@ void main() {
     }
   });
 
-  testWidgets('Home shows the current city and opens Location Preferences', (
+  testWidgets('Home shows the current city and opens the location popup', (
     tester,
   ) async {
     await _openRoute(tester, AppRoutes.home);
@@ -327,10 +315,13 @@ void main() {
 
     await tester.tap(find.text('Pune').first);
     await _settle(tester);
-    expect(find.byType(LocationPreferencesScreen), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
+    expect(find.byType(LocationPickerSheet), findsOneWidget);
+    // Pick another city: the popup closes and Home browses it.
+    await tester.tap(find.bySemanticsLabel('Mumbai'));
     await _settle(tester);
-    expect(find.byType(LocationPreferencesScreen), findsNothing);
+    expect(find.byType(LocationPickerSheet), findsNothing);
+    expect(Session.city, 'Mumbai');
+    expect(find.text('Mumbai'), findsWidgets);
   });
 
   group('Edit Profile', () {
@@ -386,15 +377,15 @@ void main() {
   });
 
   group('Location Preferences', () {
-    testWidgets('shows the location and addresses; turn off and on', (
+    testWidgets('shows the location only; turn off and on', (
       tester,
     ) async {
       await _pump(tester, const LocationPreferencesScreen());
       expect(tester.takeException(), isNull);
       expect(find.text('Using your device location'), findsOneWidget);
-      expect(find.text('Home'), findsOneWidget);
-      expect(find.text('Default'), findsOneWidget);
-      expect(find.text('Work'), findsOneWidget);
+      // No saved addresses: the app only finds designers, it never delivers.
+      expect(find.text('Saved Addresses  (Optional)'), findsNothing);
+      expect(find.text('Add Address'), findsNothing);
 
       await tester.tap(find.text('Location On'));
       await _settle(tester);
@@ -419,36 +410,6 @@ void main() {
         find.text('Location access is off. Turn it on in your phone settings.'),
         findsOneWidget,
       );
-    });
-
-    testWidgets('add an address, make it default, delete it', (tester) async {
-      await _pump(tester, const LocationPreferencesScreen());
-      await tester.tap(find.text('Add Address'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Save Address'));
-      await tester.pump();
-      expect(find.text('Enter your address'), findsOneWidget);
-
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Other'));
-      await tester.enterText(find.byType(TextField), '5 Park Street, Kolkata');
-      await tester.tap(find.text('Save Address'));
-      await _settle(tester);
-      expect(find.text('5 Park Street, Kolkata'), findsOneWidget);
-
-      await tester.tap(find.byTooltip('Options for Other address'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Set as default'));
-      await _settle(tester);
-      final list = (await tester.runAsync(_repo.loadLocation))!.addresses;
-      expect(list.where((a) => a.isDefault).single.kind, AddressKind.other);
-
-      await tester.tap(find.byTooltip('Options for Other address'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete address'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete'));
-      await _settle(tester);
-      expect(find.text('5 Park Street, Kolkata'), findsNothing);
     });
   });
 

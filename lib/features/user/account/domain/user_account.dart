@@ -94,41 +94,17 @@ class CurrentLocation {
 
   /// City used for discovery, e.g. "Bangalore".
   final String city;
-}
 
-enum AddressKind {
-  home('Home'),
-  work('Work'),
-  other('Other');
-
-  const AddressKind(this.label);
-
-  final String label;
-}
-
-/// An address saved for the profile (not used for discovery).
-class SavedAddress {
-  const SavedAddress({
-    required this.id,
-    required this.kind,
-    required this.address,
-    this.isDefault = false,
-  });
-
-  final String id;
-  final AddressKind kind;
-  final String address;
-  final bool isDefault;
+  /// The customer has picked where to browse (live location or a city).
+  /// `false` on a new account: Home asks once with the location popup.
+  bool get isSet => enabled || city.isNotEmpty;
 }
 
 class LocationPreferences {
-  const LocationPreferences({required this.current, required this.addresses});
+  const LocationPreferences({required this.current});
 
   final CurrentLocation current;
-  final List<SavedAddress> addresses;
 }
-
-const maxAddressLength = 200;
 
 // ---- Notification Settings (Figma 788:22455) ----
 
@@ -265,14 +241,10 @@ abstract interface class UserAccountRepository {
   /// Turns location-based discovery on or off for the app.
   Future<CurrentLocation> setLocationEnabled({required bool enabled});
 
-  /// Adds ([id] null) or changes an address. Returns all addresses.
-  Future<List<SavedAddress>> saveAddress({
-    String? id,
-    required AddressKind kind,
-    required String address,
-    bool makeDefault = false,
-  });
-  Future<List<SavedAddress>> deleteAddress(String id);
+  /// Browse designers in [city] instead of around the phone (the location
+  /// popup's city list or search). Live location turns off; distances are
+  /// measured from the city centre. Not an address: nothing is delivered.
+  Future<CurrentLocation> browseCity(String city);
 
   Future<NotificationPreferences> loadNotifications();
   Future<void> saveNotifications(NotificationPreferences value);

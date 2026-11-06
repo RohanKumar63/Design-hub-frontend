@@ -17,6 +17,7 @@ import '../../../../../core/widgets/state_views.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
+import '../widgets/location_picker_sheet.dart';
 import '../widgets/home_cards.dart';
 import '../../../notifications/presentation/user_notification_bell.dart';
 
@@ -49,6 +50,10 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
     super.initState();
     Session.changes.addListener(_onSessionChanged);
     Services.instance.userAccount.syncLocation();
+    // A new account is asked once where to look (live location or a city).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) LocationPrompt.maybeShow(context);
+    });
   }
 
   @override
@@ -141,14 +146,17 @@ class _Header extends StatelessWidget {
                       label: 'Change location, current city ${Session.city}',
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => context.push(AppRoutes.homeLocation),
+                        onTap: () => showLocationPicker(context),
                         child: MinTapArea(
                           minWidth: 0,
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const AppIcon(
-                                AppIcons.mapPin,
+                              // Crosshair while on live location.
+                              AppIcon(
+                                Session.user?.latitude != null
+                                    ? AppIcons.locateFixed
+                                    : AppIcons.mapPin,
                                 size: 15,
                                 color: AppColors.primary,
                               ),
@@ -555,7 +563,7 @@ class _EmptyState extends StatelessWidget {
       icon: AppIcons.mapPin,
       message: 'No designers near $city yet.',
       actionLabel: 'Change location',
-      onAction: () => context.push(AppRoutes.homeLocation),
+      onAction: () => showLocationPicker(context),
     );
   }
 }

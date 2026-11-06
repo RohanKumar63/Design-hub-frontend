@@ -97,7 +97,7 @@ The ngrok address changes whenever the tunnel restarts: pass the new one, never 
 - Coins, wallet, coupons; designer dashboard and insights.
 - Help/FAQ, legal pages, banners; store location (lat/lng).
 - Change password, delete or deactivate account, notification settings.
-- Customer: change name or email, phone, date of birth, profile photo, saved addresses, list of cities.
+- Customer: change name or email, phone, date of birth, profile photo, location (live or chosen city), list of cities.
 - Resend sign-up code, designer review status before login.
 - The designer login also needs `setupRequired` used by the app to open store setup.
 
@@ -303,7 +303,7 @@ Each row is one method of a repository interface. **Paths are suggestions**: the
 | `earnForLike(designerId, contentId, isReel)` | Best done **on the server inside the like call** (`PUT /posts/{id}/like`, `PUT /reels/{id}/like`), returning `{ earned, designerCoins }` | **1 coin per post / reel per customer, ever**: store a `(userId, contentId)` row with a unique index, so unlike / like again cannot farm coins. Never award coins for liking your own content. |
 | `loadCoupon(id)` / `unlockCoupon(id)` | `GET /coupons/{id}`, `POST /coupons/{id}/unlock` | Unlock in **one transaction**: check the designer's coupon is still active, check the coins with that designer ≥ cost, check it is not expired or already unlocked, deduct, then create the customer's coupon with a **unique code**. Errors → 409 / 422 `{ message }` (→ `CouponException`). |
 | `loadMyCoupons()` | `GET /me/coupons` | Active and used. A coupon becomes used when the **designer redeems the code at the store** (a designer-side "Redeem code" call, still to build). |
-| `UserAccountRepository` (details, cities, location, addresses, notifications, help, feedback, password, sessions, privacy, data export, delete account) | `GET/PUT /me`, `GET /cities`, `GET/PUT /me/location`, `/me/addresses…`, `/me/notification-settings`, `GET /help`, `POST /feedback`, `PUT /me/password`, `GET/DELETE /me/sessions…`, `GET/PUT /me/privacy`, `POST /me/export`, `DELETE /me` | See [lib/features/user/account/domain/user_account.dart](lib/features/user/account/domain/user_account.dart) for every field. Errors → `AccountException('message')`. |
+| `UserAccountRepository` (details, cities, location, notifications, help, feedback, password, sessions, privacy, data export, delete account) | `GET/PUT /me`, `GET /cities`, `GET/PUT /me/location`, `/me/notification-settings`, `GET /help`, `POST /feedback`, `PUT /me/password`, `GET/DELETE /me/sessions…`, `GET/PUT /me/privacy`, `POST /me/export`, `DELETE /me` | See [lib/features/user/account/domain/user_account.dart](lib/features/user/account/domain/user_account.dart) for every field. Errors → `AccountException('message')`. |
 
 ### Designer side
 
@@ -469,6 +469,10 @@ For anything else, such as no internet or a server error, just throw. Every list
 Things to know:
 
 - **Distance and drive time depend on the customer.** The server works them out from the signed-in customer's saved location (`/me/location`), so they differ per customer.
+- **Where the customer browses (`/me/location`)** is one of two modes, set from the app's location popup:
+  - live: `{ "mode": "live", "latitude", "longitude", "city", "address" }`, from GPS;
+  - city: `{ "mode": "city", "city": "Pune" }`, for any city the customer types or picks, with no coordinates.
+  In city mode, measure distances from the city centre (geocode the name on the server). An unknown city returns an empty list, not an error. This is **not a delivery address**: the app never asks for one. Keep the values for records and analysis (which cities people browse), never for showing designers. The app has no saved addresses (no `/me/addresses`). `GET /cities` returns the popular cities shown as chips.
 - **Hours are for today.** Leave out `opensAt` and `closesAt` (or send `null`) when the store is closed today; the page then shows "Closed Today".
 - **Social links are exactly what the designer saved** on Edit Profile (`youtube`, `facebook`, `pinterest`, `other`, `website`). Leave out empty ones. An unknown network name is shown as "Other".
 - **Services have a price range:** `price` is the lowest and `priceMax` the highest, in whole rupees. Send `priceMax` equal to `price` (or omit it) for a fixed price. The designer's create / update service calls send both and the server must check `priceMax >= price`. The budget search should match services whose range overlaps the budget.

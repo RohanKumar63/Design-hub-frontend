@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:design_hub/core/config/app_features.dart';
 import 'package:design_hub/features/designer/store_setup/data/store_setup_draft_store.dart';
+import 'package:design_hub/features/user/discovery/presentation/widgets/location_picker_sheet.dart';
 
 /// Runs before every test file.
 ///
@@ -30,5 +31,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // starts empty in every test.
   StoreSetupDraftStore.persist = false;
   setUp(StoreSetupDraftStore.clear);
+  // Home's one-time location popup would cover the pages tests drive
+  // (location_picker_test turns it on).
+  LocationPrompt.auto = false;
   await testMain();
 }
