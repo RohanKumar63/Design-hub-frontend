@@ -145,8 +145,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (widget.title case final title?
-                          when title.isNotEmpty)
+                      if (widget.title case final title? when title.isNotEmpty)
                         Text(
                           title,
                           maxLines: 1,

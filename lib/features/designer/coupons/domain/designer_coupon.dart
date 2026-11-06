@@ -91,6 +91,63 @@ class CouponNotFoundException implements Exception {
   final String id;
 }
 
+/// Where one customer's unlocked coupon is, as the store sees it.
+enum RedemptionStatus { ready, used, expired }
+
+/// One customer's unlocked coupon, found by scanning their QR or typing
+/// their redemption ID at the counter.
+class CouponRedemption {
+  const CouponRedemption({
+    required this.id,
+    required this.customerName,
+    required this.code,
+    required this.discountPercent,
+    required this.minOrder,
+    required this.validUntil,
+    required this.applicableOn,
+    required this.unlockedAt,
+    required this.status,
+    this.usedAt,
+    this.billAmount,
+  });
+
+  /// e.g. "FLZ-M8RT-3VX7" ([RedemptionId]): random, with a check
+  /// character, unique per customer and unlock.
+  final String id;
+  final String customerName;
+
+  /// The offer's code, the same for every customer, e.g. "AARNA20".
+  final String code;
+  final int discountPercent;
+  final num minOrder;
+  final DateTime validUntil;
+  final String applicableOn;
+  final DateTime unlockedAt;
+  final RedemptionStatus status;
+
+  /// Set once redeemed.
+  final DateTime? usedAt;
+  final num? billAmount;
+
+  String get title => '$discountPercent% OFF';
+
+  /// Discount on [bill], in whole rupees.
+  int discountOn(num bill) => (bill * discountPercent / 100).round();
+}
+
+/// Highest bill the counter accepts (typing slip guard).
+const maxRedeemBill = 10000000;
+
+/// Lookup or redeem refused; [message] is safe to show.
+class RedemptionException implements Exception {
+  const RedemptionException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 /// The signed-in designer's coupons. Mock now, backend later.
 abstract interface class DesignerCouponRepository {
   /// Active first, then paused, then expired.
@@ -109,4 +166,20 @@ abstract interface class DesignerCouponRepository {
 
   /// Customers can no longer unlock it; unlocked ones stay usable.
   Future<void> deleteCoupon(String id);
+
+  /// A customer's coupon by the scanned QR token or typed redemption ID
+  /// ([RedeemQr.parse] first). Throws [RedemptionException] when there is
+  /// none, or it belongs to another store.
+  Future<CouponRedemption> findRedemption(String tokenOrId);
+
+  /// Marks that customer's coupon used for a bill of [billAmount] rupees.
+  /// Throws [RedemptionException] (already used, expired, bill under the
+  /// minimum order).
+  Future<CouponRedemption> redeem(
+    String redemptionId, {
+    required num billAmount,
+  });
+
+  /// Coupons redeemed at this store, latest first.
+  Future<List<CouponRedemption>> loadRedemptions();
 }

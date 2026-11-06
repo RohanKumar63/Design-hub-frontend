@@ -36,6 +36,11 @@ abstract final class AppIcons {
   static const String smartphone = '$_dir/smartphone.svg';
   static const String monitor = '$_dir/monitor.svg';
   static const String ticket = '$_dir/ticket.svg';
+  static const String qrCode = '$_dir/qr-code.svg';
+  static const String scanLine = '$_dir/scan-line.svg';
+  static const String flashlight = '$_dir/flashlight.svg';
+  static const String flashlightOff = '$_dir/flashlight-off.svg';
+  static const String receipt = '$_dir/receipt.svg';
   static const String flag = '$_dir/flag.svg';
   static const String userX = '$_dir/user-x.svg';
   static const String languages = '$_dir/languages.svg';

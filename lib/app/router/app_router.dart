@@ -4,7 +4,9 @@ import '../../features/designer/insights/presentation/insights_screens.dart';
 import '../../features/designer/content/presentation/widgets/content_actions.dart'
     show ContentKind;
 import '../../features/designer/reviews/presentation/reviews_screen.dart';
+import '../../features/designer/coupons/domain/designer_coupon.dart';
 import '../../features/designer/coupons/presentation/screens/designer_coupon_screens.dart';
+import '../../features/designer/coupons/presentation/screens/redeem_coupon_screens.dart';
 import '../../features/designer/bookings/presentation/screens/client_profile_screen.dart';
 import '../../features/designer/account/presentation/screens/deactivate_account_screen.dart';
 import '../../features/designer/store_location/presentation/screens/store_location_screen.dart';
@@ -305,6 +307,22 @@ final GoRouter appRouter = GoRouter(
                     GoRoute(
                       path: 'new',
                       builder: (_, _) => const CouponFormScreen(),
+                    ),
+                    // Before ':id' so "redeem" is not read as a coupon id.
+                    GoRoute(
+                      path: 'redeem',
+                      builder: (_, _) => const RedeemCouponScreen(),
+                      routes: [
+                        GoRoute(
+                          path: ':rid',
+                          builder: (_, state) => RedemptionScreen(
+                            redemptionId: state.pathParameters['rid']!,
+                            initial: state.extra is CouponRedemption
+                                ? state.extra! as CouponRedemption
+                                : null,
+                          ),
+                        ),
+                      ],
                     ),
                     GoRoute(
                       path: ':id',

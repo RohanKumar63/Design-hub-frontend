@@ -1,6 +1,7 @@
 import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/mock/mock_backend.dart';
 import '../../../../core/mock/mock_coupon_offers.dart';
+import '../../../../core/session/session.dart';
 import '../domain/wallet.dart';
 
 /// In-memory wallet that behaves like the server would:
@@ -8,7 +9,9 @@ import '../domain/wallet.dart';
 ///   earns nothing more);
 /// - coins are kept per designer and only unlock that designer's coupons,
 ///   which are the offers the designer created ([MockCouponOffers]);
-/// - unlocking spends the coins and returns a code to show at the store.
+/// - unlocking spends the coins and creates this customer's own
+///   redemption ([MockRedemption]: ID + QR token); the store scans it in
+///   the designer's Redeem Coupon page, which marks it used.
 ///
 /// Starts with some coins and coupons so the wallet is not empty. State is
 /// shared by every instance until [reset] (tests) or the app restarts.
@@ -21,15 +24,12 @@ class MockWalletRepository implements WalletRepository {
   static List<CoinActivity> _activity = _seedActivity();
   static Set<String> _paidContent = {};
 
-  /// Unlocked coupons by id (active or used).
-  static Map<String, Coupon> _mine = _seedMine();
-
   /// Back to the starting state (tests, new sign-in).
   static void reset() {
     _coins = _seedCoins();
     _activity = _seedActivity();
     _paidContent = {};
-    _mine = _seedMine();
+    MockCouponOffers.reset();
   }
 
   /// All coins, for the Profile tile (no extra request).
@@ -61,13 +61,39 @@ class MockWalletRepository implements WalletRepository {
     ];
   }
 
-  static Map<String, Coupon> _seedMine() {
-    final a = _fromOffer(MockCouponOffers.byId('aarna-couture-c10')!);
-    final n = _fromOffer(MockCouponOffers.byId('style-by-neha-c15')!);
-    return {
-      a.id: _withState(a, CouponState.active),
-      n.id: _withState(n, CouponState.used),
-    };
+  /// This customer's unlocked coupons (the redemption rows), by offer id.
+  static Map<String, MockRedemption> get _mine => {
+    for (final r in MockCouponOffers.redemptionsOf(MockCouponOffers.me))
+      r.offerId: r,
+  };
+
+  /// An unlocked coupon with the terms it was unlocked with. Past its date
+  /// and not used = expired.
+  static Coupon _fromRedemption(MockRedemption r) {
+    final d = MockBackend.designer(r.designerId);
+    final state = r.used
+        ? CouponState.used
+        : r.validUntil.isBefore(DateTime.now())
+        ? CouponState.expired
+        : CouponState.active;
+    return Coupon(
+      id: r.offerId,
+      designerId: r.designerId,
+      designerName: d?.name ?? r.designerId,
+      discountPercent: r.percent,
+      minOrder: r.minOrder,
+      costCoins: MockCouponOffers.byId(r.offerId)?.cost ?? 0,
+      validUntil: r.validUntil,
+      state: state,
+      applicableOn: r.applicableOn,
+      code: r.code,
+      redemptionId: r.id,
+      qrToken: r.token,
+      usedAt: r.usedAt,
+      logoUrl: d?.avatarUrl,
+      imageUrl: d?.coverUrl,
+      category: d?.categories.take(3).join(', ') ?? '',
+    );
   }
 
   /// The designer's offer as the customer sees it.
@@ -86,34 +112,9 @@ class MockWalletRepository implements WalletRepository {
       applicableOn: o.applicableOn.isEmpty
           ? 'All collections from $store'
           : o.applicableOn,
-      code: o.code,
       logoUrl: d?.avatarUrl,
       imageUrl: d?.coverUrl,
       category: d?.categories.take(3).join(', ') ?? '',
-    );
-  }
-
-  /// [c] in [state]; the code is only shown once unlocked. An unlocked
-  /// coupon past its date reads as expired.
-  static Coupon _withState(Coupon c, CouponState state) {
-    final s =
-        state == CouponState.active && c.validUntil.isBefore(DateTime.now())
-        ? CouponState.expired
-        : state;
-    return Coupon(
-      id: c.id,
-      designerId: c.designerId,
-      designerName: c.designerName,
-      discountPercent: c.discountPercent,
-      minOrder: c.minOrder,
-      costCoins: c.costCoins,
-      validUntil: c.validUntil,
-      state: s,
-      applicableOn: c.applicableOn,
-      code: s == CouponState.available ? null : c.code,
-      logoUrl: c.logoUrl,
-      imageUrl: c.imageUrl,
-      category: c.category,
     );
   }
 
@@ -146,7 +147,7 @@ class MockWalletRepository implements WalletRepository {
       byDesigner: designers,
       activity: [..._activity]..sort((a, b) => b.date.compareTo(a.date)),
       activeCoupons: _mine.values
-          .where((c) => _withState(c, c.state).state == CouponState.active)
+          .where((r) => _fromRedemption(r).state == CouponState.active)
           .length,
     );
   }
@@ -160,8 +161,7 @@ class MockWalletRepository implements WalletRepository {
       // What the designer offers right now, minus what is unlocked.
       coupons: [
         for (final o in MockCouponOffers.of(designerId))
-          if (o.liveAt(now) && !_mine.containsKey(o.id))
-            _withState(_fromOffer(o), CouponState.available),
+          if (o.liveAt(now) && !_mine.containsKey(o.id)) _fromOffer(o),
       ]..sort((a, b) => a.costCoins.compareTo(b.costCoins)),
       activity: [
         for (final a in _activity)
@@ -174,12 +174,12 @@ class MockWalletRepository implements WalletRepository {
   Future<Coupon> loadCoupon(String couponId) async {
     await _guard(200);
     final mine = _mine[couponId];
-    if (mine != null) return _withState(mine, mine.state);
+    if (mine != null) return _fromRedemption(mine);
     final offer = MockCouponOffers.byId(couponId);
     if (offer == null || !offer.liveAt(DateTime.now())) {
       throw const CouponException('This coupon is no longer available.');
     }
-    return _withState(_fromOffer(offer), CouponState.available);
+    return _fromOffer(offer);
   }
 
   @override
@@ -246,18 +246,18 @@ class MockWalletRepository implements WalletRepository {
         date: DateTime.now(),
       ),
     );
-    offer.unlocked++;
-    // Keeps the terms it was unlocked with, even if the designer edits it.
-    final unlocked = _withState(coupon, CouponState.active);
-    _mine[couponId] = unlocked;
-    return unlocked;
+    // Own ID + QR; keeps these terms even if the designer edits the offer.
+    final r = MockCouponOffers.unlock(
+      offer,
+      customerId: MockCouponOffers.me,
+      customerName: Session.fullName.isEmpty ? 'Customer' : Session.fullName,
+    );
+    return _fromRedemption(r);
   }
 
   @override
   Future<List<Coupon>> loadMyCoupons() async {
     await _guard();
-    return [
-      for (final c in _mine.values.toList().reversed) _withState(c, c.state),
-    ];
+    return [for (final r in _mine.values.toList().reversed) _fromRedemption(r)];
   }
 }

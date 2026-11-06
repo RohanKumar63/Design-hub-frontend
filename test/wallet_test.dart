@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:design_hub/app/di/services.dart';
 import 'package:design_hub/app/router/app_router.dart';
@@ -151,8 +152,12 @@ void main() {
     expect(find.text('Coupon Details'), findsWidgets);
     await tester.tap(find.text('Unlock Coupon'));
     await _settle(tester);
-    expect(find.textContaining('Code: '), findsWidgets);
-    expect(find.text('AARNA15'), findsNothing); // code is in a rich text
+    // The pass: shared code, this customer's own ID and the QR.
+    expect(find.text('REDEMPTION ID'), findsOneWidget);
+    expect(find.text('AARNA15'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^FLZ-\w{4}-\w{4}$')), findsOneWidget);
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('How to Redeem'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

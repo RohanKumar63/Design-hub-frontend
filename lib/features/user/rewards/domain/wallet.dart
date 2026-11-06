@@ -2,7 +2,9 @@
 ///
 /// A customer earns coins **per designer** by liking that designer's posts
 /// and reels (1 coin per post / reel, once each), and spends them on that
-/// designer's coupons, which are redeemed at the store with a code.
+/// designer's coupons. Every customer who unlocks a coupon sees the same
+/// code (e.g. "AARNA20"), plus their own redemption ID and QR, which the
+/// store scans to redeem just that customer's coupon.
 library;
 
 /// Coins the customer holds from one designer (My Wallet → By Designer).
@@ -90,6 +92,9 @@ class Coupon {
     required this.state,
     this.applicableOn = 'All collections',
     this.code,
+    this.redemptionId,
+    this.qrToken,
+    this.usedAt,
     this.logoUrl,
     this.imageUrl,
     this.category = '',
@@ -109,8 +114,19 @@ class Coupon {
   final CouponState state;
   final String applicableOn;
 
-  /// Shown to the store; `null` until unlocked.
+  /// The offer's code, the same for every customer; `null` until unlocked.
   final String? code;
+
+  /// This customer's own unlock, e.g. "FLZ-M8RT-3VX7"; `null` until
+  /// unlocked.
+  /// Printed under the QR so staff can type it if the camera fails.
+  final String? redemptionId;
+
+  /// Secret in the QR ([RedeemQr]); `null` until unlocked.
+  final String? qrToken;
+
+  /// When the store redeemed it.
+  final DateTime? usedAt;
   final String? logoUrl;
   final String? imageUrl;
   final String category;

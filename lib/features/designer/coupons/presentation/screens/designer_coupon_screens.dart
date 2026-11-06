@@ -166,6 +166,13 @@ class _DesignerCouponsScreenState extends State<DesignerCouponsScreen> {
             icon: AppIcons.badgePercent,
           )
         else ...[
+          _RedeemBanner(
+            onTap: () async {
+              await context.push(AppRoutes.designerCouponRedeem);
+              if (mounted) _load();
+            },
+          ),
+          const SizedBox(height: 14),
           StatGrid(
             columns: 3,
             children: [
@@ -185,6 +192,79 @@ class _DesignerCouponsScreenState extends State<DesignerCouponsScreen> {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// "Customer at the counter?" shortcut to Redeem Coupon.
+class _RedeemBanner extends StatelessWidget {
+  const _RedeemBanner({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Redeem a customer coupon',
+      excludeSemantics: true,
+      child: Material(
+        color: AppColors.primaryDark,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondaryFill,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const AppIcon(
+                    AppIcons.scanLine,
+                    size: 22,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Redeem a coupon',
+                        style: AppText.body(
+                          size: 14,
+                          weight: FontWeight.w700,
+                          color: AppColors.onPrimary,
+                        ),
+                      ),
+                      Text(
+                        'Customer at the counter? Scan their QR.',
+                        style: AppText.body(
+                          size: 11.5,
+                          color: AppColors.onScrimMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const AppIcon(
+                  AppIcons.chevronRight,
+                  size: 20,
+                  color: AppColors.onPrimary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

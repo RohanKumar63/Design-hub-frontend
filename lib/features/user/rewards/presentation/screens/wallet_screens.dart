@@ -12,9 +12,9 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/simple_page.dart';
 import '../../../../../core/widgets/state_views.dart';
-import '../../../../../core/widgets/tap_target.dart';
 import '../../domain/wallet.dart';
 import '../coin_widgets.dart';
+import '../coupon_pass.dart';
 
 WalletRepository get _wallet => Services.instance.wallet;
 
@@ -702,7 +702,10 @@ class _CouponDetailsScreenState extends State<CouponDetailsScreen> {
       final unlocked = await _wallet.unlockCoupon(c.id);
       if (!mounted) return;
       HapticFeedback.mediumImpact();
-      _toast(context, 'Coupon unlocked! Code: ${unlocked.code}');
+      _toast(
+        context,
+        'Coupon unlocked! Show the QR at ${unlocked.designerName}.',
+      );
       _reload();
     } on CouponException catch (e) {
       if (mounted) _toast(context, e.message);
@@ -790,6 +793,19 @@ class _CouponBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = coupon;
+    if (c.redemptionId != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 4),
+          CouponPass(coupon: c),
+          if (c.state == CouponState.active) ...[
+            const PageSection('How to Redeem'),
+            const RedeemSteps(),
+          ],
+        ],
+      );
+    }
     final (bg, fg) = couponTierColors(c.discountPercent);
     final rows = [
       (AppIcons.badgePercent, 'Discount', c.title),
@@ -864,10 +880,6 @@ class _CouponBody extends StatelessWidget {
             ),
           ],
         ),
-        if (c.code != null) ...[
-          const SizedBox(height: 16),
-          _CodeBox(coupon: c),
-        ],
         const PageSection('Coupon Details'),
         PageCard(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -918,109 +930,6 @@ class _CouponBody extends StatelessWidget {
   }
 }
 
-/// The unlocked code with Copy, and how to use it.
-class _CodeBox extends StatelessWidget {
-  const _CodeBox({required this.coupon});
-
-  final Coupon coupon;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = coupon;
-    final used = c.state == CouponState.used;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    text: 'Code: ',
-                    style: AppText.body(
-                      size: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: c.code,
-                        style: AppText.body(
-                          size: 15,
-                          weight: FontWeight.w700,
-                          color: used ? AppColors.textHint : AppColors.primary,
-                        ).copyWith(letterSpacing: 1),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  used
-                      ? 'Used at the store'
-                      : 'Valid till ${Formatters.dateMedium(c.validUntil)} · '
-                            'show this code at the store',
-                  style: AppText.body(size: 11, color: AppColors.textHint),
-                ),
-              ],
-            ),
-          ),
-          if (!used)
-            Semantics(
-              button: true,
-              label: 'Copy code ${c.code}',
-              excludeSemantics: true,
-              child: GestureDetector(
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: c.code!));
-                  _toast(context, 'Code copied');
-                },
-                behavior: HitTestBehavior.opaque,
-                child: MinTapArea(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.borderStrong),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const AppIcon(
-                          AppIcons.copy,
-                          size: 13,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Copy',
-                          style: AppText.body(
-                            size: 12,
-                            weight: FontWeight.w600,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 // ── My Coupons ──────────────────────────────────────────────────────────────
 
 /// Unlocked coupons: Active (code to show at the store) and Used.
@@ -1043,7 +952,7 @@ class _MyCouponsScreenState extends State<MyCouponsScreen> {
   Widget build(BuildContext context) {
     return SimplePage(
       title: 'My Coupons',
-      subtitle: 'Show the code at the store when you visit.',
+      subtitle: 'Open a coupon and show its QR at the store.',
       children: [
         AsyncView<List<Coupon>>(
           future: _data,
@@ -1099,6 +1008,21 @@ class _MyCouponCard extends StatelessWidget {
     final c = coupon;
     final (bg, fg) = couponTierColors(c.discountPercent);
     final used = c.state != CouponState.active;
+    return Semantics(
+      button: true,
+      label:
+          '${c.title} at ${c.designerName}, '
+          '${used ? c.state.name : 'show QR'}',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.push(AppRoutes.userCoupon(c.id)),
+        child: _cardBody(c, bg, fg, used),
+      ),
+    );
+  }
+
+  Widget _cardBody(Coupon c, Color bg, Color fg, bool used) {
     return Opacity(
       opacity: used ? 0.6 : 1,
       child: Container(
@@ -1142,9 +1066,101 @@ class _MyCouponCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            _CodeBox(coupon: c),
+            _PassStub(coupon: c),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Bottom of a My Coupons card: code and ID, and Show QR (or when it was
+/// used / expired).
+class _PassStub extends StatelessWidget {
+  const _PassStub({required this.coupon});
+
+  final Coupon coupon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = coupon;
+    final active = c.state == CouponState.active;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  c.code ?? '',
+                  style: AppText.body(
+                    size: 13.5,
+                    weight: FontWeight.w700,
+                    color: active ? AppColors.textPrimary : AppColors.textHint,
+                  ).copyWith(letterSpacing: 0.8),
+                ),
+                Text(
+                  c.redemptionId ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.body(
+                    size: 11.5,
+                    weight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ).copyWith(letterSpacing: 1),
+                ),
+                const SizedBox(height: 2),
+                Text(switch (c.state) {
+                  CouponState.used =>
+                    'Redeemed on ${Formatters.dateMedium(c.usedAt ?? c.validUntil)}',
+                  CouponState.expired =>
+                    'Expired on ${Formatters.dateMedium(c.validUntil)}',
+                  _ => 'Valid till ${Formatters.dateMedium(c.validUntil)}',
+                }, style: AppText.body(size: 11, color: AppColors.textHint)),
+              ],
+            ),
+          ),
+          if (active)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AppIcon(
+                    AppIcons.qrCode,
+                    size: 15,
+                    color: AppColors.onPrimary,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Show QR',
+                    style: AppText.body(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: AppColors.onPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            const AppIcon(
+              AppIcons.chevronRight,
+              size: 18,
+              color: AppColors.textHint,
+            ),
+        ],
       ),
     );
   }

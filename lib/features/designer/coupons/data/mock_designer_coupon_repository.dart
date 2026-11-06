@@ -1,6 +1,7 @@
 import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/mock/mock_backend.dart';
 import '../../../../core/mock/mock_coupon_offers.dart';
+import '../../../../core/utils/formatters.dart';
 import '../domain/designer_coupon.dart';
 
 /// The signed-in designer's coupons, read and edited straight in
@@ -125,7 +126,91 @@ class MockDesignerCouponRepository implements DesignerCouponRepository {
     MockCouponOffers.remove(id);
   }
 
+  @override
+  Future<CouponRedemption> findRedemption(String tokenOrId) async {
+    await _guard(350);
+    return _redemption(_ownRedemption(tokenOrId), DateTime.now());
+  }
+
+  @override
+  Future<CouponRedemption> redeem(
+    String redemptionId, {
+    required num billAmount,
+  }) async {
+    await _guard(600);
+    final r = _ownRedemption(redemptionId);
+    final now = DateTime.now();
+    final current = _redemption(r, now);
+    switch (current.status) {
+      case RedemptionStatus.used:
+        throw const RedemptionException('This coupon was already redeemed.');
+      case RedemptionStatus.expired:
+        throw const RedemptionException('This coupon has expired.');
+      case RedemptionStatus.ready:
+        break;
+    }
+    if (billAmount <= 0 || billAmount > maxRedeemBill) {
+      throw const RedemptionException('Enter a valid bill amount.');
+    }
+    if (billAmount < r.minOrder) {
+      throw RedemptionException(
+        'The bill must be at least ${Formatters.rupees(r.minOrder)} '
+        'for this coupon.',
+      );
+    }
+    r
+      ..usedAt = now
+      ..billAmount = billAmount;
+    MockCouponOffers.byId(r.offerId)?.redeemed++;
+    return _redemption(r, now);
+  }
+
+  @override
+  Future<List<CouponRedemption>> loadRedemptions() async {
+    await _guard(300);
+    if (simulateEmpty) return const [];
+    final now = DateTime.now();
+    return [
+      for (final r in MockCouponOffers.redeemedAt(_designerId))
+        _redemption(r, now),
+    ];
+  }
+
+  MockRedemption _ownRedemption(String tokenOrId) {
+    final r = MockCouponOffers.findRedemption(tokenOrId);
+    if (r == null) {
+      throw const RedemptionException(
+        'No coupon found. Check the ID and try again.',
+      );
+    }
+    if (r.designerId != _designerId) {
+      throw const RedemptionException(
+        'This coupon is for another store, so it cannot be used here.',
+      );
+    }
+    return r;
+  }
+
   // ---- "Server" rules and mapping ----
+
+  static CouponRedemption _redemption(MockRedemption r, DateTime now) =>
+      CouponRedemption(
+        id: r.id,
+        customerName: r.customerName,
+        code: r.code,
+        discountPercent: r.percent,
+        minOrder: r.minOrder,
+        validUntil: r.validUntil,
+        applicableOn: r.applicableOn,
+        unlockedAt: r.unlockedAt,
+        status: r.used
+            ? RedemptionStatus.used
+            : !r.validUntil.isAfter(now)
+            ? RedemptionStatus.expired
+            : RedemptionStatus.ready,
+        usedAt: r.usedAt,
+        billAmount: r.billAmount,
+      );
 
   static void _check(CouponDraft d) {
     if (d.discountPercent < minCouponPercent ||

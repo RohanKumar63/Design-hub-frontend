@@ -123,6 +123,11 @@ abstract final class AppRoutes {
   static const String designerCouponNew = '/designer/home/coupons/new';
   static String designerCouponEdit(String id) => '/designer/home/coupons/$id';
 
+  /// Counter: scan a customer's coupon QR, then check the bill.
+  static const String designerCouponRedeem = '/designer/home/coupons/redeem';
+  static String designerRedemption(String redemptionId) =>
+      '/designer/home/coupons/redeem/$redemptionId';
+
   /// Post / reel insights; [kind] is `post` or `reel`.
   static String designerContentInsights(String kind, String id) =>
       '/designer/home/insights/$kind/$id';

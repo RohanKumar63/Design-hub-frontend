@@ -144,8 +144,7 @@ abstract final class Session {
   /// Run with the ending login's tokens on [signOut], before they are
   /// forgotten (the API ends the session on the server). Errors are
   /// ignored.
-  static final List<Future<void> Function(AuthTokens tokens)> revokeHooks =
-      [];
+  static final List<Future<void> Function(AuthTokens tokens)> revokeHooks = [];
 
   /// [tokens] come from the backend login (the mock has none); without
   /// them the ones from [stageTokens] are used.

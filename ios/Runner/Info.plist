@@ -30,6 +30,8 @@
 	<string>Design Hub adds your appointments to your calendar.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Used by the calendar to suggest a location for your appointment.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Flaunze uses the camera to scan customer coupon QR codes at your store.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Design Hub uses your location to show designers near you.</string>
 	<key>LSRequiresIPhoneOS</key>

@@ -93,6 +93,11 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
         () => context.push(AppRoutes.designerCoupons),
       ),
       (
+        AppIcons.scanLine,
+        'Redeem Coupon',
+        () => context.push(AppRoutes.designerCouponRedeem),
+      ),
+      (
         AppIcons.mapPin,
         'Store Location',
         () => context.push(AppRoutes.designerStoreLocation),
