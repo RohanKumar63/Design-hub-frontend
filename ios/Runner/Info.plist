@@ -25,15 +25,17 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Design Hub adds your appointments to your calendar.</string>
+	<string>Flaunze adds your appointments to your calendar.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-	<string>Design Hub adds your appointments to your calendar.</string>
+	<string>Flaunze adds your appointments to your calendar.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Used by the calendar to suggest a location for your appointment.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Flaunze uses the camera to scan customer coupon QR codes at your store.</string>
+	<string>Flaunze uses the camera to take photos for your profile and posts, and to scan coupon QR codes at your store.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Flaunze lets you choose photos and videos for your profile, posts, reels and portfolio.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Design Hub uses your location to show designers near you.</string>
+	<string>Flaunze uses your location to show designers and stores near you.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
