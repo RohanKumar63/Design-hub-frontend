@@ -40,13 +40,11 @@ class ApiAuthRepository implements AuthRepository {
         'email': email.trim(),
         'password': password,
       }),
+      underReview: role == UserRole.designer,
     );
     final access = json['accessToken'] as String;
     final user = json['user'] as Map<String, dynamic>;
-    final signedIn = await _withCity(
-      _user(user, fallbackRole: role),
-      access,
-    );
+    final signedIn = await _withCity(_user(user, fallbackRole: role), access);
     if (signedIn.role != role) {
       throw AuthException(
         role == UserRole.designer
@@ -76,19 +74,17 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   Future<SignupChallenge> _register(_PendingSignup p) async {
-    final json =
-        await _call(
-              () => _api.post(
-                '/api/auth/register',
-                auth: false,
-                body: {
-                  'fullName': p.fullName,
-                  'email': p.email,
-                  'password': p.password,
-                },
-              ),
-            )
-            as Map<String, dynamic>;
+    final json = await _call(
+      () => _api.post(
+        '/api/auth/register',
+        auth: false,
+        body: {
+          'fullName': p.fullName,
+          'email': p.email,
+          'password': p.password,
+        },
+      ),
+    ) as Map<String, dynamic>;
     p.registrationToken = json['registrationToken'] as String?;
     // The server may store the address normalised (Gmail dots removed).
     final email = (json['email'] as String?) ?? p.email;
@@ -248,10 +244,23 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   /// Server errors → [AuthException] with the server's message.
-  static Future<T> _call<T>(Future<T> Function() call) async {
+  /// With [underReview], a 403 carrying an `approvalStatus` other than
+  /// approved / rejected (the designer login before approval) becomes
+  /// [AccountUnderReviewException].
+  static Future<T> _call<T>(
+    Future<T> Function() call, {
+    bool underReview = false,
+  }) async {
     try {
       return await call();
     } on ApiException catch (e) {
+      final approval = '${e.body?['approvalStatus'] ?? ''}';
+      if (underReview &&
+          e.status == 403 &&
+          approval.isNotEmpty &&
+          !const {'approved', 'rejected'}.contains(approval.toLowerCase())) {
+        throw AccountUnderReviewException(e.message);
+      }
       throw AuthException(e.message);
     }
   }

@@ -15,6 +15,9 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
+import '../../../../../core/session/session.dart';
+import '../../../../../core/session/user_role.dart';
+import '../../../../auth/domain/auth_repository.dart';
 import '../../domain/designer_auth_repository.dart';
 
 enum _StepState { done, current, locked }
@@ -26,9 +29,14 @@ class _Step {
   final String subtitle;
 }
 
-/// DESIGNER section: verification status after sign up.
+/// DESIGNER section: verification status, after sign up and whenever a
+/// designer whose account is not approved yet logs in.
 /// - under review: Figma 256:1359
 /// - approved: Figma 360:443
+///
+/// Coming from login ([PendingDesignerLogin] set), Check Status logs in
+/// again: once approved the designer is signed in and "Set Up Your Store"
+/// goes to store setup (first time) or the dashboard.
 class VerificationScreen extends StatefulWidget {
   const VerificationScreen({super.key, this.repository});
 
@@ -43,8 +51,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
   DesignerAuthRepository get _repository =>
       widget.repository ?? Services.instance.designerAuth;
 
-  late Future<VerificationStatus> _status = _repository
-      .loadVerificationStatus();
+  /// From login the answer is already known: still under review.
+  late Future<VerificationStatus> _status = PendingDesignerLogin.value != null
+      ? Future.value(VerificationStatus.underReview)
+      : _repository.loadVerificationStatus();
 
   static const _steps = [
     _Step('Submitted', 'Details saved'),
@@ -76,7 +86,45 @@ class _VerificationScreenState extends State<VerificationScreen> {
       case VerificationStatus.underReview:
         _checkStatus();
       case VerificationStatus.approved:
-        context.go(AppRoutes.storeBasicInfo);
+        _continue();
+    }
+  }
+
+  /// Approved: a signed-in designer goes to store setup the first time,
+  /// else the dashboard; straight after sign-up, to store setup.
+  Future<void> _continue() async {
+    if (!Session.isSignedIn || Session.role != UserRole.designer) {
+      context.go(AppRoutes.storeBasicInfo);
+      return;
+    }
+    final setup = await Services.instance.storeSetup.needsSetup().catchError(
+      (_) => false,
+    );
+    if (!mounted) return;
+    context.go(setup ? AppRoutes.storeBasicInfo : AppRoutes.designerHome);
+  }
+
+  void _leave() {
+    PendingDesignerLogin.clear();
+    context.go(AppRoutes.designerLogin);
+  }
+
+  /// Logs in again with the details from the login screen: refused =
+  /// still under review; let in = approved and signed in.
+  Future<VerificationStatus> _recheckByLogin(
+    ({String email, String password}) login,
+  ) async {
+    try {
+      final user = await Services.instance.auth.login(
+        email: login.email,
+        password: login.password,
+        role: UserRole.designer,
+      );
+      Session.signIn(user);
+      PendingDesignerLogin.clear();
+      return VerificationStatus.approved;
+    } on AccountUnderReviewException {
+      return VerificationStatus.underReview;
     }
   }
 
@@ -85,7 +133,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
   Future<void> _checkStatus() async {
     setState(() => _checking = true);
     try {
-      final status = await _repository.loadVerificationStatus();
+      final login = PendingDesignerLogin.value;
+      final status = login != null
+          ? await _recheckByLogin(login)
+          : await _repository.loadVerificationStatus();
       if (!mounted) return;
       if (status == VerificationStatus.approved) {
         setState(() => _status = Future.value(status));
@@ -94,6 +145,11 @@ class _VerificationScreenState extends State<VerificationScreen> {
           const SnackBar(content: Text('Your profile is still under review')),
         );
       }
+    } on AuthException catch (e) {
+      // e.g. the account was rejected or the password changed meanwhile.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -200,7 +256,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                   steps: _steps,
                   states: _statesFor(snapshot.requireData),
                   checking: _checking,
-                  onBack: () => context.go(AppRoutes.designerLogin),
+                  onBack: _leave,
                   onPrimary: () => _onPrimary(snapshot.requireData),
                   onContactSupport: _contactSupport,
                 );

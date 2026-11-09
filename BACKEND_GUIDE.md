@@ -73,6 +73,7 @@ The ngrok address changes whenever the tunnel restarts: pass the new one, never 
 | `verifySignupOtp` | `POST /api/auth/verify-email` | It does not sign in, so the app logs in right after with the form's password (kept in memory only). |
 | `DesignerAuthRepository.register` / `verifyEmail` / `resendCode` | `POST /api/auth/designer/register`, `/verify-email` | Designer sign-up now shows the email-code screen, then "under review". |
 | `loadVerificationStatus` | — | No endpoint: always "under review". Approval shows when the designer logs in. |
+| Designer login before approval | `POST /api/auth/designer/login` → **403** `{ message, approvalStatus }` | The app needs `approvalStatus` in the 403 body: any value other than `approved` / `rejected` (e.g. `pending`) opens the status page instead of an error; `rejected` shows `message` on the login form. Check Status on that page simply calls the login again. |
 | `resumeSession` | `POST /api/auth/refresh` + `GET /api/auth/me` / `designer/me` | Run at app start. |
 | `requestPasswordReset` / `resetPassword` | `/api/auth/forgot-password/request-otp`, `/reset-password` | `verifyOtp` only checks the 6-digit format; the server checks the code at reset. |
 | `UserAccountRepository.saveSetup` (Profile Setup) | `PUT /api/profile` | `gender` (`MALE` / `FEMALE` / `PREFER_NOT_TO_SAY`), `location` (the city), `interests` (`FashionInterest` codes). Fields not given are left out. |

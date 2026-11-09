@@ -25,22 +25,20 @@ class ApiDesignerAuthRepository implements DesignerAuthRepository {
   @override
   Future<SignupChallenge?> register(DesignerRegistration r) async {
     try {
-      final json =
-          await _api.post(
-                '/api/auth/designer/register',
-                auth: false,
-                body: {
-                  'fullName': r.fullName,
-                  'email': r.email,
-                  'password': r.password,
-                  'confirmPassword': r.password,
-                  'businessName': r.brandName,
-                  'category': r.category,
-                  'gstNumber': r.gstNumber,
-                  'address': r.address,
-                },
-              )
-              as Map<String, dynamic>;
+      final json = await _api.post(
+        '/api/auth/designer/register',
+        auth: false,
+        body: {
+          'fullName': r.fullName,
+          'email': r.email,
+          'password': r.password,
+          'confirmPassword': r.password,
+          'businessName': r.brandName,
+          'category': r.category,
+          'gstNumber': r.gstNumber,
+          'address': r.address,
+        },
+      ) as Map<String, dynamic>;
       final email = (json['email'] as String?) ?? r.email;
       final entry = (form: r, token: json['registrationToken'] as String);
       _pending[_key(r.email)] = entry;

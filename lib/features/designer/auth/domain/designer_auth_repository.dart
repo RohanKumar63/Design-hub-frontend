@@ -9,6 +9,21 @@ enum VerificationStatus {
   approved,
 }
 
+/// The login of a designer whose account is still under review, so the
+/// status page can check again (by logging in once more) and go straight
+/// in once approved. Memory only: never saved, cleared on approval, on
+/// leaving the status page and when the app closes.
+abstract final class PendingDesignerLogin {
+  static ({String email, String password})? _value;
+
+  static ({String email, String password})? get value => _value;
+
+  static void set({required String email, required String password}) =>
+      _value = (email: email, password: password);
+
+  static void clear() => _value = null;
+}
+
 /// Everything collected on the designer sign-up form.
 class DesignerRegistration {
   const DesignerRegistration({

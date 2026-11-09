@@ -11,6 +11,15 @@ class AuthException implements Exception {
   String toString() => message;
 }
 
+/// Designer login refused because the team has not approved the account
+/// yet. The login screen sends the designer to the status page instead of
+/// showing an error.
+class AccountUnderReviewException extends AuthException {
+  const AccountUnderReviewException([
+    super.message = 'Your account is still under review.',
+  ]);
+}
+
 /// A wrong, expired or used-up sign-up code. [attemptsLeft] is how many more
 /// tries the server allows; [mustRestart] means the pending sign-up is gone
 /// (too many wrong codes, or it expired) and the user has to sign up again.

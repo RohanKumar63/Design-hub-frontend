@@ -23,6 +23,10 @@ class MockAccount {
 /// |----------|--------------------------|----------------|
 /// | User     | user@designhub.test      | User@1234      |
 /// | Designer | designer@designhub.test  | Designer@1234  |
+/// | Designer, under review | pending@designhub.test | Designer@1234 |
+///
+/// The under-review login opens the status page; its first "Check Status"
+/// there counts as the team approving it ([MockAuthRepository]).
 ///
 /// The designer account owns the "Aarna Couture" store in [MockBackend], so
 /// the dashboard, My Profile, own store and the customer view all show it.
@@ -56,7 +60,23 @@ abstract final class MockAccounts {
     ),
   );
 
-  static const all = [user, designer];
+  /// A designer whose account is waiting for approval.
+  static const pendingDesigner = MockAccount(
+    email: 'pending@designhub.test',
+    password: 'Designer@1234',
+    user: SignedInUser(
+      id: 'designer-aarna',
+      role: UserRole.designer,
+      fullName: 'Aarna Singh',
+      email: 'pending@designhub.test',
+      city: 'Bangalore',
+      avatarUrl: MockMedia.aarnaDesignerPortraitAsset,
+      phone: '+91 98765 43210',
+      designerId: MockBackend.signedInDesignerId,
+    ),
+  );
+
+  static const all = [user, designer, pendingDesigner];
 
   static MockAccount forRole(UserRole role) =>
       role == UserRole.designer ? designer : user;
