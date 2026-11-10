@@ -35,14 +35,17 @@ class MockWalletRepository implements WalletRepository {
   /// All coins, for the Profile tile (no extra request).
   static int get totalNow => _coins.values.fold(0, (a, b) => a + b);
 
-  static Map<String, int> _seedCoins() => {
-    'aarna-couture': 120,
-    'style-by-neha': 80,
-    'riwaaz-studio': 30,
-    'kavya-designs': 15,
-  };
+  static Map<String, int> _seedCoins() => !MockBackend.sampleData
+      ? {}
+      : {
+          'aarna-couture': 120,
+          'style-by-neha': 80,
+          'riwaaz-studio': 30,
+          'kavya-designs': 15,
+        };
 
   static List<CoinActivity> _seedActivity() {
+    if (!MockBackend.sampleData) return [];
     final now = DateTime.now();
     CoinActivity like(String id, bool reel, int hoursAgo) => CoinActivity(
       move: reel ? CoinMove.likeReel : CoinMove.likePost,

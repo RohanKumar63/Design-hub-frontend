@@ -34,9 +34,9 @@ class MockDesignerBookingRepository implements DesignerBookingRepository {
       DateTime(2025, m, d + _shiftDays, h, min);
 
   /// Studio visits happen at the signed-in designer's store.
-  static final _store = MockBackend.designer(MockBackend.signedInDesignerId)!;
-  static final _studio = _store.address;
-  static final _city = _store.city.split(',').first;
+  static final _store = MockBackend.designer(MockBackend.signedInDesignerId);
+  static final _studio = _store?.address ?? '';
+  static final _city = (_store?.city ?? '').split(',').first;
 
   /// Shared with the dashboard mock so both pages show the same bookings.
   static final List<DesignerBooking> fixtures = [

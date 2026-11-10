@@ -246,7 +246,10 @@ class Services {
           MockDesignerProfileRepository(simulateError: error),
       support: MockSupportRepository(simulateError: error),
       storeLocation: MockStoreLocationRepository(simulateError: error),
-      insights: MockDesignerInsightsRepository(simulateError: error),
+      insights: MockDesignerInsightsRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
       reviews: MockDesignerReviewsRepository(
         simulateError: error,
         simulateEmpty: empty,
@@ -286,7 +289,10 @@ class Services {
         'run with --dart-define=API_BASE_URL=https://…',
       );
     }
+    // Parts not connected to the server yet start EMPTY, never with
+    // sample data (MockBackend.sampleData is off in this build too).
     return Services.mock(
+      scenario: MockScenario.empty,
       auth: auth,
       designerAuth: ApiDesignerAuthRepository(apiClient, auth),
       userAccount: ApiUserAccountRepository(apiClient),

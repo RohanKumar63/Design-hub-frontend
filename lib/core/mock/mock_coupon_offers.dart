@@ -237,6 +237,7 @@ abstract final class MockCouponOffers {
   static final seedMeera = RedemptionId.fromBody('B8XJ5GT');
 
   static List<MockRedemption> _seedRedemptions() {
+    if (!MockBackend.sampleData) return [];
     final now = DateTime.now();
     MockRedemption row(
       String rdm,

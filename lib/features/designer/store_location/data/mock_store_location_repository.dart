@@ -1,6 +1,7 @@
 import '../../../../core/location/device_location.dart';
 import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/mock/mock_backend.dart';
+import '../../../../core/session/session.dart';
 import '../domain/store_location.dart';
 
 /// Reads and writes the signed-in designer's row in [MockBackend], so the
@@ -19,17 +20,28 @@ class MockStoreLocationRepository implements StoreLocationRepository {
 
   static final _pincode = RegExp(r'\b(\d{6})\b');
 
-  MockDesigner get _designer =>
+  MockDesigner? get _designer =>
       MockBackend.designer(MockBackend.currentDesignerId) ??
-      MockBackend.designers.first;
+      MockBackend.designers.firstOrNull;
+
+  /// Key for the saved location: the store, or the signed-in account.
+  String get _key => _designer?.id ?? Session.user?.id ?? 'me';
 
   @override
   Future<StoreLocation> load() async {
     await fakeDelay(300);
     if (simulateError) throw const StoreLocationException('Could not load.');
-    final d = _designer;
-    final saved = _saved[d.id];
+    final saved = _saved[_key];
     if (saved != null) return saved;
+    final d = _designer;
+    if (d == null) {
+      return const StoreLocation(
+        storeName: '',
+        addressLine: '',
+        area: '',
+        city: '',
+      );
+    }
     // First visit: split the store's one-line address into the form, e.g.
     // "12th Main Road, Indiranagar, Bangalore - 560038".
     final pin = _pincode.firstMatch(d.address)?.group(1) ?? '';
@@ -68,8 +80,9 @@ class MockStoreLocationRepository implements StoreLocationRepository {
         !RegExp(r'^\d{6}$').hasMatch(location.pincode)) {
       throw const StoreLocationException('Pincode must be 6 digits.');
     }
+    _saved[_key] = location;
     final d = _designer;
-    _saved[d.id] = location;
+    if (d == null) return location;
     MockBackend.updateDesigner(
       d.id,
       address: location.fullAddress,

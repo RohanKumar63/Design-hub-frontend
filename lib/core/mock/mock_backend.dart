@@ -10,6 +10,7 @@ library;
 
 import 'dart:math' as math;
 
+import '../config/api_config.dart';
 import '../session/session.dart';
 import '../../features/user/discovery/domain/discovery_models.dart';
 import 'mock_coupon_offers.dart';
@@ -767,7 +768,15 @@ abstract final class MockBackend {
 
   // ---- Designers ----
 
-  static final List<MockDesigner> designers = [
+  /// Sample stores, posts and reels. Off when the app talks to the real
+  /// server (`USE_MOCK=false`): then [designers] is empty and [designer]
+  /// finds nothing, so production never shows sample data.
+  static bool sampleData = ApiConfig.useMockData;
+
+  /// Every sample designer; empty when [sampleData] is off.
+  static List<MockDesigner> get designers => sampleData ? _designers : [];
+
+  static final List<MockDesigner> _designers = [
     MockDesigner(
       id: 'aarna-couture',
       name: 'Aarna Couture',
@@ -1595,11 +1604,11 @@ abstract final class MockBackend {
   ];
 
   static final Map<String, MockDesigner> _byId = {
-    for (final d in designers) d.id: d,
+    for (final d in _designers) d.id: d,
   };
 
-  /// `null` when no designer has this id.
-  static MockDesigner? designer(String id) => _byId[id];
+  /// `null` when no designer has this id (always, without [sampleData]).
+  static MockDesigner? designer(String id) => sampleData ? _byId[id] : null;
 
   // ---- Location (what the server works out from the customer's position) --
 
@@ -1751,7 +1760,7 @@ abstract final class MockBackend {
 
   /// Content as it was before any change (taken before the first change).
   static final Map<String, _Snapshot> _original = {
-    for (final d in designers)
+    for (final d in _designers)
       d.id: (
         designer: d,
         posts: List.of(d.posts),
@@ -1888,7 +1897,10 @@ abstract final class MockBackend {
   static const signedInDesignerId = 'aarna-couture';
 
   /// Who the signed-in user follows when the app starts.
-  static const initialFollowing = {
+  static Set<String> get initialFollowing =>
+      sampleData ? _initialFollowing : const {};
+
+  static const _initialFollowing = {
     'style-by-neha',
     'aayra-designs',
     'meher-studio',
@@ -1896,8 +1908,7 @@ abstract final class MockBackend {
   };
 
   static List<MockDesigner> byIds(List<String> ids) => [
-    for (final id in ids)
-      if (_byId[id] != null) _byId[id]!,
+    for (final id in ids) ?designer(id),
   ];
 
   // ── Store owner ("About the Designer") and social links ──────────────────

@@ -8,6 +8,7 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/mock/mock_backend.dart';
 import '../../../../../core/mock/mock_media.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -230,7 +231,10 @@ class _Header extends StatelessWidget {
                               padding: const EdgeInsets.all(1.5),
                               child: ClipOval(
                                 child: AppImage(
-                                  Session.avatarUrl ?? MockMedia.customerAvatar,
+                                  Session.avatarUrl ??
+                                      (MockBackend.sampleData
+                                          ? MockMedia.customerAvatar
+                                          : null),
                                   fit: BoxFit.cover,
                                   semanticLabel: 'User avatar',
                                 ),

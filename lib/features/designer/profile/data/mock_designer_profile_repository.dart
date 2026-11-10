@@ -31,7 +31,23 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
     final user = Session.user?.designerId != null
         ? Session.user!
         : MockAccounts.designer.user;
-    final store = MockBackend.designer(MockBackend.currentDesignerId)!;
+    final store = MockBackend.designer(MockBackend.currentDesignerId);
+    if (store == null) {
+      // Production: nothing invented; the server's answer fills it in.
+      return DesignerProfile(
+        fullName: user.fullName,
+        displayName: '',
+        profession: '',
+        location: '',
+        email: user.email,
+        phone: user.phone ?? '',
+        assistantPhone: '',
+        bio: '',
+        website: '',
+        socialLinks: const {},
+        avatarUrl: user.avatarUrl,
+      );
+    }
     return DesignerProfile(
       fullName: user.fullName,
       displayName: store.name,
