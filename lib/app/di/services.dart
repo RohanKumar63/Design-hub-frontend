@@ -46,6 +46,7 @@ import '../../features/user/profile/domain/profile_repository.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/user/booking_flow/data/mock_availability_repository.dart';
 import '../../features/user/booking_flow/domain/availability_repository.dart';
+import '../../features/user/designer_profile/data/api_designer_repository.dart';
 import '../../features/user/designer_profile/data/mock_designer_repository.dart';
 import '../../features/user/designer_profile/domain/designer_repository.dart';
 import '../../features/user/discovery/data/mock_discovery_repository.dart';
@@ -174,6 +175,7 @@ class Services {
     DesignerDashboardRepository? designerDashboard,
     DesignerNotificationRepository? designerNotifications,
     DesignerCatalogRepository? designerCatalog,
+    DesignerRepository? designers,
   }) {
     final s = scenario ?? MockScenario.current;
     final error = s == MockScenario.error;
@@ -184,7 +186,7 @@ class Services {
         simulateError: error,
         simulateEmpty: empty,
       ),
-      designers: MockDesignerRepository(simulateError: error),
+      designers: designers ?? MockDesignerRepository(simulateError: error),
       feed: MockFeedRepository(
         follows: follows,
         simulateError: error,
@@ -283,6 +285,10 @@ class Services {
   factory Services.api() {
     final auth = ApiAuthRepository(apiClient);
     final store = ApiDesignerStore(apiClient);
+    final designerServices = ApiDesignerServiceRepository(store);
+    final designerPortfolio = ApiDesignerPortfolioRepository(store);
+    final designerProfile = ApiDesignerProfileRepository(apiClient);
+    final content = ApiContentRepository(store);
     if (ApiConfig.baseUrl.isEmpty) {
       debugPrint(
         'Services.api(): API_BASE_URL is empty; '
@@ -297,15 +303,23 @@ class Services {
       designerAuth: ApiDesignerAuthRepository(apiClient, auth),
       userAccount: ApiUserAccountRepository(apiClient),
       storeSetup: ApiStoreSetupRepository(apiClient),
-      designerServices: ApiDesignerServiceRepository(store),
-      designerPortfolio: ApiDesignerPortfolioRepository(store),
-      designerProfile: ApiDesignerProfileRepository(apiClient),
-      content: ApiContentRepository(store),
+      designerServices: designerServices,
+      designerPortfolio: designerPortfolio,
+      designerProfile: designerProfile,
+      content: content,
+      // Store pages: the designer's own store from the server.
+      designers: ApiDesignerRepository(
+        store: store,
+        profile: designerProfile,
+        services: designerServices,
+        portfolio: designerPortfolio,
+        content: content,
+      ),
       // Own store data only: no sample store, bookings or notifications.
       designerDashboard: ApiDesignerDashboardRepository(
         store: store,
         setup: ApiStoreSetupRepository(apiClient),
-        content: ApiContentRepository(store),
+        content: content,
       ),
       designerNotifications: const MockDesignerNotificationRepository(
         simulateEmpty: true,
