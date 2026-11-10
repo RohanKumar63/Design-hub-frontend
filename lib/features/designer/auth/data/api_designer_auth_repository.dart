@@ -25,20 +25,31 @@ class ApiDesignerAuthRepository implements DesignerAuthRepository {
   @override
   Future<SignupChallenge?> register(DesignerRegistration r) async {
     try {
-      final json = await _api.post(
-        '/api/auth/designer/register',
-        auth: false,
-        body: {
-          'fullName': r.fullName,
-          'email': r.email,
-          'password': r.password,
-          'confirmPassword': r.password,
-          'businessName': r.brandName,
-          'category': r.category,
-          'gstNumber': r.gstNumber,
-          'address': r.address,
-        },
-      ) as Map<String, dynamic>;
+      Future<Map<String, dynamic>> send({required bool withPhone}) async =>
+          await _api.post(
+            '/api/auth/designer/register',
+            auth: false,
+            body: {
+              'fullName': r.fullName,
+              'email': r.email,
+              if (withPhone) 'phoneNumber': '+91${r.mobile}',
+              'password': r.password,
+              'confirmPassword': r.password,
+              'businessName': r.brandName,
+              'category': r.category,
+              'gstNumber': r.gstNumber,
+              'address': r.address,
+            },
+          ) as Map<String, dynamic>;
+      Map<String, dynamic> json;
+      try {
+        json = await send(withPhone: true);
+      } on ApiException catch (e) {
+        // The backend README's register body has no phone yet: a server
+        // that refuses the field still gets the sign-up, without it.
+        if (!_rejectsPhone(e)) rethrow;
+        json = await send(withPhone: false);
+      }
       final email = (json['email'] as String?) ?? r.email;
       final entry = (form: r, token: json['registrationToken'] as String);
       _pending[_key(r.email)] = entry;
@@ -53,6 +64,12 @@ class ApiDesignerAuthRepository implements DesignerAuthRepository {
     } on ApiException catch (e) {
       throw AuthException(e.message);
     }
+  }
+
+  static bool _rejectsPhone(ApiException e) {
+    if (e.status != 400 && e.status != 422) return false;
+    final m = e.message.toLowerCase();
+    return m.contains('phone') || m.contains('not allowed');
   }
 
   @override

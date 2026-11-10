@@ -43,16 +43,17 @@ Future<void> _fillValidSignup(WidgetTester tester, String category) async {
   final f = find.byType(TextField);
   await tester.enterText(f.at(0), 'Asha Rao');
   await tester.enterText(f.at(1), 'asha@studio.com');
-  await tester.enterText(f.at(2), 'longenough1');
+  await tester.enterText(f.at(2), '9876543210');
   await tester.enterText(f.at(3), 'longenough1');
-  await tester.enterText(f.at(4), 'Asha Studio');
+  await tester.enterText(f.at(4), 'longenough1');
+  await tester.enterText(f.at(5), 'Asha Studio');
   await tester.tap(find.text('Select your design category'));
   await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();
   await tester.tap(find.text(category));
   await tester.pumpAndSettle();
-  await tester.enterText(f.at(6), '29ABCDE1234F1Z5');
-  await tester.enterText(f.at(7), '12 MG Road, Bangalore');
+  await tester.enterText(f.at(7), '29ABCDE1234F1Z5');
+  await tester.enterText(f.at(8), '12 MG Road, Bangalore');
   await tester.ensureVisible(find.text('Sign Up as Designer'));
   await tester.tap(find.text('Sign Up as Designer'));
 }

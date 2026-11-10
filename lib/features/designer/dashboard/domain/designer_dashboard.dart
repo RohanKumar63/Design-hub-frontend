@@ -111,6 +111,13 @@ class DesignerDashboard {
   final BookingTrend? trend;
 }
 
+/// The designer's store is not set up (or its publish failed): the app
+/// opens store setup instead of the dashboard.
+class StoreNotSetUpException implements Exception {
+  const StoreNotSetUpException();
+}
+
 abstract interface class DesignerDashboardRepository {
+  /// Throws [StoreNotSetUpException] while the store is not set up.
   Future<DesignerDashboard> loadDashboard();
 }

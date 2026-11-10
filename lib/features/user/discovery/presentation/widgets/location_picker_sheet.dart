@@ -101,7 +101,10 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
     super.dispose();
   }
 
-  Future<void> _run(String busy, Future<CurrentLocation> Function() call) async {
+  Future<void> _run(
+    String busy,
+    Future<CurrentLocation> Function() call,
+  ) async {
     if (_busy != null) return;
     setState(() {
       _busy = busy;
@@ -722,7 +725,11 @@ class _CityRow extends StatelessWidget {
                   ),
                 )
               else if (selected)
-                const AppIcon(AppIcons.check, size: 18, color: AppColors.primary),
+                const AppIcon(
+                  AppIcons.check,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
             ],
           ),
         ),

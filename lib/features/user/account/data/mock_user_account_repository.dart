@@ -184,9 +184,7 @@ class MockUserAccountRepository implements UserAccountRepository {
   Future<LocationPreferences> loadLocation() async {
     await _guard();
     final r = _record;
-    return LocationPreferences(
-      current: r.location,
-    );
+    return LocationPreferences(current: r.location);
   }
 
   @override

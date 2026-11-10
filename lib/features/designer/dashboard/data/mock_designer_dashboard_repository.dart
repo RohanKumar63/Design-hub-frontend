@@ -23,8 +23,8 @@ class MockDesignerDashboardRepository implements DesignerDashboardRepository {
   /// would report them; this month is counted from the booking fixtures.
   static const _pastMonths = [2, 3, 3, 4, 5, 5, 6, 6, 7, 5];
 
-  /// Admin-managed carousel slides.
-  static const _promos = [
+  /// Admin-managed carousel slides: tips, the same for every designer (not store data).
+  static const promos = [
     DashboardPromo(
       id: 'showcase',
       title: 'Showcase\nYour Latest Collection',
@@ -59,7 +59,7 @@ class MockDesignerDashboardRepository implements DesignerDashboardRepository {
     ),
   ];
 
-  static const _tip = DashboardPromo(
+  static const tip = DashboardPromo(
     id: 'grow',
     title: 'Grow Your Designer Brand',
     subtitle:
@@ -107,8 +107,8 @@ class MockDesignerDashboardRepository implements DesignerDashboardRepository {
       upcomingBookings: simulateNoBookings
           ? const []
           : upcoming.take(_upcomingLimit).toList(),
-      promos: _promos,
-      tip: _tip,
+      promos: promos,
+      tip: tip,
       trend: BookingTrend(
         thisMonth: thisMonth,
         lastMonth: _pastMonths.last,

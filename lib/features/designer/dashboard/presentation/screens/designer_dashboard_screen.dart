@@ -36,9 +36,21 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
   DesignerDashboardRepository get _repository =>
       widget.repository ?? Services.instance.designerDashboard;
 
-  late Future<DesignerDashboard> _data = _repository.loadDashboard();
+  late Future<DesignerDashboard> _data = _load();
 
-  void _retry() => setState(() => _data = _repository.loadDashboard());
+  void _retry() => setState(() => _data = _load());
+
+  /// A store that is not set up yet (or whose publish failed) goes back
+  /// to store setup instead of showing an empty or failing dashboard.
+  Future<DesignerDashboard> _load() =>
+      _repository.loadDashboard().catchError((Object e) {
+        if (e is StoreNotSetUpException) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) context.go(AppRoutes.storeBasicInfo);
+          });
+        }
+        throw e;
+      });
 
   /// Opens a Create Post / Reel editor; on success refreshes the counts.
   Future<void> _create(String route, String done) async {
@@ -198,7 +210,8 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
                   future: _data,
                   builder: (context, snapshot) {
                     final Widget body;
-                    if (snapshot.connectionState != ConnectionState.done) {
+                    if (snapshot.connectionState != ConnectionState.done ||
+                        snapshot.error is StoreNotSetUpException) {
                       body = const DesignerLoading();
                     } else if (snapshot.hasError) {
                       body = DesignerMessage(

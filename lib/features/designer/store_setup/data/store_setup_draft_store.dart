@@ -37,6 +37,10 @@ abstract final class StoreSetupDraftStore {
   static String get _owner => Session.user?.id ?? 'guest';
   static String get _key => 'storeSetupDraft.$_owner';
 
+  /// Something was filled in and not published yet.
+  static bool get hasDraft =>
+      basicInfo != null || services.isNotEmpty || portfolio.isNotEmpty;
+
   /// Loads the saved draft once per account. Never throws.
   static Future<void> restore() async {
     if (!persist || _restoredFor == _owner) return;

@@ -18,6 +18,7 @@ import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/session/user_role.dart';
 import '../../../../auth/domain/auth_repository.dart';
+import '../../../store_setup/data/designer_start.dart';
 import '../../domain/designer_auth_repository.dart';
 
 enum _StepState { done, current, locked }
@@ -97,11 +98,9 @@ class _VerificationScreenState extends State<VerificationScreen> {
       context.go(AppRoutes.storeBasicInfo);
       return;
     }
-    final setup = await Services.instance.storeSetup.needsSetup().catchError(
-      (_) => false,
-    );
+    final start = await designerStartRoute();
     if (!mounted) return;
-    context.go(setup ? AppRoutes.storeBasicInfo : AppRoutes.designerHome);
+    context.go(start);
   }
 
   void _leave() {

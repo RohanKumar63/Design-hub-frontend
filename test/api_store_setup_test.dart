@@ -21,6 +21,8 @@ void main() {
   late Map<String, dynamic>? completed;
   var uploads = 0;
   var rejectComplete = false;
+  var rejectPhone = false;
+  var completeCalls = 0;
 
   ApiStoreSetupRepository repo() => ApiStoreSetupRepository(
     ApiClient(
@@ -47,6 +49,14 @@ void main() {
           }, 201);
         }
         if (path == '/api/designer/setup/complete') {
+          completeCalls++;
+          final sent = jsonDecode(r.body) as Map<String, dynamic>;
+          if (rejectPhone &&
+              (sent['basicInfo'] as Map).containsKey('phoneNumber')) {
+            return json({
+              'message': '"basicInfo.phoneNumber" is not allowed',
+            }, 400);
+          }
           if (rejectComplete) {
             return json({'message': 'Price must be a positive amount'}, 400);
           }
@@ -68,6 +78,8 @@ void main() {
     completed = null;
     uploads = 0;
     rejectComplete = false;
+    rejectPhone = false;
+    completeCalls = 0;
   });
 
   final draft = StoreSetupDraft(
@@ -124,10 +136,10 @@ void main() {
       {'imageId': 'img-1'},
     ]);
     final portfolio = completed!['portfolio'] as List;
-    expect([for (final c in portfolio) (c as Map)['category']], [
-      'Bridal Couture',
-      'Sarees',
-    ]);
+    expect(
+      [for (final c in portfolio) (c as Map)['category']],
+      ['Bridal Couture', 'Sarees'],
+    );
     expect(((portfolio.first as Map)['images'] as List).length, 7);
   });
 
@@ -142,6 +154,19 @@ void main() {
           'Price must be a positive amount',
         ),
       ),
+    );
+  });
+
+  test('a server that refuses the phone still publishes the store', () async {
+    rejectPhone = true;
+    await repo().publish(draft);
+    expect(completeCalls, 2);
+    expect((completed!['basicInfo'] as Map).containsKey('phoneNumber'), false);
+    expect(completed!['basicInfo']['businessName'], 'Rohit Verma Couture');
+    // Photos were uploaded once, not again for the retry.
+    expect(
+      requests.where((r) => r.url.path.endsWith('/service-images')).length,
+      1,
     );
   });
 

@@ -86,8 +86,8 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
         },
       ),
     );
-    _profile = (json as Map<String, dynamic>?)?['profile']
-        as Map<String, dynamic>?;
+    _profile =
+        (json as Map<String, dynamic>?)?['profile'] as Map<String, dynamic>?;
   }
 
   static UserDetails _merge(UserDetails local, Map<String, dynamic> json) {
@@ -133,9 +133,8 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     FashionInterest.customDesign => 'CUSTOM_DESIGN',
   };
 
-  static FashionInterest? _interest(Object? code) => {
-    for (final i in FashionInterest.values) _interestCode(i): i,
-  }[code];
+  static FashionInterest? _interest(Object? code) =>
+      {for (final i in FashionInterest.values) _interestCode(i): i}[code];
 
   static Future<T> _guard<T>(Future<T> Function() call) async {
     try {

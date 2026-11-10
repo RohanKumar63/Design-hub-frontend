@@ -25,6 +25,8 @@ import '../../features/designer/catalog/data/mock_designer_catalog_repository.da
 import '../../features/designer/coupons/data/mock_designer_coupon_repository.dart';
 import '../../features/designer/coupons/domain/designer_coupon.dart';
 import '../../features/designer/catalog/domain/designer_catalog_repository.dart';
+import '../../features/designer/catalog/data/api_designer_catalog_repository.dart';
+import '../../features/designer/dashboard/data/api_designer_dashboard_repository.dart';
 import '../../features/designer/dashboard/data/mock_designer_dashboard_repository.dart';
 import '../../features/designer/dashboard/domain/designer_dashboard.dart';
 import '../../features/designer/profile/data/mock_designer_profile_repository.dart';
@@ -169,6 +171,9 @@ class Services {
     DesignerPortfolioRepository? designerPortfolio,
     DesignerProfileRepository? designerProfile,
     ContentRepository? content,
+    DesignerDashboardRepository? designerDashboard,
+    DesignerNotificationRepository? designerNotifications,
+    DesignerCatalogRepository? designerCatalog,
   }) {
     final s = scenario ?? MockScenario.current;
     final error = s == MockScenario.error;
@@ -216,10 +221,12 @@ class Services {
       designerAvailability: MockDesignerAvailabilityRepository(
         simulateError: error,
       ),
-      designerDashboard: MockDesignerDashboardRepository(
-        simulateError: error,
-        simulateNoBookings: empty,
-      ),
+      designerDashboard:
+          designerDashboard ??
+          MockDesignerDashboardRepository(
+            simulateError: error,
+            simulateNoBookings: empty,
+          ),
       designerBookings: MockDesignerBookingRepository(
         simulateError: error,
         simulateEmpty: empty,
@@ -250,10 +257,15 @@ class Services {
       designerAuth: designerAuth,
       userAccount: userAccount,
       storeSetup: storeSetup,
-      notifications: MockDesignerNotificationRepository(
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
+      designerCatalog:
+          designerCatalog ??
+          MockDesignerCatalogRepository(simulateError: error),
+      notifications:
+          designerNotifications ??
+          MockDesignerNotificationRepository(
+            simulateError: error,
+            simulateEmpty: empty,
+          ),
     );
   }
 
@@ -283,6 +295,17 @@ class Services {
       designerPortfolio: ApiDesignerPortfolioRepository(store),
       designerProfile: ApiDesignerProfileRepository(apiClient),
       content: ApiContentRepository(store),
+      // Own store data only: no sample store, bookings or notifications.
+      designerDashboard: ApiDesignerDashboardRepository(
+        store: store,
+        setup: ApiStoreSetupRepository(apiClient),
+        content: ApiContentRepository(store),
+      ),
+      designerNotifications: const MockDesignerNotificationRepository(
+        simulateEmpty: true,
+      ),
+      // Categories the admin switched on (GET /api/categories).
+      designerCatalog: ApiDesignerCatalogRepository(apiClient),
     );
   }
 

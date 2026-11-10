@@ -29,6 +29,7 @@ class DesignerRegistration {
   const DesignerRegistration({
     required this.fullName,
     required this.email,
+    required this.mobile,
     required this.password,
     required this.brandName,
     required this.category,
@@ -38,6 +39,10 @@ class DesignerRegistration {
 
   final String fullName;
   final String email;
+
+  /// 10 digits without +91 ([DesignerConfig.mobilePattern]); for the
+  /// admin's review only, never shown on the store.
+  final String mobile;
   final String password;
   final String brandName;
   final String category;

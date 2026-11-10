@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/di/services.dart';
@@ -43,6 +44,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
 
   final _name = TextEditingController();
   final _email = TextEditingController();
+  final _mobile = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   final _brand = TextEditingController();
@@ -62,6 +64,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     for (final c in [
       _name,
       _email,
+      _mobile,
       _password,
       _confirm,
       _brand,
@@ -83,6 +86,11 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     if (_name.text.trim().isEmpty) errors['name'] = 'Enter your full name';
     if (!_emailPattern.hasMatch(_email.text.trim())) {
       errors['email'] = 'Enter a valid email address';
+    }
+    if (_mobile.text.isEmpty) {
+      errors['mobile'] = 'Enter your mobile number';
+    } else if (!DesignerConfig.mobilePattern.hasMatch(_mobile.text)) {
+      errors['mobile'] = 'Enter a valid 10-digit mobile number';
     }
     if (_password.text.length < AuthConfig.minPasswordLength) {
       errors['password'] =
@@ -119,6 +127,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
         DesignerRegistration(
           fullName: _name.text.trim(),
           email: _email.text.trim(),
+          mobile: _mobile.text,
           password: _password.text,
           brandName: _brand.text.trim(),
           category: _category.text,
@@ -264,6 +273,21 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                 autofillHints: const [AutofillHints.email],
                 errorText: _errors['email'],
                 onChanged: (_) => _clearError('email'),
+              ),
+              const SizedBox(height: 12),
+              DesignerField(
+                label: 'Mobile Number',
+                hint: '10-digit mobile number',
+                leadingText: '+91',
+                controller: _mobile,
+                style: style,
+                keyboardType: TextInputType.phone,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                maxLength: 10,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.telephoneNumberNational],
+                errorText: _errors['mobile'],
+                onChanged: (_) => _clearError('mobile'),
               ),
               const SizedBox(height: 12),
               DesignerField(

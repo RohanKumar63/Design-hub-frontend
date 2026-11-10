@@ -244,9 +244,9 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   /// Server errors → [AuthException] with the server's message.
-  /// With [underReview], a 403 carrying an `approvalStatus` other than
-  /// approved / rejected (the designer login before approval) becomes
-  /// [AccountUnderReviewException].
+  /// With [underReview], a 403 whose `approvalStatus` is `PENDING` (the
+  /// designer login before approval) becomes [AccountUnderReviewException].
+  /// `REJECTED` and `SUSPENDED` keep the server's message on the form.
   static Future<T> _call<T>(
     Future<T> Function() call, {
     bool underReview = false,
@@ -257,8 +257,7 @@ class ApiAuthRepository implements AuthRepository {
       final approval = '${e.body?['approvalStatus'] ?? ''}';
       if (underReview &&
           e.status == 403 &&
-          approval.isNotEmpty &&
-          !const {'approved', 'rejected'}.contains(approval.toLowerCase())) {
+          approval.toUpperCase() == 'PENDING') {
         throw AccountUnderReviewException(e.message);
       }
       throw AuthException(e.message);

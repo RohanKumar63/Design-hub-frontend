@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/config/designer_config.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -39,9 +40,6 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
   final _address = TextEditingController();
   final _mobile = TextEditingController();
   final Map<String, String> _errors = {};
-
-  /// Indian mobile: 10 digits starting 6–9.
-  static final _mobilePattern = RegExp(r'^[6-9]\d{9}$');
 
   List<TextEditingController> get _fields => [
     _brand,
@@ -148,7 +146,7 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
         'experience': 'Select your years of experience',
       if (_mobile.text.isEmpty)
         'mobile': 'Enter your mobile number'
-      else if (!_mobilePattern.hasMatch(_mobile.text))
+      else if (!DesignerConfig.mobilePattern.hasMatch(_mobile.text))
         'mobile': 'Enter a valid 10-digit mobile number',
     };
     setState(() {

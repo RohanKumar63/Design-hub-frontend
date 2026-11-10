@@ -283,10 +283,11 @@ class _BrowseCityRow extends StatelessWidget {
             ),
             child: Row(
               children: [
+                // The readable gold (5:1 on white); the fill gold is 2.8:1.
                 const AppIcon(
                   AppIcons.mapPin,
                   size: 18,
-                  color: AppColors.secondaryFill,
+                  color: AppColors.secondary,
                 ),
                 const SizedBox(width: 10),
                 Expanded(

@@ -19,6 +19,8 @@ class _Server {
   var refresh = 'refresh-1';
   var refreshAllowed = true;
   var meCalls = 0;
+  var designerStatus = 'PENDING';
+  var refusePhone = false;
 
   http.Response _json(Object body, int status, {String? cookie}) =>
       http.Response(
@@ -55,13 +57,18 @@ class _Server {
         );
       case 'POST /api/auth/designer/login':
         return _json({
-          'message': 'Your designer application is currently under review.',
-          'approvalStatus': 'PENDING',
+          'message': designerStatus == 'PENDING'
+              ? 'Your designer application is currently under review.'
+              : 'Your designer account is $designerStatus.',
+          'approvalStatus': designerStatus,
         }, 403);
       case 'GET /api/profile':
         return _json({
           'profile': {'location': 'Mumbai'},
         }, 200);
+      case 'POST /api/auth/designer/register'
+          when refusePhone && (body as Map).containsKey('phoneNumber'):
+        return _json({'message': '"phoneNumber" is not allowed'}, 400);
       case 'POST /api/auth/register':
       case 'POST /api/auth/designer/register':
         return _json({
@@ -75,8 +82,7 @@ class _Server {
         }
         return _json({'message': 'ok'}, 201);
       case 'POST /api/auth/refresh':
-        if (!refreshAllowed ||
-            r.headers['Cookie'] != 'refreshToken=$refresh') {
+        if (!refreshAllowed || r.headers['Cookie'] != 'refreshToken=$refresh') {
           return _json({'message': 'Missing or invalid refresh token'}, 401);
         }
         access = 'access-2';
@@ -123,10 +129,7 @@ void main() {
     expect(user.city, 'Mumbai');
     expect(Session.accessToken, 'access-1');
     expect(Session.refreshToken, 'refresh-1');
-    expect(
-      server.calls.first.headers['ngrok-skip-browser-warning'],
-      'true',
-    );
+    expect(server.calls.first.headers['ngrok-skip-browser-warning'], 'true');
   });
 
   test('the server message is shown for a wrong password', () async {
@@ -154,7 +157,7 @@ void main() {
         role: UserRole.designer,
       ),
       throwsA(
-        isA<AuthException>().having(
+        isA<AccountUnderReviewException>().having(
           (e) => e.message,
           'message',
           contains('under review'),
@@ -162,6 +165,47 @@ void main() {
       ),
     );
   });
+
+  test('rejected / suspended designers stay on the login form', () async {
+    for (final status in ['REJECTED', 'SUSPENDED']) {
+      server.designerStatus = status;
+      await expectLater(
+        auth.login(
+          email: 'a@gmail.com',
+          password: 'Password123!',
+          role: UserRole.designer,
+        ),
+        throwsA(
+          isA<AuthException>()
+              .having((e) => e is AccountUnderReviewException, 'review', false)
+              .having((e) => e.message, 'message', contains(status)),
+        ),
+      );
+    }
+  });
+
+  test(
+    'designer sign-up still works if the server refuses the phone',
+    () async {
+      server.refusePhone = true;
+      final designer = ApiDesignerAuthRepository(api, auth);
+      final challenge = await designer.register(
+        const DesignerRegistration(
+          fullName: 'Rohit Verma',
+          email: 'rohitcouture@gmail.com',
+          mobile: '9876543210',
+          password: 'DesignPassword123!',
+          brandName: 'Rohit Verma Couture',
+          category: 'Bridal Wear',
+          gstNumber: '27ABCDE1234F1Z5',
+          address: 'Mumbai',
+        ),
+      );
+      expect(challenge, isNotNull);
+      final sent = jsonDecode(server.calls.last.body) as Map;
+      expect(sent.containsKey('phoneNumber'), isFalse);
+    },
+  );
 
   test('an expired token is refreshed once and the call retried', () async {
     Session.signIn(
@@ -217,6 +261,7 @@ void main() {
       const DesignerRegistration(
         fullName: 'Rohit Verma',
         email: 'rohitcouture@gmail.com',
+        mobile: '9876543210',
         password: 'DesignPassword123!',
         brandName: 'Rohit Verma Couture',
         category: 'Bridal Wear',
@@ -228,6 +273,7 @@ void main() {
     final sent = jsonDecode(server.calls.last.body) as Map;
     expect(sent['businessName'], 'Rohit Verma Couture');
     expect(sent['confirmPassword'], 'DesignPassword123!');
+    expect(sent['phoneNumber'], '+919876543210');
     await designer.verifyEmail(email: challenge.email, otp: '123456');
   });
 }

@@ -26,7 +26,7 @@ class ApiStoreSetupRepository implements StoreSetupRepository {
   Future<bool> needsSetup() async {
     final json = await _api.get('/api/auth/designer/me');
     final user = (json as Map<String, dynamic>)['user'] as Map?;
-    return user?['setupRequired'] == true;
+    return user?['setupRequired'] == true || user?['setupCompleted'] == false;
   }
 
   @override
@@ -67,7 +67,7 @@ class ApiStoreSetupRepository implements StoreSetupRepository {
           ],
         });
       }
-      await _api.post(
+      Future<void> complete({required bool withPhone}) => _api.post(
         '$_base/complete',
         body: {
           'basicInfo': {
@@ -77,15 +77,32 @@ class ApiStoreSetupRepository implements StoreSetupRepository {
             'tagline': info.tagline,
             'studioAddress': info.studioAddress,
             // For the admin's review only; the store never shows it.
-            'phoneNumber': '+91${info.mobile}',
+            if (withPhone) 'phoneNumber': '+91${info.mobile}',
           },
           ApiNames.collectionsKey: services,
           'portfolio': portfolio,
         },
       );
+      try {
+        await complete(withPhone: true);
+      } on ApiException catch (e) {
+        // A server that does not take the phone in basicInfo yet refuses
+        // the whole body (e.g. "only these basic info fields are allowed");
+        // the photos are already uploaded, so send it again without it.
+        if (!rejectsPhone(e)) rethrow;
+        await complete(withPhone: false);
+      }
     } on ApiException catch (e) {
       throw StoreSetupException(e.message);
     }
+  }
+
+  /// A 400 / 422 about an unexpected field in `basicInfo` (the phone).
+  static bool rejectsPhone(ApiException e) {
+    if (e.status != 400 && e.status != 422) return false;
+    final m = e.message.toLowerCase();
+    return m.contains('phone') ||
+        (m.contains('allowed') && (m.contains('basic') || m.contains('field')));
   }
 
   /// Uploads [images] 5 at a time; returns the server's image ids in order.

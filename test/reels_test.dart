@@ -157,6 +157,11 @@ void main() {
       () => Services.instance.reels.loadReels(const AllReels()),
     );
     expect(liked!.reels.first.isLiked, !first.isLiked);
+    // The like also earns a coin (and may show the "+1 Coin Earned!"
+    // popup): let its short timers finish before the test ends.
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
   });
 
   testWidgets('home reel card opens the Reels tab at that reel', (
