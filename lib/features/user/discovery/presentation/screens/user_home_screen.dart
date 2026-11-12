@@ -98,11 +98,10 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                     if (snapshot.hasError) {
                       return _ErrorState(onRetry: _retry);
                     }
-                    final feed = snapshot.requireData;
-                    if (feed.isEmpty) {
-                      return _EmptyState(city: Session.city);
-                    }
-                    return _Sections(feed: feed);
+                    // No designers yet still shows the slider, styles and
+                    // the fixed sections; only "Designers Near You" says
+                    // so (Top Designers and Stores hide while empty).
+                    return _Sections(feed: snapshot.requireData);
                   },
                 ),
               ],
@@ -357,30 +356,34 @@ class _Sections extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Hero Carousel Banner ("Design your Dream Look"): admin slides.
-        if (feed.heroSlides.isNotEmpty) ...[
-          HeroCarouselBanner(
-            slides: feed.heroSlides,
-            onExplore: (slide) {
-              final style = feed.styleCategories
-                  .where((c) => c.id == slide.styleId)
-                  .firstOrNull;
-              style == null
-                  ? context.push(AppRoutes.search)
-                  : context.push(AppRoutes.searchResults, extra: style);
-            },
+        // 1. Hero Carousel Banner ("Design your Dream Look"): the admin's
+        // slides, or the default ones until the admin publishes some.
+        HeroCarouselBanner(
+          slides: feed.heroSlides.isNotEmpty
+              ? feed.heroSlides
+              : HeroCarouselBanner.defaultSlides,
+          onExplore: (slide) {
+            final style = feed.styleCategories
+                .where((c) => c.id == slide.styleId)
+                .firstOrNull;
+            style == null
+                ? context.push(AppRoutes.search)
+                : context.push(AppRoutes.searchResults, extra: style);
+          },
+        ),
+        const SizedBox(height: 24),
+
+        // 2. Explore by Style: the admin's categories (hidden while the
+        // admin has none switched on).
+        if (feed.styleCategories.isNotEmpty) ...[
+          ExploreByStyleRow(
+            categories: feed.styleCategories,
+            onSeeAll: () => context.push(AppRoutes.allStyles),
+            onStyleSelected: (style) =>
+                context.push(AppRoutes.searchResults, extra: style),
           ),
           const SizedBox(height: 24),
         ],
-
-        // 2. Explore by Style Categories Row
-        ExploreByStyleRow(
-          categories: feed.styleCategories,
-          onSeeAll: () => context.push(AppRoutes.allStyles),
-          onStyleSelected: (style) =>
-              context.push(AppRoutes.searchResults, extra: style),
-        ),
-        const SizedBox(height: 24),
 
         // 3. Designers Near You Section
         if (nearby.isNotEmpty) ...[
@@ -407,6 +410,13 @@ class _Sections extends StatelessWidget {
               },
             ),
           ),
+          const SizedBox(height: 24),
+        ] else ...[
+          HomeSectionHeader(
+            title: 'Designers Near You',
+            iconAsset: AppIcons.mapPin,
+          ),
+          _EmptyState(city: Session.city),
           const SizedBox(height: 24),
         ],
 
@@ -565,6 +575,7 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyState(
       icon: AppIcons.mapPin,
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
       message: 'No designers near $city yet.',
       actionLabel: 'Change location',
       onAction: () => showLocationPicker(context),

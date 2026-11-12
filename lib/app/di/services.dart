@@ -49,6 +49,8 @@ import '../../features/user/booking_flow/domain/availability_repository.dart';
 import '../../features/user/designer_profile/data/api_designer_repository.dart';
 import '../../features/user/designer_profile/data/mock_designer_repository.dart';
 import '../../features/user/designer_profile/domain/designer_repository.dart';
+import '../../core/content/api_banner_repository.dart';
+import '../../features/user/discovery/data/api_discovery_repository.dart';
 import '../../features/user/discovery/data/mock_discovery_repository.dart';
 import '../../features/user/discovery/domain/discovery_repository.dart';
 import '../../features/user/feed/data/mock_feed_repository.dart';
@@ -177,16 +179,17 @@ class Services {
     DesignerNotificationRepository? designerNotifications,
     DesignerCatalogRepository? designerCatalog,
     DesignerRepository? designers,
+    DiscoveryRepository? discovery,
+    BannerRepository banners = const MockBannerRepository(),
   }) {
     final s = scenario ?? MockScenario.current;
     final error = s == MockScenario.error;
     final empty = s == MockScenario.empty;
     final follows = MockFollowRepository(simulateError: error);
     return Services(
-      discovery: MockDiscoveryRepository(
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
+      discovery:
+          discovery ??
+          MockDiscoveryRepository(simulateError: error, simulateEmpty: empty),
       designers: designers ?? MockDesignerRepository(simulateError: error),
       feed: MockFeedRepository(
         follows: follows,
@@ -260,6 +263,7 @@ class Services {
         simulateEmpty: empty,
       ),
       legal: MockLegalRepository(simulateError: error),
+      banners: banners,
       links: links,
       auth: auth,
       designerAuth: designerAuth,
@@ -327,6 +331,10 @@ class Services {
       designerNotifications: const MockDesignerNotificationRepository(
         simulateEmpty: true,
       ),
+      // Home slider (admin banners) and home sections: GET /api/home.
+      discovery: ApiDiscoveryRepository(apiClient),
+      // Banner pictures the admin replaced: GET /api/banners.
+      banners: ApiBannerRepository(apiClient),
       // Categories the admin switched on (GET /api/categories).
       designerCatalog: ApiDesignerCatalogRepository(apiClient),
     );

@@ -21,7 +21,12 @@ import 'mock_designer_dashboard_repository.dart';
 ///   from `GET /api/stores/{designerId}/social`.
 /// - No booking or analytics API yet: no upcoming bookings, no booking
 ///   chart, zero views / followers until the server sends them.
-/// - The carousel tips are app content, the same for every designer.
+/// - The carousel (`promos`) and the "Grow your brand" card (`tip`) are
+///   admin content (Admin → Designer slider / Tip card), read from
+///   `GET /api/designer/dashboard`. Until that route exists (404 or
+///   unreadable) the app's built-in slides and tip show. `tip: null` from
+///   the server hides the card; promos with an unknown `action` are
+///   skipped.
 class ApiDesignerDashboardRepository implements DesignerDashboardRepository {
   const ApiDesignerDashboardRepository({
     required this.store,
@@ -54,6 +59,7 @@ class ApiDesignerDashboardRepository implements DesignerDashboardRepository {
         ? s.list(['posts']).length
         : allPosts - reels.length;
     final followers = await _followers();
+    final admin = await _adminContent();
     final first = Session.fullName.trim().split(RegExp(r'\s+')).first;
     return DesignerDashboard(
       store: StoreOverview(
@@ -78,8 +84,52 @@ class ApiDesignerDashboardRepository implements DesignerDashboardRepository {
             s.number(['followers', 'followerCount', 'followersCount']).toInt(),
       ),
       upcomingBookings: const [],
-      promos: MockDesignerDashboardRepository.promos,
-      tip: MockDesignerDashboardRepository.tip,
+      promos: admin?.promos ?? MockDesignerDashboardRepository.promos,
+      tip: admin == null ? MockDesignerDashboardRepository.tip : admin.tip,
+    );
+  }
+
+  /// `GET /api/designer/dashboard` → `promos` + `tip`; `null` when the
+  /// route is missing or unreadable (the built-in ones show).
+  Future<({List<DashboardPromo> promos, DashboardPromo? tip})?>
+  _adminContent() async {
+    try {
+      final json = await store.api.get('/api/designer/dashboard');
+      if (json is! Map<String, dynamic>) return null;
+      return adminContentFromJson(ApiMap(json).unwrap('data'));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Reads `promos` and `tip` (public for tests). `null` when the answer
+  /// has neither field (an older server).
+  static ({List<DashboardPromo> promos, DashboardPromo? tip})?
+  adminContentFromJson(ApiMap m) {
+    if (!m.json.containsKey('promos') && !m.json.containsKey('tip')) {
+      return null;
+    }
+    final tip = m.json['tip'];
+    return (
+      promos: [
+        for (final p in m.list(['promos'])) ?_promo(p),
+      ],
+      tip: tip is Map<String, dynamic> ? _promo(ApiMap(tip)) : null,
+    );
+  }
+
+  static DashboardPromo? _promo(ApiMap p) {
+    final action = DashboardAction.values
+        .where((a) => a.name == p.str(['action']))
+        .firstOrNull;
+    if (action == null) return null;
+    return DashboardPromo(
+      id: p.str(['id', '_id']),
+      title: p.str(['title']),
+      subtitle: p.str(['subtitle']),
+      buttonLabel: p.str(['buttonLabel']),
+      action: action,
+      imageUrl: p.strOrNull(['imageUrl', 'image']),
     );
   }
 

@@ -81,33 +81,35 @@ class HomeSectionHeader extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onAction,
-            child: MinTapArea(
-              minWidth: 0,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    action,
-                    style: AppText.body(
+          if (onAction != null) ...[
+            const SizedBox(width: 12),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onAction,
+              child: MinTapArea(
+                minWidth: 0,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      action,
+                      style: AppText.body(
+                        size: 13,
+                        weight: FontWeight.w600,
+                        color: AppColors.secondary,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const AppIcon(
+                      AppIcons.arrowRight,
                       size: 13,
-                      weight: FontWeight.w600,
                       color: AppColors.secondary,
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  const AppIcon(
-                    AppIcons.arrowRight,
-                    size: 13,
-                    color: AppColors.secondary,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -123,6 +125,42 @@ class HeroCarouselBanner extends StatefulWidget {
 
   final List<HeroSlide> slides;
   final ValueChanged<HeroSlide>? onExplore;
+
+  /// Shown while the admin has not published any slide (or the server
+  /// has no home endpoint yet), so Home always opens with its banner.
+  /// Slides made in the admin panel (`GET /api/home` → `heroSlides`)
+  /// replace these.
+  static const defaultSlides = [
+    HeroSlide(
+      id: 'bridal',
+      eyebrow: 'BRIDAL COLLECTION ——',
+      title: 'Design\nyour Dream Look',
+      subtitle:
+          'Discover verified designers\nnear you for every special moment.',
+      imageUrl: MockMedia.bridal01,
+    ),
+    HeroSlide(
+      id: 'festive',
+      eyebrow: 'FESTIVE EDIT ——',
+      title: 'Celebrate in\nTimeless Grace',
+      subtitle: 'Handcrafted sarees and lehengas\nfor all your celebrations.',
+      imageUrl: MockMedia.collectionFestive,
+    ),
+    HeroSlide(
+      id: 'bespoke',
+      eyebrow: 'BESPOKE ATELIER ——',
+      title: 'Crafted for\nYour Silhouette',
+      subtitle: 'Connect with top couturiers\nand bring your vision to life.',
+      imageUrl: MockMedia.serviceBridalStudio,
+    ),
+    HeroSlide(
+      id: 'heritage',
+      eyebrow: 'HERITAGE WEAVES ——',
+      title: 'Royal Craft &\nHeirloom Sarees',
+      subtitle: 'Discover authentic silks and\nartisanal weaves for life.',
+      imageUrl: MockMedia.collectionSaree,
+    ),
+  ];
 
   @override
   State<HeroCarouselBanner> createState() => _HeroCarouselBannerState();
@@ -348,66 +386,20 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
 class ExploreByStyleRow extends StatelessWidget {
   const ExploreByStyleRow({
     super.key,
-    this.categories,
+    required this.categories,
     this.onSeeAll,
     this.onStyleSelected,
   });
 
-  /// Dynamic categories sent by the discovery API / editable by admin panel.
-  final List<StyleCategory>? categories;
+  /// The admin's categories (`GET /api/categories`); Home hides this row
+  /// while the list is empty.
+  final List<StyleCategory> categories;
   final VoidCallback? onSeeAll;
   final ValueChanged<String>? onStyleSelected;
 
-  static const defaultCategories = [
-    StyleCategory(
-      id: 'bridal',
-      name: 'Bridal',
-      imageUrl: MockMedia.styleBridal,
-      tag: 'Bridal',
-    ),
-    StyleCategory(
-      id: 'sarees',
-      name: 'Sarees',
-      imageUrl: MockMedia.styleSarees,
-      tag: 'Sarees',
-    ),
-    StyleCategory(
-      id: 'lehengas',
-      name: 'Lehengas',
-      imageUrl: MockMedia.styleLehengas,
-      tag: 'Lehengas',
-    ),
-    StyleCategory(
-      id: 'blouses',
-      name: 'Blouses',
-      imageUrl: MockMedia.styleBlouses,
-      tag: 'Blouses',
-    ),
-    StyleCategory(
-      id: 'indo-western',
-      name: 'Indo-Western',
-      imageUrl: MockMedia.styleIndoWestern,
-      tag: 'Indo-Western',
-    ),
-    StyleCategory(
-      id: 'gowns',
-      name: 'Gowns',
-      imageUrl: MockMedia.styleGowns,
-      tag: 'Gowns',
-    ),
-    StyleCategory(
-      id: 'custom-design',
-      name: 'Custom Design',
-      imageUrl: MockMedia.styleCustomDesign,
-      tag: 'Custom Design',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final list = (categories != null && categories!.isNotEmpty)
-        ? categories!
-        : defaultCategories;
+    final list = categories;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
