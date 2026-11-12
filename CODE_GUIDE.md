@@ -315,6 +315,15 @@ Entry: Login → "Forgot password?" (`context.push`, so Back returns to Login). 
 - **Data**: `ContentRepository` (`designer/content/domain/content_models.dart`; `Services.instance.content`): the signed-in designer's own posts/reels (server knows who, no id passed). `MockContentRepository` edits `MockBackend` in place (`addPost`, `replacePost`, `removePost`, pins…), so the customer store, feed, reel player and dashboard counts all change at once; picked photos are "uploaded" to `MemoryImages` (`memory://…`, shown by `AppImage`). The real API uploads files and returns URLs. Tests call `MockBackend.resetContent()`.
 - Tests: `test/designer_content_test.dart`.
 
+### Designer error handling rules (positive / negative tests)
+- **No silent spinner.** Every submit (login, sign-up, forgot / reset password, OTP, deactivate, data export) catches its typed exception **and** any other failure, and shows a message (`'Something went wrong. Please try again.'` or `errorMessage(e, fallback)`).
+- **The server's reason is shown** when it gives one: forms use `errorMessage(e, fallback)` (`core/network/api_json.dart`), e.g. the coupon form shows "You already have…" from the server, not a generic line.
+- **Server offline / unreachable**: ngrok's own error page (`ERR_NGROK_…`, e.g. 3200 "endpoint offline") becomes `ApiClient.serverOffline` ("The server is offline right now…"). A `SocketException` says "Could not connect to the server. Check your internet connection…", because it also happens when the phone is online but `API_BASE_URL` is wrong or the server is down.
+- **Broken answers**: `ApiClient.postForSession` throws `ApiException` when a 2xx answer is not a JSON object (an ngrok / proxy HTML page); `ApiAuthRepository.login` throws `AuthException` when the token or user is missing.
+- **Edit Profile**: phone 10–13 digits; website / social links must be http(s) with a real host (`name.in`), so `https://.com`, `studio.` and `ftp://…` are refused; a link without `https://` gets it added.
+- `Services.mock(designerCoupons: …)` lets a test swap the coupon repository.
+- Tests: `test/designer_positive_negative_test.dart` (login, sign-up, edit profile, coupons, redemption: valid input works, bad input and server failures show a message).
+
 ## 4. Shared widgets
 
 | Widget | File | Notes |

@@ -57,6 +57,15 @@ flutter run --dart-define=USE_MOCK=false             --dart-define=API_BASE_URL=
 
 The ngrok address changes whenever the tunnel restarts: pass the new one, never write it in code. Swagger: `<API_BASE_URL>/api-docs`; field details are in the backend README.
 
+**Railway (production):**
+
+```bash
+flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=https://design-hub-backend-production.up.railway.app
+```
+
+- Use the **public** domain (`*.up.railway.app`, Railway → service → Settings → Networking). `design-hub-backend.railway.internal` is Railway's private network: phones cannot resolve it ("Could not connect to the server").
+- **Backend bug found 2026-11-12:** `/` answers "Design Hub server is running", but every `/api/...` and `/api-docs` call answers **426 `{"message":"HTTPS is required"}`**, even over HTTPS. Railway ends HTTPS at its proxy and forwards plain HTTP to the app with `X-Forwarded-Proto: https`, so an HTTPS check on `req.secure` / `req.protocol` always fails. Fix in Express, before the HTTPS middleware: `app.set('trust proxy', 1);` (or check `req.headers['x-forwarded-proto'] === 'https'`). The app cannot work around this.
+
 **Shared client:** `core/network/api_client.dart` (`Services.apiClient`).
 - JSON in and out. Errors become `ApiException(status, message)`, using the server's `{ "message" }`.
 - `Authorization: Bearer` comes from `Session`, plus the `ngrok-skip-browser-warning` header.

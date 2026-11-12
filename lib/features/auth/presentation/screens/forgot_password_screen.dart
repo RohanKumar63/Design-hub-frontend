@@ -52,6 +52,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       context.push(AppRoutes.verifyOtp, extra: email);
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Something went wrong. Please try again.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

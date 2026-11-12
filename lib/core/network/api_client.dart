@@ -97,6 +97,10 @@ class ApiClient {
 
   static const _timeout = Duration(seconds: 30);
 
+  /// Shown when the API's tunnel / server is not running.
+  static const serverOffline =
+      'The server is offline right now. Please try again in a few minutes.';
+
   /// One refresh at a time: calls that fail together wait for the same one.
   Future<bool>? _refreshing;
 
@@ -147,7 +151,15 @@ class ApiClient {
       token: null,
       cookie: cookie,
     );
-    return (_decode(r) as Map<String, dynamic>, refreshCookieOf(r));
+    final json = _decode(r);
+    if (json is! Map<String, dynamic>) {
+      // A proxy or offline page (HTML) instead of the API's JSON.
+      throw ApiException(
+        r.statusCode,
+        'The server sent an unexpected answer. Please try again.',
+      );
+    }
+    return (json, refreshCookieOf(r));
   }
 
   /// Uploads files as `multipart/form-data`, all under [field].
@@ -232,9 +244,12 @@ class ApiClient {
         'The server is taking too long. Please try again.',
       );
     } on SocketException {
+      // Also thrown when the phone is online but the server's address
+      // cannot be reached (wrong / old API_BASE_URL, server down).
       throw const ApiException(
         0,
-        'No internet connection. Check your network and try again.',
+        'Could not connect to the server. Check your internet connection '
+        'and try again.',
       );
     } on http.ClientException {
       throw const ApiException(
@@ -311,6 +326,11 @@ class ApiClient {
       }
     }
     if (r.statusCode >= 200 && r.statusCode < 300) return json;
+    // ngrok's own page (ERR_NGROK_3200 "endpoint offline", 3004, 8012…):
+    // the tunnel or the backend behind it is not running.
+    if (json == null && r.body.contains('ERR_NGROK')) {
+      throw ApiException(r.statusCode, serverOffline);
+    }
     final map = json is Map<String, dynamic> ? json : null;
     throw ApiException(
       r.statusCode,

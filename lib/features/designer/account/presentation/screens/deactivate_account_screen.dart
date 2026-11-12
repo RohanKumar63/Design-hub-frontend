@@ -9,6 +9,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../../../../core/widgets/simple_page.dart';
+import '../../../../../core/network/api_json.dart';
 import '../../domain/account_settings.dart';
 
 /// DESIGNER: Delete Account → Deactivate instead. Hides the store and
@@ -59,6 +60,15 @@ class _DeactivateAccountScreenState extends State<DeactivateAccountScreen> {
       context.go(AppRoutes.designerLogin);
     } on AccountException catch (e) {
       if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => _error = errorMessage(
+            e,
+            'Could not deactivate your account. Try again.',
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -138,5 +148,12 @@ Future<void> requestDesignerDataExport(BuildContext context) async {
     );
   } on AccountException catch (e) {
     if (context.mounted) showPageToast(context, e.message);
+  } catch (e) {
+    if (context.mounted) {
+      showPageToast(
+        context,
+        errorMessage(e, 'Could not request your data. Try again.'),
+      );
+    }
   }
 }

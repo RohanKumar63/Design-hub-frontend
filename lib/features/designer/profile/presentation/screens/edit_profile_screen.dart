@@ -170,10 +170,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   /// A value is a usable link when it has a host (a scheme is added if the
   /// user left it out).
+  /// A web link to a real site: http(s) and a host like `name.in`
+  /// (not `.com`, `studio.`, or an ftp / other kind of link).
   static bool _validLink(String v) {
     final uri = Uri.tryParse(v.contains('://') ? v : 'https://$v');
-    return uri != null && uri.host.contains('.');
+    if (uri == null || !(uri.scheme == 'http' || uri.scheme == 'https')) {
+      return false;
+    }
+    return _host.hasMatch(uri.host);
   }
+
+  static final _host = RegExp(r'^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$');
 
   static String _normalizeLink(String v) {
     final t = v.trim();
@@ -191,7 +198,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
     if (_location.text.trim().isEmpty) e['location'] = 'Enter your location';
     final digits = _phone.text.replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 10) e['phone'] = 'Enter a valid phone number';
+    // 10 digits, or with a country code (+91…): at most 13.
+    if (digits.length < 10 || digits.length > 13) {
+      e['phone'] = 'Enter a valid phone number';
+    }
     final assistant = _assistant.text.replaceAll(RegExp(r'\D'), '');
     if (assistant.isNotEmpty) {
       if (assistant.length < 10 || assistant.length > 13) {

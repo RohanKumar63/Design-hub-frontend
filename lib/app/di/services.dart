@@ -169,6 +169,7 @@ class Services {
     UserAccountRepository userAccount = const MockUserAccountRepository(),
     StoreSetupRepository storeSetup = const MockStoreSetupRepository(),
     DesignerServiceRepository? designerServices,
+    DesignerCouponRepository? designerCoupons,
     DesignerPortfolioRepository? designerPortfolio,
     DesignerProfileRepository? designerProfile,
     ContentRepository? content,
@@ -239,10 +240,12 @@ class Services {
             simulateError: error,
             simulateEmpty: empty,
           ),
-      designerCoupons: MockDesignerCouponRepository(
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
+      designerCoupons:
+          designerCoupons ??
+          MockDesignerCouponRepository(
+            simulateError: error,
+            simulateEmpty: empty,
+          ),
       designerProfile:
           designerProfile ??
           MockDesignerProfileRepository(simulateError: error),

@@ -42,8 +42,13 @@ class ApiAuthRepository implements AuthRepository {
       }),
       underReview: role == UserRole.designer,
     );
-    final access = json['accessToken'] as String;
-    final user = json['user'] as Map<String, dynamic>;
+    final access = json['accessToken'];
+    final user = json['user'];
+    if (access is! String || access.isEmpty || user is! Map<String, dynamic>) {
+      throw const AuthException(
+        'The server sent an unexpected answer. Please try again.',
+      );
+    }
     final signedIn = await _withCity(_user(user, fallbackRole: role), access);
     if (signedIn.role != role) {
       throw AuthException(

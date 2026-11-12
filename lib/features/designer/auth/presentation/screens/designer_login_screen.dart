@@ -79,6 +79,11 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
       context.go(AppRoutes.designerVerification);
     } on AuthException catch (e) {
       if (mounted) setState(() => _formError = e.message);
+    } catch (_) {
+      // A broken answer or a bug: never a silent spinner.
+      if (mounted) {
+        setState(() => _formError = 'Something went wrong. Please try again.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

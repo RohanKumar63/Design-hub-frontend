@@ -14,6 +14,7 @@ import '../../../../../core/widgets/discard_guard.dart';
 import '../../../../../core/widgets/simple_page.dart';
 import '../../../../../core/widgets/state_views.dart';
 import '../../../../../core/widgets/tap_target.dart';
+import '../../../../../core/network/api_json.dart';
 import '../../../../user/rewards/presentation/coin_widgets.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
 import '../../domain/designer_coupon.dart';
@@ -691,10 +692,11 @@ class _CouponFormScreenState extends State<CouponFormScreen> {
           ? await _repo.updateCoupon(widget.couponId!, draft)
           : await _repo.createCoupon(draft);
       if (mounted) context.pop(saved);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _toast(context, 'Could not save the coupon. Try again.');
+      // The server's own reason (e.g. a duplicate offer) when it gives one.
+      _toast(context, errorMessage(e, 'Could not save the coupon. Try again.'));
     }
   }
 
