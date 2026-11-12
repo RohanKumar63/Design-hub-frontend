@@ -22,6 +22,10 @@ class _Server {
   var designerStatus = 'PENDING';
   var refusePhone = false;
 
+  /// Fields the register route refuses, with [refuseMessage].
+  var refusedFields = <String>{};
+  var refuseMessage = 'Only designer signup fields are allowed';
+
   http.Response _json(Object body, int status, {String? cookie}) =>
       http.Response(
         jsonEncode(body),
@@ -69,6 +73,9 @@ class _Server {
       case 'POST /api/auth/designer/register'
           when refusePhone && (body as Map).containsKey('phoneNumber'):
         return _json({'message': '"phoneNumber" is not allowed'}, 400);
+      case 'POST /api/auth/designer/register'
+          when (body as Map).keys.any(refusedFields.contains):
+        return _json({'message': refuseMessage}, 400);
       case 'POST /api/auth/register':
       case 'POST /api/auth/designer/register':
         return _json({
@@ -206,6 +213,40 @@ void main() {
       expect(sent.containsKey('phoneNumber'), isFalse);
     },
   );
+
+  test('designer sign-up: "Only designer signup fields are allowed" retries '
+      'without the phone, then without confirmPassword', () async {
+    const form = DesignerRegistration(
+      fullName: 'Rohit Verma',
+      email: 'rohitcouture@gmail.com',
+      mobile: '6391415866',
+      password: 'Rk@12345',
+      brandName: 'test',
+      category: 'Saree',
+      gstNumber: '27AAACH7409R1Z1',
+      address: 'test',
+    );
+    final designer = ApiDesignerAuthRepository(api, auth);
+
+    server.refusedFields = {'phoneNumber'};
+    expect(await designer.register(form), isNotNull);
+    var sent = jsonDecode(server.calls.last.body) as Map;
+    expect(sent.containsKey('phoneNumber'), isFalse);
+    expect(sent['confirmPassword'], 'Rk@12345');
+
+    server.refusedFields = {'phoneNumber', 'confirmPassword'};
+    expect(await designer.register(form), isNotNull);
+    sent = jsonDecode(server.calls.last.body) as Map;
+    expect(sent.keys, isNot(contains('confirmPassword')));
+    expect(sent['category'], 'Saree');
+
+    // Any other refusal is shown, not retried.
+    server.refusedFields = {'category'};
+    server.refuseMessage = 'Choose a valid category';
+    final before = server.calls.length;
+    await expectLater(designer.register(form), throwsA(isA<AuthException>()));
+    expect(server.calls.length, before + 1);
+  });
 
   test('an expired token is refreshed once and the call retried', () async {
     Session.signIn(

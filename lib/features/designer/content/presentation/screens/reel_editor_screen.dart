@@ -9,6 +9,7 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/media/media_picker.dart';
+import '../../../../../core/network/api_json.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/option_picker.dart';
@@ -189,10 +190,11 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
         await _repository.createReel(draft);
       }
       if (mounted) context.pop(EditorResult.saved);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _toast('Could not save. Try again.');
+      // The server's reason (file too big, wrong type, …) when it gave one.
+      _toast(errorMessage(e, 'Could not save. Try again.'));
     }
   }
 

@@ -126,42 +126,6 @@ class HeroCarouselBanner extends StatefulWidget {
   final List<HeroSlide> slides;
   final ValueChanged<HeroSlide>? onExplore;
 
-  /// Shown while the admin has not published any slide (or the server
-  /// has no home endpoint yet), so Home always opens with its banner.
-  /// Slides made in the admin panel (`GET /api/home` → `heroSlides`)
-  /// replace these.
-  static const defaultSlides = [
-    HeroSlide(
-      id: 'bridal',
-      eyebrow: 'BRIDAL COLLECTION ——',
-      title: 'Design\nyour Dream Look',
-      subtitle:
-          'Discover verified designers\nnear you for every special moment.',
-      imageUrl: MockMedia.bridal01,
-    ),
-    HeroSlide(
-      id: 'festive',
-      eyebrow: 'FESTIVE EDIT ——',
-      title: 'Celebrate in\nTimeless Grace',
-      subtitle: 'Handcrafted sarees and lehengas\nfor all your celebrations.',
-      imageUrl: MockMedia.collectionFestive,
-    ),
-    HeroSlide(
-      id: 'bespoke',
-      eyebrow: 'BESPOKE ATELIER ——',
-      title: 'Crafted for\nYour Silhouette',
-      subtitle: 'Connect with top couturiers\nand bring your vision to life.',
-      imageUrl: MockMedia.serviceBridalStudio,
-    ),
-    HeroSlide(
-      id: 'heritage',
-      eyebrow: 'HERITAGE WEAVES ——',
-      title: 'Royal Craft &\nHeirloom Sarees',
-      subtitle: 'Discover authentic silks and\nartisanal weaves for life.',
-      imageUrl: MockMedia.collectionSaree,
-    ),
-  ];
-
   @override
   State<HeroCarouselBanner> createState() => _HeroCarouselBannerState();
 }

@@ -6,7 +6,6 @@ import '../../store_setup/data/api_designer_store.dart';
 import '../../store_setup/data/store_setup_draft_store.dart';
 import '../../store_setup/domain/store_setup_repository.dart';
 import '../domain/designer_dashboard.dart';
-import 'mock_designer_dashboard_repository.dart';
 
 /// The dashboard for a real (API) designer: only their own store data, no
 /// sample store, bookings or followers.
@@ -84,13 +83,14 @@ class ApiDesignerDashboardRepository implements DesignerDashboardRepository {
             s.number(['followers', 'followerCount', 'followersCount']).toInt(),
       ),
       upcomingBookings: const [],
-      promos: admin?.promos ?? MockDesignerDashboardRepository.promos,
-      tip: admin == null ? MockDesignerDashboardRepository.tip : admin.tip,
+      // Admin content only; none published (or no route yet) → none shown.
+      promos: admin?.promos ?? const [],
+      tip: admin?.tip,
     );
   }
 
   /// `GET /api/designer/dashboard` → `promos` + `tip`; `null` when the
-  /// route is missing or unreadable (the built-in ones show).
+  /// route is missing or unreadable (no promos or tip show).
   Future<({List<DashboardPromo> promos, DashboardPromo? tip})?>
   _adminContent() async {
     try {

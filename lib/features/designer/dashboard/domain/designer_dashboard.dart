@@ -19,7 +19,8 @@ class StoreOverview {
   /// "Hi Aarna," — empty shows just "Hi,".
   final String ownerFirstName;
 
-  /// Store Status card: Verified, or Pending review.
+  /// Verified badge from the server (the dashboard's Store Status card
+  /// always says Verified: only approved designers get there).
   final bool isVerified;
 }
 

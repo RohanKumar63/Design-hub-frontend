@@ -2,12 +2,47 @@ import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/mock/mock_backend.dart';
 import '../domain/discovery_models.dart';
 import '../domain/discovery_repository.dart';
-import '../presentation/widgets/home_cards.dart';
+import '../../../../core/mock/mock_media.dart';
 
 /// Home and search data built from [MockBackend], so every card carries a
 /// real designer id that opens that designer's own store. Toggle
 /// [simulateError] / [simulateEmpty] to see the error and empty states.
 class MockDiscoveryRepository implements DiscoveryRepository {
+  /// Sample home slides (mock builds only). Against the server Home shows
+  /// only the slides made in the admin panel (`GET /api/home` →
+  /// `heroSlides`), never these.
+  static const sampleSlides = [
+    HeroSlide(
+      id: 'bridal',
+      eyebrow: 'BRIDAL COLLECTION ——',
+      title: 'Design\nyour Dream Look',
+      subtitle:
+          'Discover verified designers\nnear you for every special moment.',
+      imageUrl: MockMedia.bridal01,
+    ),
+    HeroSlide(
+      id: 'festive',
+      eyebrow: 'FESTIVE EDIT ——',
+      title: 'Celebrate in\nTimeless Grace',
+      subtitle: 'Handcrafted sarees and lehengas\nfor all your celebrations.',
+      imageUrl: MockMedia.collectionFestive,
+    ),
+    HeroSlide(
+      id: 'bespoke',
+      eyebrow: 'BESPOKE ATELIER ——',
+      title: 'Crafted for\nYour Silhouette',
+      subtitle: 'Connect with top couturiers\nand bring your vision to life.',
+      imageUrl: MockMedia.serviceBridalStudio,
+    ),
+    HeroSlide(
+      id: 'heritage',
+      eyebrow: 'HERITAGE WEAVES ——',
+      title: 'Royal Craft &\nHeirloom Sarees',
+      subtitle: 'Discover authentic silks and\nartisanal weaves for life.',
+      imageUrl: MockMedia.collectionSaree,
+    ),
+  ];
+
   const MockDiscoveryRepository({
     this.simulateError = false,
     this.simulateEmpty = false,
@@ -238,7 +273,7 @@ class MockDiscoveryRepository implements DiscoveryRepository {
       // session (the mock reads it from `Session`).
       nearbyDesigners: MockBackend.nearby().map(_summary).toList(),
       styleCategories: List.unmodifiable(MockBackend.styleCategories),
-      heroSlides: HeroCarouselBanner.defaultSlides,
+      heroSlides: sampleSlides,
       stores:
           (MockBackend.nearby(limit: 20)
                 ..sort((a, b) => b.rating.compareTo(a.rating)))

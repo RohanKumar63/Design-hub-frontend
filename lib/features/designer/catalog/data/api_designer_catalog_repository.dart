@@ -10,8 +10,10 @@ import 'mock_designer_catalog_repository.dart';
 /// - until that route exists (404), the older public `GET /api/categories`.
 ///
 /// The other lists (experience ranges, delivery times, professions) have
-/// no endpoint yet and stay local. When no list can be read, the local
-/// list is used so sign-up is never blocked.
+/// no endpoint yet and stay local. Categories are never a sample list: no
+/// admin categories → an empty list (the picker says "No options
+/// available."); a server or network error is thrown (the screen says
+/// "Could not load…").
 class ApiDesignerCatalogRepository extends MockDesignerCatalogRepository {
   const ApiDesignerCatalogRepository(this._api);
 
@@ -20,16 +22,23 @@ class ApiDesignerCatalogRepository extends MockDesignerCatalogRepository {
   static const _routes = ['/api/categories/designer', '/api/categories'];
 
   @override
-  Future<List<String>> loadCategories() async {
+  Future<List<String>> loadCategories() => adminCategories(_api);
+
+  /// The admin's designer categories (shared with collections).
+  static Future<List<String>> adminCategories(ApiClient api) async {
+    Object? error;
     for (final route in _routes) {
       try {
-        final names = namesOf(await _api.get(route, auth: false));
+        final names = namesOf(await api.get(route, auth: false));
         if (names.isNotEmpty) return names;
-      } catch (_) {
-        // Try the next route, then the local list below.
+      } on ApiException catch (e) {
+        if (e.status != 404) error = e;
+      } catch (e) {
+        error = e;
       }
     }
-    return super.loadCategories();
+    if (error != null) throw error;
+    return const [];
   }
 
   /// Names from `{ categories: [...] }`, `{ data: [...] }` or a plain

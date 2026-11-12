@@ -297,7 +297,7 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              'Only our team sees this to review your store. '
+                              'Only our team sees this. '
                               'It is not shown on your store.',
                               style: AppText.body(
                                 size: 11,

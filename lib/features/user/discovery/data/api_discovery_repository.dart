@@ -132,30 +132,31 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
     required String city,
   }) => fallback.loadSearchSuggestions(query: query, city: city);
 
-  /// `GET /api/search/filters` → `{ categories: [{ id, label, iconKey }] }`.
-  /// Distances and the price range are not admin content and stay the
-  /// app's. Missing route (404), an unreadable answer or no categories →
-  /// the app's built-in list.
+  /// `GET /api/search/filters` → `{ categories: [{ id, label, iconKey }] }`
+  /// (Admin → Categories → Search filters). Distances and the price range
+  /// are app settings, not admin content. No route (404), an unreadable
+  /// answer or no categories → no categories (the Filters sheet hides that
+  /// section); never a sample list.
   @override
   Future<SearchFilterOptions> loadFilterOptions() async {
     final local = await fallback.loadFilterOptions();
+    var categories = const <FilterCategory>[];
     try {
       final json = await _api.get('/api/search/filters', auth: false);
-      final categories = json is Map<String, dynamic>
-          ? filterCategoriesFromJson(ApiMap(json).unwrap('data'))
-          : const <FilterCategory>[];
-      if (categories.isEmpty) return local;
-      return SearchFilterOptions(
-        distancesKm: local.distancesKm,
-        categories: categories,
-        budgetMin: local.budgetMin,
-        budgetMax: local.budgetMax,
-        budgetStep: local.budgetStep,
-        budgetMarks: local.budgetMarks,
-      );
+      if (json is Map<String, dynamic>) {
+        categories = filterCategoriesFromJson(ApiMap(json).unwrap('data'));
+      }
     } catch (_) {
-      return local;
+      // Not on the server yet: no categories.
     }
+    return SearchFilterOptions(
+      distancesKm: local.distancesKm,
+      categories: categories,
+      budgetMin: local.budgetMin,
+      budgetMax: local.budgetMax,
+      budgetStep: local.budgetStep,
+      budgetMarks: local.budgetMarks,
+    );
   }
 
   /// Filter categories (public for tests); unknown `iconKey` = `other`.

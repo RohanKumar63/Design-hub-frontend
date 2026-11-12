@@ -15,6 +15,7 @@ import 'package:design_hub/features/designer/dashboard/domain/designer_dashboard
 import 'package:design_hub/core/network/api_client.dart';
 import 'package:design_hub/core/session/session.dart';
 import 'package:design_hub/features/user/discovery/data/api_discovery_repository.dart';
+import 'package:design_hub/features/user/discovery/data/mock_discovery_repository.dart';
 import 'package:design_hub/features/user/discovery/presentation/screens/user_home_screen.dart';
 import 'package:design_hub/features/user/discovery/presentation/widgets/home_cards.dart';
 
@@ -210,10 +211,11 @@ void main() {
       // Distances and price stay the app's.
       expect(options.distancesKm, isNotEmpty);
 
-      // No route yet: the built-in list.
-      final local = await ApiDiscoveryRepository(_client({}))
+      // No route yet: no categories (never a sample list).
+      final none = await ApiDiscoveryRepository(_client({}))
           .loadFilterOptions();
-      expect(local.categories, isNotEmpty);
+      expect(none.categories, isEmpty);
+      expect(none.distancesKm, isNotEmpty);
     });
 
     test('/api/banners: only known, non-empty slots', () async {
@@ -257,6 +259,21 @@ void main() {
         }),
       ).loadCategories();
       expect(fromOld, ['Old List']);
+
+      // No admin categories: an empty list, never the sample one.
+      expect(
+        await ApiDesignerCatalogRepository(_client({})).loadCategories(),
+        isEmpty,
+      );
+      // A server error is reported, not hidden.
+      final down = ApiClient(
+        baseUrl: 'https://api.test',
+        client: MockClient((_) async => http.Response('{}', 500)),
+      );
+      expect(
+        ApiDesignerCatalogRepository(down).loadCategories(),
+        throwsA(isA<ApiException>()),
+      );
     });
 
     test('designer dashboard promos and tip from the admin', () {
@@ -289,7 +306,7 @@ void main() {
   });
 
   group('Home with the real server', () {
-    testWidgets('no designers: banner, admin styles and fixed sections '
+    testWidgets('no designers or slides: admin styles and fixed sections '
         'still show', (tester) async {
       await _pumpHome(
         tester,
@@ -302,10 +319,11 @@ void main() {
         ),
       );
 
-      // Default slider while the admin has published no slide.
+      // No admin slide: no banner, never the sample pictures.
+      expect(find.byType(HeroCarouselBanner), findsNothing);
       expect(
-        find.text(HeroCarouselBanner.defaultSlides.first.title),
-        findsOneWidget,
+        find.text(MockDiscoveryRepository.sampleSlides.first.title),
+        findsNothing,
       );
       expect(find.text('Explore by Style'), findsOneWidget);
       expect(find.text('Bridal Couture'), findsOneWidget);
@@ -341,7 +359,7 @@ void main() {
       );
       expect(find.text('Admin Banner'), findsOneWidget);
       expect(
-        find.text(HeroCarouselBanner.defaultSlides.first.title),
+        find.text(MockDiscoveryRepository.sampleSlides.first.title),
         findsNothing,
       );
       // No admin categories: the style row is hidden, not filled in.

@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
 import '../../../../core/network/api_names.dart';
+import '../../catalog/data/api_designer_catalog_repository.dart';
 import '../../store_setup/data/api_designer_store.dart';
 import '../domain/designer_service.dart';
 import 'mock_designer_service_repository.dart';
@@ -14,13 +15,25 @@ import 'mock_designer_service_repository.dart';
 /// - delivery days are sent as "N days" and read back from the number;
 /// - every collection shows the store's category and is active: hiding one
 ///   ([setActive] off) and drafts are not available yet;
-/// - the category picker still comes from the app's list.
+/// - the category picker offers the admin's designer categories
+///   ([ApiDesignerCatalogRepository.adminCategories]), never a sample list.
 class ApiDesignerServiceRepository extends MockDesignerServiceRepository {
   ApiDesignerServiceRepository(this._store);
 
   final ApiDesignerStore _store;
 
   static const _path = '${ApiDesignerStore.base}/${ApiNames.collections}';
+
+  /// A failed category load must not block the collection form: it then
+  /// offers no categories ("No options available.").
+  @override
+  Future<List<String>> loadCategories() async {
+    try {
+      return await ApiDesignerCatalogRepository.adminCategories(_store.api);
+    } catch (_) {
+      return const [];
+    }
+  }
 
   @override
   Future<List<DesignerService>> loadServices() async {

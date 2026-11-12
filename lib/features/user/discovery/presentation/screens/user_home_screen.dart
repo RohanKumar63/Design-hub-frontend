@@ -356,22 +356,23 @@ class _Sections extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Hero Carousel Banner ("Design your Dream Look"): the admin's
-        // slides, or the default ones until the admin publishes some.
-        HeroCarouselBanner(
-          slides: feed.heroSlides.isNotEmpty
-              ? feed.heroSlides
-              : HeroCarouselBanner.defaultSlides,
-          onExplore: (slide) {
-            final style = feed.styleCategories
-                .where((c) => c.id == slide.styleId)
-                .firstOrNull;
-            style == null
-                ? context.push(AppRoutes.search)
-                : context.push(AppRoutes.searchResults, extra: style);
-          },
-        ),
-        const SizedBox(height: 24),
+        // 1. Hero Carousel Banner: only the admin's slides (Admin → Content
+        // → Home slider). No slides → no banner, never sample pictures.
+        if (feed.heroSlides.isNotEmpty) ...[
+          HeroCarouselBanner(
+            slides: feed.heroSlides,
+            onExplore: (slide) {
+              final style = feed.styleCategories
+                  .where((c) => c.id == slide.styleId)
+                  .firstOrNull;
+              style == null
+                  ? context.push(AppRoutes.search)
+                  : context.push(AppRoutes.searchResults, extra: style);
+            },
+          ),
+          const SizedBox(height: 24),
+        ] else
+          const SizedBox(height: 8),
 
         // 2. Explore by Style: the admin's categories (hidden while the
         // admin has none switched on).

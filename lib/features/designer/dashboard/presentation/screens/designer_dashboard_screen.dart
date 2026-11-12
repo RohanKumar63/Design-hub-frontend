@@ -409,7 +409,7 @@ class _Greeting extends StatelessWidget {
         ),
       ],
     );
-    final status = _StoreStatus(isVerified: store.isVerified, onTap: onStore);
+    final status = _StoreStatus(onTap: onStore);
     // Side by side when there is room; stacked on small phones / big text.
     return LayoutBuilder(
       builder: (context, box) {
@@ -432,15 +432,17 @@ class _Greeting extends StatelessWidget {
   }
 }
 
+/// Store Status card. A designer only reaches the dashboard once the admin
+/// has approved them (the login refuses pending accounts), so there is no
+/// "Pending review" state here.
 class _StoreStatus extends StatelessWidget {
-  const _StoreStatus({required this.isVerified, required this.onTap});
+  const _StoreStatus({required this.onTap});
 
-  final bool isVerified;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final status = isVerified ? 'Verified' : 'Pending review';
+    const status = 'Verified';
     return Semantics(
       button: true,
       label: 'Store Status: $status. View store',
@@ -464,8 +466,8 @@ class _StoreStatus extends StatelessWidget {
                     color: AppColors.secondaryLight,
                     shape: BoxShape.circle,
                   ),
-                  child: AppIcon(
-                    isVerified ? AppIcons.crown : AppIcons.clock,
+                  child: const AppIcon(
+                    AppIcons.crown,
                     size: 18,
                     color: AppColors.secondary,
                   ),
@@ -487,9 +489,7 @@ class _StoreStatus extends StatelessWidget {
                       style: AppText.body(
                         size: 14,
                         weight: FontWeight.w700,
-                        color: isVerified
-                            ? AppColors.primary
-                            : AppColors.warningText,
+                        color: AppColors.primary,
                       ),
                     ),
                   ],

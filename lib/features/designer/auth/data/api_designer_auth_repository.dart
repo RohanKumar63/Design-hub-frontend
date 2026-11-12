@@ -25,30 +25,39 @@ class ApiDesignerAuthRepository implements DesignerAuthRepository {
   @override
   Future<SignupChallenge?> register(DesignerRegistration r) async {
     try {
-      Future<Map<String, dynamic>> send({required bool withPhone}) async =>
-          await _api.post(
-            '/api/auth/designer/register',
-            auth: false,
-            body: {
-              'fullName': r.fullName,
-              'email': r.email,
-              if (withPhone) 'phoneNumber': '+91${r.mobile}',
-              'password': r.password,
-              'confirmPassword': r.password,
-              'businessName': r.brandName,
-              'category': r.category,
-              'gstNumber': r.gstNumber,
-              'address': r.address,
-            },
-          ) as Map<String, dynamic>;
+      Future<Map<String, dynamic>> send({
+        required bool withPhone,
+        required bool withConfirm,
+      }) async => await _api.post(
+        '/api/auth/designer/register',
+        auth: false,
+        body: {
+          'fullName': r.fullName,
+          'email': r.email,
+          if (withPhone) 'phoneNumber': '+91${r.mobile}',
+          'password': r.password,
+          if (withConfirm) 'confirmPassword': r.password,
+          'businessName': r.brandName,
+          'category': r.category,
+          'gstNumber': r.gstNumber,
+          'address': r.address,
+        },
+      ) as Map<String, dynamic>;
       Map<String, dynamic> json;
       try {
-        json = await send(withPhone: true);
+        json = await send(withPhone: true, withConfirm: true);
       } on ApiException catch (e) {
         // The backend README's register body has no phone yet: a server
-        // that refuses the field still gets the sign-up, without it.
-        if (!_rejectsPhone(e)) rethrow;
-        json = await send(withPhone: false);
+        // that refuses an extra field ("Only designer signup fields are
+        // allowed") still gets the sign-up, without the phone and, if it
+        // refuses that too, without `confirmPassword`.
+        if (!rejectsField(e)) rethrow;
+        try {
+          json = await send(withPhone: false, withConfirm: true);
+        } on ApiException catch (e) {
+          if (!rejectsField(e)) rethrow;
+          json = await send(withPhone: false, withConfirm: false);
+        }
       }
       final email = (json['email'] as String?) ?? r.email;
       final entry = (form: r, token: json['registrationToken'] as String);
@@ -66,10 +75,16 @@ class ApiDesignerAuthRepository implements DesignerAuthRepository {
     }
   }
 
-  static bool _rejectsPhone(ApiException e) {
+  /// A 400 / 422 about a field the server does not take (public for
+  /// tests), e.g. "Only designer signup fields are allowed",
+  /// "\"phoneNumber\" is not allowed", "Unknown field".
+  static bool rejectsField(ApiException e) {
     if (e.status != 400 && e.status != 422) return false;
     final m = e.message.toLowerCase();
-    return m.contains('phone') || m.contains('not allowed');
+    return m.contains('phone') ||
+        m.contains('not allowed') ||
+        m.contains('unknown field') ||
+        (m.contains('allowed') && m.contains('field'));
   }
 
   @override

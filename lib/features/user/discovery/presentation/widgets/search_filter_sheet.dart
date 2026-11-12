@@ -162,29 +162,32 @@ class _FilterSheetState extends State<_FilterSheet> {
                         ),
                     ],
                   ),
-                  const _Divider(),
-                  const _SectionTitle(
-                    title: 'Fashion Category',
-                    subtitle: 'Select one or more categories.',
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final c in _options.categories)
-                        _Pill(
-                          label: c.label,
-                          icon: filterCategoryIcon(c.iconKey),
-                          checked: true,
-                          selected: _categories.contains(c.id),
-                          onTap: () => setState(() {
-                            _categories.contains(c.id)
-                                ? _categories.remove(c.id)
-                                : _categories.add(c.id);
-                          }),
-                        ),
-                    ],
-                  ),
+                  // The admin's Search filters; hidden while there are none.
+                  if (_options.categories.isNotEmpty) ...[
+                    const _Divider(),
+                    const _SectionTitle(
+                      title: 'Fashion Category',
+                      subtitle: 'Select one or more categories.',
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final c in _options.categories)
+                          _Pill(
+                            label: c.label,
+                            icon: filterCategoryIcon(c.iconKey),
+                            checked: true,
+                            selected: _categories.contains(c.id),
+                            onTap: () => setState(() {
+                              _categories.contains(c.id)
+                                  ? _categories.remove(c.id)
+                                  : _categories.add(c.id);
+                            }),
+                          ),
+                      ],
+                    ),
+                  ],
                   const _Divider(),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

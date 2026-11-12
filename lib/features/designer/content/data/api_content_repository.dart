@@ -1,5 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
+import '../../../../core/network/api_names.dart';
+import '../../../../core/session/session.dart';
 import '../../store_setup/data/api_designer_store.dart';
 import '../domain/content_models.dart';
 import 'mock_content_repository.dart';
@@ -8,9 +10,11 @@ import 'mock_content_repository.dart';
 /// On the server a post has 1–5 images **or** one video, so a reel is a
 /// post with a video (`POST /videos`, field `videos`, MP4 / WebM, 10 MB).
 ///
+/// The editor's choices ([loadEditorOptions]) come from the designer's own
+/// store: its address / city as the location, its collections to tag.
+///
 /// Not on the server yet, so still from the mock: pinning, audience,
-/// tagged collections, a reel's cover picture, and the editor's location /
-/// collection choices.
+/// tagged collections being saved, and a reel's cover picture.
 class ApiContentRepository extends MockContentRepository {
   ApiContentRepository(this._store);
 
@@ -19,6 +23,41 @@ class ApiContentRepository extends MockContentRepository {
   static const _path = '${ApiDesignerStore.base}/posts';
 
   ApiClient get _api => _store.api;
+
+  /// Never the sample store: without it Create Post / Create Reel could not
+  /// open in production. If the store cannot be read, the editor still
+  /// opens with no location or collection choices.
+  @override
+  Future<EditorOptions> loadEditorOptions() async {
+    try {
+      return editorOptionsFromStore(await _store.load());
+    } catch (_) {
+      return EditorOptions(
+        locations: [if (Session.city.trim().isNotEmpty) Session.city.trim()],
+        products: const [],
+      );
+    }
+  }
+
+  /// Locations and taggable collections from `GET /api/designer/store`
+  /// (public for tests).
+  static EditorOptions editorOptionsFromStore(ApiMap store) {
+    final info = store.unwrap('basicInfo');
+    final places = <String>{
+      for (final key in const ['studioAddress', 'address', 'area', 'city'])
+        if (info.str([key]).trim() case final v when v.isNotEmpty) v,
+      if (Session.city.trim().isNotEmpty) Session.city.trim(),
+    };
+    return EditorOptions(
+      locations: places.toList(),
+      products: [
+        for (final c in store.list(ApiNames.listKeys))
+          if (c.str(['title', 'name']).trim() case final title
+              when title.isNotEmpty)
+            TaggableProduct(id: c.str(ApiNames.idKeys), title: title),
+      ],
+    );
+  }
 
   @override
   Future<PostDraft> loadPost(String postId) async {

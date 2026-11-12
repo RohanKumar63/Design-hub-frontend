@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:design_hub/core/media/media_picker.dart';
+import 'package:design_hub/core/mock/mock_backend.dart';
 import 'package:design_hub/core/network/api_client.dart';
 import 'package:design_hub/core/session/session.dart';
 import 'package:design_hub/core/session/session_store.dart';
@@ -216,6 +217,33 @@ void main() {
       'hashtags': ['bridal'],
       'imageIds': ['b.webp', 'a.webp'],
     });
+  });
+
+  test('Create Post / Reel options come from the live store, never the '
+      'sample one', () async {
+    final sample = MockBackend.sampleData;
+    MockBackend.sampleData = false; // production: no sample store
+    addTearDown(() => MockBackend.sampleData = sample);
+    (server.store['store'] as Map)['basicInfo'] = {
+      'businessName': 'Rohit Couture',
+      'studioAddress': 'Andheri West, Mumbai',
+    };
+
+    final options = await ApiContentRepository(store).loadEditorOptions();
+    expect(options.locations, ['Andheri West, Mumbai']);
+    expect(options.products.single.title, 'Bridal Lehenga');
+    expect(options.products.single.id, '7');
+
+    // Store not readable: the editor still opens, with no choices.
+    final down = ApiDesignerStore(
+      ApiClient(
+        baseUrl: 'https://api.test',
+        client: MockClient((_) async => http.Response('{}', 500)),
+      ),
+    );
+    final empty = await ApiContentRepository(down).loadEditorOptions();
+    expect(empty.locations, isEmpty);
+    expect(empty.products, isEmpty);
   });
 
   test('API pictures are loaded with the login token', () {
