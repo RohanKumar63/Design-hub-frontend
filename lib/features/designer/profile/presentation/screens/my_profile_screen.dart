@@ -101,6 +101,18 @@ const _menu = [
     route: AppRoutes.designerSupport,
   ),
   _MenuItem(
+    AppIcons.fileText,
+    'Terms & Conditions',
+    'The rules for designers on Flaunze',
+    route: AppRoutes.designerTerms,
+  ),
+  _MenuItem(
+    AppIcons.shieldCheck,
+    'Privacy Policy',
+    'How we use your information',
+    route: AppRoutes.designerPrivacy,
+  ),
+  _MenuItem(
     AppIcons.trash2,
     'Delete Account',
     'Permanently delete your account',

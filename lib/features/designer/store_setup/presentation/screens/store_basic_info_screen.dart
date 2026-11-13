@@ -12,7 +12,10 @@ import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../../core/widgets/option_picker.dart';
+import '../../../../../core/session/session.dart';
+import '../../../auth/data/signup_details_store.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
+import '../../../store_location/presentation/widgets/use_current_location_button.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
 import '../../data/store_setup_draft_store.dart';
 import '../../domain/store_setup_models.dart';
@@ -57,6 +60,8 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
     // After an app restart the saved draft comes from the phone.
     StoreSetupDraftStore.restore().then((_) {
       if (mounted && _fields.every((c) => c.text.isEmpty)) _fill();
+      // A new store: start from what was given at sign-up.
+      if (mounted && _fields.every((c) => c.text.isEmpty)) _prefill();
     });
     for (final c in _fields) {
       c.addListener(_remember);
@@ -73,6 +78,40 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
     _experience.text = info.experience;
     _address.text = info.studioAddress;
     _mobile.text = info.mobile;
+  }
+
+  /// Fills the empty fields from the sign-up: the server's copy first
+  /// (`GET /api/designer/setup/basic-info`), then what this phone kept
+  /// ([SignupDetailsStore]: mobile, address and the location pin, which
+  /// the server does not keep yet). Never overwrites what was typed.
+  Future<void> _prefill() async {
+    StoreBasicInfo? server;
+    try {
+      server = await Services.instance.storeSetup.loadSignupDetails();
+    } catch (_) {
+      // Start empty.
+    }
+    final local = await SignupDetailsStore.load(Session.user?.email ?? '');
+    if (!mounted) return;
+    void put(TextEditingController c, List<String?> values) {
+      if (c.text.isNotEmpty) return;
+      final v = values.firstWhere(
+        (v) => v != null && v.trim().isNotEmpty,
+        orElse: () => null,
+      );
+      if (v != null) c.text = v.trim();
+    }
+
+    setState(() {
+      put(_brand, [server?.brandName, local?.brandName]);
+      put(_category, [server?.category, local?.category]);
+      put(_tagline, [server?.tagline]);
+      put(_mobile, [server?.mobile, local?.mobile]);
+      put(_address, [server?.studioAddress, local?.address]);
+    });
+    if (local?.location case final pin? when pin.hasPin) {
+      StoreSetupDraftStore.location ??= pin;
+    }
   }
 
   StoreBasicInfo get _info => StoreBasicInfo(
@@ -317,6 +356,17 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                       controller: _address,
                       style: style,
                       textInputAction: TextInputAction.done,
+                    ),
+                    // Fills the address; the city and pin become the store
+                    // location when the store is published.
+                    UseCurrentLocationButton(
+                      onFound: (found) {
+                        StoreSetupDraftStore.location = found;
+                        final address = UseCurrentLocationButton.addressOf(
+                          found,
+                        );
+                        if (address.isNotEmpty) _address.text = address;
+                      },
                     ),
                     const SizedBox(height: 20),
                     AppButton(

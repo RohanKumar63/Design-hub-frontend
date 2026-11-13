@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,6 +33,12 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _hidePassword = true;
   bool _hideConfirm = true;
   bool _agreed = true;
+
+  // The customer Terms & Conditions / Privacy Policy links.
+  late final _termsTap = TapGestureRecognizer()
+    ..onTap = () => context.push(AppRoutes.legal('terms'));
+  late final _privacyTap = TapGestureRecognizer()
+    ..onTap = () => context.push(AppRoutes.legal('privacy'));
   bool _busy = false;
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -44,6 +51,8 @@ class _SignupScreenState extends State<SignupScreen> {
     _email.dispose();
     _password.dispose();
     _confirm.dispose();
+    _termsTap.dispose();
+    _privacyTap.dispose();
     super.dispose();
   }
 
@@ -208,11 +217,13 @@ class _SignupScreenState extends State<SignupScreen> {
                                     TextSpan(
                                       text: 'Terms of Service',
                                       style: linkStyle,
+                                      recognizer: _termsTap,
                                     ),
                                     TextSpan(text: ' and ', style: bodyStyle),
                                     TextSpan(
                                       text: 'Privacy Policy',
                                       style: linkStyle,
+                                      recognizer: _privacyTap,
                                     ),
                                   ],
                                 ),

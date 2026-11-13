@@ -99,32 +99,32 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
   /// asked again on every location change in this run.
   bool _noLocationRoute = false;
 
-  /// Popular cities: `GET /api/cities` (`["Pune", …]`, `{ cities: […] }`
-  /// or `[{ name }]`). No route or an empty list → the app's own list.
+  /// The cities the app serves, managed on the backend: `GET /api/cities`
+  /// (`["Pune", …]`, `{ cities: […] }`, `{ data: […] }` or `[{ name }]`).
+  /// Never a built-in list: a failed call throws, so the picker can offer
+  /// Retry; an empty answer means no cities yet.
   @override
   Future<List<String>> loadCities() async {
-    try {
-      final json = await _api.get('/api/cities', auth: false);
-      final raw = switch (json) {
-        final List<dynamic> l => l,
-        {'cities': final List<dynamic> l} => l,
-        {'data': final List<dynamic> l} => l,
-        _ => const <dynamic>[],
-      };
-      final cities = [
-        for (final c in raw)
-          if (c is String && c.trim().isNotEmpty)
-            c.trim()
-          else if (c is Map<String, dynamic>)
-            if (ApiMap(c).str(['name', 'city']).trim() case final n
-                when n.isNotEmpty)
-              n,
-      ];
-      if (cities.isNotEmpty) return cities;
-    } catch (_) {
-      // Not on the server yet.
-    }
-    return super.loadCities();
+    final json = await _api.get('/api/cities', auth: false);
+    final raw = switch (json) {
+      final List<dynamic> l => l,
+      {'cities': final List<dynamic> l} => l,
+      {'data': final List<dynamic> l} => l,
+      _ => const <dynamic>[],
+    };
+    final seen = <String>{};
+    return [
+      for (final c in raw)
+        if (switch (c) {
+              final String s => s.trim(),
+              final Map<String, dynamic> m => ApiMap(
+                m,
+              ).str(['name', 'city']).trim(),
+              _ => '',
+            }
+            case final n when n.isNotEmpty && seen.add(n.toLowerCase()))
+          n,
+    ];
   }
 
   /// The choice lives on the phone only until the app restarts, so a new

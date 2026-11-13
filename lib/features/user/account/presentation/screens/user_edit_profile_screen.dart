@@ -75,7 +75,8 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
     try {
       final (details, cities) = await (
         _repository.loadDetails(),
-        _repository.loadCities(),
+        // The city list (backend) is retried when City is tapped.
+        _repository.loadCities().catchError((Object _) => <String>[]),
       ).wait;
       if (!mounted) return;
       _name.text = details.fullName;
@@ -155,6 +156,16 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
   }
 
   Future<void> _pickCity() async {
+    if (_cities.isEmpty) {
+      try {
+        final cities = await _repository.loadCities();
+        if (mounted) setState(() => _cities = cities);
+      } catch (_) {}
+      if (!mounted) return;
+      if (_cities.isEmpty) {
+        return accountToast(context, 'Could not load cities. Try again.');
+      }
+    }
     final choice = await showOptionPicker(
       context,
       title: 'City',

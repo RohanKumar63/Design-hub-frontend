@@ -40,7 +40,17 @@ class StoreStats {
 }
 
 /// What a promo / tip button does. The app maps each to a screen.
-enum DashboardAction { createPost, createReel, availability, services, tips }
+/// Where a slide's / tip's button goes. `services` = New Arrivals tab,
+/// `portfolio` = Collection tab.
+enum DashboardAction {
+  createPost,
+  createReel,
+  availability,
+  services,
+  portfolio,
+  bookings,
+  tips,
+}
 
 /// One slide of the dashboard carousel, or the "Grow your brand" card.
 /// Admin content: the backend decides the text, picture and button.

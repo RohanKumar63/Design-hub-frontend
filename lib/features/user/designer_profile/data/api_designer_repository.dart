@@ -89,10 +89,17 @@ class ApiDesignerRepository implements DesignerRepository {
       for (final c in collections)
         if (c.status == own.ServiceStatus.active) c,
     ];
+    // One tile per category (its first photo as the cover); tapping it
+    // opens all the category's photos.
     final pictures = [
       for (final c in categories)
-        for (final (i, url) in c.photoUrls.indexed)
-          PortfolioItem(id: '${c.id}-$i', title: c.title, imageUrl: url),
+        if (c.photoUrls.isNotEmpty)
+          PortfolioItem(
+            id: c.id,
+            collectionId: c.id,
+            title: c.title,
+            imageUrl: c.coverUrl,
+          ),
     ];
     return DesignerProfile(
       id: id,
@@ -248,13 +255,15 @@ class ApiDesignerRepository implements DesignerRepository {
               ],
             ),
         ],
+        // One tile per category, as on the designer's own store.
         portfolio: [
           for (final cat in m.list(['portfolio']))
-            for (final (i, img) in cat.list(['images']).indexed)
+            if (cat.list(['images']).isNotEmpty)
               PortfolioItem(
-                id: '${cat.str(['id', 'category'])}-$i',
+                id: cat.str(['id', 'category']),
+                collectionId: cat.str(['id', 'category']),
                 title: cat.str(['category', 'title']),
-                imageUrl: img.str(['url']),
+                imageUrl: cat.list(['images']).first.str(['url']),
               ),
         ],
         reels: const [],

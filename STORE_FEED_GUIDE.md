@@ -80,6 +80,44 @@ else about the API (auth, errors, the `/api` prefix) is in [BACKEND_GUIDE.md](BA
 - Keep `basicInfo.studioAddress` as it is (the address customers read).
 - The app's **Store Location** screen (My Profile → Store Location) already
   sends this body, with "Use my current location" filling the pin from GPS.
+- Store setup sends it too, right after `POST /api/designer/setup/complete`,
+  when the designer tapped "Use my current location" at sign-up or on Basic
+  Info. So this route should accept the call as soon as the store exists.
+
+### 3a. Sign-up details carried into store setup
+
+The designer sign-up form asks for brand, category, mobile and address, and
+can fill the address from GPS. After approval, store setup Basic Info starts
+from these instead of asking again.
+
+- **Today:** `GET /api/designer/setup/basic-info` returns only
+  `basicInfo.businessName` and `basicInfo.category`. The app fills the
+  mobile, address and pin from a copy it keeps on the same phone. A
+  designer who signs up on one phone and sets up on another must type
+  them again.
+- **Wanted:** `POST /api/auth/designer/register` stores `address`, plus
+  these new optional fields when the designer used "Use my current location":
+  `city`, `area`, `pincode`, `latitude`, `longitude`. `phoneNumber` (`+91…`)
+  is already sent. `GET /api/designer/setup/basic-info` then returns them:
+
+```json
+{
+  "setupRequired": true,
+  "basicInfo": {
+    "businessName": "Asha Studio",
+    "category": "Bridal Wear",
+    "phoneNumber": "+919876543210",
+    "address": "Indiranagar, Bangalore 560038",
+    "location": { "area": "Indiranagar", "city": "Bangalore", "pincode": "560038",
+                  "latitude": 12.9719, "longitude": 77.6412 }
+  }
+}
+```
+
+  The app already reads `phoneNumber` and `address` from this answer. Once
+  `location` is there, the app will read the pin from the server too, so it
+  works on any phone. Never send this to customers: it is the designer's own
+  setup data.
 
 ---
 

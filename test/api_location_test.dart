@@ -145,13 +145,14 @@ void main() {
       expect(Session.city, 'Chennai');
     });
 
-    test('cities come from /api/cities, else the app list', () async {
+    test('cities come only from /api/cities (no built-in list)', () async {
       _signIn(UserRole.user);
       final withRoute = _Server({
         'GET /api/cities': {
           'cities': [
             {'name': 'Surat'},
             'Indore',
+            'surat',
           ],
         },
       });
@@ -159,10 +160,17 @@ void main() {
         'Surat',
         'Indore',
       ]);
-      final without = _Server({});
+      final empty = _Server({
+        'GET /api/cities': <String, Object?>{'cities': []},
+      });
       expect(
-        await ApiUserAccountRepository(without.client).loadCities(),
-        contains('Bangalore'),
+        await ApiUserAccountRepository(empty.client).loadCities(),
+        isEmpty,
+      );
+      final without = _Server({});
+      await expectLater(
+        ApiUserAccountRepository(without.client).loadCities(),
+        throwsA(anything),
       );
     });
   });
@@ -172,7 +180,11 @@ void main() {
       _signIn(UserRole.user, lat: 12.5, lng: 77.25);
       final server = _Server({'GET /api/home': <String, Object?>{}});
       await ApiDiscoveryRepository(server.client).loadHomeFeed(city: 'Pune');
-      final q = server.seen.single.url.queryParameters;
+      // (`/api/home-slides` is also asked when Home has no slides.)
+      final q = server.seen
+          .singleWhere((r) => r.url.path == '/api/home')
+          .url
+          .queryParameters;
       expect(q['city'], 'Pune');
       expect(q['lat'], '12.500000');
       expect(q['lng'], '77.250000');
@@ -182,7 +194,14 @@ void main() {
       _signIn(UserRole.user);
       final server = _Server({'GET /api/home': <String, Object?>{}});
       await ApiDiscoveryRepository(server.client).loadHomeFeed(city: 'Pune');
-      expect(server.seen.single.url.queryParameters.keys, ['city']);
+      expect(
+        server.seen
+            .singleWhere((r) => r.url.path == '/api/home')
+            .url
+            .queryParameters
+            .keys,
+        ['city'],
+      );
     });
 
     test('search asks /api/designers with the filters', () async {

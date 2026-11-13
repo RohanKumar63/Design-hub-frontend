@@ -68,6 +68,7 @@ import '../../features/user/wishlist/presentation/wishlist_store.dart';
 import '../../features/user/following/data/mock_follow_repository.dart';
 import '../../features/user/following/domain/follow_repository.dart';
 import '../../features/user/following/presentation/follow_store.dart';
+import '../../features/user/portfolio/data/api_portfolio_repository.dart';
 import '../../features/user/portfolio/data/mock_portfolio_repository.dart';
 import '../../features/user/portfolio/domain/portfolio_repository.dart';
 import '../../features/designer/availability/data/mock_designer_availability_repository.dart';
@@ -183,6 +184,7 @@ class Services {
     DesignerNotificationRepository? designerNotifications,
     DesignerCatalogRepository? designerCatalog,
     DesignerRepository? designers,
+    PortfolioRepository? portfolio,
     DiscoveryRepository? discovery,
     BannerRepository banners = const MockBannerRepository(),
     StoreLocationRepository? storeLocation,
@@ -205,10 +207,9 @@ class Services {
               simulateError: error,
               simulateEmpty: empty,
             ),
-      portfolio: MockPortfolioRepository(
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
+      portfolio:
+          portfolio ??
+          MockPortfolioRepository(simulateError: error, simulateEmpty: empty),
       availability: MockAvailabilityRepository(
         simulateError: error,
         simulateEmpty: empty,
@@ -330,6 +331,8 @@ class Services {
       content: content,
       // Store Post tab and reels: the store's posts from the server.
       storePosts: ApiStorePosts(store),
+      // A store's Collection page and category galleries.
+      portfolio: ApiPortfolioRepository(apiClient, designerPortfolio),
       // Store pages: the designer's own store from the server.
       designers: ApiDesignerRepository(
         store: store,

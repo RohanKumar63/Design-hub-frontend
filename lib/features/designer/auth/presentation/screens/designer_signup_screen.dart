@@ -18,6 +18,9 @@ import '../../../../auth/domain/auth_repository.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
+import '../../../store_location/presentation/widgets/use_current_location_button.dart';
+import '../../../store_location/domain/store_location.dart';
+import '../../data/signup_details_store.dart';
 import '../../domain/designer_auth_repository.dart';
 
 /// DESIGNER section: sign up (Figma 55:1241).
@@ -51,6 +54,9 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
   final _category = TextEditingController();
   final _gst = TextEditingController();
   final _address = TextEditingController();
+
+  /// The place "Use my current location" found, kept for store setup.
+  StoreLocation? _detected;
 
   bool _hidePassword = true;
   bool _hideConfirm = true;
@@ -133,6 +139,17 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
           category: _category.text,
           gstNumber: _gst.text.trim().toUpperCase(),
           address: _address.text.trim(),
+        ),
+      );
+      // Store setup (after approval) starts from these on this phone.
+      await SignupDetailsStore.save(
+        _email.text,
+        SignupDetails(
+          brandName: _brand.text.trim(),
+          category: _category.text,
+          mobile: _mobile.text,
+          address: _address.text.trim(),
+          location: _detected,
         ),
       );
       if (!mounted) return;
@@ -368,6 +385,15 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                 onChanged: (_) => _clearError('address'),
                 onSubmitted: (_) => _submit(),
               ),
+              UseCurrentLocationButton(
+                onFound: (found) {
+                  _detected = found;
+                  final address = UseCurrentLocationButton.addressOf(found);
+                  if (address.isEmpty) return;
+                  _address.text = address;
+                  _clearError('address');
+                },
+              ),
               const SizedBox(height: 15),
               Row(
                 children: [
@@ -392,7 +418,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                             baseline: TextBaseline.alphabetic,
                             child: GestureDetector(
                               onTap: () =>
-                                  context.push(AppRoutes.legal('terms')),
+                                  context.push(AppRoutes.designerTerms),
                               child: Text(
                                 'Terms & Conditions',
                                 style: linkStyle,
@@ -405,7 +431,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                             baseline: TextBaseline.alphabetic,
                             child: GestureDetector(
                               onTap: () =>
-                                  context.push(AppRoutes.legal('privacy')),
+                                  context.push(AppRoutes.designerPrivacy),
                               child: Text('Privacy Policy', style: linkStyle),
                             ),
                           ),

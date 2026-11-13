@@ -100,6 +100,56 @@ void main() {
   });
 
   group('ApiDiscoveryRepository', () {
+    test('home slider from /api/home-slides when /api/home has none', () async {
+      // The real answer (2026-11-14), plus a hidden slide.
+      final repo = ApiDiscoveryRepository(
+        _client({
+          '/api/home-slides': {
+            'slides': [
+              {
+                'id': 6,
+                'eyebrow': 'test',
+                'title': 'Saree slide',
+                'subtitle': 'test',
+                'buttonLabel': 'Shop sarees',
+                'buttonOpens': 'Saree',
+                'categoryId': 3,
+                'imageUrl': 'https://x.test/api/home-slides/images/b.webp',
+                'isActive': true,
+                'showSlide': true,
+                'position': 1,
+              },
+              {
+                'id': 5,
+                'eyebrow': 'test',
+                'title': 'designer hub',
+                'subtitle': 'this is testing 1',
+                'buttonLabel': 'Explore Designers',
+                'buttonOpens': 'Search (no style)',
+                'categoryId': null,
+                'imageUrl': 'https://x.test/api/home-slides/images/a.webp',
+                'isActive': true,
+                'showSlide': true,
+                'position': 0,
+              },
+              {
+                'id': 7,
+                'title': 'Hidden',
+                'imageUrl': 'https://x.test/c.webp',
+                'isActive': false,
+                'position': 2,
+              },
+            ],
+          },
+        }),
+      );
+      final slides = (await repo.loadHomeFeed(city: 'Noida')).heroSlides;
+      expect(slides.map((s) => s.title), ['designer hub', 'Saree slide']);
+      expect(slides.first.styleId, isNull);
+      expect(slides.last.styleId, '3');
+      expect(slides.last.buttonLabel, 'Shop sarees');
+    });
+
     test('no /api/home yet: no designers and no style row', () async {
       final feed = await _server(categories: _adminCategories)
           .loadHomeFeed(city: 'Bangalore');

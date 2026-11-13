@@ -18,8 +18,10 @@ import 'mock_discovery_repository.dart';
 /// - `GET /api/search/filters`: the Filters sheet's categories
 ///   (`{ id, label, iconKey }`, Admin → Categories → Search filters).
 ///
+/// - `GET /api/home-slides`: the home slider when `/api/home` has none.
+///
 /// While `/api/home` does not exist (404) Home has no designers (never
-/// sample ones) and the slider shows its default slides. Search
+/// sample ones). Search
 /// (`/api/designers`, `/api/search/suggestions`) uses [fallback] while
 /// those routes answer 404.
 class ApiDiscoveryRepository implements DiscoveryRepository {
@@ -32,8 +34,50 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
   final DiscoveryRepository fallback;
 
   @override
-  Future<HomeFeed> loadHomeFeed({required String city}) async =>
-      homeFeedFromJson(await _home(city) ?? ApiMap(const {}));
+  Future<HomeFeed> loadHomeFeed({required String city}) async {
+    final feed = homeFeedFromJson(await _home(city) ?? ApiMap(const {}));
+    if (feed.heroSlides.isNotEmpty) return feed;
+    // The admin home slider has its own route.
+    return HomeFeed(
+      reels: feed.reels,
+      topDesigners: feed.topDesigners,
+      nearbyDesigners: feed.nearbyDesigners,
+      styleCategories: feed.styleCategories,
+      stores: feed.stores,
+      heroSlides: await _homeSlides(),
+    );
+  }
+
+  /// Admin → Content → Home slider: `GET /api/home-slides` →
+  /// `{ slides: [{ id, eyebrow, title, subtitle, buttonLabel, buttonOpens,
+  /// categoryId, imageUrl, isActive, showSlide, position }] }`. Only shown
+  /// slides, in `position` order. Never fails Home: no slider instead.
+  Future<List<HeroSlide>> _homeSlides() async {
+    try {
+      return homeSlidesFromJson(await _api.get('/api/home-slides'));
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Reads the `/api/home-slides` answer (public for tests).
+  static List<HeroSlide> homeSlidesFromJson(Object? json) {
+    final list = switch (json) {
+      final List<dynamic> l => [
+        for (final s in l)
+          if (s is Map<String, dynamic>) ApiMap(s),
+      ],
+      final Map<String, dynamic> m => ApiMap(
+        m,
+      ).unwrap('data').list(['slides', 'homeSlides', 'items']),
+      _ => const <ApiMap>[],
+    };
+    final shown = [
+      for (final s in list)
+        if (s.any(['isActive']) != false && s.any(['showSlide']) != false) s,
+    ]..sort((a, b) => a.number(['position']).compareTo(b.number(['position'])));
+    return [for (final s in shown) ?_slide(s)];
+  }
 
   /// Home → Explore by Style → See all: the same admin style list.
   @override
@@ -85,7 +129,10 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
       subtitle: s.str(['subtitle']),
       buttonLabel: s.str(['buttonLabel'], 'Explore Designers'),
       imageUrl: image,
-      styleId: s.strOrNull(['styleId']),
+      // The button opens this style; "Search (no style)" opens search.
+      styleId: s.str(['buttonOpens']).toLowerCase().contains('no style')
+          ? null
+          : s.strOrNull(['styleId', 'categoryId']),
     );
   }
 

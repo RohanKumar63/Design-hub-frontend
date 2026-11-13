@@ -20,4 +20,9 @@ abstract interface class StoreSetupRepository {
   /// Signed-in designer: `true` while their store is not set up yet, so
   /// the login opens store setup instead of the dashboard.
   Future<bool> needsSetup();
+
+  /// What the server kept from the designer's sign-up (brand, category
+  /// and, once it keeps them, mobile and address), to start Basic Info
+  /// with. `null` when there is nothing. Empty fields are `''`.
+  Future<StoreBasicInfo?> loadSignupDetails();
 }

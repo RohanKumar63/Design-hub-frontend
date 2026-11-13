@@ -202,7 +202,9 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(id == null ? 'New Arrival added' : 'New Arrival updated'),
+          content: Text(
+            id == null ? 'New Arrival added' : 'New Arrival updated',
+          ),
         ),
       );
   }

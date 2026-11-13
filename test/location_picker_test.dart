@@ -55,16 +55,24 @@ void main() {
     expect(current.city, 'Pune');
   });
 
-  testWidgets('any city can be searched, even one not in the list', (
-    tester,
-  ) async {
+  testWidgets('search only finds cities from the list; others cannot be '
+      'picked', (tester) async {
     await _open(tester, const MockUserAccountRepository());
-    await tester.enterText(find.byType(TextField), 'gorakhpur');
+    await tester.enterText(find.byType(TextField), 'pu');
     await tester.pumpAndSettle();
     expect(find.text('SEARCH RESULTS'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Explore designers in gorakhpur'));
+    expect(find.bySemanticsLabel('Pune'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'gorakhpur');
     await tester.pumpAndSettle();
-    expect(Session.city, 'Gorakhpur');
+    expect(find.textContaining('No city found'), findsOneWidget);
+    expect(find.textContaining('Explore designers in'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'pune');
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Pune'));
+    await tester.pumpAndSettle();
+    expect(Session.city, 'Pune');
   });
 
   testWidgets('live location sets the city from the phone', (tester) async {

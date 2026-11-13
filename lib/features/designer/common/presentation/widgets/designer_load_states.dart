@@ -48,8 +48,11 @@ class DesignerMessage extends StatelessWidget {
 }
 
 /// Bottom padding so the last item clears the floating designer nav bar.
+/// The shell's Scaffold (`extendBody`) already counts the bar in
+/// `MediaQuery.padding.bottom`, so only a small gap is added here
+/// (adding the bar again left a large empty space under every page).
 double designerNavClearance(BuildContext context) =>
-    MediaQuery.paddingOf(context).bottom + 96;
+    MediaQuery.paddingOf(context).bottom + 16;
 
 /// Placeholder for actions whose screen is not designed yet.
 void showDesignerComingSoon(BuildContext context, String what) {

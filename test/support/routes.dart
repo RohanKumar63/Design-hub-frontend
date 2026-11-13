@@ -17,6 +17,8 @@ const publicRoutes = [
   '/designer/account-deleted',
   '/legal/terms',
   '/legal/privacy',
+  '/legal/designer-terms',
+  '/legal/designer-privacy',
 ];
 
 /// Customer pages.

@@ -21,11 +21,11 @@ import '../domain/designer_dashboard.dart';
 /// - No booking or analytics API yet: no upcoming bookings, no booking
 ///   chart, zero views / followers until the server sends them.
 /// - The carousel (`promos`) and the "Grow your brand" card (`tip`) are
-///   admin content (Admin → Designer slider / Tip card), read from
-///   `GET /api/designer/dashboard`. Until that route exists (404 or
-///   unreadable) the app's built-in slides and tip show. `tip: null` from
-///   the server hides the card; promos with an unknown `action` are
-///   skipped.
+///   admin content (Admin → Designer slider / Tip card): `GET
+///   /api/designer-slides` and `GET /api/designer-slides/tip` (or
+///   `promos` / `tip` of `GET /api/designer/dashboard` if it sends them).
+///   Nothing readable → no slides and no tip (never built-in ones). A
+///   slide whose button target is unknown is skipped.
 class ApiDesignerDashboardRepository implements DesignerDashboardRepository {
   const ApiDesignerDashboardRepository({
     required this.store,
@@ -89,17 +89,71 @@ class ApiDesignerDashboardRepository implements DesignerDashboardRepository {
     );
   }
 
-  /// `GET /api/designer/dashboard` → `promos` + `tip`; `null` when the
-  /// route is missing or unreadable (no promos or tip show).
+  /// The admin's designer slider and tip card:
+  /// - `GET /api/designer/dashboard` → `promos` + `tip`, when it sends them;
+  /// - else `GET /api/designer-slides` (Admin → Designer slider) and
+  ///   `GET /api/designer-slides/tip` (Admin → Tip card).
+  /// `null` when nothing could be read (no promos or tip show).
   Future<({List<DashboardPromo> promos, DashboardPromo? tip})?>
   _adminContent() async {
     try {
       final json = await store.api.get('/api/designer/dashboard');
-      if (json is! Map<String, dynamic>) return null;
-      return adminContentFromJson(ApiMap(json).unwrap('data'));
+      if (json is Map<String, dynamic>) {
+        final found = adminContentFromJson(ApiMap(json).unwrap('data'));
+        if (found != null) return found;
+      }
     } catch (_) {
-      return null;
+      // Not on the server: the slider's own routes below.
     }
+    Future<Object?> read(String path) async {
+      try {
+        return await store.api.get(path);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    final (slides, tip) = await (
+      read('/api/designer-slides'),
+      read('/api/designer-slides/tip'),
+    ).wait;
+    if (slides == null && tip == null) return null;
+    return (
+      promos: designerSlidesFromJson(slides),
+      tip: designerTipFromJson(tip),
+    );
+  }
+
+  /// `{ slides: [{ id, title, subtitle, buttonLabel, buttonOpens,
+  /// imageUrl, isActive, showSlide, position }] }` (public for tests):
+  /// shown slides in `position` order; unknown buttons are skipped.
+  static List<DashboardPromo> designerSlidesFromJson(Object? json) {
+    final list = switch (json) {
+      final List<dynamic> l => [
+        for (final s in l)
+          if (s is Map<String, dynamic>) ApiMap(s),
+      ],
+      final Map<String, dynamic> m => ApiMap(
+        m,
+      ).unwrap('data').list(['slides', 'promos', 'items']),
+      _ => const <ApiMap>[],
+    };
+    final shown = [
+      for (final s in list)
+        if (s.any(['isActive']) != false && s.any(['showSlide']) != false) s,
+    ]..sort((a, b) => a.number(['position']).compareTo(b.number(['position'])));
+    return [for (final s in shown) ?_promo(s)];
+  }
+
+  /// `{ tip: { id, title, content, buttonLabel, buttonOpens, isActive } }`
+  /// (public for tests); `null` when off or missing (the card hides).
+  static DashboardPromo? designerTipFromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    final m = ApiMap(json).unwrap('data');
+    final tip = m.json['tip'] is Map<String, dynamic> ? m.unwrap('tip') : m;
+    if (tip.any(['isActive']) == false) return null;
+    if (tip.str(['title']).isEmpty) return null;
+    return _promo(tip);
   }
 
   /// Reads `promos` and `tip` (public for tests). `null` when the answer
@@ -119,18 +173,57 @@ class ApiDesignerDashboardRepository implements DesignerDashboardRepository {
   }
 
   static DashboardPromo? _promo(ApiMap p) {
-    final action = DashboardAction.values
-        .where((a) => a.name == p.str(['action']))
-        .firstOrNull;
+    final action =
+        DashboardAction.values
+            .where((a) => a.name == p.str(['action']))
+            .firstOrNull ??
+        actionOf(p.str(['buttonOpens']));
     if (action == null) return null;
     return DashboardPromo(
       id: p.str(['id', '_id']),
       title: p.str(['title']),
-      subtitle: p.str(['subtitle']),
+      subtitle: p.str(['subtitle', 'content', 'body']),
       buttonLabel: p.str(['buttonLabel']),
       action: action,
       imageUrl: p.strOrNull(['imageUrl', 'image']),
     );
+  }
+
+  /// The admin panel's "Button opens" choice ("Create Reel",
+  /// "Availability", "Bookings"…) → where the app goes; `null` = unknown.
+  /// "Collection(s)" is the app's Collection tab (portfolio categories);
+  /// "New Arrivals" / "Services" the New Arrivals tab.
+  static DashboardAction? actionOf(String label) {
+    final key = label.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+    return switch (key) {
+      'createpost' ||
+      'newpost' ||
+      'post' ||
+      'posts' => DashboardAction.createPost,
+      'createreel' ||
+      'newreel' ||
+      'reel' ||
+      'reels' => DashboardAction.createReel,
+      'availability' ||
+      'myavailability' ||
+      'schedule' => DashboardAction.availability,
+      'newarrivals' ||
+      'newarrival' ||
+      'services' ||
+      'manageservices' ||
+      'managestore' => DashboardAction.services,
+      'collections' ||
+      'collection' ||
+      'mycollection' ||
+      'portfolio' ||
+      'myportfolio' => DashboardAction.portfolio,
+      'bookings' ||
+      'booking' ||
+      'viewbookings' ||
+      'managebookings' => DashboardAction.bookings,
+      'tips' || 'help' || 'support' || 'helpsupport' => DashboardAction.tips,
+      _ => null,
+    };
   }
 
   /// How many posts (photo and video) the designer has published:

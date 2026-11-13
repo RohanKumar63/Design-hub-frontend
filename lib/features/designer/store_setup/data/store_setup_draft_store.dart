@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/media/media_picker.dart';
 import '../../../../core/session/session.dart';
+import '../../store_location/domain/store_location.dart';
 import '../domain/store_setup_models.dart';
 
 /// What the designer has typed and picked in store setup so far, step by
@@ -21,6 +22,12 @@ import '../domain/store_setup_models.dart';
 /// Cleared after publishing and on sign-out.
 abstract final class StoreSetupDraftStore {
   static StoreBasicInfo? basicInfo;
+
+  /// Basic Info → "Use my current location": the city and map pin the
+  /// phone found, saved as the store location after publishing. This
+  /// phone run only (after a restart the designer can set it again in
+  /// My Profile → Store Location).
+  static StoreLocation? location;
   static List<ServiceFormValues> services = const [];
   static List<PortfolioDraft> portfolio = const [];
 
@@ -161,6 +168,7 @@ abstract final class StoreSetupDraftStore {
     final owner = _key;
     _saveTimer?.cancel();
     basicInfo = null;
+    location = null;
     services = const [];
     portfolio = const [];
     _files.clear();

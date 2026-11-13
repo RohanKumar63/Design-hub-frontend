@@ -20,6 +20,7 @@ import 'package:design_hub/features/designer/store_setup/domain/store_setup_mode
 ApiDesignerDashboardRepository _repo({
   required Object me,
   Object store = const {},
+  Map<String, Object> admin = const {},
 }) {
   final api = ApiClient(
     baseUrl: 'https://api.test',
@@ -29,6 +30,7 @@ ApiDesignerDashboardRepository _repo({
         s,
         headers: {'content-type': 'application/json'},
       );
+      if (admin[r.url.path] case final body?) return json(body);
       switch (r.url.path) {
         case '/api/auth/designer/me':
           return me is int ? json({'message': 'down'}, me) : json({'user': me});
@@ -110,6 +112,102 @@ void main() {
     expect(d.upcomingBookings, isEmpty);
     expect(d.trend, isNull);
     expect(d.store.name, isNot('Aarna Couture'));
+  });
+
+  test('admin designer slider and tip card reach the dashboard', () async {
+    // The real answers (2026-11-14), plus a hidden slide and an unknown
+    // button target.
+    final d = await _repo(
+      me: {'setupRequired': false, 'setupCompleted': true},
+      store: {
+        'store': {
+          'basicInfo': {'businessName': 'Asha Studio'},
+        },
+      },
+      admin: {
+        '/api/designer-slides': {
+          'slides': [
+            {
+              'id': 3,
+              'title': 'Build Your Couture Portfolio',
+              'subtitle': 'Organize your luxury collection by categories.',
+              'buttonLabel': 'Collections',
+              'buttonOpens': 'Collections',
+              'imageUrl': 'https://x.test/api/designer-slides/images/3.webp',
+              'isActive': true,
+              'showSlide': true,
+              'position': 3,
+            },
+            {
+              'id': 2,
+              'title': 'Offer Bespoke Tailoring & Couture',
+              'subtitle': 'Set custom pricing.',
+              'buttonLabel': 'Create Reel',
+              'buttonOpens': 'Create Reel',
+              'imageUrl': 'https://x.test/api/designer-slides/images/2.webp',
+              'isActive': true,
+              'showSlide': true,
+              'position': 2,
+            },
+            {
+              'id': 6,
+              'title': 'test',
+              'buttonLabel': 'tegdt',
+              'buttonOpens': 'Availability',
+              'isActive': true,
+              'showSlide': true,
+              'position': 4,
+            },
+            {
+              'id': 7,
+              'title': 'Hidden',
+              'buttonOpens': 'Create Post',
+              'showSlide': false,
+              'position': 0,
+            },
+            {
+              'id': 8,
+              'title': 'Somewhere new',
+              'buttonOpens': 'Something else',
+              'position': 1,
+            },
+          ],
+        },
+        '/api/designer-slides/tip': {
+          'tip': {
+            'id': 1,
+            'title': 'Boost Your Client Bookings',
+            'content': 'Keep your studio hours updated.',
+            'buttonLabel': 'View Bookings',
+            'buttonOpens': 'Bookings',
+            'isActive': true,
+          },
+        },
+      },
+    ).loadDashboard();
+    expect(d.promos.map((p) => p.id), ['2', '3', '6']);
+    expect(d.promos.map((p) => p.action), [
+      DashboardAction.createReel,
+      DashboardAction.portfolio,
+      DashboardAction.availability,
+    ]);
+    expect(d.promos.first.imageUrl, contains('/designer-slides/images/2'));
+    expect(d.tip!.title, 'Boost Your Client Bookings');
+    expect(d.tip!.subtitle, 'Keep your studio hours updated.');
+    expect(d.tip!.action, DashboardAction.bookings);
+  });
+
+  test('tip card turned off in the admin hides it', () {
+    expect(
+      ApiDesignerDashboardRepository.designerTipFromJson({
+        'tip': {'title': 'Off', 'buttonOpens': 'Bookings', 'isActive': false},
+      }),
+      isNull,
+    );
+    expect(
+      ApiDesignerDashboardRepository.designerTipFromJson({'tip': null}),
+      isNull,
+    );
   });
 
   testWidgets('the dashboard opens store setup when it is not set up', (

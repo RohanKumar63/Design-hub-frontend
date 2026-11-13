@@ -1,5 +1,6 @@
 import '../../../../core/media/media_picker.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_json.dart';
 import '../../../../core/network/api_names.dart';
 import '../domain/store_setup_models.dart';
 import '../domain/store_setup_repository.dart';
@@ -27,6 +28,39 @@ class ApiStoreSetupRepository implements StoreSetupRepository {
     final json = await _api.get('/api/auth/designer/me');
     final user = (json as Map<String, dynamic>)['user'] as Map?;
     return user?['setupRequired'] == true || user?['setupCompleted'] == false;
+  }
+
+  /// `GET /api/designer/setup/basic-info` → `{ basicInfo: { businessName,
+  /// category, … } }`: the brand and category given at sign-up (the
+  /// server keeps no address or phone yet; read when it does).
+  @override
+  Future<StoreBasicInfo?> loadSignupDetails() async {
+    final json = await _api.get('$_base/basic-info');
+    if (json is! Map<String, dynamic>) return null;
+    final m = ApiMap(json).unwrap('data');
+    final info = m.unwrap('basicInfo');
+    String read(List<String> keys) =>
+        info.str(keys).isNotEmpty ? info.str(keys) : m.str(keys);
+    final digits = read(['phoneNumber', 'phone', 'mobile'])
+        .replaceAll(RegExp(r'\D'), '');
+    final result = StoreBasicInfo(
+      brandName: read(['businessName', 'brandName']),
+      category: read(['category']),
+      experience: '',
+      // Last 10 digits: "+919876543210" → "9876543210".
+      mobile: digits.length > 10
+          ? digits.substring(digits.length - 10)
+          : digits,
+      tagline: read(['tagline']),
+      studioAddress: read(['studioAddress', 'address']),
+    );
+    final empty = [
+      result.brandName,
+      result.category,
+      result.mobile,
+      result.studioAddress,
+    ].every((s) => s.isEmpty);
+    return empty ? null : result;
   }
 
   @override

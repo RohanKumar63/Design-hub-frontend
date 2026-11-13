@@ -23,6 +23,10 @@ abstract final class AppRoutes {
   static String legal(String slug) => '/legal/$slug';
   static const String legalPattern = '/legal/:doc';
 
+  /// The designers' own Terms & Conditions / Privacy Policy.
+  static const String designerTerms = '/legal/designer-terms';
+  static const String designerPrivacy = '/legal/designer-privacy';
+
   // Designer section.
   static const String designerLogin = '/designer/login';
   static const String designerHome = '/designer/home';

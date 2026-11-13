@@ -85,6 +85,8 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
       AppRoutes.designerAvailability,
     ),
     DashboardAction.services => context.go(AppRoutes.designerServices),
+    DashboardAction.portfolio => context.go(AppRoutes.designerPortfolio),
+    DashboardAction.bookings => context.go(AppRoutes.designerBookings),
     DashboardAction.tips => context.push(AppRoutes.designerSupport),
   };
 
@@ -316,9 +318,10 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final booking = AppFeatures.instance.booking;
     final bookings = data.upcomingBookings;
-    // Slides / tips that lead to availability need booking on.
+    // Slides / tips that lead to availability or bookings need booking on.
     bool shown(DashboardAction a) =>
-        booking || a != DashboardAction.availability;
+        booking ||
+        (a != DashboardAction.availability && a != DashboardAction.bookings);
     final tip = data.tip != null && shown(data.tip!.action) ? data.tip : null;
     final trend = booking ? data.trend : null;
     final promos = [

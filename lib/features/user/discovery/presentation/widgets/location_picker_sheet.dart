@@ -9,8 +9,10 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../account/domain/user_account.dart';
 
 /// The location popup behind the city label on Home and search (like the
-/// food-delivery apps, but nothing is delivered): live location, or any
-/// city to browse its designers. There is no address anywhere in the app:
+/// food-delivery apps, but nothing is delivered): live location, or a
+/// city from the backend's list (`loadCities`) to browse its designers.
+/// The search box only filters that list: a typed name that is not on it
+/// cannot be chosen. There is no address anywhere in the app:
 /// the location is kept only for records and analytics.
 ///
 /// [firstTime]: Home opens it once on a new account ("Where should we look?").
@@ -77,14 +79,12 @@ class LocationPickerSheet extends StatefulWidget {
 
 class _LocationPickerSheetState extends State<LocationPickerSheet> {
   final _query = TextEditingController();
-  late final Future<List<String>> _cities = widget.repository.loadCities();
+  late Future<List<String>> _cities = widget.repository.loadCities();
   CurrentLocation? _current;
 
   /// Live location or a city being applied.
   String? _busy;
   String? _error;
-
-  static const _maxCityLength = 40;
 
   @override
   void initState() {
@@ -139,15 +139,12 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
 
   void _useLive() => _run('live', widget.repository.useCurrentLocation);
 
+  /// [city] is always one of the backend's cities.
   void _pick(String city) =>
       _run(city, () => widget.repository.browseCity(city));
 
-  /// "new  delhi" → "New Delhi".
-  static String _titleCase(String s) => s
-      .trim()
-      .split(RegExp(r'\s+'))
-      .map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1))
-      .join(' ');
+  void _retryCities() =>
+      setState(() => _cities = widget.repository.loadCities());
 
   @override
   Widget build(BuildContext context) {
@@ -211,13 +208,8 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                             ? null
                             : Session.city,
                         busyCity: _busy == 'live' ? null : _busy,
-                        onPick: (c) => _pick(
-                          _titleCase(
-                            c.length > _maxCityLength
-                                ? c.substring(0, _maxCityLength)
-                                : c,
-                          ),
-                        ),
+                        onPick: _pick,
+                        onRetry: _retryCities,
                       ),
                     ),
                     const SizedBox(height: 22),
@@ -304,7 +296,7 @@ class _SearchField extends StatelessWidget {
       textInputAction: TextInputAction.search,
       style: AppText.body(size: 14, color: AppColors.textPrimary),
       decoration: InputDecoration(
-        hintText: 'Search for a city',
+        hintText: 'Search cities',
         hintStyle: AppText.body(size: 14, color: AppColors.textHint),
         filled: true,
         fillColor: AppColors.surface,
@@ -499,8 +491,8 @@ class _ErrorNote extends StatelessWidget {
   }
 }
 
-/// Popular cities as chips; while typing, the matches as rows plus the
-/// typed name itself (any city can be browsed).
+/// The backend's cities as chips; while typing, only the cities that match
+/// (a name that is not on the list cannot be picked).
 class _CityChoices extends StatelessWidget {
   const _CityChoices({
     required this.cities,
@@ -509,6 +501,7 @@ class _CityChoices extends StatelessWidget {
     required this.selected,
     required this.busyCity,
     required this.onPick,
+    required this.onRetry,
   });
 
   /// `null` while loading.
@@ -520,53 +513,71 @@ class _CityChoices extends StatelessWidget {
   final String? selected;
   final String? busyCity;
   final ValueChanged<String> onPick;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final all = cities ?? const <String>[];
+    if (failed) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Note('Could not load cities. Check your connection.'),
+          const SizedBox(height: 6),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
+        ],
+      );
+    }
+    final all = cities;
+    if (all == null) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(12),
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
+    if (all.isEmpty) return const _Note('No cities are available yet.');
     if (query.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const _Eyebrow('POPULAR CITIES'),
           const SizedBox(height: 12),
-          if (cities == null && !failed)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(12),
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-            )
-          else if (failed)
-            Text(
-              'Could not load cities. Search for yours above.',
-              style: AppText.body(size: 12, color: AppColors.textSecondary),
-            )
-          else
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final c in all)
-                  _CityChip(
-                    city: c,
-                    selected: c == selected,
-                    busy: c == busyCity,
-                    onTap: () => onPick(c),
-                  ),
-              ],
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final c in all)
+                _CityChip(
+                  city: c,
+                  selected: c == selected,
+                  busy: c == busyCity,
+                  onTap: () => onPick(c),
+                ),
+            ],
+          ),
         ],
       );
     }
     final q = query.toLowerCase();
-    final matches = all.where((c) => c.toLowerCase().contains(q)).toList();
-    final exact = all.any((c) => c.toLowerCase() == q);
+    final matches = [
+      ...all.where((c) => c.toLowerCase().startsWith(q)),
+      ...all.where(
+        (c) => !c.toLowerCase().startsWith(q) && c.toLowerCase().contains(q),
+      ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const _Eyebrow('SEARCH RESULTS'),
         const SizedBox(height: 6),
+        if (matches.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: _Note(
+              'No city found for “$query”. Pick one of the cities we serve.',
+            ),
+          ),
         for (final c in matches)
           _CityRow(
             title: c,
@@ -574,14 +585,21 @@ class _CityChoices extends StatelessWidget {
             busy: c == busyCity,
             onTap: () => onPick(c),
           ),
-        if (!exact)
-          _CityRow(
-            title: 'Explore designers in “$query”',
-            busy: busyCity?.toLowerCase() == q,
-            onTap: () => onPick(query),
-            semanticLabel: 'Explore designers in $query',
-          ),
       ],
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: AppText.body(size: 12, color: AppColors.textSecondary),
     );
   }
 }
@@ -676,21 +694,19 @@ class _CityRow extends StatelessWidget {
     required this.onTap,
     this.selected = false,
     this.busy = false,
-    this.semanticLabel,
   });
 
   final String title;
   final bool selected;
   final bool busy;
   final VoidCallback onTap;
-  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       selected: selected,
-      label: semanticLabel ?? title,
+      label: title,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

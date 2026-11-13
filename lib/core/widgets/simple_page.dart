@@ -42,8 +42,11 @@ class SimplePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Inside the designer shell the bottom bar is already part of `inset`
+    // (its Scaffold uses `extendBody`), so the gaps are the same as on a
+    // page without the bar. [inDesignerShell] stays for clarity.
     final inset = MediaQuery.paddingOf(context).bottom;
-    final clear = inDesignerShell ? inset + 96 : inset + 24;
+    final clear = inset + 24;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -91,7 +94,7 @@ class SimplePage extends StatelessWidget {
                   20,
                   8,
                   20,
-                  inDesignerShell ? inset + 88 : inset + 16,
+                  inset + 12,
                 ),
                 child: bottom,
               ),

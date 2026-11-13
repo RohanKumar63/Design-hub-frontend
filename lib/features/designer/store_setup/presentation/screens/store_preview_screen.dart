@@ -12,6 +12,9 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
+import '../../../../../core/session/session.dart';
+import '../../../auth/data/signup_details_store.dart';
+import '../../../store_location/domain/store_location.dart';
 import '../../data/store_setup_draft_store.dart';
 import '../../domain/store_setup_models.dart';
 import '../../domain/store_setup_repository.dart';
@@ -53,6 +56,8 @@ class _StorePreviewScreenState extends State<StorePreviewScreen> {
     setState(() => _publishing = true);
     try {
       await _repository.publish(widget.draft);
+      unawaited(_saveLocation(StoreSetupDraftStore.location));
+      unawaited(SignupDetailsStore.clear(Session.user?.email ?? ''));
       // Published: the saved form is no longer needed.
       unawaited(StoreSetupDraftStore.clear());
       if (!mounted) return;
@@ -70,6 +75,30 @@ class _StorePreviewScreenState extends State<StorePreviewScreen> {
       );
     } finally {
       if (mounted) setState(() => _publishing = false);
+    }
+  }
+
+  /// The city and pin from Basic Info's "Use my current location", as the
+  /// store location (`PUT /api/designer/store/location`). Never blocks
+  /// publishing: the designer can set it later in Store Location.
+  Future<void> _saveLocation(StoreLocation? found) async {
+    if (found == null) return;
+    final info = widget.draft.basicInfo;
+    final address = info?.studioAddress.trim() ?? '';
+    try {
+      await Services.instance.storeLocation.save(
+        StoreLocation(
+          storeName: info?.brandName ?? '',
+          addressLine: address.isNotEmpty ? address : found.area,
+          area: found.area.isNotEmpty ? found.area : found.city,
+          city: found.city,
+          pincode: found.pincode,
+          latitude: found.latitude,
+          longitude: found.longitude,
+        ),
+      );
+    } catch (_) {
+      // Set later in My Profile → Store Location.
     }
   }
 
