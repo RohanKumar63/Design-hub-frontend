@@ -194,9 +194,9 @@ class _FilterSheetState extends State<_FilterSheet> {
                     children: [
                       const Expanded(
                         child: _SectionTitle(
-                          title: 'Collection Budget',
+                          title: 'New Arrival Budget',
                           subtitle:
-                              'Select your preferred collection price range.',
+                              'Select your preferred new arrival price range.',
                           bottom: 4,
                         ),
                       ),

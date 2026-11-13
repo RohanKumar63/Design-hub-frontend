@@ -11,8 +11,8 @@ import '../../../../../core/widgets/app_icon.dart';
 enum DesignerTab {
   home('Home', AppIcons.house),
   bookings('Bookings', AppIcons.calendar),
-  services('Collections', AppIcons.briefcase),
-  portfolio('Portfolio', AppIcons.image),
+  services('New Arrivals', AppIcons.briefcase),
+  portfolio('Collection', AppIcons.image),
   profile('Profile', AppIcons.user);
 
   const DesignerTab(this.label, this.icon);

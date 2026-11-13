@@ -314,7 +314,7 @@ class _Form extends StatelessWidget {
             const SizedBox(height: 14),
             Row(
               children: [
-                Expanded(child: _SectionTitle('Select Collection')),
+                Expanded(child: _SectionTitle('Select New Arrival')),
                 Semantics(
                   button: true,
                   child: GestureDetector(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
@@ -600,7 +601,7 @@ class ProfileTabs extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppDecor.cardShadows,
       ),
       padding: const EdgeInsets.all(3),
       child: Row(

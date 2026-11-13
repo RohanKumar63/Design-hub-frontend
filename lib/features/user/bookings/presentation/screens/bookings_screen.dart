@@ -188,29 +188,20 @@ class _FilterTabs extends StatelessWidget {
         itemBuilder: (context, i) {
           final filter = _Filter.values[i];
           final active = filter == selected;
-          return Semantics(
-            button: true,
+          return ChoiceChip(
             selected: active,
-            label: filter.label,
-            child: GestureDetector(
-              onTap: () => onChanged(filter),
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: active ? 20 : 16,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: active ? AppColors.primary : AppColors.surfaceVariant,
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                child: Text(
-                  filter.label,
-                  style: AppText.body(
-                    size: 13,
-                    weight: active ? FontWeight.w600 : FontWeight.w500,
-                    color: active ? AppColors.surface : AppColors.textSecondary,
-                  ),
-                ),
+            onSelected: (_) => onChanged(filter),
+            showCheckmark: false,
+            side: active
+                ? BorderSide.none
+                : const BorderSide(color: AppColors.border),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+            label: Text(
+              filter.label,
+              style: AppText.body(
+                size: 13,
+                weight: FontWeight.w600,
+                color: active ? AppColors.onPrimary : AppColors.textPrimary,
               ),
             ),
           );
@@ -229,6 +220,8 @@ class _PromoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     // Grows past 185 if text scaling / long copy needs it, instead of overflowing.
     return Container(
+      // Same side margin as the cards below.
+      margin: const EdgeInsets.symmetric(horizontal: 24),
       constraints: const BoxConstraints(minHeight: 185),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(

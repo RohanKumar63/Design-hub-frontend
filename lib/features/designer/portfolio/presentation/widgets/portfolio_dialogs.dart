@@ -66,7 +66,7 @@ Future<bool> deletePortfolioCategory(
     title: 'Delete "${category.title}"?',
     message:
         'The category and its $count ${count == 1 ? 'image' : 'images'} '
-        'will be removed from your portfolio.',
+        'will be removed from your collection.',
     confirmLabel: 'Delete',
     cancelLabel: 'Cancel',
     destructive: true,

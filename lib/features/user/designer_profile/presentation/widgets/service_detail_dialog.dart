@@ -146,7 +146,7 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
               if (s.about.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 Text(
-                  'About this Collection',
+                  'About this New Arrival',
                   style: AppText.heading(
                     size: 18,
                     weight: FontWeight.w600,

@@ -95,7 +95,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Crafted for\nEvery Occasion'), findsOneWidget);
-    expect(find.text('${d.services.length} Collections'), findsOneWidget);
+    expect(find.text('${d.services.length} New Arrivals'), findsOneWidget);
     expect(
       tester.widget<ServicesScreen>(find.byType(ServicesScreen)).designerId,
       d.id,
@@ -108,7 +108,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pumpAndSettle();
-    expect(find.text('No collections match "zzz".'), findsOneWidget);
+    expect(find.text('No new arrivals match "zzz".'), findsOneWidget);
   });
 
   testWidgets('a collection opens its popup; Book Now books that collection', (
@@ -120,7 +120,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel(RegExp('^${service.title},')));
     await tester.pumpAndSettle();
-    expect(find.text('About this Collection'), findsOneWidget);
+    expect(find.text('About this New Arrival'), findsOneWidget);
     expect(find.text(service.about), findsOneWidget);
     expect(find.text('1/${service.photoUrls.length}'), findsOneWidget);
 
@@ -147,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.text('About this Collection'), findsNothing);
+    expect(find.text('About this New Arrival'), findsNothing);
   });
 
   testWidgets('booking page opens with the chosen collection selected', (

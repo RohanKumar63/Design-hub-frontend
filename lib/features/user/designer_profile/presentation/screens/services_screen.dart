@@ -86,7 +86,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
               list = _MessageSliver(
                 text: snapshot.error is DesignerNotFoundException
                     ? 'This designer is no longer available.'
-                    : 'Could not load collections.',
+                    : 'Could not load new arrivals.',
                 actionLabel: snapshot.error is DesignerNotFoundException
                     ? null
                     : 'Retry',
@@ -101,8 +101,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   if (shown.isEmpty)
                     _MessageSliver(
                       text: all.isEmpty
-                          ? 'No collections yet.'
-                          : 'No collections match "${_query.trim()}".',
+                          ? 'No new arrivals yet.'
+                          : 'No new arrivals match "${_query.trim()}".',
                     )
                   else
                     SliverList.separated(
@@ -245,7 +245,7 @@ class _Hero extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Explore our range of premium collections to create '
+                            'Explore our range of premium new arrivals to create '
                             'your perfect look.',
                             style: AppText.body(
                               size: 11,
@@ -310,7 +310,7 @@ class _SearchField extends StatelessWidget {
                 decoration: InputDecoration(
                   isCollapsed: true,
                   border: InputBorder.none,
-                  hintText: 'Search collections...',
+                  hintText: 'Search new arrivals...',
                   hintStyle: AppText.body(
                     size: 13,
                     color: AppColors.textSecondary,
@@ -340,7 +340,7 @@ class _ListHeader extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              'Our Collections',
+              'Our New Arrivals',
               style: AppText.heading(
                 size: 22,
                 weight: FontWeight.w600,
@@ -350,7 +350,7 @@ class _ListHeader extends StatelessWidget {
             ),
           ),
           Text(
-            '$count ${count == 1 ? 'Collection' : 'Collections'}',
+            '$count ${count == 1 ? 'New Arrival' : 'New Arrivals'}',
             style: AppText.body(size: 12, color: AppColors.textSecondary),
           ),
         ],

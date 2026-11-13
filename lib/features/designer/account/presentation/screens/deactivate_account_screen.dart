@@ -106,7 +106,7 @@ class _DeactivateAccountScreenState extends State<DeactivateAccountScreen> {
               InfoRow(
                 icon: AppIcons.shieldCheck,
                 title: 'Nothing is deleted',
-                detail: 'Posts, reels, portfolio and reviews are kept.',
+                detail: 'Posts, reels, collection and reviews are kept.',
               ),
             ],
           ),

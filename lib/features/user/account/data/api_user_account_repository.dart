@@ -1,5 +1,6 @@
 import '../../../../core/media/media_picker.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_json.dart';
 import '../../../../core/session/session.dart';
 import '../domain/user_account.dart';
 import 'mock_user_account_repository.dart';
@@ -88,6 +89,160 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     );
     _profile =
         (json as Map<String, dynamic>?)?['profile'] as Map<String, dynamic>?;
+  }
+
+  // ---- Where the customer browses (the location popup) ----
+
+  static const _locationPath = '/api/me/location';
+
+  /// Set after `/api/me/location` answers 404, so a missing route is not
+  /// asked again on every location change in this run.
+  bool _noLocationRoute = false;
+
+  /// Popular cities: `GET /api/cities` (`["Pune", …]`, `{ cities: […] }`
+  /// or `[{ name }]`). No route or an empty list → the app's own list.
+  @override
+  Future<List<String>> loadCities() async {
+    try {
+      final json = await _api.get('/api/cities', auth: false);
+      final raw = switch (json) {
+        final List<dynamic> l => l,
+        {'cities': final List<dynamic> l} => l,
+        {'data': final List<dynamic> l} => l,
+        _ => const <dynamic>[],
+      };
+      final cities = [
+        for (final c in raw)
+          if (c is String && c.trim().isNotEmpty)
+            c.trim()
+          else if (c is Map<String, dynamic>)
+            if (ApiMap(c).str(['name', 'city']).trim() case final n
+                when n.isNotEmpty)
+              n,
+      ];
+      if (cities.isNotEmpty) return cities;
+    } catch (_) {
+      // Not on the server yet.
+    }
+    return super.loadCities();
+  }
+
+  /// The choice lives on the phone only until the app restarts, so a new
+  /// run (or a new phone) reads it back from the server: first
+  /// `GET /api/me/location`, else the city saved on `/api/profile`.
+  /// Without either, Home asks once with the location popup.
+  @override
+  Future<LocationPreferences> loadLocation() async {
+    final local = await super.loadLocation();
+    if (local.current.isSet) return local;
+    final city = await _serverCity();
+    if (city == null || city.isEmpty) return local;
+    return LocationPreferences(current: await super.browseCity(city));
+  }
+
+  /// The city the server last saved for this customer, or `null`.
+  Future<String?> _serverCity() async {
+    if (!_noLocationRoute) {
+      try {
+        final json = await _api.get(_locationPath);
+        if (json is Map<String, dynamic>) {
+          final city = ApiMap(json).unwrap('data').str(['city']).trim();
+          if (city.isNotEmpty) return city;
+        }
+      } on ApiException catch (e) {
+        if (e.status == 404) _noLocationRoute = true;
+      } catch (_) {
+        // Fall through to the profile.
+      }
+    }
+    try {
+      final profile = (await _load())['profile'] as Map<String, dynamic>?;
+      return (profile?['location'] as String?)?.trim();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<CurrentLocation> useCurrentLocation() async {
+    final l = await super.useCurrentLocation();
+    await _send(l);
+    return l;
+  }
+
+  @override
+  Future<void> syncLocation() async {
+    final before = Session.user;
+    await super.syncLocation();
+    final after = Session.user;
+    // Only when the phone actually moved (or changed city).
+    if (after == null ||
+        after.latitude == null ||
+        (before?.latitude == after.latitude &&
+            before?.longitude == after.longitude &&
+            before?.city == after.city)) {
+      return;
+    }
+    final prefs = await super.loadLocation();
+    await _send(prefs.current);
+  }
+
+  @override
+  Future<CurrentLocation> browseCity(String city) async {
+    final l = await super.browseCity(city);
+    await _send(l);
+    return l;
+  }
+
+  @override
+  Future<CurrentLocation> setLocationEnabled({required bool enabled}) async {
+    final l = await super.setLocationEnabled(enabled: enabled);
+    // Turning location on goes through [useCurrentLocation], which sends.
+    if (!enabled) await _send(l);
+    return l;
+  }
+
+  /// Saves where the customer browses. Never fails the popup: browsing
+  /// works on the phone either way, and the server catches up next time.
+  /// - `PUT /api/me/location`: `{ mode: "live", latitude, longitude, city,
+  ///   address }` or `{ mode: "city", city }` (BACKEND_GUIDE §9);
+  /// - `PUT /api/profile` `location`: the city, on the live route, so the
+  ///   choice survives a restart even before `/api/me/location` exists.
+  Future<void> _send(CurrentLocation l) async {
+    final user = Session.user;
+    if (user == null || l.city.isEmpty) return;
+    if (!_noLocationRoute) {
+      try {
+        await _api.put(
+          _locationPath,
+          body: l.enabled && user.latitude != null && user.longitude != null
+              ? {
+                  'mode': 'live',
+                  'latitude': user.latitude,
+                  'longitude': user.longitude,
+                  'city': l.city,
+                  'address': l.address,
+                }
+              : {'mode': 'city', 'city': l.city},
+        );
+      } on ApiException catch (e) {
+        if (e.status == 404) _noLocationRoute = true;
+      } catch (_) {
+        // Offline: the next change sends it again.
+      }
+    }
+    try {
+      if (_profile == null) await _load();
+      if ((_profile?['location'] as String?)?.trim() == l.city) return;
+      // PUT replaces the profile: send gender and interests back as they are.
+      await _put(
+        gender: _gender(_profile?['gender']),
+        city: l.city,
+        interests: _interestsOf(_profile),
+      );
+    } catch (_) {
+      // Kept on the phone.
+    }
   }
 
   static UserDetails _merge(UserDetails local, Map<String, dynamic> json) {

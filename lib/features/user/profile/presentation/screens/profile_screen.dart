@@ -11,6 +11,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/app_surfaces.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../domain/profile_repository.dart';
 import '../../domain/user_profile.dart';
@@ -108,14 +109,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _Header(profile: profile, onEdit: _editProfile),
                 if (!profile.isComplete)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 2),
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 2),
                     child: _CompleteProfileBanner(onTap: _editProfile),
                   ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(
-                    24,
-                    profile.isComplete ? 20 : 2,
-                    24,
+                    20,
+                    profile.isComplete ? 20 : 14,
+                    20,
                     0,
                   ),
                   // Wishlist count follows the hearts live.
@@ -135,41 +136,55 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
                   child: Column(
                     children: [
-                      _MenuRow(
-                        icon: AppIcons.mapPin,
-                        title: 'My Location',
-                        subtitle: 'Live location or a city to explore',
-                        onTap: () => _open(AppRoutes.userLocation),
+                      SettingsGroup(
+                        label: 'Preferences',
+                        children: [
+                          SettingsTile(
+                            icon: AppIcons.mapPin,
+                            title: 'My Location',
+                            subtitle: 'Live location or a city to explore',
+                            onTap: () => _open(AppRoutes.userLocation),
+                          ),
+                          SettingsTile(
+                            icon: AppIcons.bell,
+                            title: 'Notifications',
+                            subtitle: 'Manage your notification preferences',
+                            onTap: () => context.push(
+                              AppRoutes.userNotificationSettings,
+                            ),
+                          ),
+                        ],
                       ),
-                      _MenuRow(
-                        icon: AppIcons.circleHelp,
-                        title: 'Help & Support',
-                        subtitle: "We're here for you",
-                        onTap: () => context.push(AppRoutes.userHelp),
+                      const SizedBox(height: 22),
+                      SettingsGroup(
+                        label: 'Account',
+                        children: [
+                          SettingsTile(
+                            icon: AppIcons.settings,
+                            title: 'Account Settings',
+                            subtitle: 'Privacy, security and account deletion',
+                            onTap: () =>
+                                context.push(AppRoutes.userAccountSettings),
+                          ),
+                          SettingsTile(
+                            icon: AppIcons.circleHelp,
+                            title: 'Help & Support',
+                            subtitle: "We're here for you",
+                            onTap: () => context.push(AppRoutes.userHelp),
+                          ),
+                          SettingsTile(
+                            icon: AppIcons.logOut,
+                            title: 'Logout',
+                            subtitle: "Come back soon. We'll miss you",
+                            onTap: _logout,
+                            destructive: true,
+                          ),
+                        ],
                       ),
-                      _MenuRow(
-                        icon: AppIcons.bell,
-                        title: 'Notifications',
-                        subtitle: 'Manage your notification preferences',
-                        onTap: () =>
-                            context.push(AppRoutes.userNotificationSettings),
-                      ),
-                      _MenuRow(
-                        icon: AppIcons.settings,
-                        title: 'Account Settings',
-                        subtitle: 'Privacy, security and account deletion',
-                        onTap: () =>
-                            context.push(AppRoutes.userAccountSettings),
-                      ),
-                      _MenuRow(
-                        icon: AppIcons.logOut,
-                        title: 'Logout',
-                        subtitle: "Come back soon. We'll miss you",
-                        onTap: _logout,
-                      ),
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
@@ -459,37 +474,40 @@ class _MetricsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _MetricCard(
-            icon: AppIcons.heart,
-            value: Formatters.countOrEmpty(
-              wishlistCount,
-              empty: 'No saved items',
-              singular: 'saved item',
-              plural: 'saved items',
+    // Same height whatever the values say.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _MetricCard(
+              icon: AppIcons.heart,
+              value: Formatters.countOrEmpty(
+                wishlistCount,
+                empty: 'No saved items',
+                singular: 'saved item',
+                plural: 'saved items',
+              ),
+              label: 'Wishlist',
+              onTap: onWishlist,
             ),
-            label: 'Wishlist',
-            onTap: onWishlist,
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _MetricCard(
-            icon: AppIcons.coins,
-            value: Formatters.countOrEmpty(
-              profile.coinBalance,
-              empty: 'Start earning',
-              singular: 'coin',
-              plural: 'coins',
+          const SizedBox(width: 14),
+          Expanded(
+            child: _MetricCard(
+              icon: AppIcons.coins,
+              value: Formatters.countOrEmpty(
+                profile.coinBalance,
+                empty: 'Start earning',
+                singular: 'coin',
+                plural: 'coins',
+              ),
+              label: 'Coins',
+              onTap: onCoins,
             ),
-            label: 'Coins',
-            onTap: onCoins,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -511,137 +529,50 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _tappable(
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-        // No fill of its own (same as the page), so the tap ripple shows.
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
-        child: Column(
-          children: [
-            AppIcon(icon, size: 28, color: AppColors.primary),
-            const SizedBox(height: 8),
-            // Room for two lines in every tile, so the labels below
-            // stay on one line whatever the values say.
-            SizedBox(
-              height: 32,
-              child: Center(
-                child: Text(
+    return AppCard(
+      onTap: onTap,
+      semanticLabel: '$label: $value',
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.primaryLight,
+              shape: BoxShape.circle,
+            ),
+            child: AppIcon(icon, size: 20, color: AppColors.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: AppText.body(
+                    size: 14,
+                    weight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
                   value,
-                  textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.body(
-                    size: 12,
+                    size: 11.5,
                     weight: FontWeight.w500,
                     color: AppColors.textSecondary,
-                    height: 16 / 12,
                   ),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: AppText.body(
-                size: 13,
-                weight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Ripple + button semantics when [onTap] is set.
-  Widget _tappable(Widget child) {
-    final onTap = this.onTap;
-    if (onTap == null) return child;
-    return Semantics(
-      button: true,
-      label: '$label: $value',
-      excludeSemantics: true,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-class _MenuRow extends StatelessWidget {
-  const _MenuRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final String icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: title,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
-          child: Row(
-            children: [
-              AppIcon(icon, size: 22, color: AppColors.primary),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            title,
-                            style: AppText.body(
-                              size: 15,
-                              weight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: AppText.body(
-                        size: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const AppIcon(
-                AppIcons.chevronRight,
-                size: 16,
-                color: AppColors.textSecondary,
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

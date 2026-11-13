@@ -113,7 +113,7 @@ class _SignupScreenState extends State<SignupScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: Stack(
         children: [
           const AuthWaveFooter(height: 204),

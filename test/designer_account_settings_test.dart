@@ -118,7 +118,7 @@ void main() {
         await _openRoute(tester, route);
         expect(tester.takeException(), isNull);
         expect(find.text(text), findsWidgets);
-        expect(find.text('Portfolio'), findsOneWidget);
+        expect(find.text('Collection'), findsOneWidget);
       });
     }
 
@@ -128,7 +128,7 @@ void main() {
       await _openRoute(tester, '/designer/account-deleted');
       expect(tester.takeException(), isNull);
       expect(find.text('Account Deleted'), findsOneWidget);
-      expect(find.text('Portfolio'), findsNothing);
+      expect(find.text('Collection'), findsNothing);
       await _scrollTo(tester, find.text('Back to Welcome'));
       expect(find.text('Back to Welcome'), findsOneWidget);
     });

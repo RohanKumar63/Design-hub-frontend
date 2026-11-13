@@ -456,12 +456,12 @@ class _Body extends StatelessWidget {
             DesignerTab.store => StoreTab(
               profile: p,
               onViewAll: (section) => switch (section) {
-                'Portfolio' => context.push(AppRoutes.portfolio(p.id)),
+                'Collection' => context.push(AppRoutes.portfolio(p.id)),
                 // The owner manages services on their Services tab.
-                'Our Collections' when owner != null => context.go(
+                'Our New Arrivals' when owner != null => context.go(
                   AppRoutes.designerServices,
                 ),
-                'Our Collections' => context.push(
+                'Our New Arrivals' => context.push(
                   AppRoutes.storeServiceList(
                     GoRouterState.of(context).uri.path,
                   ),

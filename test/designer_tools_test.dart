@@ -205,8 +205,8 @@ void main() {
         ),
       );
       await _settle(tester);
-      expect(find.text('Add New Collection'), findsOneWidget);
-      final save = find.text('Save Collection');
+      expect(find.text('Add New Arrival'), findsOneWidget);
+      final save = find.text('Save New Arrival');
       await _reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
@@ -214,7 +214,7 @@ void main() {
       // Back to the top: the first fields say what is missing.
       await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
       await tester.pumpAndSettle();
-      expect(find.text('Enter a collection title'), findsOneWidget);
+      expect(find.text('Enter a new arrival title'), findsOneWidget);
       expect(find.text('Choose a category'), findsOneWidget);
     });
 
@@ -259,7 +259,7 @@ void main() {
       expect(tester.widget<TextField>(days).controller!.text, '40');
       await tester.enterText(days, '400');
       await tester.pump();
-      final save = find.text('Save Collection');
+      final save = find.text('Save New Arrival');
       await _reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
@@ -270,9 +270,9 @@ void main() {
       tester,
     ) async {
       await _openRoute(tester, AppRoutes.designerServices);
-      await tester.tap(find.text('Add New\nCollection'));
+      await tester.tap(find.text('New'));
       await _settle(tester);
-      expect(find.text('Add New Collection'), findsOneWidget);
+      expect(find.text('Add New Arrival'), findsOneWidget);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'e.g. Bridal Lehenga Design'),
@@ -301,11 +301,11 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'e.g. 7'), '4');
       await tester.pump();
 
-      final save = find.text('Save Collection');
+      final save = find.text('Save New Arrival');
       await _reveal(tester, save);
       await tester.tap(save);
       await _settle(tester);
-      expect(find.text('Collection added'), findsOneWidget);
+      expect(find.text('New Arrival added'), findsOneWidget);
       final added = _store.services.last;
       expect(added.title, 'Kurta Tailoring');
       expect(added.price, 3500);
@@ -478,7 +478,7 @@ void main() {
       await tester.tap(find.text('Delete'));
       await _settle(tester);
       expect(_store.collections.map((c) => c.id), isNot(contains(first.id)));
-      expect(find.text('My Portfolio'), findsOneWidget);
+      expect(find.text('My Collection'), findsOneWidget);
       expect(find.text(first.title), findsNothing);
     });
   });

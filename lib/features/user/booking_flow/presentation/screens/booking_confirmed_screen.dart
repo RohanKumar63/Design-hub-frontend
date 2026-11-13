@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_animations.dart';
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/calendar_launcher.dart';
@@ -433,7 +434,7 @@ class _DetailsCard extends StatelessWidget {
         Formatters.slotRangeLong(r.slot.start, r.slot.end),
       ),
       if (r.service != null)
-        (AppIcons.categoryHanger, 'Collection', r.service!.title),
+        (AppIcons.categoryHanger, 'New Arrival', r.service!.title),
       (AppIcons.mapPin, 'Store Address', r.designer.address),
       if (r.note.isNotEmpty) (AppIcons.fileText, 'Special Request', r.note),
     ];
@@ -442,7 +443,7 @@ class _DetailsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppDecor.cardShadows,
       ),
       child: Column(
         children: [
@@ -542,7 +543,7 @@ class _HelpLink extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
+            boxShadow: AppDecor.cardShadows,
           ),
           child: Row(
             children: [

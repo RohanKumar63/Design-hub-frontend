@@ -134,7 +134,7 @@ void main() {
     );
     expect(find.text('Delete Account'), findsOneWidget);
     // The one designer nav bar is on this page too.
-    expect(find.text('Portfolio'), findsOneWidget);
+    expect(find.text('Collection'), findsOneWidget);
   });
 
   testWidgets('edit, save and see the change on the profile page', (

@@ -134,7 +134,7 @@ void main() {
     Session.signIn(MockAccounts.designer.user);
     Services.instance = Services.mock(scenario: MockScenario.empty);
     await _pump(tester, const MyPortfolioScreen());
-    expect(find.textContaining('Could not load your portfolio.'), findsNothing);
+    expect(find.textContaining('Could not load your collection.'), findsNothing);
     expect(tester.takeException(), isNull);
 
     await _pump(tester, const DesignerNotificationsScreen());

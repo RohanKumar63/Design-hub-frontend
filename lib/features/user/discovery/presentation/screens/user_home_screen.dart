@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/mock/mock_backend.dart';
@@ -279,7 +280,7 @@ class _SearchAndFilterRow extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
+                    boxShadow: AppDecor.cardShadows,
                   ),
                   child: Row(
                     children: [

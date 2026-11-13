@@ -139,7 +139,7 @@ class StoreLiveScreen extends StatelessWidget {
                         child: _NextCard(
                           icon: AppIcons.pencil,
                           title: 'Keep Creating',
-                          body: 'Add new designs, collections and offers anytime.',
+                          body: 'Add new designs, new arrivals and offers anytime.',
                           onTap: () =>
                               context.go(AppRoutes.designerProfileEdit),
                         ),
@@ -250,7 +250,7 @@ class _Hero extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   'Your creative space is now ready to be discovered. '
-                  'Clients can explore your work, collections and book directly.',
+                  'Clients can explore your work, new arrivals and book directly.',
                   style: AppText.body(
                     size: 12,
                     color: AppColors.textSecondary,
@@ -501,7 +501,7 @@ class _ProTip extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Keep your portfolio and collections updated to attract more clients.',
+                  'Keep your collection and new arrivals updated to attract more clients.',
                   style: AppText.body(
                     size: 12,
                     color: AppColors.primary,

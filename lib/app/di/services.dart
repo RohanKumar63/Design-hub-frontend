@@ -7,6 +7,7 @@ import '../../core/mock/mock_scenario.dart';
 import '../../core/network/api_client.dart';
 import '../../features/auth/data/api_auth_repository.dart';
 import '../../features/designer/auth/data/api_designer_auth_repository.dart';
+import '../../features/designer/content/data/api_store_posts.dart';
 import '../../features/designer/content/data/api_content_repository.dart';
 import '../../features/designer/portfolio/data/api_designer_portfolio_repository.dart';
 import '../../features/designer/profile/data/api_designer_profile_repository.dart';
@@ -53,6 +54,7 @@ import '../../core/content/api_banner_repository.dart';
 import '../../features/user/discovery/data/api_discovery_repository.dart';
 import '../../features/user/discovery/data/mock_discovery_repository.dart';
 import '../../features/user/discovery/domain/discovery_repository.dart';
+import '../../features/user/feed/data/api_feed_repository.dart';
 import '../../features/user/feed/data/mock_feed_repository.dart';
 import '../../features/user/feed/domain/feed_repository.dart';
 import '../../features/user/notifications/data/mock_user_notification_repository.dart';
@@ -77,6 +79,7 @@ import '../../features/designer/notifications/presentation/notification_center.d
 import '../../features/designer/portfolio/data/mock_designer_portfolio_repository.dart';
 import '../../features/designer/portfolio/domain/designer_portfolio.dart';
 import '../../features/designer/content/domain/content_models.dart';
+import '../../features/reels/data/api_reel_repository.dart';
 import '../../features/reels/data/mock_reel_repository.dart';
 import '../../features/user/account/data/mock_user_account_repository.dart';
 import '../../features/user/account/domain/user_account.dart';
@@ -91,6 +94,7 @@ import '../../features/designer/insights/domain/insights.dart';
 import '../../features/legal/data/mock_legal_repository.dart';
 import '../../features/legal/domain/legal.dart';
 import '../../core/utils/share_launcher.dart';
+import '../../features/designer/store_location/data/api_store_location_repository.dart';
 import '../../features/designer/store_location/data/mock_store_location_repository.dart';
 import '../../features/designer/store_location/domain/store_location.dart';
 
@@ -181,6 +185,9 @@ class Services {
     DesignerRepository? designers,
     DiscoveryRepository? discovery,
     BannerRepository banners = const MockBannerRepository(),
+    StoreLocationRepository? storeLocation,
+    // A store's posts and reels from the server (store Post tab + reels).
+    ApiStorePosts? storePosts,
   }) {
     final s = scenario ?? MockScenario.current;
     final error = s == MockScenario.error;
@@ -191,11 +198,13 @@ class Services {
           discovery ??
           MockDiscoveryRepository(simulateError: error, simulateEmpty: empty),
       designers: designers ?? MockDesignerRepository(simulateError: error),
-      feed: MockFeedRepository(
-        follows: follows,
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
+      feed: storePosts != null
+          ? ApiFeedRepository(storePosts, follows: follows)
+          : MockFeedRepository(
+              follows: follows,
+              simulateError: error,
+              simulateEmpty: empty,
+            ),
       portfolio: MockPortfolioRepository(
         simulateError: error,
         simulateEmpty: empty,
@@ -204,7 +213,9 @@ class Services {
         simulateError: error,
         simulateEmpty: empty,
       ),
-      reels: MockReelRepository(simulateError: error, simulateEmpty: empty),
+      reels: storePosts != null
+          ? ApiReelRepository(storePosts)
+          : MockReelRepository(simulateError: error, simulateEmpty: empty),
       follows: follows,
       wishlist: MockWishlistRepository(simulateError: error),
       userNotifications: MockUserNotificationRepository(
@@ -253,7 +264,8 @@ class Services {
           designerProfile ??
           MockDesignerProfileRepository(simulateError: error),
       support: MockSupportRepository(simulateError: error),
-      storeLocation: MockStoreLocationRepository(simulateError: error),
+      storeLocation:
+          storeLocation ?? MockStoreLocationRepository(simulateError: error),
       insights: MockDesignerInsightsRepository(
         simulateError: error,
         simulateEmpty: empty,
@@ -286,7 +298,9 @@ class Services {
   /// screen changes). Connected so far: login, sign-up, email codes,
   /// password reset, session refresh / logout (customer and designer),
   /// the customer profile (gender, city, interests), designer store setup,
-  /// and the designer's collections, portfolio, profile and posts / reels.
+  /// the designer's collections, portfolio, profile and posts / reels, and
+  /// (once their routes exist) location: the customer's browse location,
+  /// search and the designer's store pin.
   /// Everything else still runs on mock data; see BACKEND_GUIDE.md for
   /// the list.
   factory Services.api() {
@@ -314,6 +328,8 @@ class Services {
       designerPortfolio: designerPortfolio,
       designerProfile: designerProfile,
       content: content,
+      // Store Post tab and reels: the store's posts from the server.
+      storePosts: ApiStorePosts(store),
       // Store pages: the designer's own store from the server.
       designers: ApiDesignerRepository(
         store: store,
@@ -337,6 +353,8 @@ class Services {
       banners: ApiBannerRepository(apiClient),
       // Categories the admin switched on (GET /api/categories).
       designerCatalog: ApiDesignerCatalogRepository(apiClient),
+      // Studio address + map pin: GET/PUT /api/designer/store/location.
+      storeLocation: ApiStoreLocationRepository(store),
     );
   }
 

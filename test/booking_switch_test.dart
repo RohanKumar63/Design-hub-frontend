@@ -105,7 +105,7 @@ void main() {
     expect(find.text('Bookings'), findsNothing);
     expect(find.text('Upcoming Bookings'), findsNothing);
     expect(find.text('My\nAvailability'), findsNothing);
-    expect(find.text('Portfolio'), findsOneWidget);
+    expect(find.text('Collection'), findsOneWidget);
 
     await _open(tester, AppRoutes.designerBookings);
     expect(

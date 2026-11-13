@@ -97,7 +97,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       textInputAction: TextInputAction.search,
                       onChanged: (v) => setState(() => _query = v),
                       decoration: const InputDecoration(
-                        hintText: 'Search collections',
+                        hintText: 'Search new arrivals',
                         isDense: true,
                       ),
                     ),
@@ -113,7 +113,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       const _EmptyState(),
                     ConnectionState.done when _matches(data!).isEmpty => Center(
                       child: Text(
-                        'No collection matches "$_query".',
+                        'No new arrival matches "$_query".',
                         style: AppText.body(
                           size: 13,
                           color: AppColors.textSecondary,
@@ -241,7 +241,7 @@ class _Intro extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'Portfolio',
+            'Collection',
             textAlign: TextAlign.center,
             style: AppText.heading(
               size: 28,
@@ -397,7 +397,7 @@ class _EmptyState extends StatelessWidget {
     padding: const EdgeInsets.all(32),
     child: Center(
       child: Text(
-        'No portfolio yet.',
+        'No collection yet.',
         style: AppText.body(size: 14, color: AppColors.textHint),
       ),
     ),

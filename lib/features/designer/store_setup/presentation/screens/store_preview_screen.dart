@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
@@ -338,12 +339,12 @@ class _PreviewCard extends StatelessWidget {
         ],
         const _CardDivider(),
         _SectionHeader(
-          title: 'Our Collections',
+          title: 'Our New Arrivals',
           showViewAll: draft.services.length > 3,
         ),
         const SizedBox(height: 12),
         if (draft.services.isEmpty)
-          const _EmptyText('No collections added yet.')
+          const _EmptyText('No new arrivals added yet.')
         else
           SizedBox(
             height: 180,
@@ -356,12 +357,12 @@ class _PreviewCard extends StatelessWidget {
           ),
         const _CardDivider(),
         _SectionHeader(
-          title: 'Portfolio Highlights',
+          title: 'Collection Highlights',
           showViewAll: portfolio.length > 3,
         ),
         const SizedBox(height: 12),
         if (portfolio.isEmpty)
-          const _EmptyText('No portfolio images added yet.')
+          const _EmptyText('No collection images added yet.')
         else
           // One card per category, as on My Portfolio.
           SizedBox(
@@ -474,7 +475,7 @@ class _PortfolioCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppDecor.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -534,7 +535,7 @@ class _ServiceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppDecor.cardShadows,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

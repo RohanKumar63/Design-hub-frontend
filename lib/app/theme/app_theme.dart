@@ -48,9 +48,8 @@ const ColorScheme appColorScheme = ColorScheme(
 /// mode.
 ThemeData buildAppTheme() {
   const scheme = appColorScheme;
-  final buttonShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(12),
-  );
+  // Pill buttons, like the app's main [AppButton].
+  const buttonShape = StadiumBorder();
   // Colour is replaced by each button's foregroundColor.
   final buttonText = AppText.body(
     size: 14,
@@ -58,6 +57,7 @@ ThemeData buildAppTheme() {
     color: AppColors.primary,
   );
   const minButton = Size(48, 48);
+  const buttonPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 12);
 
   return ThemeData(
     useMaterial3: true,
@@ -143,6 +143,7 @@ ThemeData buildAppTheme() {
         disabledBackgroundColor: AppColors.border,
         disabledForegroundColor: AppColors.textDisabled,
         minimumSize: minButton,
+        padding: buttonPadding,
         shape: buttonShape,
         textStyle: buttonText,
       ),
@@ -170,11 +171,12 @@ ThemeData buildAppTheme() {
           (s) => BorderSide(
             color: s.contains(WidgetState.disabled)
                 ? AppColors.border
-                : AppColors.primary,
+                : AppColors.borderStrong,
           ),
         ),
         minimumSize: const WidgetStatePropertyAll(minButton),
-        shape: WidgetStatePropertyAll(buttonShape),
+        padding: const WidgetStatePropertyAll(buttonPadding),
+        shape: const WidgetStatePropertyAll(buttonShape),
         textStyle: WidgetStatePropertyAll(buttonText),
       ),
     ),
@@ -196,6 +198,36 @@ ThemeData buildAppTheme() {
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: AppColors.primary,
       foregroundColor: AppColors.onPrimary,
+      elevation: 2,
+      shape: StadiumBorder(),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? AppColors.primary
+              : AppColors.surface,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? AppColors.onPrimary
+              : AppColors.textPrimary,
+        ),
+        iconColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? AppColors.onPrimary
+              : AppColors.textSecondary,
+        ),
+        side: const WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
+        textStyle: WidgetStatePropertyAll(
+          AppText.body(
+            size: 13,
+            weight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        minimumSize: const WidgetStatePropertyAll(Size(48, 44)),
+      ),
     ),
 
     // ── Inputs ──────────────────────────────────────────────────────────
@@ -269,6 +301,7 @@ ThemeData buildAppTheme() {
     chipTheme: ChipThemeData(
       backgroundColor: AppColors.surface,
       selectedColor: AppColors.primary,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       disabledColor: AppColors.surfaceVariant,
       checkmarkColor: AppColors.onPrimary,
       side: const BorderSide(color: AppColors.border),
@@ -286,22 +319,34 @@ ThemeData buildAppTheme() {
     ),
 
     // ── Containers ──────────────────────────────────────────────────────
+    // Raised by a soft shadow, no outline (see AppDecor.card for boxes
+    // drawn by hand).
     cardTheme: CardThemeData(
       color: AppColors.card,
       surfaceTintColor: Colors.transparent,
-      shadowColor: AppColors.shadow,
-      elevation: 0,
+      shadowColor: AppColors.cardShadow,
+      elevation: 3,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border),
-      ),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
-    listTileTheme: const ListTileThemeData(
-      iconColor: AppColors.textSecondary,
+    listTileTheme: ListTileThemeData(
+      iconColor: AppColors.primary,
       textColor: AppColors.textPrimary,
       selectedColor: AppColors.primary,
       selectedTileColor: AppColors.primaryLight,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      minVerticalPadding: 12,
+      horizontalTitleGap: 14,
+      titleTextStyle: AppText.body(
+        size: 15,
+        weight: FontWeight.w600,
+        color: AppColors.textPrimary,
+      ),
+      subtitleTextStyle: AppText.body(
+        size: 12.5,
+        color: AppColors.textSecondary,
+      ),
     ),
     dividerTheme: const DividerThemeData(
       color: AppColors.divider,

@@ -209,7 +209,7 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
       height: 1.45,
     );
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: Stack(
         children: [
           const AuthWaveFooter(height: 204),

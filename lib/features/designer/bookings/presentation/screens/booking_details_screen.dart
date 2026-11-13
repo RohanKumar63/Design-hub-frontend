@@ -495,7 +495,7 @@ class _DetailsCard extends StatelessWidget {
         icon: AppIcons.star,
         tint: AppColors.error,
         bg: AppColors.errorBg,
-        label: 'Collection',
+        label: 'New Arrival',
         value: b.serviceName,
       ),
       _Row(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
@@ -74,8 +75,8 @@ class StoreTab extends StatelessWidget {
         if (p.services.isNotEmpty) ...[
           const SizedBox(height: 22),
           _SectionTitle(
-            'Our Collections',
-            onViewAll: () => onViewAll('Our Collections'),
+            'Our New Arrivals',
+            onViewAll: () => onViewAll('Our New Arrivals'),
           ),
           const SizedBox(height: 10),
           _Strip(
@@ -88,8 +89,8 @@ class StoreTab extends StatelessWidget {
         if (p.portfolio.isNotEmpty) ...[
           const SizedBox(height: 20),
           _SectionTitle(
-            'Portfolio Highlights',
-            onViewAll: () => onViewAll('Portfolio'),
+            'Collection Highlights',
+            onViewAll: () => onViewAll('Collection'),
           ),
           const SizedBox(height: 10),
           _Strip(
@@ -710,7 +711,7 @@ class _SocialButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
+            boxShadow: AppDecor.cardShadows,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

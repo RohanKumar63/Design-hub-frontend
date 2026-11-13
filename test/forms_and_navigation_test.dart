@@ -283,8 +283,8 @@ void main() {
       );
       for (final (label, page) in [
         ('Bookings', BookingHistoryScreen),
-        ('Collections', ManageServicesScreen),
-        ('Portfolio', MyPortfolioScreen),
+        ('New Arrivals', ManageServicesScreen),
+        ('Collection', MyPortfolioScreen),
         ('Profile', MyProfileScreen),
         ('Home', DesignerDashboardScreen),
       ]) {
@@ -305,6 +305,9 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      // Clear the floating nav bar: scroll on to the end of the list.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
       await tester.tap(logout);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Stay'));
@@ -324,11 +327,18 @@ void main() {
     ) async {
       await _open(tester, AppRoutes.designerAccount);
       final logout = find.text('Log Out');
-      await tester.scrollUntilVisible(
-        logout,
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+      // The page's main list (inside pull-to-refresh); the page has other
+      // scrollables, and the row is built only once scrolled near.
+      final list = find
+          .descendant(
+            of: find.byType(RefreshIndicator),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(logout, 200, scrollable: list);
+      // Clear the floating nav bar: scroll on to the end of the list.
+      await tester.drag(list, const Offset(0, -400));
+      await tester.pumpAndSettle();
       await tester.tap(logout);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Log out'));

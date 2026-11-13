@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
@@ -12,6 +13,7 @@ import '../../../../../core/utils/text_scale.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_logo.dart';
+import '../../../../../core/widgets/app_surfaces.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../bookings/domain/designer_booking.dart';
@@ -448,8 +450,10 @@ class _StoreStatus extends StatelessWidget {
       label: 'Store Status: $status. View store',
       excludeSemantics: true,
       child: Material(
-        color: AppColors.surfaceVariant,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
+        elevation: 2,
+        shadowColor: AppColors.cardShadow,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
@@ -589,98 +593,75 @@ class _StatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Posts and Reels open their pages; views / followers have no page yet.
     final tiles = [
-      (
-        AppIcons.image,
-        AppColors.primary,
-        AppColors.primaryLight,
-        stats.posts,
-        'Posts',
-      ),
-      (
-        AppIcons.circlePlay,
-        AppColors.warning,
-        AppColors.warningBg,
-        stats.reels,
-        'Reels',
-      ),
-      (
-        AppIcons.eye,
-        AppColors.accent,
-        AppColors.accentBg,
-        stats.totalViews,
-        'Total Views',
-      ),
-      (
-        AppIcons.users,
-        AppColors.like,
-        AppColors.errorBg,
-        stats.followers,
-        'Followers',
-      ),
+      (AppIcons.image, stats.posts, 'Posts', onPosts),
+      (AppIcons.circlePlay, stats.reels, 'Reels', onReels),
+      (AppIcons.eye, stats.totalViews, 'Views', null),
+      (AppIcons.users, stats.followers, 'Followers', null),
     ];
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < tiles.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(
-              child: Semantics(
-                button: i < 2,
-                child: GestureDetector(
-                  // Posts and Reels open their pages; views/followers have
-                  // no page yet.
-                  onTap: switch (i) {
-                    0 => onPosts,
-                    1 => onReels,
-                    _ => null,
-                  },
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 96),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 10,
-                      horizontal: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tiles[i].$3,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        AppIcon(tiles[i].$1, size: 24, color: tiles[i].$2),
-                        const SizedBox(height: 6),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            Formatters.compactCount(tiles[i].$4),
-                            maxLines: 1,
-                            style: AppText.heading(
-                              size: 20,
-                              weight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+    // One card, four columns split by hairlines.
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < tiles.length; i++) ...[
+              if (i > 0)
+                const VerticalDivider(width: 1, indent: 14, endIndent: 14),
+              Expanded(
+                child: Semantics(
+                  button: tiles[i].$4 != null,
+                  child: InkWell(
+                    onTap: tiles[i].$4,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 2,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AppIcon(
+                            tiles[i].$1,
+                            size: 20,
+                            color: AppColors.secondary,
+                          ),
+                          const SizedBox(height: 8),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              Formatters.compactCount(tiles[i].$2),
+                              maxLines: 1,
+                              style: AppText.heading(
+                                size: 20,
+                                weight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          tiles[i].$5,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.body(
-                            size: 11,
-                            color: AppColors.textSecondary,
+                          const SizedBox(height: 2),
+                          Text(
+                            tiles[i].$3,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body(
+                              size: 11,
+                              weight: FontWeight.w500,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -700,7 +681,7 @@ class _QuickActions extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (i, a) in _QuickAction.shown.indexed) ...[
-            if (i > 0) const SizedBox(width: 6),
+            if (i > 0) const SizedBox(width: 8),
             Expanded(
               child: _ActionTile(action: a, onTap: () => onTap(a)),
             ),
@@ -726,36 +707,52 @@ class _ActionTile extends StatelessWidget {
       button: true,
       label: action.label,
       excludeSemantics: true,
-      child: Material(
-        color: primary ? AppColors.primary : AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        shadowColor: AppColors.shadow,
-        elevation: primary ? 0 : 1,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 92),
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AppIcon(action.icon, size: 24, color: fg),
-                const SizedBox(height: 6),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    action.tileLabel,
-                    textAlign: TextAlign.center,
-                    style: AppText.body(
-                      size: 11,
-                      weight: FontWeight.w500,
-                      color: fg,
-                      height: 1.3,
+      child: DecoratedBox(
+        decoration: primary
+            ? BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(16),
+              )
+            : AppDecor.card(),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 96),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: primary
+                          ? AppColors.onScrimLine
+                          : AppColors.primaryLight,
+                      shape: BoxShape.circle,
+                    ),
+                    child: AppIcon(action.icon, size: 18, color: fg),
+                  ),
+                  const SizedBox(height: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      action.tileLabel,
+                      textAlign: TextAlign.center,
+                      style: AppText.body(
+                        size: 11,
+                        weight: FontWeight.w600,
+                        color: primary ? fg : AppColors.textPrimary,
+                        height: 1.3,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -981,90 +978,83 @@ class _BookingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final meta = AppText.body(size: 11, color: AppColors.textSecondary);
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: AppImage(booking.thumbnailUrl, width: 64, height: 64),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            booking.clientName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.heading(
-                              size: 15,
-                              weight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
+    return AppCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: AppImage(booking.thumbnailUrl, width: 64, height: 64),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          booking.clientName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.heading(
+                            size: 15,
+                            weight: FontWeight.w700,
+                            color: AppColors.textPrimary,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      booking.serviceName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.body(
-                        size: 12,
-                        color: AppColors.textSecondary,
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    booking.serviceName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body(
+                      size: 12,
+                      color: AppColors.textSecondary,
                     ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        _Meta(
-                          icon: AppIcons.calendar,
-                          text: Formatters.dateMedium(booking.startAt),
-                          style: meta,
-                        ),
-                        _Meta(
-                          icon: AppIcons.clock,
-                          text: Formatters.time(booking.startAt),
-                          style: meta,
-                        ),
-                        _Meta(
-                          icon: AppIcons.mapPin,
-                          text: booking.mode == BookingMode.online
-                              ? 'Online'
-                              : booking.mode.label,
-                          style: meta,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
+                      _Meta(
+                        icon: AppIcons.calendar,
+                        text: Formatters.dateMedium(booking.startAt),
+                        style: meta,
+                      ),
+                      _Meta(
+                        icon: AppIcons.clock,
+                        text: Formatters.time(booking.startAt),
+                        style: meta,
+                      ),
+                      _Meta(
+                        icon: AppIcons.mapPin,
+                        text: booking.mode == BookingMode.online
+                            ? 'Online'
+                            : booking.mode.label,
+                        style: meta,
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(width: 4),
-              const AppIcon(
-                AppIcons.chevronRight,
-                size: 18,
-                color: AppColors.textSecondary,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 4),
+            const AppIcon(
+              AppIcons.chevronRight,
+              size: 18,
+              color: AppColors.textSecondary,
+            ),
+          ],
         ),
       ),
     );

@@ -191,7 +191,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: Stack(
         children: [
           Positioned(
@@ -419,7 +419,7 @@ class _Content extends StatelessWidget {
                     labelStyle: AppText.body(
                       size: 15.5,
                       weight: FontWeight.w700,
-                      color: AppColors.background,
+                      color: AppColors.authBackground,
                     ),
                     onPressed: onPrimary,
                   ),
@@ -464,7 +464,7 @@ class _StatusIllustration extends StatelessWidget {
             width: 82,
             height: 82,
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: AppColors.authBackground,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
@@ -491,7 +491,7 @@ class _StatusIllustration extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.secondary,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.background, width: 3),
+                border: Border.all(color: AppColors.authBackground, width: 3),
               ),
               child: const Center(
                 child: AppIcon(
@@ -556,7 +556,7 @@ class _InfoCard extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: const BoxDecoration(
-              color: AppColors.background,
+              color: AppColors.authBackground,
               shape: BoxShape.circle,
             ),
             child: Center(

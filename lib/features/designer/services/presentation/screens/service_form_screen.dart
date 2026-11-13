@@ -111,11 +111,11 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   // ---- Validation (shown after the first Save tap) ----
 
   String? get _titleError =>
-      _title.text.trim().isEmpty ? 'Enter a collection title' : null;
+      _title.text.trim().isEmpty ? 'Enter a new arrival title' : null;
   String? get _categoryError =>
       _category.text.isEmpty ? 'Choose a category' : null;
   String? get _descriptionError =>
-      _description.text.trim().isEmpty ? 'Describe your collection' : null;
+      _description.text.trim().isEmpty ? 'Describe your new arrival' : null;
   int? get _priceValue => int.tryParse(_price.text);
   String? get _priceError {
     final v = _priceValue;
@@ -238,7 +238,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _toast(errorMessage(e, 'Could not save the collection. Try again.'));
+      _toast(errorMessage(e, 'Could not save the new arrival. Try again.'));
     }
   }
 
@@ -289,8 +289,8 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                       return Center(
                         child: Text(
                           snapshot.error is ServiceNotFoundException
-                              ? 'This collection no longer exists.'
-                              : 'Could not load the collection.',
+                              ? 'This new arrival no longer exists.'
+                              : 'Could not load the new arrival.',
                           style: AppText.body(
                             size: 14,
                             color: AppColors.textSecondary,
@@ -315,7 +315,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
       children: [
         Text(
-          _isEdit ? 'Edit Collection' : 'Add New Collection',
+          _isEdit ? 'Edit New Arrival' : 'Add New Arrival',
           style: AppText.heading(
             size: 30,
             weight: FontWeight.w700,
@@ -325,13 +325,13 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
         const SizedBox(height: 6),
         Text(
           _isEdit
-              ? 'Update the details clients see for this collection.'
+              ? 'Update the details clients see for this new arrival.'
               : 'Showcase your skills and reach more clients.',
           style: AppText.body(size: 14, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 24),
         DesignerField(
-          label: 'Collection Title',
+          label: 'New Arrival Title',
           hint: 'e.g. Bridal Lehenga Design',
           controller: _title,
           style: style,
@@ -450,7 +450,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
         ),
         const SizedBox(height: 24),
         _SaveButton(
-          label: _isEdit ? 'Save Changes' : 'Save Collection',
+          label: _isEdit ? 'Save Changes' : 'Save New Arrival',
           busy: _busy,
           onTap: _save,
         ),
@@ -481,7 +481,7 @@ class _ImagesSection extends StatelessWidget {
             Expanded(
               child: Text.rich(
                 TextSpan(
-                  text: 'Collection Images ',
+                  text: 'New Arrival Images ',
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w700,
@@ -769,7 +769,7 @@ class _PublishCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Publish Collection',
+                  'Publish New Arrival',
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w700,
@@ -779,7 +779,7 @@ class _PublishCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   value
-                      ? 'Make this collection visible to clients immediately.'
+                      ? 'Make this new arrival visible to clients immediately.'
                       : 'Saved as a draft. Clients will not see it yet.',
                   style: AppText.body(size: 11, color: AppColors.textSecondary),
                 ),
@@ -790,7 +790,7 @@ class _PublishCard extends StatelessWidget {
           SettingsSwitch(
             value: value,
             onChanged: onChanged,
-            label: 'Publish Collection',
+            label: 'Publish New Arrival',
           ),
         ],
       ),

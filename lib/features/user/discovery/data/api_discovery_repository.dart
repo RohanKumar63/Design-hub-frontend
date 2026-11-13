@@ -1,12 +1,13 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
+import '../../../../core/session/session.dart';
 import '../domain/discovery_models.dart';
 import '../domain/discovery_repository.dart';
 import 'mock_discovery_repository.dart';
 
 /// Customer discovery from the server (admin routes in the panel's
 /// "Routes the Flutter app reads"):
-/// - `GET /api/home?city=`: `heroSlides` (Admin → Content → Home slider,
+/// - `GET /api/home?city=&lat=&lng=`: `heroSlides` (Admin → Content → Home slider,
 ///   active only, in order; slides without an `imageUrl` are skipped),
 ///   `styleCategories`, `topDesigners`, `nearbyDesigners`, `stores`.
 /// - **"Explore by Style" = Admin → Categories → Explore by Style tab**,
@@ -18,8 +19,9 @@ import 'mock_discovery_repository.dart';
 ///   (`{ id, label, iconKey }`, Admin → Categories → Search filters).
 ///
 /// While `/api/home` does not exist (404) Home has no designers (never
-/// sample ones) and the slider shows its default slides. Search is not on
-/// the server yet ([fallback]).
+/// sample ones) and the slider shows its default slides. Search
+/// (`/api/designers`, `/api/search/suggestions`) uses [fallback] while
+/// those routes answer 404.
 class ApiDiscoveryRepository implements DiscoveryRepository {
   ApiDiscoveryRepository(
     this._api, {
@@ -45,7 +47,7 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
     try {
       final json = await _api.get(
         '/api/home',
-        query: {if (city.isNotEmpty) 'city': city},
+        query: {if (city.isNotEmpty) 'city': city, ..._position()},
       );
       return json is Map<String, dynamic>
           ? ApiMap(json).unwrap('data')
@@ -126,11 +128,45 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
     logoUrl: d.strOrNull(['logoUrl', 'profilePhotoUrl', 'avatarUrl']),
   );
 
+  /// `lat` / `lng` when the customer is on live location, so the server
+  /// measures `distanceKm` from the phone. Without them (a chosen city) the
+  /// server measures from the centre of `city`.
+  static Map<String, String> _position() {
+    final u = Session.user;
+    if (u?.latitude == null || u?.longitude == null) return const {};
+    return {
+      'lat': u!.latitude!.toStringAsFixed(6),
+      'lng': u.longitude!.toStringAsFixed(6),
+    };
+  }
+
+  /// `GET /api/search/suggestions?q=&city=` → `["Bridal Lehenga", …]` or
+  /// `{ suggestions: […] }`. No route (404) → the app's own suggestions.
   @override
   Future<List<String>> loadSearchSuggestions({
     required String query,
     required String city,
-  }) => fallback.loadSearchSuggestions(query: query, city: city);
+  }) async {
+    try {
+      final json = await _api.get(
+        '/api/search/suggestions',
+        query: {'q': query.trim(), if (city.isNotEmpty) 'city': city},
+      );
+      final raw = switch (json) {
+        final List<dynamic> l => l,
+        {'suggestions': final List<dynamic> l} => l,
+        {'data': final List<dynamic> l} => l,
+        _ => const <dynamic>[],
+      };
+      return [
+        for (final s in raw)
+          if (s is String && s.trim().isNotEmpty) s.trim(),
+      ];
+    } on ApiException catch (e) {
+      if (e.status != 404) rethrow;
+      return fallback.loadSearchSuggestions(query: query, city: city);
+    }
+  }
 
   /// `GET /api/search/filters` → `{ categories: [{ id, label, iconKey }] }`
   /// (Admin → Categories → Search filters). Distances and the price range
@@ -171,16 +207,53 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
         ),
   ];
 
+  /// `GET /api/designers?q=&city=&lat=&lng=&sort=nearby|rating
+  /// &maxDistanceKm=&categories=a,b&minBudget=&maxBudget=&availableOnly=true`
+  /// → `[designer]` or `{ designers: […] }`, each with `distanceKm` from
+  /// the customer (same fields as Home's designers). The server filters
+  /// and sorts. No route (404) → [fallback].
   @override
   Future<List<DesignerSummary>> searchDesigners({
     required String query,
     required String city,
     DesignerSort sort = DesignerSort.nearby,
     DesignerFilters filters = const DesignerFilters(),
-  }) => fallback.searchDesigners(
-    query: query,
-    city: city,
-    sort: sort,
-    filters: filters,
-  );
+  }) async {
+    try {
+      final json = await _api.get(
+        '/api/designers',
+        query: {
+          if (query.trim().isNotEmpty) 'q': query.trim(),
+          if (city.isNotEmpty) 'city': city,
+          ..._position(),
+          'sort': sort.name,
+          if (filters.maxDistanceKm case final km?) 'maxDistanceKm': '$km',
+          if (filters.categoryIds.isNotEmpty)
+            'categories': filters.categoryIds.join(','),
+          if (filters.minBudget case final min?) 'minBudget': '$min',
+          if (filters.maxBudget case final max?) 'maxBudget': '$max',
+          if (filters.availableOnly) 'availableOnly': 'true',
+        },
+      );
+      final list = switch (json) {
+        final List<dynamic> l || {'data': final List<dynamic> l} => [
+          for (final d in l)
+            if (d is Map<String, dynamic>) ApiMap(d),
+        ],
+        final Map<String, dynamic> m => ApiMap(
+          m,
+        ).unwrap('data').list(['designers', 'results', 'items']),
+        _ => const <ApiMap>[],
+      };
+      return list.map(_designer).toList();
+    } on ApiException catch (e) {
+      if (e.status != 404) rethrow;
+      return fallback.searchDesigners(
+        query: query,
+        city: city,
+        sort: sort,
+        filters: filters,
+      );
+    }
+  }
 }

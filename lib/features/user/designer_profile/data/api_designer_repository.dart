@@ -110,6 +110,8 @@ class ApiDesignerRepository implements DesignerRepository {
       opensAt: null,
       closesAt: null,
       address: address,
+      latitude: _coord(s, 'latitude'),
+      longitude: _coord(s, 'longitude'),
       driveMinutes: 0,
       promoUrl: null,
       services: [for (final c in active) _service(c)],
@@ -163,6 +165,19 @@ class ApiDesignerRepository implements DesignerRepository {
     ];
   }
 
+  /// The studio pin (`PUT /api/designer/store/location`), read from the
+  /// store's `location`, `basicInfo` or top level; `null` when not set.
+  static double? _coord(ApiMap store, String key) {
+    for (final m in [
+      store.unwrap('location'),
+      store.unwrap('basicInfo'),
+      store,
+    ]) {
+      if (m.any([key]) != null) return m.number([key]).toDouble();
+    }
+    return null;
+  }
+
   static DesignerService _service(own.DesignerService c) => DesignerService(
     id: c.id,
     title: c.title,
@@ -200,7 +215,7 @@ class ApiDesignerRepository implements DesignerRepository {
         isVerified: m.any(['isVerified', 'verified']) == true,
         rating: m.number(['rating']).toDouble(),
         reviewCount: m.number(['reviewCount']).toInt(),
-        distanceKm: 0,
+        distanceKm: m.number(['distanceKm', 'distance']).toDouble(),
         area: text(['area', 'city', 'studioAddress']),
         bio: text(['bio', 'about']),
         tagline: text(['tagline']),
@@ -210,7 +225,9 @@ class ApiDesignerRepository implements DesignerRepository {
         opensAt: null,
         closesAt: null,
         address: text(['studioAddress', 'address']),
-        driveMinutes: 0,
+        latitude: _coord(m, 'latitude'),
+        longitude: _coord(m, 'longitude'),
+        driveMinutes: m.number(['driveMinutes']).toInt(),
         promoUrl: null,
         services: [
           for (final c in m.list(['services', 'collections']))
@@ -257,11 +274,16 @@ class ApiDesignerRepository implements DesignerRepository {
         '${ApiDesignerStore.base}/posts',
         query: const {'limit': '50'},
       );
+      // Picture posts only: video posts are reels (counted under Reels),
+      // like the dashboard's Posts / Reels numbers.
       final list = json is List
-          ? json
+          ? [
+              for (final p in json)
+                if (p is Map<String, dynamic>) ApiMap(p),
+            ]
           : ApiMap(json as Map<String, dynamic>)
                 .list(['posts', 'items', 'data']);
-      return list.length;
+      return list.where((p) => p.list(['videos']).isEmpty).length;
     } catch (_) {
       return null;
     }

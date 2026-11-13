@@ -144,7 +144,7 @@ class _AddPortfolioScreenState extends State<AddPortfolioScreen> {
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                   children: [
                     Text(
-                      'Add to Portfolio',
+                      'Add to Collection',
                       style: AppText.heading(
                         size: 28,
                         weight: FontWeight.w700,

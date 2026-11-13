@@ -261,7 +261,7 @@ class _CardHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Add Portfolio',
+                'Add Collection',
                 style: AppText.heading(
                   size: 22,
                   weight: FontWeight.w700,

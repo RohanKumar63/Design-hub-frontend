@@ -38,8 +38,8 @@ class _UserNotificationSettingsScreenState
       ],
     ),
     (
-      'Designer & Collection Updates',
-      'Stay updated with your favourite designers and new collections.',
+      'Designer & New Arrival Updates',
+      'Stay updated with your favourite designers and new arrivals.',
       [
         (NotificationSetting.newCollections, AppIcons.star),
         (NotificationSetting.designerUpdates, AppIcons.heart),

@@ -44,7 +44,7 @@ class AppImage extends StatelessWidget {
   final String? fallbackAsset;
 
   /// Turns a backend value into something loadable, or `null` if unusable.
-  @visibleForTesting
+  /// Also used for reel videos (`/api/...` paths → absolute URLs).
   static String? resolve(String? raw) {
     final s = raw?.trim();
     if (s == null || s.isEmpty || s == 'null') return null;

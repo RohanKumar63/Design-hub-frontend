@@ -119,7 +119,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     if (!mounted || _cities.isEmpty) return;
     final city = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -154,7 +154,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Widget build(BuildContext context) {
     final email = widget.args.email;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -385,7 +385,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       labelStyle: AppText.body(
                         size: 15,
                         weight: FontWeight.w600,
-                        color: AppColors.background,
+                        color: AppColors.authBackground,
                       ),
                       loading: _busy,
                       onPressed: _continue,
@@ -431,7 +431,7 @@ class _Box extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     constraints: const BoxConstraints(minHeight: 44),
     decoration: BoxDecoration(
-      color: AppColors.background,
+      color: AppColors.authBackground,
       borderRadius: BorderRadius.circular(8),
       border: Border.all(color: AppColors.border),
     ),
@@ -493,7 +493,7 @@ class _GenderOption extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           decoration: BoxDecoration(
-            color: AppColors.background,
+            color: AppColors.authBackground,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: selected ? AppColors.primary : AppColors.border,
@@ -539,7 +539,7 @@ class _InterestChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.background : AppColors.primaryDark;
+    final color = selected ? AppColors.authBackground : AppColors.primaryDark;
     return Semantics(
       button: true,
       selected: selected,
@@ -549,7 +549,7 @@ class _InterestChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.primary : AppColors.background,
+            color: selected ? AppColors.primary : AppColors.authBackground,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: selected ? AppColors.primary : AppColors.border,

@@ -33,8 +33,11 @@ void main() {
     expect(names, ['Ethnic Wear', 'Sherwanis']);
   });
 
-  test('a failing call falls back to the local list', () async {
-    final names = await _repo({'message': 'down'}, 503).loadCategories();
-    expect(names, contains('Bridal Wear'));
+  // Never a sample list: a server error is shown ("Could not load…").
+  test('a failing call is reported, not replaced by a sample list', () {
+    expect(
+      _repo({'message': 'down'}, 503).loadCategories(),
+      throwsA(isA<ApiException>()),
+    );
   });
 }

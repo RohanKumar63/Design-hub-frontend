@@ -115,8 +115,8 @@ class StoreSetupHeader extends StatelessWidget {
 
   static const List<String> stepLabels = [
     'Basic Info',
-    'Collections',
-    'Portfolio',
+    'New Arrivals',
+    'Collection',
     'Store Preview',
   ];
 

@@ -11,6 +11,7 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/network/api_json.dart';
 import '../../../../../core/constants/app_icons.dart';
@@ -24,7 +25,7 @@ import '../../domain/designer_service.dart';
 
 /// Filter tabs; [status] null = all services.
 enum _Filter {
-  all('All Collections', null),
+  all('All New Arrivals', null),
   active('Active', ServiceStatus.active),
   inactive('Inactive', ServiceStatus.inactive),
   drafts('Drafts', ServiceStatus.draft);
@@ -115,7 +116,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
   Future<void> _delete(DesignerService s) async {
     final ok = await showConfirmDialog(
       context,
-      title: 'Delete collection?',
+      title: 'Delete new arrival?',
       message: '"${s.title}" will be removed from your store.',
       confirmLabel: 'Delete',
       cancelLabel: 'Keep it',
@@ -148,12 +149,12 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
           children: [
             _SheetItem(
               icon: AppIcons.pencil,
-              label: 'Edit collection',
+              label: 'Edit new arrival',
               onTap: () => Navigator.pop(sheet, 'edit'),
             ),
             _SheetItem(
               icon: AppIcons.trash2,
-              label: 'Delete collection',
+              label: 'Delete new arrival',
               color: AppColors.error,
               onTap: () => Navigator.pop(sheet, 'delete'),
             ),
@@ -201,7 +202,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(id == null ? 'Collection added' : 'Collection updated'),
+          content: Text(id == null ? 'New Arrival added' : 'New Arrival updated'),
         ),
       );
   }
@@ -254,7 +255,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
                           ? const DesignerLoading(color: AppColors.primary)
                           : _failed
                           ? DesignerMessage(
-                              text: 'Could not load your collections.',
+                              text: 'Could not load your new arrivals.',
                               actionLabel: 'Retry',
                               onAction: _load,
                               color: AppColors.primary,
@@ -262,8 +263,8 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
                           : visible.isEmpty
                           ? DesignerMessage(
                               text: _services.isEmpty
-                                  ? 'No collections yet. Add your first one.'
-                                  : 'No ${_filter.label.toLowerCase()} collections.',
+                                  ? 'No new arrivals yet. Add your first one.'
+                                  : 'No ${_filter.label.toLowerCase()} new arrivals.',
                             )
                           : Column(
                               children: [
@@ -306,7 +307,7 @@ class _Title extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Manage Collections',
+                'Manage New Arrivals',
                 style: AppText.heading(
                   size: 28,
                   weight: FontWeight.w700,
@@ -315,47 +316,25 @@ class _Title extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Material(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(100),
-              child: InkWell(
-                onTap: onAdd,
-                borderRadius: BorderRadius.circular(100),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const AppIcon(
-                        AppIcons.plus,
-                        size: 14,
-                        color: AppColors.surface,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Add New\nCollection',
-                        textAlign: TextAlign.center,
-                        style: AppText.body(
-                          size: 10,
-                          weight: FontWeight.w700,
-                          color: AppColors.surface,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+            FilledButton.icon(
+              onPressed: onAdd,
+              icon: const AppIcon(
+                AppIcons.plus,
+                size: 16,
+                color: AppColors.onPrimary,
+              ),
+              label: const Text('New'),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
         Text(
-          'Add, edit or remove your collections. Showcase what you do best.',
+          'Add, edit or remove your new arrivals. Showcase what you do best.',
           style: AppText.body(
-            size: 12,
+            size: 13,
             weight: FontWeight.w500,
             color: AppColors.textSecondary,
             height: 1.4,
@@ -392,64 +371,51 @@ class _Filters extends StatelessWidget {
         children: [
           for (final f in _Filter.values) ...[
             if (f.index > 0) const SizedBox(width: 8),
-            Semantics(
-              button: true,
+            ChoiceChip(
               selected: f == selected,
-              child: GestureDetector(
-                onTap: () => onChanged(f),
-                child: MinTapArea(
-                  minWidth: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
+              onSelected: (_) => onChanged(f),
+              showCheckmark: false,
+              side: f == selected
+                  ? BorderSide.none
+                  : const BorderSide(color: AppColors.border),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    f.label,
+                    style: AppText.body(
+                      size: 13,
+                      weight: FontWeight.w600,
                       color: f == selected
-                          ? AppColors.primary
-                          : AppColors.surfaceVariant,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          f.label,
-                          style: AppText.body(
-                            size: 12,
-                            weight: f == selected
-                                ? FontWeight.w700
-                                : FontWeight.w600,
-                            color: f == selected
-                                ? AppColors.surface
-                                : AppColors.textBody,
-                          ),
-                        ),
-                        if (f.status != null) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _badgeColors(f.status!).$1,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              '${counts[f] ?? 0}',
-                              style: AppText.body(
-                                size: 10,
-                                weight: FontWeight.w700,
-                                color: _badgeColors(f.status!).$2,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+                          ? AppColors.onPrimary
+                          : AppColors.textPrimary,
                     ),
                   ),
-                ),
+                  if (f.status != null) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: f == selected
+                            ? AppColors.onPrimary
+                            : _badgeColors(f.status!).$1,
+                        borderRadius: BorderRadius.circular(100),
+                      ),
+                      child: Text(
+                        '${counts[f] ?? 0}',
+                        style: AppText.body(
+                          size: 11,
+                          weight: FontWeight.w700,
+                          color: _badgeColors(f.status!).$2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],
@@ -487,11 +453,7 @@ class _ServiceCard extends StatelessWidget {
     );
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-      ),
+      decoration: AppDecor.card(radius: 20),
       child: Column(
         children: [
           Row(
@@ -527,7 +489,7 @@ class _ServiceCard extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: badgeBg,
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(100),
                                 ),
                                 child: Text(
                                   s.status.label,
@@ -595,28 +557,28 @@ class _ServiceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 12,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _Meta(
-                icon: AppIcons.tag,
-                text: Formatters.priceRange(s.price, s.priceMax),
-                style: meta.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _Meta(
+                  icon: AppIcons.tag,
+                  text: Formatters.priceRange(s.price, s.priceMax),
+                  style: meta.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-              ),
-              const _Divider(),
-              _Meta(
-                icon: AppIcons.clock,
-                text: Formatters.days(s.deliveryDays),
-                style: meta,
-              ),
-              const _Divider(),
-              _Meta(icon: AppIcons.layers, text: s.category, style: meta),
-            ],
+                _Meta(
+                  icon: AppIcons.clock,
+                  text: Formatters.days(s.deliveryDays),
+                  style: meta,
+                ),
+                _Meta(icon: AppIcons.layers, text: s.category, style: meta),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -697,6 +659,7 @@ class _Toggle extends StatelessWidget {
   }
 }
 
+/// A small tinted pill: icon + text (price, delivery time, category).
 class _Meta extends StatelessWidget {
   const _Meta({required this.icon, required this.text, required this.style});
 
@@ -706,23 +669,19 @@ class _Meta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AppIcon(icon, size: 14, color: AppColors.textSecondary),
-        const SizedBox(width: 4),
-        Text(text, style: style),
-      ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: AppDecor.tonal(radius: 100),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppIcon(icon, size: 13, color: AppColors.textSecondary),
+          const SizedBox(width: 5),
+          Text(text, style: style),
+        ],
+      ),
     );
   }
-}
-
-class _Divider extends StatelessWidget {
-  const _Divider();
-
-  @override
-  Widget build(BuildContext context) =>
-      Container(width: 1, height: 10, color: AppColors.divider);
 }
 
 class _CardButton extends StatelessWidget {
@@ -741,37 +700,15 @@ class _CardButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: outlined ? AppColors.surface : AppColors.primaryLight,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: outlined
-            ? const BorderSide(color: AppColors.primary)
-            : BorderSide.none,
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AppIcon(icon, size: 14, color: AppColors.primary),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: AppText.body(
-                  size: 13,
-                  weight: FontWeight.w600,
-                  color: AppColors.primary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    final glyph = AppIcon(icon, size: 16, color: AppColors.primary);
+    return outlined
+        ? OutlinedButton.icon(onPressed: onTap, icon: glyph, label: Text(label))
+        : FilledButton.icon(
+            onPressed: onTap,
+            style: AppButtonStyles.tonal,
+            icon: glyph,
+            label: Text(label),
+          );
   }
 }
 

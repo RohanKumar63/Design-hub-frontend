@@ -1300,7 +1300,7 @@ class ExploreCollectionsRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         HomeSectionHeader(
-          title: 'Explore Collections',
+          title: 'Explore New Arrivals',
           iconAsset: AppIcons.layoutGrid,
           action: 'See all',
           onAction: onSeeAll,

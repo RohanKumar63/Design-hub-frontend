@@ -179,14 +179,14 @@ void main() {
       ('/designer/bookings', 'Booking History'),
       ('/designer/bookings/db1', 'Bridal Lehenga Consultation'),
       ('/designer/home/booking/db1', 'Returning Client'),
-      ('/designer/services', 'Manage Collections'),
+      ('/designer/services', 'Manage New Arrivals'),
     ]) {
       testWidgets(route, (tester) async {
         await _openRoute(tester, route);
         expect(tester.takeException(), isNull);
         expect(find.textContaining(expected), findsWidgets);
         // The one designer nav bar is on every page.
-        expect(find.text('Portfolio'), findsOneWidget);
+        expect(find.text('Collection'), findsOneWidget);
       });
     }
   });
@@ -284,6 +284,9 @@ void main() {
       expect(_chipCount(tester, 'Active'), '1');
       expect(_chipCount(tester, 'Inactive'), '1');
       expect(_chipCount(tester, 'Drafts'), '1');
+      // The chips scroll sideways; Drafts is the last one.
+      await tester.ensureVisible(find.text('Drafts'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Drafts'));
       await tester.pumpAndSettle();
       expect(find.text('Collection c'), findsOneWidget);
@@ -311,7 +314,7 @@ void main() {
       final repo = await pump(tester);
       await tester.tap(find.byTooltip('More options').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete collection'));
+      await tester.tap(find.text('Delete new arrival'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();

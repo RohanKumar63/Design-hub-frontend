@@ -143,7 +143,7 @@ void main() {
     expect(find.text('Contact Support'), findsWidgets);
     expect(find.text('+91 1800 123 4567'), findsOneWidget);
     expect(find.text('Booking Issues'), findsOneWidget);
-    expect(find.text('Portfolio'), findsWidgets); // topic + nav tab
+    expect(find.text('Collection'), findsWidgets); // topic + nav tab
   });
 
   testWidgets('profile Help & Support row opens the page', (tester) async {
@@ -221,7 +221,7 @@ void main() {
   testWidgets('topic row lists that topic, View All lists all', (tester) async {
     await _openRoute(tester, '/designer/profile/support/faqs?topic=services');
     expect(tester.takeException(), isNull);
-    expect(find.text('Collections'), findsWidgets);
+    expect(find.text('New Arrivals'), findsWidgets);
     expect(find.text('How do I add a new collection?'), findsOneWidget);
     expect(find.text('How do I cancel a booking?'), findsNothing);
 

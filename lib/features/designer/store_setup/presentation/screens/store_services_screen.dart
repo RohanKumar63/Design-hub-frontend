@@ -230,11 +230,11 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
     for (final f in _forms) {
       f.errors.clear();
       if (f.title.text.trim().isEmpty) {
-        f.errors['title'] = 'Enter a collection title';
+        f.errors['title'] = 'Enter a new arrival title';
       }
       if (f.category.text.isEmpty) f.errors['category'] = 'Choose a category';
       if (f.description.text.trim().isEmpty) {
-        f.errors['description'] = 'Describe your collection';
+        f.errors['description'] = 'Describe your new arrival';
       }
       final price = int.tryParse(f.price.text.trim());
       if (price == null || price <= 0) {
@@ -293,7 +293,7 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
             children: [
               StoreSetupHeader(
                 look: look,
-                subtitle: 'Add the collections you offer to let clients know how you can help.',
+                subtitle: 'Add the new arrivals you offer to let clients know how you can help.',
                 currentStep: 1,
                 onBack: () => context.canPop()
                     ? context.pop()
@@ -357,7 +357,7 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
                     Expanded(
                       flex: 3,
                       child: StoreSetupFooterButton(
-                        label: 'Next: Add Portfolio',
+                        label: 'Next: Add Collection',
                         trailingIcon: AppIcons.arrowRight,
                         onTap: _next,
                       ),
@@ -387,7 +387,7 @@ class _CardHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Add Collections',
+                'Add New Arrivals',
                 style: AppText.heading(
                   size: 20,
                   weight: FontWeight.w700,
@@ -396,7 +396,7 @@ class _CardHeader extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'List the design collections you offer.',
+                'List the new arrivals you offer.',
                 style: AppText.body(
                   size: 13,
                   color: AppColors.textSecondary,
@@ -425,7 +425,7 @@ class _CardHeader extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Add Collection',
+                    'Add New Arrival',
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w600,
@@ -478,7 +478,7 @@ class _ServiceBlock extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               DesignerField(
-                label: 'Collection Title',
+                label: 'New Arrival Title',
                 isRequired: true,
                 hint: 'E.g. Bridal Lehenga Design',
                 iconAsset: AppIcons.layoutGrid,
@@ -574,7 +574,7 @@ class _ServiceBlock extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              Text('Collection Images (Optional)', style: style.labelStyle),
+              Text('New Arrival Images (Optional)', style: style.labelStyle),
               const SizedBox(height: 6),
               _UploadBox(onChoose: onChooseImages),
               if (form.images.isNotEmpty) ...[
@@ -603,7 +603,7 @@ class _ServiceBlock extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'Remove Collection',
+                      'Remove New Arrival',
                       style: AppText.body(
                         size: 13,
                         weight: FontWeight.w600,

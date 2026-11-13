@@ -827,7 +827,7 @@ class _CouponFormScreenState extends State<CouponFormScreen> {
       gap,
       DesignerField(
         label: 'Applies To',
-        hint: 'All collections',
+        hint: 'All new arrivals',
         controller: _applies,
         style: style,
         isOptional: true,

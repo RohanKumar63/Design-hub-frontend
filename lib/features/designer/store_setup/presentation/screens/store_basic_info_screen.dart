@@ -320,7 +320,7 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                     ),
                     const SizedBox(height: 20),
                     AppButton(
-                      label: 'Next: Add Collections',
+                      label: 'Next: Add New Arrivals',
                       iconAsset: AppIcons.arrowRight,
                       height: 48,
                       radius: 24,

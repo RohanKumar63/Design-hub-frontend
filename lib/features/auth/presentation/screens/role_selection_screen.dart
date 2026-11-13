@@ -29,7 +29,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: Stack(
         children: [
           const AuthWaveFooter(height: 181),
@@ -71,7 +71,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                               Expanded(
                                 child: _RoleCard(
                                   title: 'User',
-                                  description: 'Discover amazing designers and their collections',
+                                  description: 'Discover amazing designers and their new arrivals',
                                   image: AppImages.roleUser,
                                   iconAsset: AppIcons.user,
                                   selected: _role == UserRole.user,
@@ -158,7 +158,7 @@ class _RoleCard extends StatelessWidget {
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: selected ? AppColors.primary : AppColors.background,
+                color: selected ? AppColors.primary : AppColors.authBackground,
                 width: selected ? 1.5 : 1,
               ),
             ),

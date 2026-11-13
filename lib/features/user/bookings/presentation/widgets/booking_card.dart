@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
@@ -27,18 +28,7 @@ class BookingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: AppDecor.card(radius: 20),
       child: Column(
         children: [
           Row(
@@ -159,7 +149,7 @@ class _StatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: AppColors.successBg,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(100),
       ),
       child: Text(
         status.label,
@@ -179,40 +169,14 @@ class _ActionButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
 
+  /// A tonal button: one strong filled button per card would be too heavy
+  /// in a list.
   @override
   Widget build(BuildContext context) {
-    final shape = BorderRadius.circular(10);
-    return Material(
-      color: Colors.transparent,
-      child: Ink(
-        height: 48,
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: shape,
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: shape,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: AppText.body(
-                      size: 13,
-                      weight: FontWeight.w600,
-                      color: AppColors.surface,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    return FilledButton(
+      onPressed: onTap,
+      style: AppButtonStyles.tonal,
+      child: Text(label),
     );
   }
 }

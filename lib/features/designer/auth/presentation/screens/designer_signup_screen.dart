@@ -193,7 +193,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: SafeArea(
         child: FitScroll(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 25),
