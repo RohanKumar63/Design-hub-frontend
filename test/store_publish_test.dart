@@ -141,7 +141,7 @@ void main() {
     // The category starts as the store's category.
     expect(find.text('Bridal Wear'), findsOneWidget);
     await tester.enterText(find.byType(TextField).at(3), '1500');
-    await tester.tap(find.text('Next: Add Portfolio'));
+    await tester.tap(find.text('Next: Add Collection'));
     await tester.pump();
     expect(find.text('Price must be at least ₹2,000'), findsOneWidget);
     expect(find.text('Enter the delivery time in days'), findsOneWidget);
@@ -159,13 +159,13 @@ void main() {
     );
     await tester.pumpWidget(step());
     await tester.enterText(find.byType(TextField).first, 'Bridal Lehenga');
-    await tester.tap(find.text('Add Collection'));
+    await tester.tap(find.text('Add New Arrival'));
     await tester.pump();
     // Leave the step (Previous) and open it again (Next).
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(step());
     expect(find.text('Bridal Lehenga'), findsOneWidget);
-    expect(find.text('Remove Collection'), findsNWidgets(2));
+    expect(find.text('Remove New Arrival'), findsNWidgets(2));
   });
 
   group('Preview', () {

@@ -104,7 +104,7 @@ Designer journey: **Login ⇄ Sign up** → **Verification** (under review / app
 | `lib/features/auth/` | Shared auth: `welcome`, `role_selection`, `forgot_password`, `verify_otp`, `reset_password`, `AuthRepository` + `MockAuthRepository`, widgets (`auth_decorations`, `auth_form_widgets`, `recovery_widgets`) |
 | `lib/features/user/…` | User section (see tree) |
 | `lib/features/designer/…` | Designer section (see tree) |
-| `assets/icons/lucide/` | Icon set: Lucide SVGs from the jsDelivr CDN  |
+| `assets/icons/unicons/` | Icon set: Iconscout Unicons (line) from the jsDelivr CDN; `lucide/` keeps crown, scissors, shirt, hearts |
 | `assets/icons/` | Decorative Figma art only (leaves, gold lines, sparkles, welcome overlay) |
 | `assets/images/` | Brand art only: logo, line-art illustrations, profile header texture (see “Images” below); listed in `AppImages`. No photos are bundled. |
 
@@ -606,11 +606,11 @@ Nothing that comes from the backend is hard-coded in a widget.
 
 ## Icons
 
-All UI icons are Lucide (clean 24 px, 2 px stroke, consistent) instead of the Figma exports, which were inconsistent and sometimes broken. To add one:
-1. `curl -o assets/icons/lucide/NAME.svg https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/NAME.svg`
-2. Add `static const String name = '$_dir/NAME.svg';` to `AppIcons`.
+All UI icons are **Unicons line icons by Iconscout** (Apache-2.0, 2026-11-13), downloaded from the jsDelivr CDN into `assets/icons/unicons/`. They replaced Lucide. `AppIcons` keeps its old names (`house`, `mapPin`…), so screens did not change; only the file each name points to did. To add one:
+1. Find the name at https://iconscout.com/unicons, then `curl -o assets/icons/unicons/NAME.svg https://cdn.jsdelivr.net/npm/@iconscout/unicons@4.2.0/svg/line/NAME.svg`
+2. Add `static const String name = '$_uni/NAME.svg';` to `AppIcons`.
 3. Use `AppIcon(AppIcons.name, size: 20, color: AppColors.textPrimary)`.
-Filled variants (`star-filled`, `heart-filled`) are the same files with `fill="currentColor"`.
+Filled variants: `star-filled` is Unicons `svg/solid/star` (saved as `star-solid.svg`), `bookmark-filled` is line `bookmark-full`. Unicons has no crown, scissors, shirt or filled heart, so those (and the outline heart, to keep the like pair matching) stay **Lucide** in `assets/icons/lucide/` (`$_dir`). Don't use icons from other Iconscout designers: they aren't on a CDN and each has its own license.
 Widgets that take an icon (`AppButton`, `LabeledField`, nav items…) take the `AppIcons.*` path string.
 
 ## 5. Decisions & TODOs

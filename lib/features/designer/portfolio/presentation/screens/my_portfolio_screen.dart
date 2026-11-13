@@ -575,12 +575,14 @@ class _Tips extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                'Tips for a Great Collection',
-                style: AppText.body(
-                  size: 13,
-                  weight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+              Expanded(
+                child: Text(
+                  'Tips for a Great Collection',
+                  style: AppText.body(
+                    size: 13,
+                    weight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],
