@@ -45,6 +45,10 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
+  /// The server takes Gmail addresses only for designers.
+  static bool _isGmail(String email) =>
+      email.trim().toLowerCase().endsWith('@gmail.com');
+
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _mobile = TextEditingController();
@@ -54,9 +58,20 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
   final _category = TextEditingController();
   final _gst = TextEditingController();
   final _address = TextEditingController();
+  final _location = TextEditingController();
 
-  /// The place "Use my current location" found, kept for store setup.
+  /// The place "Use my current location" found: its pin goes with the
+  /// sign-up and to store setup.
   StoreLocation? _detected;
+
+  /// The pin only while the Location field still shows the found place
+  /// (typed over by hand = no pin).
+  StoreLocation? get _pin =>
+      _detected != null &&
+          _detected!.placeName.isNotEmpty &&
+          _location.text.trim() == _detected!.placeName
+      ? _detected
+      : null;
 
   bool _hidePassword = true;
   bool _hideConfirm = true;
@@ -77,6 +92,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
       _category,
       _gst,
       _address,
+      _location,
     ]) {
       c.dispose();
     }
@@ -92,6 +108,8 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     if (_name.text.trim().isEmpty) errors['name'] = 'Enter your full name';
     if (!_emailPattern.hasMatch(_email.text.trim())) {
       errors['email'] = 'Enter a valid email address';
+    } else if (!_isGmail(_email.text)) {
+      errors['email'] = 'Use a Gmail address (name@gmail.com)';
     }
     if (_mobile.text.isEmpty) {
       errors['mobile'] = 'Enter your mobile number';
@@ -114,6 +132,9 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
       errors['gst'] = 'Enter a valid 15-character GST number';
     }
     if (_address.text.trim().isEmpty) errors['address'] = 'Enter your address';
+    if (_location.text.trim().isEmpty) {
+      errors['location'] = 'Tap "Use my current location" or type your area';
+    }
     setState(() {
       _errors
         ..clear()
@@ -139,6 +160,9 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
           category: _category.text,
           gstNumber: _gst.text.trim().toUpperCase(),
           address: _address.text.trim(),
+          location: _location.text.trim(),
+          latitude: _pin?.latitude,
+          longitude: _pin?.longitude,
         ),
       );
       // Store setup (after approval) starts from these on this phone.
@@ -149,7 +173,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
           category: _category.text,
           mobile: _mobile.text,
           address: _address.text.trim(),
-          location: _detected,
+          location: _pin,
         ),
       );
       if (!mounted) return;
@@ -380,18 +404,36 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                 iconAsset: AppIcons.layoutGrid,
                 controller: _address,
                 style: style,
-                textInputAction: TextInputAction.done,
+                textInputAction: TextInputAction.next,
                 errorText: _errors['address'],
                 onChanged: (_) => _clearError('address'),
+              ),
+              const SizedBox(height: 12),
+              // The place name from GPS ("Area, City, State Pincode,
+              // Country"); typing it is allowed when GPS is unavailable.
+              DesignerField(
+                label: 'Location',
+                hint: 'Area, city, state',
+                iconAsset: AppIcons.mapPin,
+                controller: _location,
+                style: style,
+                textInputAction: TextInputAction.done,
+                errorText: _errors['location'],
+                onChanged: (_) => _clearError('location'),
                 onSubmitted: (_) => _submit(),
               ),
               UseCurrentLocationButton(
                 onFound: (found) {
                   _detected = found;
-                  final address = UseCurrentLocationButton.addressOf(found);
-                  if (address.isEmpty) return;
-                  _address.text = address;
-                  _clearError('address');
+                  final place = found.placeName.isNotEmpty
+                      ? found.placeName
+                      : UseCurrentLocationButton.addressOf(found);
+                  if (place.isEmpty) return;
+                  setState(() {
+                    _location.text = place;
+                    _detected = found.copyWith(placeName: place);
+                    _errors.remove('location');
+                  });
                 },
               ),
               const SizedBox(height: 15),

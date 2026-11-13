@@ -127,7 +127,7 @@ Future<void> _signup(
   await tester.pumpWidget(MaterialApp.router(routerConfig: router));
   final f = find.byType(TextField);
   await tester.enterText(f.at(0), 'Asha Rao');
-  await tester.enterText(f.at(1), 'asha@studio.com');
+  await tester.enterText(f.at(1), 'asha.studio@gmail.com');
   await tester.enterText(f.at(2), mobile);
   await tester.enterText(f.at(3), 'longenough1');
   await tester.enterText(f.at(4), 'longenough1');
@@ -138,7 +138,8 @@ Future<void> _signup(
   await tester.tap(find.text('Bridal Wear'));
   await tester.pumpAndSettle();
   await tester.enterText(f.at(7), gst);
-  await tester.enterText(f.at(8), '12 MG Road, Bangalore');
+  await tester.enterText(f.at(8), '12 MG Road');
+  await tester.enterText(f.at(9), 'Indiranagar, Bangalore, Karnataka 560038');
   await tester.ensureVisible(find.text('Sign Up as Designer'));
   await tester.tap(find.text('Sign Up as Designer'));
   await tester.pump(const Duration(seconds: 1));

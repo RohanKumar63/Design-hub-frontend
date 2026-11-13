@@ -25,38 +25,43 @@ class ApiDesignerAuthRepository implements DesignerAuthRepository {
   @override
   Future<SignupChallenge?> register(DesignerRegistration r) async {
     try {
-      Future<Map<String, dynamic>> send({
-        required bool withPhone,
-        required bool withConfirm,
-      }) async => await _api.post(
+      // The body of the backend's registration guide (2026-11-14). The
+      // phone is not in it (the server refuses `phoneNumber`): it stays on
+      // the phone for store setup (`SignupDetailsStore`).
+      final body = <String, Object>{
+        'fullName': r.fullName,
+        'email': r.email,
+        'password': r.password,
+        'confirmPassword': r.password,
+        'businessName': r.brandName,
+        'category': r.category,
+        'gstNumber': r.gstNumber,
+        'address': r.address,
+        'location': r.location,
+        'latitude': ?r.latitude,
+        'longitude': ?r.longitude,
+      };
+      // A server running older code refuses fields it does not know with
+      // "Only designer signup fields are allowed" (without naming them).
+      // The sign-up is then sent again without the newest extras, one
+      // group at a time, so it works on the old and the new server.
+      const droppable = [
+        ['latitude', 'longitude'],
+        ['location'],
+        ['confirmPassword'],
+      ];
+      Future<Map<String, dynamic>> send() async => await _api.post(
         '/api/auth/designer/register',
         auth: false,
-        body: {
-          'fullName': r.fullName,
-          'email': r.email,
-          if (withPhone) 'phoneNumber': '+91${r.mobile}',
-          'password': r.password,
-          if (withConfirm) 'confirmPassword': r.password,
-          'businessName': r.brandName,
-          'category': r.category,
-          'gstNumber': r.gstNumber,
-          'address': r.address,
-        },
+        body: body,
       ) as Map<String, dynamic>;
-      Map<String, dynamic> json;
-      try {
-        json = await send(withPhone: true, withConfirm: true);
-      } on ApiException catch (e) {
-        // The backend README's register body has no phone yet: a server
-        // that refuses an extra field ("Only designer signup fields are
-        // allowed") still gets the sign-up, without the phone and, if it
-        // refuses that too, without `confirmPassword`.
-        if (!rejectsField(e)) rethrow;
+      Map<String, dynamic>? json;
+      for (var i = 0; json == null; i++) {
         try {
-          json = await send(withPhone: false, withConfirm: true);
+          json = await send();
         } on ApiException catch (e) {
-          if (!rejectsField(e)) rethrow;
-          json = await send(withPhone: false, withConfirm: false);
+          if (!rejectsField(e) || i >= droppable.length) rethrow;
+          droppable[i].forEach(body.remove);
         }
       }
       final email = (json['email'] as String?) ?? r.email;

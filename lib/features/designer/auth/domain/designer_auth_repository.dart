@@ -35,6 +35,9 @@ class DesignerRegistration {
     required this.category,
     required this.gstNumber,
     required this.address,
+    required this.location,
+    this.latitude,
+    this.longitude,
   });
 
   final String fullName;
@@ -47,7 +50,17 @@ class DesignerRegistration {
   final String brandName;
   final String category;
   final String gstNumber;
+
+  /// Typed shop / studio address, e.g. "Shop 14, Linking Road".
   final String address;
+
+  /// Place name from "Use my current location" (or typed):
+  /// "Bandra West, Mumbai, Maharashtra 400050, India". Required.
+  final String location;
+
+  /// The GPS pin when "Use my current location" was used.
+  final double? latitude;
+  final double? longitude;
 }
 
 /// Designer account calls. The mock is swapped for a real data source later

@@ -95,10 +95,11 @@ from these instead of asking again.
   mobile, address and pin from a copy it keeps on the same phone. A
   designer who signs up on one phone and sets up on another must type
   them again.
-- **Wanted:** `POST /api/auth/designer/register` stores `address`, plus
-  these new optional fields when the designer used "Use my current location":
-  `city`, `area`, `pincode`, `latitude`, `longitude`. `phoneNumber` (`+91…`)
-  is already sent. `GET /api/designer/setup/basic-info` then returns them:
+- **Done (2026-11-14):** `POST /api/auth/designer/register` stores
+  `address`, `location` (the GPS place name) and `latitude` / `longitude`;
+  the app sends them.
+- **Wanted:** `GET /api/designer/setup/basic-info` returns them too, so store
+  setup can start from them on any phone:
 
 ```json
 {
@@ -107,9 +108,10 @@ from these instead of asking again.
     "businessName": "Asha Studio",
     "category": "Bridal Wear",
     "phoneNumber": "+919876543210",
-    "address": "Indiranagar, Bangalore 560038",
-    "location": { "area": "Indiranagar", "city": "Bangalore", "pincode": "560038",
-                  "latitude": 12.9719, "longitude": 77.6412 }
+    "address": "Shop 14, Linking Road",
+    "location": "Bandra West, Mumbai, Maharashtra 400050, India",
+    "latitude": 19.0596,
+    "longitude": 72.8295
   }
 }
 ```

@@ -120,6 +120,10 @@ class MockStoreLocationRepository implements StoreLocationRepository {
         pincode: pin.isEmpty ? current.pincode : pin,
         latitude: place.latitude,
         longitude: place.longitude,
+        placeName: [
+          place.address,
+          place.country,
+        ].where((s) => s.trim().isNotEmpty).join(', '),
       );
     } on LocationException catch (e) {
       throw StoreLocationException(e.message);

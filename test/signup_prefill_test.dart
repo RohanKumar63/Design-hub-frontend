@@ -47,7 +47,7 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     final f = find.byType(TextField);
     await tester.enterText(f.at(0), 'Asha Rao');
-    await tester.enterText(f.at(1), 'Asha@Studio.com');
+    await tester.enterText(f.at(1), 'Asha.Studio@Gmail.com');
     await tester.enterText(f.at(2), '9876543210');
     await tester.enterText(f.at(3), 'longenough1');
     await tester.enterText(f.at(4), 'longenough1');
@@ -58,12 +58,17 @@ void main() {
     await tester.tap(find.text('Bridal Wear'));
     await tester.pumpAndSettle();
     await tester.enterText(f.at(7), '29ABCDE1234F1Z5');
+    await tester.enterText(f.at(8), '12 MG Road');
 
-    // The test phone is in Indiranagar, Bengaluru 560038.
+    // The test phone is in Indiranagar, Bengaluru 560038: the Location
+    // field gets the phone's full place name.
     await tester.ensureVisible(find.text('Use my current location'));
     await tester.tap(find.text('Use my current location'));
     await tester.pumpAndSettle();
-    expect(find.text('Indiranagar, Bangalore 560038'), findsOneWidget);
+    expect(
+      find.text('Indiranagar, Bengaluru, Karnataka 560038, India'),
+      findsOneWidget,
+    );
 
     await tester.ensureVisible(find.text('Sign Up as Designer'));
     await tester.tap(find.text('Sign Up as Designer'));
@@ -77,7 +82,7 @@ void main() {
         id: '40',
         role: UserRole.designer,
         fullName: 'Asha Rao',
-        email: 'asha@studio.com',
+        email: 'asha.studio@gmail.com',
         city: '',
       ),
     );
@@ -86,7 +91,8 @@ void main() {
     expect(find.text('Asha Studio'), findsOneWidget);
     expect(find.text('Bridal Wear'), findsOneWidget);
     expect(find.text('9876543210'), findsOneWidget);
-    expect(find.text('Indiranagar, Bangalore 560038'), findsOneWidget);
+    // Studio Address = the typed shop address.
+    expect(find.text('12 MG Road'), findsOneWidget);
     // The pin is published as the store location.
     final pin = StoreSetupDraftStore.location!;
     expect(pin.city, 'Bangalore');
@@ -96,7 +102,7 @@ void main() {
   testWidgets('typed store details are never replaced', (tester) async {
     phone(tester);
     await SignupDetailsStore.save(
-      'asha@studio.com',
+      'asha.studio@gmail.com',
       const SignupDetails(brandName: 'Asha Studio', mobile: '9876543210'),
     );
     Session.signIn(
@@ -104,7 +110,7 @@ void main() {
         id: '40',
         role: UserRole.designer,
         fullName: 'Asha Rao',
-        email: 'asha@studio.com',
+        email: 'asha.studio@gmail.com',
         city: '',
       ),
     );

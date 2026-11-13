@@ -192,7 +192,7 @@ void main() {
   });
 
   test(
-    'designer sign-up still works if the server refuses the phone',
+    'designer sign-up never sends the phone (the server refuses it)',
     () async {
       server.refusePhone = true;
       final designer = ApiDesignerAuthRepository(api, auth);
@@ -206,16 +206,22 @@ void main() {
           category: 'Bridal Wear',
           gstNumber: '27ABCDE1234F1Z5',
           address: 'Mumbai',
+          location: 'Bandra West, Mumbai, Maharashtra 400050, India',
         ),
       );
       expect(challenge, isNotNull);
+      // One request: nothing had to be retried.
+      expect(
+        server.calls.where((c) => c.url.path.endsWith('/register')),
+        hasLength(1),
+      );
       final sent = jsonDecode(server.calls.last.body) as Map;
       expect(sent.containsKey('phoneNumber'), isFalse);
     },
   );
 
   test('designer sign-up: "Only designer signup fields are allowed" retries '
-      'without the phone, then without confirmPassword', () async {
+      'without the newest fields, one group at a time', () async {
     const form = DesignerRegistration(
       fullName: 'Rohit Verma',
       email: 'rohitcouture@gmail.com',
@@ -225,16 +231,34 @@ void main() {
       category: 'Saree',
       gstNumber: '27AAACH7409R1Z1',
       address: 'test',
+      location: 'Noida, Uttar Pradesh 201301, India',
+      latitude: 28.57,
+      longitude: 77.32,
     );
     final designer = ApiDesignerAuthRepository(api, auth);
 
-    server.refusedFields = {'phoneNumber'};
+    // A server on the old code: no location fields yet.
+    server.refusedFields = {'latitude', 'longitude', 'location'};
     expect(await designer.register(form), isNotNull);
     var sent = jsonDecode(server.calls.last.body) as Map;
-    expect(sent.containsKey('phoneNumber'), isFalse);
+    expect(sent.keys, isNot(contains('location')));
+    expect(sent.keys, isNot(contains('latitude')));
     expect(sent['confirmPassword'], 'Rk@12345');
+    expect(sent['address'], 'test');
 
-    server.refusedFields = {'phoneNumber', 'confirmPassword'};
+    // Only the pin refused: the place name still goes.
+    server.refusedFields = {'latitude', 'longitude'};
+    expect(await designer.register(form), isNotNull);
+    sent = jsonDecode(server.calls.last.body) as Map;
+    expect(sent['location'], 'Noida, Uttar Pradesh 201301, India');
+
+    // An even older server: no confirmPassword either.
+    server.refusedFields = {
+      'location',
+      'latitude',
+      'longitude',
+      'confirmPassword',
+    };
     expect(await designer.register(form), isNotNull);
     sent = jsonDecode(server.calls.last.body) as Map;
     expect(sent.keys, isNot(contains('confirmPassword')));
@@ -307,14 +331,22 @@ void main() {
         brandName: 'Rohit Verma Couture',
         category: 'Bridal Wear',
         gstNumber: '27ABCDE1234F1Z5',
-        address: 'Mumbai',
+        address: 'Shop 14, Linking Road',
+        location: 'Bandra West, Mumbai, Maharashtra 400050, India',
+        latitude: 19.0596,
+        longitude: 72.8295,
       ),
     );
     expect(challenge!.role, UserRole.designer);
     final sent = jsonDecode(server.calls.last.body) as Map;
     expect(sent['businessName'], 'Rohit Verma Couture');
     expect(sent['confirmPassword'], 'DesignPassword123!');
-    expect(sent['phoneNumber'], '+919876543210');
+    expect(sent.containsKey('phoneNumber'), isFalse);
+    // Registration v2 (2026-11-14): typed address + GPS place name + pin.
+    expect(sent['address'], 'Shop 14, Linking Road');
+    expect(sent['location'], 'Bandra West, Mumbai, Maharashtra 400050, India');
+    expect(sent['latitude'], 19.0596);
+    expect(sent['longitude'], 72.8295);
     await designer.verifyEmail(email: challenge.email, otp: '123456');
   });
 }
