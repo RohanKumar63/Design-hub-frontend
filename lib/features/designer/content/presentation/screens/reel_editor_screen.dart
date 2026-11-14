@@ -8,6 +8,7 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/config/designer_config.dart';
 import '../../../../../core/media/media_picker.dart';
 import '../../../../../core/network/api_json.dart';
 import '../../../../../core/utils/formatters.dart';
@@ -115,6 +116,17 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
   Future<void> _pickVideo() async {
     final video = await widget.picker.pickVideo();
     if (video == null || !mounted) return;
+    // The server takes one MP4 / WebM up to 10 MB: say so now, not after
+    // a long upload.
+    final type = video.name.split('.').last.toLowerCase();
+    if (video.name.contains('.') && !DesignerConfig.videoTypes.contains(type)) {
+      _toast('Choose an MP4 or WebM video.');
+      return;
+    }
+    if ((video.bytes ?? 0) > DesignerConfig.maxVideoBytes) {
+      _toast('This video is over 10 MB. Choose a shorter one.');
+      return;
+    }
     // TODO(backend): the server reports the real length after upload.
     _change(() => _video = video);
   }

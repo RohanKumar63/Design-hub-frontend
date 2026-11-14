@@ -16,10 +16,13 @@ class PickedImage {
 /// A video chosen by the user. Only the name and path are kept (videos are
 /// too large to hold in memory); the API layer uploads from [path].
 class PickedVideo {
-  const PickedVideo({required this.name, required this.path});
+  const PickedVideo({required this.name, required this.path, this.bytes});
 
   final String name;
   final String path;
+
+  /// File size; `null` when unknown.
+  final int? bytes;
 }
 
 /// Gallery access behind an interface so screens can be tested without a
@@ -48,6 +51,13 @@ class GalleryMediaPicker implements MediaPicker {
   @override
   Future<PickedVideo?> pickVideo() async {
     final file = await ImagePicker().pickVideo(source: ImageSource.gallery);
-    return file == null ? null : PickedVideo(name: file.name, path: file.path);
+    if (file == null) return null;
+    int? bytes;
+    try {
+      bytes = await file.length();
+    } catch (_) {
+      // Unknown: the server still checks it.
+    }
+    return PickedVideo(name: file.name, path: file.path, bytes: bytes);
   }
 }

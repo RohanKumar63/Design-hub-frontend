@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +22,7 @@ import '../../../catalog/domain/designer_catalog_repository.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
 import '../../../store_location/presentation/widgets/use_current_location_button.dart';
 import '../../../store_location/domain/store_location.dart';
+import '../../../store_location/presentation/widgets/pin_fields.dart';
 import '../../data/signup_details_store.dart';
 import '../../domain/designer_auth_repository.dart';
 
@@ -64,10 +67,45 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
   /// sign-up and to store setup.
   StoreLocation? _detected;
 
+  /// Latitude / longitude shown under Location and sent with the sign-up:
+  /// from GPS, else looked up from the typed place.
+  ({double latitude, double longitude})? _coords;
+  bool _findingCoords = false;
+  Timer? _lookup;
+  int _lookupRun = 0;
+
+  /// Typed Location: clears the old pin and looks the place up once the
+  /// designer stops typing (no lookup per key press).
+  void _onLocationTyped(String text) {
+    _clearError('location');
+    if (_pin != null) return; // Still the GPS place.
+    _lookup?.cancel();
+    setState(() => _coords = null);
+    if (text.trim().length < 3) return;
+    _lookup = Timer(const Duration(milliseconds: 900), () => _lookUp(text));
+  }
+
+  Future<void> _lookUp(String text) async {
+    final run = ++_lookupRun;
+    setState(() => _findingCoords = true);
+    ({double latitude, double longitude})? found;
+    try {
+      found = await Services.instance.storeLocation.coordinatesOf(text);
+    } catch (_) {
+      // Not found: the fields stay empty.
+    }
+    if (!mounted || run != _lookupRun) return;
+    setState(() {
+      _coords = found;
+      _findingCoords = false;
+    });
+  }
+
   /// The pin only while the Location field still shows the found place
   /// (typed over by hand = no pin).
   StoreLocation? get _pin =>
       _detected != null &&
+          _detected!.hasPin &&
           _detected!.placeName.isNotEmpty &&
           _location.text.trim() == _detected!.placeName
       ? _detected
@@ -96,6 +134,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     ]) {
       c.dispose();
     }
+    _lookup?.cancel();
     super.dispose();
   }
 
@@ -150,6 +189,19 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     if (!_validate()) return;
     setState(() => _busy = true);
     try {
+      // The server stores the pin with the sign-up: from GPS, else from
+      // the typed place name (the phone's geocoder).
+      _lookup?.cancel();
+      var pin = _coords;
+      if (pin == null) {
+        try {
+          pin = await Services.instance.storeLocation.coordinatesOf(
+            _location.text,
+          );
+        } catch (_) {
+          // Sent without a pin.
+        }
+      }
       final challenge = await _authRepository.register(
         DesignerRegistration(
           fullName: _name.text.trim(),
@@ -161,8 +213,8 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
           gstNumber: _gst.text.trim().toUpperCase(),
           address: _address.text.trim(),
           location: _location.text.trim(),
-          latitude: _pin?.latitude,
-          longitude: _pin?.longitude,
+          latitude: pin?.latitude,
+          longitude: pin?.longitude,
         ),
       );
       // Store setup (after approval) starts from these on this phone.
@@ -419,22 +471,36 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                 style: style,
                 textInputAction: TextInputAction.done,
                 errorText: _errors['location'],
-                onChanged: (_) => _clearError('location'),
+                onChanged: _onLocationTyped,
                 onSubmitted: (_) => _submit(),
               ),
               UseCurrentLocationButton(
                 onFound: (found) {
-                  _detected = found;
                   final place = found.placeName.isNotEmpty
                       ? found.placeName
                       : UseCurrentLocationButton.addressOf(found);
-                  if (place.isEmpty) return;
+                  _lookup?.cancel();
+                  _lookupRun++;
                   setState(() {
-                    _location.text = place;
+                    if (place.isNotEmpty) _location.text = place;
                     _detected = found.copyWith(placeName: place);
+                    _coords = found.hasPin
+                        ? (
+                            latitude: found.latitude!,
+                            longitude: found.longitude!,
+                          )
+                        : null;
+                    _findingCoords = false;
                     _errors.remove('location');
                   });
                 },
+              ),
+              const SizedBox(height: 4),
+              PinFields(
+                latitude: _coords?.latitude,
+                longitude: _coords?.longitude,
+                finding: _findingCoords,
+                style: style,
               ),
               const SizedBox(height: 15),
               Row(

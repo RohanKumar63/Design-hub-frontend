@@ -148,10 +148,14 @@ class MockStoreOwner {
     this.languages = const [],
     this.skills = const [],
     this.specializations,
+    this.highlights = const [],
   });
 
   final String name;
   final String role;
+
+  /// Badges under the role, e.g. "NIFT Alumna".
+  final List<String> highlights;
 
   /// `null` = the store's own avatar.
   final String? photoUrl;
@@ -183,6 +187,7 @@ class MockStoreOwner {
     languages: languages ?? this.languages,
     skills: skills ?? this.skills,
     specializations: specializations ?? this.specializations,
+    highlights: highlights,
   );
 }
 
@@ -705,6 +710,7 @@ abstract final class MockBackend {
       about: s.about.isNotEmpty ? s.about : kind.$4,
       iconKey: s.iconKey.isNotEmpty ? s.iconKey : kind.$2,
       photoUrls: photos,
+      category: s.category,
     );
   }
 
@@ -809,14 +815,23 @@ abstract final class MockBackend {
           15000,
           7,
           MockMedia.bridalLehenga,
+          category: 'Bridal',
         ),
-        MockService('aarna-s2', 'Custom Saree', 8000, 5, MockMedia.customSaree),
+        MockService(
+          'aarna-s2',
+          'Custom Saree',
+          8000,
+          5,
+          MockMedia.customSaree,
+          category: 'Handloom',
+        ),
         MockService(
           'aarna-s3',
           'Blouse Design',
           3000,
           3,
           MockMedia.blouseDesign,
+          category: 'Festive',
         ),
         MockService(
           'aarna-s5',
@@ -1960,8 +1975,9 @@ abstract final class MockBackend {
   static Map<String, MockStoreOwner> _defaultOwners() => {
     signedInDesignerId: const MockStoreOwner(
       name: 'Aarna Singh',
-      role: 'Founder & Designer',
+      role: 'Founder & Lead Designer',
       photoUrl: MockMedia.aarnaDesignerPortraitAsset,
+      highlights: ['NIFT Alumna', '140+ Brides Styled'],
       about: 'Aarna Couture is led by Aarna, a passionate fashion designer with a vision to create timeless ethnic wear that blends tradition with modern elegance.',
       experienceYears: 8,
       languages: ['English', 'Hindi', 'Kannada'],

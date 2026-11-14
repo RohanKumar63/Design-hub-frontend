@@ -90,12 +90,7 @@ class SimplePage extends StatelessWidget {
             ),
             if (bottom != null)
               Padding(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  8,
-                  20,
-                  inset + 12,
-                ),
+                padding: EdgeInsets.fromLTRB(20, 8, 20, inset + 12),
                 child: bottom,
               ),
           ],

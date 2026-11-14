@@ -114,6 +114,7 @@ class StoreOwner {
     this.languages = const [],
     this.skills = const [],
     this.specializations = const [],
+    this.highlights = const [],
   });
 
   final String name;
@@ -132,6 +133,11 @@ class StoreOwner {
 
   /// What they make, e.g. "Bridal Wear".
   final List<String> specializations;
+
+  /// Short credentials under the role, from the backend, e.g.
+  /// `["NIFT Alumna", "140+ Brides Styled"]`: the first shows as a badge,
+  /// the rest as plain text. Empty = no row.
+  final List<String> highlights;
 }
 
 /// Links a store shows under "Connect with Designer": the same fields the
@@ -175,10 +181,15 @@ class DesignerService {
     this.about = '',
     this.iconKey,
     this.photoUrls = const [],
+    this.badge,
   });
 
   final String id;
   final String title;
+
+  /// Small label on the card photo, e.g. the category the designer chose
+  /// ("Bridal Wear"); `null` or empty = none.
+  final String? badge;
 
   /// Price range in raw rupees, from [price] up to [priceMax] (`null` =
   /// one fixed price); format with `Formatters.priceRange`.
@@ -214,11 +225,15 @@ class PortfolioItem {
     required this.title,
     required this.imageUrl,
     this.collectionId,
+    this.photoCount = 0,
   });
 
   final String id;
   final String title;
   final String? imageUrl;
+
+  /// Photos in the collection ("12 PHOTOS" on the tile); 0 = not shown.
+  final int photoCount;
 
   /// Portfolio collection this picture belongs to; tapping it opens that
   /// collection. Null when it has no collection page.

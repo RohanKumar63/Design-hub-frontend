@@ -11,4 +11,10 @@ abstract final class DesignerConfig {
   static const int profileBioMaxLength = 500;
   static const int maxServiceImages = 5;
   static const int maxImageBytes = 5 * 1024 * 1024;
+
+  /// Reels / video posts: one MP4 or WebM up to 10 MB
+  /// (`POST /api/designer/store/posts/videos`, field `videos`). The server
+  /// compresses it and makes it stream at once.
+  static const int maxVideoBytes = 10 * 1024 * 1024;
+  static const List<String> videoTypes = ['mp4', 'webm'];
 }

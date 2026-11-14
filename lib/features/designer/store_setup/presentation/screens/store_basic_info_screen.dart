@@ -15,6 +15,7 @@ import '../../../../../core/widgets/option_picker.dart';
 import '../../../../../core/session/session.dart';
 import '../../../auth/data/signup_details_store.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
+import '../../../store_location/presentation/widgets/pin_fields.dart';
 import '../../../store_location/presentation/widgets/use_current_location_button.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
 import '../../data/store_setup_draft_store.dart';
@@ -110,7 +111,7 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
       put(_address, [server?.studioAddress, local?.address]);
     });
     if (local?.location case final pin? when pin.hasPin) {
-      StoreSetupDraftStore.location ??= pin;
+      setState(() => StoreSetupDraftStore.location ??= pin);
     }
   }
 
@@ -361,12 +362,21 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                     // location when the store is published.
                     UseCurrentLocationButton(
                       onFound: (found) {
-                        StoreSetupDraftStore.location = found;
                         final address = UseCurrentLocationButton.addressOf(
                           found,
                         );
-                        if (address.isNotEmpty) _address.text = address;
+                        setState(() {
+                          StoreSetupDraftStore.location = found;
+                          if (address.isNotEmpty) _address.text = address;
+                        });
                       },
+                    ),
+                    const SizedBox(height: 4),
+                    // The pin saved as the store location on publish.
+                    PinFields(
+                      latitude: StoreSetupDraftStore.location?.latitude,
+                      longitude: StoreSetupDraftStore.location?.longitude,
+                      style: style,
                     ),
                     const SizedBox(height: 20),
                     AppButton(

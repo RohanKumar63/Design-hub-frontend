@@ -104,6 +104,10 @@ class MockStoreLocationRepository implements StoreLocationRepository {
   }
 
   @override
+  Future<({double latitude, double longitude})?> coordinatesOf(String place) =>
+      DeviceLocation.instance.coordinatesOf(place);
+
+  @override
   Future<StoreLocation> detect(StoreLocation current) async {
     try {
       final place = await DeviceLocation.instance.current();

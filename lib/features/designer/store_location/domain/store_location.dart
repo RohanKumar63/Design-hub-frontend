@@ -96,4 +96,8 @@ abstract interface class StoreLocationRepository {
   /// The phone's GPS position with the address it points at, to fill the
   /// form ("Use my current location"). Throws [StoreLocationException].
   Future<StoreLocation> detect(StoreLocation current);
+
+  /// Coordinates of a typed place name (designer sign-up without GPS), so
+  /// the pin is never empty. `null` when the place cannot be found.
+  Future<({double latitude, double longitude})?> coordinatesOf(String place);
 }

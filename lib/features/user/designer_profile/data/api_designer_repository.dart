@@ -99,6 +99,7 @@ class ApiDesignerRepository implements DesignerRepository {
             collectionId: c.id,
             title: c.title,
             imageUrl: c.coverUrl,
+            photoCount: c.photoUrls.length,
           ),
     ];
     return DesignerProfile(
@@ -147,6 +148,9 @@ class ApiDesignerRepository implements DesignerRepository {
               photoUrl: me.avatarUrl,
               experienceYears: years,
               specializations: [if (category.isNotEmpty) category],
+              highlights: _strings(
+                info.any(['highlights']) ?? s.any(['highlights']),
+              ),
             ),
       socialLinks: [
         if (me != null) ...[
@@ -194,7 +198,22 @@ class ApiDesignerRepository implements DesignerRepository {
     imageUrl: c.imageUrl,
     description: c.description,
     photoUrls: c.photoUrls,
+    badge: c.category.isEmpty ? null : c.category,
   );
+
+  /// `["NIFT Alumna", …]` (or `[{ label }]`) → trimmed, non-empty labels.
+  static List<String> _strings(Object? json) => [
+    if (json is List)
+      for (final e in json)
+        if ((e is String
+                    ? e
+                    : e is Map
+                    ? '${e['label'] ?? e['title'] ?? ''}'
+                    : '')
+                .trim()
+            case final t when t.isNotEmpty)
+          t,
+  ];
 
   static SocialNetworkKind _kind(own.SocialNetwork n) => switch (n) {
     own.SocialNetwork.youtube => SocialNetworkKind.youtube,
@@ -250,6 +269,7 @@ class ApiDesignerRepository implements DesignerRepository {
                   0,
               imageUrl: c.list(['images']).firstOrNull?.str(['url']),
               description: c.str(['description']),
+              badge: c.strOrNull(['badge', 'category']),
               photoUrls: [
                 for (final img in c.list(['images'])) img.str(['url']),
               ],
@@ -264,11 +284,31 @@ class ApiDesignerRepository implements DesignerRepository {
                 collectionId: cat.str(['id', 'category']),
                 title: cat.str(['category', 'title']),
                 imageUrl: cat.list(['images']).first.str(['url']),
+                photoCount: cat.list(['images']).length,
               ),
         ],
         reels: const [],
         postCount: m.number(['postsCount', 'postCount']).toInt(),
         followerCount: m.number(['followerCount', 'followersCount']).toInt(),
+        // "About the Designer": only from a real `owner` object.
+        owner: switch (m.any(['owner']) is Map<String, dynamic>
+            ? m.unwrap('owner')
+            : null) {
+          final o? when o.str(['name', 'fullName']).isNotEmpty => StoreOwner(
+            name: o.str(['name', 'fullName']),
+            role: o.str(['role', 'profession']),
+            about: o.str(['about', 'bio']),
+            photoUrl: o.strOrNull(['photoUrl', 'avatarUrl']),
+            experienceYears: o.number([
+              'experienceYears',
+              'yearsOfExperience',
+            ]).toInt(),
+            languages: _strings(o.any(['languages'])),
+            highlights: _strings(o.any(['highlights'])),
+          ),
+          _ => null,
+        },
+        assistantPhone: m.strOrNull(['assistantPhone', 'storePhone']),
       );
     } on DesignerNotFoundException {
       rethrow;

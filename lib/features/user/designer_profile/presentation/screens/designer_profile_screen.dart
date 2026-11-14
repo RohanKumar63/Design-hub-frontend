@@ -343,6 +343,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                             onReel: _openReel,
                             onComingSoon: _comingSoon,
                             onSocial: _openLink,
+                            onDirections: _directions,
                             owner: _isOwner
                                 ? _OwnerTools(
                                     postsRevision: _postsRevision,
@@ -375,6 +376,8 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                       ),
                 onShare: _shareStore,
                 onMore: _isOwner ? null : _more,
+                title: _loaded?.name,
+                area: _loaded?.area,
               ),
             ),
           ],
@@ -409,6 +412,7 @@ class _Body extends StatelessWidget {
     required this.onReel,
     required this.onComingSoon,
     required this.onSocial,
+    required this.onDirections,
     this.owner,
   });
 
@@ -420,6 +424,9 @@ class _Body extends StatelessWidget {
   final ValueChanged<DesignerReel> onReel;
   final ValueChanged<String> onComingSoon;
   final ValueChanged<StoreSocialLink> onSocial;
+
+  /// "Map ↗" on Store Information.
+  final VoidCallback onDirections;
 
   /// `null` for customers.
   final _OwnerTools? owner;
@@ -478,6 +485,7 @@ class _Body extends StatelessWidget {
                       ),
               ),
               onFullProfile: (o) => showDesignerAbout(context, o),
+              onMap: onDirections,
               onSocial: onSocial,
               onPortfolio: (item) {
                 final collection = item.collectionId;

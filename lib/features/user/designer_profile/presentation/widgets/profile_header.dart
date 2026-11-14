@@ -111,9 +111,24 @@ class StoreTopButtons extends StatelessWidget {
     required this.onBack,
     required this.onShare,
     this.onMore,
+    this.title,
+    this.area,
   });
 
   final bool solid;
+
+  /// Store name and locality, centred in the bar once it is [solid]
+  /// ("Aarna Couture" over "INDIRANAGAR • BANGALORE").
+  final String? title;
+  final String? area;
+
+  /// "Indiranagar, Bangalore" → "INDIRANAGAR • BANGALORE".
+  static String areaCaps(String area) => area
+      .split(',')
+      .map((p) => p.trim())
+      .where((p) => p.isNotEmpty)
+      .join(' • ')
+      .toUpperCase();
   final VoidCallback onBack;
   final VoidCallback onShare;
 
@@ -141,7 +156,46 @@ class StoreTopButtons extends StatelessWidget {
             label: 'Back',
             onTap: onBack,
           ),
-          const Spacer(),
+          Expanded(
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 180),
+              opacity: solid && (title?.isNotEmpty ?? false) ? 1 : 0,
+              child: ExcludeSemantics(
+                excluding: !solid,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: AppText.heading(
+                          size: 17,
+                          weight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      if (area case final a? when a.isNotEmpty)
+                        Text(
+                          areaCaps(a),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: AppText.body(
+                            size: 10,
+                            weight: FontWeight.w600,
+                            color: AppColors.secondary,
+                          ).copyWith(letterSpacing: 1.2),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
           _CircleButton(icon: AppIcons.share, label: 'Share', onTap: onShare),
           if (onMore != null) ...[
             const SizedBox(width: 8),
