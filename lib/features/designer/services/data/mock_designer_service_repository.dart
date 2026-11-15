@@ -71,6 +71,7 @@ class MockDesignerServiceRepository implements DesignerServiceRepository {
   Future<DesignerService> createService(ServiceDraft draft) async {
     await _guard(700);
     _check(draft);
+    if (_rows.length >= maxStoreServices) throw const ServiceLimitException();
     final designerId = MockBackend.currentDesignerId;
     final row = _row(MockBackend.newId(designerId, 'service'), draft);
     MockBackend.beforeChange();

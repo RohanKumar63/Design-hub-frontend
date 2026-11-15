@@ -41,7 +41,16 @@ class DesignerSummary {
     this.category = '',
     this.description = '',
     this.logoUrl,
+    this.distanceText = '',
+    this.isVerified = false,
   });
+
+  /// Verified by the admin: only then the card shows the Verified badge.
+  final bool isVerified;
+
+  /// The server's own wording of [distanceKm] ("800 m away", "At
+  /// location"); `''` = the app formats [distanceKm].
+  final String distanceText;
 
   final int followerCount;
 

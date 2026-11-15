@@ -235,6 +235,10 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
           ? await _repository.updateService(widget.serviceId!, draft)
           : await _repository.createService(draft);
       if (mounted) context.pop(saved);
+    } on ServiceLimitException catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _toast(e.message);
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);

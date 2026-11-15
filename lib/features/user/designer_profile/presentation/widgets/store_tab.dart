@@ -299,15 +299,16 @@ class _StoreInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = profile;
-    final hours = _InfoBlock(
-      icon: AppIcons.clock,
-      label: 'HOURS',
-      dot: p.isOpenToday ? AppColors.success : AppColors.error,
-      title: p.isOpenToday ? 'Open Today' : 'Closed Today',
-      detail: p.isOpenToday
-          ? Formatters.hoursRange(p.opensAt!, p.closesAt!)
-          : null,
-    );
+    // Hours only when the server sends them: no hours ≠ "Closed Today".
+    final hours = p.isOpenToday
+        ? _InfoBlock(
+            icon: AppIcons.clock,
+            label: 'HOURS',
+            dot: AppColors.success,
+            title: 'Open Today',
+            detail: Formatters.hoursRange(p.opensAt!, p.closesAt!),
+          )
+        : null;
     // No distance for the owner's own store (the server sends none).
     final distance = p.distanceKm > 0
         ? _InfoBlock(
@@ -319,52 +320,65 @@ class _StoreInfo extends StatelessWidget {
                 : null,
           )
         : null;
+    if (hours == null && distance == null && p.address.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Container(
       decoration: AppDecor.card(radius: 18),
       child: Column(
         children: [
-          LayoutBuilder(
-            builder: (context, box) {
-              if (distance == null) {
-                return Padding(padding: const EdgeInsets.all(16), child: hours);
-              }
-              if (box.maxWidth < 280 * textGrowth(context)) {
-                return Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [hours, const SizedBox(height: 14), distance],
+          if (hours != null || distance != null)
+            LayoutBuilder(
+              builder: (context, box) {
+                final only = hours == null
+                    ? distance
+                    : (distance == null ? hours : null);
+                if (only != null) {
+                  return Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: only,
+                  );
+                }
+                final left = hours!;
+                final right = distance!;
+                if (box.maxWidth < 280 * textGrowth(context)) {
+                  return Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [left, const SizedBox(height: 14), right],
+                    ),
+                  );
+                }
+                return IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: left,
+                        ),
+                      ),
+                      const VerticalDivider(
+                        width: 1,
+                        thickness: 1,
+                        color: AppColors.divider,
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: right,
+                        ),
+                      ),
+                    ],
                   ),
                 );
-              }
-              return IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: hours,
-                      ),
-                    ),
-                    const VerticalDivider(
-                      width: 1,
-                      thickness: 1,
-                      color: AppColors.divider,
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: distance,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
+              },
+            ),
           if (p.address.isNotEmpty) ...[
-            const Divider(height: 1, thickness: 1, color: AppColors.divider),
+            if (hours != null || distance != null)
+              const Divider(height: 1, thickness: 1, color: AppColors.divider),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
               child: Row(

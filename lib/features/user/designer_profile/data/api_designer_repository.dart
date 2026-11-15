@@ -1,7 +1,9 @@
+import '../../../../core/location/customer_position.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/session/user_role.dart';
+import '../../../designer/content/data/api_store_posts.dart';
 import '../../../designer/content/domain/content_models.dart';
 import '../../../designer/portfolio/domain/designer_portfolio.dart';
 import '../../../designer/profile/domain/designer_profile.dart' as own;
@@ -9,6 +11,7 @@ import '../../../designer/profile/domain/designer_profile_repository.dart';
 import '../../../designer/services/domain/designer_service.dart' as own;
 import '../../../designer/store_setup/data/api_designer_store.dart';
 import '../domain/designer_profile.dart';
+import 'public_store_lists.dart';
 import '../domain/designer_repository.dart';
 
 /// Store pages from the server.
@@ -18,9 +21,8 @@ import '../domain/designer_repository.dart';
 ///   `GET /api/designer/store` (name, category, tagline, address),
 ///   `GET /api/designer/profile` (bio, photo, banner, links), their active
 ///   collections, portfolio, reels, post count and followers.
-/// - **Any other store**: `GET /api/stores/{id}`. The backend README has no
-///   public store endpoint yet; until it does, other stores answer "not
-///   found" (never sample data).
+/// - **Any other store**: the public `GET /api/stores/{id}` (+ its
+///   `/posts` and `/social`); see [_publicStore].
 class ApiDesignerRepository implements DesignerRepository {
   const ApiDesignerRepository({
     required this.store,
@@ -222,75 +224,133 @@ class ApiDesignerRepository implements DesignerRepository {
     own.SocialNetwork.other => SocialNetworkKind.other,
   };
 
-  /// Another designer's store: `GET /api/stores/{id}` when the server has
-  /// it, else "not found".
+  /// Another designer's store, from the public routes:
+  /// - `GET /api/stores/{id}`: name, category, tagline, address, photo,
+  ///   banner, `yearsOfExperience` and `personalInfo` (displayName,
+  ///   profession, bio, website, facebook / pinterest / other links);
+  ///   New Arrivals + Collection via [PublicStoreLists] (in this answer, else
+  ///   `GET /api/stores/{id}/services` and `/portfolio`);
+  /// - `GET /api/stores/{id}/posts`: reels (video posts) and the post count;
+  /// - `GET /api/stores/{id}/social`: followers.
+  ///
+  /// A store the server doesn't know is "not found" (never sample data).
   Future<DesignerProfile> _publicStore(String id) async {
     try {
-      final m = ApiMap(
-        await _api.get('/api/stores/$id') as Map<String, dynamic>,
-      ).unwrap('store');
+      final (storeJson, rows, followers, here) = await (
+        _api.get('/api/stores/$id'),
+        _or<List<StorePostRow>?>(ApiStorePosts(store).load(id), null),
+        _followers(id),
+        _or<LatLng?>(CustomerPosition.of(), null),
+      ).wait;
+      final m = ApiMap(storeJson as Map<String, dynamic>).unwrap('store');
       final info = m.unwrap('basicInfo');
+      final person = m.unwrap('personalInfo');
       String text(List<String> keys) =>
           info.str(keys).isNotEmpty ? info.str(keys) : m.str(keys);
       final name = text(['businessName', 'storeName', 'name']);
       if (name.isEmpty) throw DesignerNotFoundException(id);
       final category = text(['category']);
+      final lat = _coord(m, 'latitude');
+      final lng = _coord(m, 'longitude');
+      // The server sends no distance here: from the customer to the pin.
+      final serverKm = m.number(['distanceKm', 'distance']).toDouble();
+      final km = serverKm > 0 || here == null || lat == null || lng == null
+          ? serverKm
+          : CustomerPosition.kmBetween(here, (latitude: lat, longitude: lng));
+      final (newArrivals, collection) = await (
+        PublicStoreLists.services(_api, id, m),
+        PublicStoreLists.portfolio(_api, id, m),
+      ).wait;
+      final bio = person.str(['bio', 'about']).isNotEmpty
+          ? person.str(['bio', 'about'])
+          : text(['bio', 'about']);
+      final logo = m.strOrNull(['profilePhotoUrl', 'photoUrl', 'logoUrl']);
+      final years = (info.any(['yearsOfExperience']) != null ? info : m).number(
+        ['yearsOfExperience'],
+      ).toInt();
+      String? link(String key) => switch (person.str([key])) {
+        '' => null,
+        final url => url,
+      };
       return DesignerProfile(
         id: id,
         name: name,
         isVerified: m.any(['isVerified', 'verified']) == true,
         rating: m.number(['rating']).toDouble(),
         reviewCount: m.number(['reviewCount']).toInt(),
-        distanceKm: m.number(['distanceKm', 'distance']).toDouble(),
-        area: text(['area', 'city', 'studioAddress']),
-        bio: text(['bio', 'about']),
+        distanceKm: km,
+        area: text(['area', 'city', 'address', 'studioAddress', 'location']),
+        bio: bio,
         tagline: text(['tagline']),
-        bannerUrl: m.strOrNull(['bannerUrl', 'coverImageUrl']),
-        logoUrl: m.strOrNull(['profilePhotoUrl', 'photoUrl', 'logoUrl']),
+        bannerUrl: m.strOrNull([
+          'profileBannerUrl',
+          'bannerUrl',
+          'coverImageUrl',
+        ]),
+        logoUrl: logo,
         categories: [if (category.isNotEmpty) category],
         opensAt: null,
         closesAt: null,
         address: text(['studioAddress', 'address']),
-        latitude: _coord(m, 'latitude'),
-        longitude: _coord(m, 'longitude'),
+        latitude: lat,
+        longitude: lng,
         driveMinutes: m.number(['driveMinutes']).toInt(),
         promoUrl: null,
         services: [
-          for (final c in m.list(['services', 'collections']))
+          for (final c in newArrivals)
             DesignerService(
               id: c.str(['id', 'serviceId', 'collectionId']),
-              title: c.str(['title']),
-              price: num.tryParse(c.str(['price'])) ?? 0,
+              title: c.str(['title', 'name']),
+              price: c.number(['price', 'priceFrom']),
+              priceMax: switch (c.number(['priceMax', 'priceTo'])) {
+                0 => null,
+                final n => n,
+              },
               turnaroundDays:
                   int.tryParse(
                     RegExp(r'\d+').firstMatch(c.str(['deliveryTime']))?[0] ??
                         '',
                   ) ??
                   0,
-              imageUrl: c.list(['images']).firstOrNull?.str(['url']),
+              imageUrl: PublicStoreLists.imageUrls(c).firstOrNull,
               description: c.str(['description']),
               badge: c.strOrNull(['badge', 'category']),
-              photoUrls: [
-                for (final img in c.list(['images'])) img.str(['url']),
-              ],
+              photoUrls: PublicStoreLists.imageUrls(c),
             ),
         ],
         // One tile per category, as on the designer's own store.
         portfolio: [
-          for (final cat in m.list(['portfolio']))
-            if (cat.list(['images']).isNotEmpty)
+          for (final cat in collection)
+            if (PublicStoreLists.imageUrls(cat) case final urls
+                when urls.isNotEmpty)
               PortfolioItem(
                 id: cat.str(['id', 'category']),
                 collectionId: cat.str(['id', 'category']),
-                title: cat.str(['category', 'title']),
-                imageUrl: cat.list(['images']).first.str(['url']),
-                photoCount: cat.list(['images']).length,
+                title: cat.str(['category', 'title', 'name']),
+                imageUrl: urls.first,
+                photoCount: urls.length,
               ),
         ],
-        reels: const [],
-        postCount: m.number(['postsCount', 'postCount']).toInt(),
-        followerCount: m.number(['followerCount', 'followersCount']).toInt(),
-        // "About the Designer": only from a real `owner` object.
+        // On the server a reel is a post with a video.
+        reels: [
+          for (final r in rows ?? const <StorePostRow>[])
+            if (r.isReel)
+              DesignerReel(
+                id: r.id,
+                title: r.caption,
+                tag: category,
+                views: 0,
+                thumbnailUrl: r.imageUrls.firstOrNull,
+                postedAt: r.createdAt,
+              ),
+        ],
+        // Picture posts only, like the designer's own store.
+        postCount: rows != null
+            ? rows.where((r) => !r.isReel).length
+            : m.number(['postsCount', 'postCount']).toInt(),
+        followerCount:
+            followers ?? m.number(['followerCount', 'followersCount']).toInt(),
+        // "About the Designer": an `owner` object, else `personalInfo`.
         owner: switch (m.any(['owner']) is Map<String, dynamic>
             ? m.unwrap('owner')
             : null) {
@@ -306,8 +366,28 @@ class ApiDesignerRepository implements DesignerRepository {
             languages: _strings(o.any(['languages'])),
             highlights: _strings(o.any(['highlights'])),
           ),
+          _ when person.str(['displayName', 'fullName']).isNotEmpty =>
+            StoreOwner(
+              name: person.str(['displayName', 'fullName']),
+              role: person.str(['profession']),
+              about: bio,
+              photoUrl: logo,
+              experienceYears: years,
+              specializations: [if (category.isNotEmpty) category],
+              highlights: _strings(person.any(['highlights'])),
+            ),
           _ => null,
         },
+        socialLinks: [
+          for (final (key, kind) in const [
+            ('facebookUrl', SocialNetworkKind.facebook),
+            ('pinterestUrl', SocialNetworkKind.pinterest),
+            ('otherUrl', SocialNetworkKind.other),
+            ('website', SocialNetworkKind.website),
+          ])
+            if (link(key) case final url?)
+              StoreSocialLink(network: kind, url: url),
+        ],
         assistantPhone: m.strOrNull(['assistantPhone', 'storePhone']),
       );
     } on DesignerNotFoundException {

@@ -2,6 +2,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
 import '../../../designer/portfolio/domain/designer_portfolio.dart';
 import '../../designer_profile/data/api_designer_repository.dart';
+import '../../designer_profile/data/public_store_lists.dart';
 import '../domain/portfolio_models.dart';
 import '../domain/portfolio_repository.dart';
 
@@ -10,8 +11,9 @@ import '../domain/portfolio_repository.dart';
 /// gallery:
 /// - the signed-in designer's own store: their categories
 ///   ([DesignerPortfolioRepository], `GET /api/designer/store`);
-/// - another store: `portfolio` of `GET /api/stores/{designerId}`
-///   (STORE_FEED_GUIDE §5); no route yet (404) = no categories.
+/// - another store: [PublicStoreLists.portfolio] (`portfolio` of
+///   `GET /api/stores/{designerId}`, else `GET /api/stores/{id}/portfolio`);
+///   no route yet (404) = no categories.
 ///
 /// Categories without photos are not shown.
 class ApiPortfolioRepository implements PortfolioRepository {
@@ -60,20 +62,21 @@ class ApiPortfolioRepository implements PortfolioRepository {
       if (e.status == 404) return const [];
       rethrow;
     }
-    if (json is! Map<String, dynamic>) return const [];
+    final store = json is Map<String, dynamic>
+        ? ApiMap(json).unwrap('data').unwrap('store')
+        : null;
     return [
-      for (final cat in ApiMap(
-        json,
-      ).unwrap('data').unwrap('store').list(['portfolio']))
+      for (final cat in await PublicStoreLists.portfolio(
+        _api,
+        designerId,
+        store,
+      ))
         if (cat.str(['id', 'category']) case final id when id.isNotEmpty)
           () {
-            final urls = [
-              for (final img in cat.list(['images']))
-                if (img.str(['url']) case final u when u.isNotEmpty) u,
-            ];
+            final urls = PublicStoreLists.imageUrls(cat);
             return PortfolioCollection(
               id: id,
-              title: cat.str(['category', 'title']),
+              title: cat.str(['category', 'title', 'name']),
               photoCount: urls.length,
               coverUrl: urls.firstOrNull,
               photoUrls: urls,

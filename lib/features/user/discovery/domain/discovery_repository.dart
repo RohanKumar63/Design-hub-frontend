@@ -16,6 +16,14 @@ abstract interface class DiscoveryRepository {
   /// the customer offer it (Home → Explore by Style → See all).
   Future<List<StyleCategory>> loadStyleCategories({required String city});
 
+  /// Live stores within [radiusKm] of the customer (their GPS position,
+  /// else the centre of [city]), nearest first. Home → Designers Near You
+  /// with its 5 / 10 / 15 km chips.
+  Future<List<DesignerSummary>> loadNearby({
+    required String city,
+    required int radiusKm,
+  });
+
   /// Distances, categories and the price range of the Filters sheet.
   Future<SearchFilterOptions> loadFilterOptions();
 

@@ -100,6 +100,22 @@ const minServicePrice = 2000;
 /// Longest delivery time a service can promise.
 const maxDeliveryDays = 365;
 
+/// Most New Arrivals one store can have, counting drafts and switched-off
+/// ones. The server must refuse the 11th too.
+const maxStoreServices = 10;
+
+/// Shown when the store already has [maxStoreServices] New Arrivals.
+const serviceLimitMessage =
+    'You can add up to $maxStoreServices new arrivals. '
+    'Delete one to add another.';
+
+/// Creating a service when the store already has [maxStoreServices].
+class ServiceLimitException implements Exception {
+  const ServiceLimitException();
+
+  String get message => serviceLimitMessage;
+}
+
 /// The service is gone (deleted elsewhere) or not this designer's.
 class ServiceNotFoundException implements Exception {
   const ServiceNotFoundException(this.id);

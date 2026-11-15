@@ -549,44 +549,45 @@ class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
                       ),
                     ),
                   ),
-                  // Bottom-left Verified badge
-                  Positioned(
-                    bottom: 8,
-                    left: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.onPrimary.withValues(alpha: 0.94),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: AppColors.successBg,
-                          width: 1,
+                  // Bottom-left Verified badge (admin-verified stores only)
+                  if (d.isVerified)
+                    Positioned(
+                      bottom: 8,
+                      left: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const AppIcon(
-                            AppIcons.check,
-                            size: 11,
-                            color: AppColors.success,
+                        decoration: BoxDecoration(
+                          color: AppColors.onPrimary.withValues(alpha: 0.94),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: AppColors.successBg,
+                            width: 1,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Verified',
-                            style: AppText.body(
-                              size: 10,
-                              weight: FontWeight.w700,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const AppIcon(
+                              AppIcons.check,
+                              size: 11,
                               color: AppColors.success,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Text(
+                              'Verified',
+                              style: AppText.body(
+                                size: 10,
+                                weight: FontWeight.w700,
+                                color: AppColors.success,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -608,36 +609,38 @@ class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    // Rating & reviews & distance
+                    // Rating & reviews (once it has reviews) & distance
                     Row(
                       children: [
-                        const AppIcon(
-                          AppIcons.starFilled,
-                          size: 12,
-                          color: AppColors.secondaryFill,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          Formatters.rating(d.rating),
-                          style: AppText.body(
-                            size: 11,
-                            weight: FontWeight.w700,
-                            color: AppColors.primary,
+                        if (d.reviewCount > 0) ...[
+                          const AppIcon(
+                            AppIcons.starFilled,
+                            size: 12,
+                            color: AppColors.secondaryFill,
                           ),
-                        ),
-                        const SizedBox(width: 3),
-                        Flexible(
-                          child: Text(
-                            '(${Formatters.reviews(d.reviewCount)})  ·',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          const SizedBox(width: 4),
+                          Text(
+                            Formatters.rating(d.rating),
                             style: AppText.body(
                               size: 11,
-                              color: AppColors.textSecondary,
+                              weight: FontWeight.w700,
+                              color: AppColors.primary,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
+                          const SizedBox(width: 3),
+                          Flexible(
+                            child: Text(
+                              '(${Formatters.reviews(d.reviewCount)})  ·',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.body(
+                                size: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         const AppIcon(
                           AppIcons.mapPin,
                           size: 12,
@@ -645,7 +648,9 @@ class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
                         ),
                         const SizedBox(width: 3),
                         Text(
-                          Formatters.distanceShort(d.distanceKm),
+                          d.distanceText.isNotEmpty
+                              ? d.distanceText
+                              : Formatters.distanceShort(d.distanceKm),
                           style: AppText.body(
                             size: 11,
                             color: AppColors.textSecondary,

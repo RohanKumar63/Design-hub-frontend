@@ -189,7 +189,14 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
   );
 
   /// Add ([id] null) or edit a service; reloads and confirms when saved.
+  /// A store holds at most [maxStoreServices] (drafts and hidden included).
   Future<void> _openForm([String? id]) async {
+    if (id == null && _services.length >= maxStoreServices) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text(serviceLimitMessage)));
+      return;
+    }
     final saved = await context.push<Object?>(
       id == null
           ? AppRoutes.designerServiceNew
@@ -239,7 +246,10 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: _Title(onAdd: _openForm),
+                      child: _Title(
+                        onAdd: _openForm,
+                        count: _loading || _failed ? null : _services.length,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     _Filters(
@@ -296,9 +306,13 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
 }
 
 class _Title extends StatelessWidget {
-  const _Title({required this.onAdd});
+  const _Title({required this.onAdd, this.count});
 
   final VoidCallback onAdd;
+
+  /// New arrivals the store has (for "3 of 10 added"); `null` while
+  /// loading.
+  final int? count;
 
   @override
   Widget build(BuildContext context) {
@@ -342,6 +356,21 @@ class _Title extends StatelessWidget {
             height: 1.4,
           ),
         ),
+        if (count case final n?) ...[
+          const SizedBox(height: 6),
+          Text(
+            n >= maxStoreServices
+                ? '$n of $maxStoreServices added · limit reached'
+                : '$n of $maxStoreServices added',
+            style: AppText.body(
+              size: 12,
+              weight: FontWeight.w600,
+              color: n >= maxStoreServices
+                  ? AppColors.secondary
+                  : AppColors.textSecondary,
+            ),
+          ),
+        ],
       ],
     );
   }

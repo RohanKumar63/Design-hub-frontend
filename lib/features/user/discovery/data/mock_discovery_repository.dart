@@ -220,6 +220,7 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     category: d.categories.take(2).join(' · '),
     description: d.bio,
     logoUrl: d.avatarUrl,
+    isVerified: d.isVerified,
   );
 
   Future<void> _guard([int ms = 500]) async {
@@ -303,6 +304,16 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     ];
     return ranked.take(_maxSuggestions).toList();
   }
+
+  @override
+  Future<List<DesignerSummary>> loadNearby({
+    required String city,
+    required int radiusKm,
+  }) => searchDesigners(
+    query: '',
+    city: city,
+    filters: DesignerFilters(maxDistanceKm: radiusKm),
+  );
 
   @override
   Future<List<DesignerSummary>> searchDesigners({

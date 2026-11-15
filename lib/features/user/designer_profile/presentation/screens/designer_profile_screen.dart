@@ -268,11 +268,13 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
         builder: (context, booking) => ProfileFooter(
           withDirections: _tab == DesignerTab.store,
           onDirections: _directions,
+          // Only what is known: no "0.0 km · ~ 0 min drive".
           distanceLabel: switch (_loaded) {
-            final p? =>
-              '${Formatters.distanceShort(p.distanceKm)} · '
-                  '${Formatters.driveTime(p.driveMinutes)}',
-            null => null,
+            final p? when p.distanceKm > 0 => [
+              Formatters.distanceShort(p.distanceKm),
+              if (p.driveMinutes > 0) Formatters.driveTime(p.driveMinutes),
+            ].join(' · '),
+            _ => null,
           },
           onBook: booking
               ? () => context.push(AppRoutes.bookAppointment(widget.designerId))

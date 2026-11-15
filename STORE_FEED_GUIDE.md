@@ -17,8 +17,8 @@ else about the API (auth, errors, the `/api` prefix) is in [BACKEND_GUIDE.md](BA
 | What the customer needs | Route | Status |
 |---|---|---|
 | Home: stores near me / in my city | `GET /api/home?city=` | **404, missing** |
-| List / search stores | `GET /api/stores?…` | **404, missing** |
-| Open a store page | `GET /api/stores/{designerId}` | **404, missing** |
+| List / search stores | `GET /api/stores?…` | **404, missing**; `GET /api/stores/nearby` (latitude, longitude, radiusKm, search) **works since 2026-11-14** and the app uses it |
+| Open a store page | `GET /api/stores/{designerId}` | **Works since 2026-11-14** (basic fields + `personalInfo`, read by the app; still no `services` / `portfolio`) |
 | Feed (For You / Following / Trending) | `GET /api/feed` | **404, missing** |
 | Stores I follow | `GET /api/me/following` | **missing** |
 | Save the studio location (city + map pin) | `PUT /api/designer/store/location` | **404, missing** |

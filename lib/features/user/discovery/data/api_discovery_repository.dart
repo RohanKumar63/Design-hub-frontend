@@ -1,3 +1,4 @@
+import '../../../../core/location/customer_position.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
 import '../../../../core/session/session.dart';
@@ -19,6 +20,9 @@ import 'mock_discovery_repository.dart';
 ///   (`{ id, label, iconKey }`, Admin → Categories → Search filters).
 ///
 /// - `GET /api/home-slides`: the home slider when `/api/home` has none.
+/// - `GET /api/stores/nearby?latitude=&longitude=&radiusKm=`: Designers
+///   Near You (5 / 10 / 15 km chips) when `/api/home` sends none, and
+///   search while `/api/designers` does not exist.
 ///
 /// While `/api/home` does not exist (404) Home has no designers (never
 /// sample ones). Search
@@ -36,17 +40,118 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
   @override
   Future<HomeFeed> loadHomeFeed({required String city}) async {
     final feed = homeFeedFromJson(await _home(city) ?? ApiMap(const {}));
-    if (feed.heroSlides.isNotEmpty) return feed;
-    // The admin home slider has its own route.
+    if (feed.heroSlides.isNotEmpty && feed.nearbyDesigners.isNotEmpty) {
+      return feed;
+    }
+    // The admin slider and the nearby stores have their own routes.
+    final (slides, nearby) = await (
+      feed.heroSlides.isNotEmpty
+          ? Future.value(feed.heroSlides)
+          : _homeSlides(),
+      feed.nearbyDesigners.isNotEmpty
+          ? Future.value(feed.nearbyDesigners)
+          : _nearbyOrEmpty(city, defaultRadiusKm),
+    ).wait;
     return HomeFeed(
       reels: feed.reels,
       topDesigners: feed.topDesigners,
-      nearbyDesigners: feed.nearbyDesigners,
+      nearbyDesigners: nearby,
       styleCategories: feed.styleCategories,
       stores: feed.stores,
-      heroSlides: await _homeSlides(),
+      heroSlides: slides,
     );
   }
+
+  /// The server's default and largest radius (km).
+  static const defaultRadiusKm = 15;
+
+  /// The radius chips and the Filters sheet's distances.
+  static const radiusOptionsKm = [5, 10, 15];
+
+  @override
+  Future<List<DesignerSummary>> loadNearby({
+    required String city,
+    required int radiusKm,
+  }) => _nearby(city: city, radiusKm: radiusKm);
+
+  /// Home never fails because of the nearby list: empty instead.
+  Future<List<DesignerSummary>> _nearbyOrEmpty(String city, int km) async {
+    try {
+      return await _nearby(city: city, radiusKm: km);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// `GET /api/stores/nearby` → `{ stores: [{ designerId, businessName,
+  /// category, location, latitude, longitude, distanceKm, distanceText,
+  /// profilePhotoUrl, profileBannerUrl, tagline, … }] }`, nearest first.
+  /// No position for the customer (no GPS, city not found) → empty.
+  Future<List<DesignerSummary>> _nearby({
+    required String city,
+    required int radiusKm,
+    String search = '',
+  }) async {
+    final at = await _customerPosition(city);
+    if (at == null) return const [];
+    final Object? json;
+    try {
+      json = await _api.get(
+        '/api/stores/nearby',
+        query: {
+          'latitude': at.latitude.toStringAsFixed(6),
+          'longitude': at.longitude.toStringAsFixed(6),
+          'radiusKm': '$radiusKm',
+          if (search.trim().isNotEmpty) 'search': search.trim(),
+          'limit': '50',
+        },
+      );
+    } on ApiException catch (e) {
+      // A server without the route: no stores, not an error.
+      if (e.status == 404) return const [];
+      rethrow;
+    }
+    return nearbyFromJson(json);
+  }
+
+  /// Reads `GET /api/stores/nearby` (public for tests).
+  static List<DesignerSummary> nearbyFromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return const [];
+    return [
+      for (final s in ApiMap(json).unwrap('data').list(['stores']))
+        if (s.str(['designerId', 'id']) case final id when id.isNotEmpty)
+          DesignerSummary(
+            id: id,
+            name: s.str(['businessName', 'displayName', 'name']),
+            city: s.str(['location', 'address', 'studioAddress']),
+            rating: s.number(['rating']).toDouble(),
+            reviewCount: s.number(['reviewCount']).toInt(),
+            distanceKm: s.number(['distanceKm']).toDouble(),
+            distanceText: s.str(['distanceText']),
+            tags: [
+              if (s.str(['category']) case final c when c.isNotEmpty) c,
+            ],
+            imageUrl: s.strOrNull(['profileBannerUrl', 'bannerUrl']),
+            logoUrl: s.strOrNull(['profilePhotoUrl', 'photoUrl']),
+            category: s.str(['category']),
+            description: s.str(['tagline', 'bio']),
+            isVerified: s.any(['isVerified', 'verified']) == true,
+            latitude: s.any(['latitude']) == null
+                ? null
+                : s.number(['latitude']).toDouble(),
+            longitude: s.any(['longitude']) == null
+                ? null
+                : s.number(['longitude']).toDouble(),
+          ),
+    ];
+  }
+
+  /// Where to measure from: the phone's GPS position when the customer
+  /// uses live location, else the centre of their chosen [city] (looked up
+  /// once per city with the phone's geocoder).
+  static Future<({double latitude, double longitude})?> _customerPosition(
+    String city,
+  ) => CustomerPosition.of(city);
 
   /// Admin → Content → Home slider: `GET /api/home-slides` →
   /// `{ slides: [{ id, eyebrow, title, subtitle, buttonLabel, buttonOpens,
@@ -173,6 +278,7 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
     category: d.str(['category']),
     description: d.str(['description', 'bio', 'tagline']),
     logoUrl: d.strOrNull(['logoUrl', 'profilePhotoUrl', 'avatarUrl']),
+    isVerified: d.any(['isVerified', 'verified']) == true,
   );
 
   /// `lat` / `lng` when the customer is on live location, so the server
@@ -233,7 +339,7 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
       // Not on the server yet: no categories.
     }
     return SearchFilterOptions(
-      distancesKm: local.distancesKm,
+      distancesKm: radiusOptionsKm,
       categories: categories,
       budgetMin: local.budgetMin,
       budgetMax: local.budgetMax,
@@ -295,12 +401,16 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
       return list.map(_designer).toList();
     } on ApiException catch (e) {
       if (e.status != 404) rethrow;
-      return fallback.searchDesigners(
-        query: query,
+      // No search route yet: the nearby stores, within the chosen distance
+      // (else the largest), matching the typed words.
+      final found = await _nearby(
         city: city,
-        sort: sort,
-        filters: filters,
+        radiusKm: filters.maxDistanceKm ?? defaultRadiusKm,
+        search: query,
       );
+      return sort == DesignerSort.rating
+          ? ([...found]..sort((a, b) => b.rating.compareTo(a.rating)))
+          : found;
     }
   }
 }

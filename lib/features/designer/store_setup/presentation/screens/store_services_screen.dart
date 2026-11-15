@@ -21,7 +21,9 @@ import '../../../services/domain/designer_service.dart'
         maxDeliveryDays,
         maxServiceDescription,
         maxServiceTitle,
-        minServicePrice;
+        maxStoreServices,
+        minServicePrice,
+        serviceLimitMessage;
 import '../../data/store_setup_draft_store.dart';
 import '../../domain/store_setup_models.dart';
 import '../widgets/store_setup_widgets.dart';
@@ -155,6 +157,9 @@ class _StoreServicesScreenState extends State<StoreServicesScreen> {
           .showSnackBar(SnackBar(content: Text(message)));
 
   void _addService() {
+    if (_forms.length >= maxStoreServices) {
+      return _snack(serviceLimitMessage);
+    }
     final form = _ServiceForm(_storeCategory);
     _listen(form);
     setState(() => _forms.add(form));
