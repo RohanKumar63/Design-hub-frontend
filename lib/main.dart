@@ -24,6 +24,8 @@ import 'features/reels/presentation/widgets/reel_video.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Which data this build uses (tool/build_apk.ps1 mock | real).
+  debugPrint('Flaunze: ${ApiConfig.dataModeLabel}');
   await _restoreLogin();
   // Feature switches (booking on / off): last saved answer first, then ask
   // the backend now and every time the app comes back to the foreground,

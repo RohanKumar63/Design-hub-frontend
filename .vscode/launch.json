@@ -1,0 +1,25 @@
+{
+  // Run / debug from VS Code: pick "Flaunze (real data)" or
+  // "Flaunze (mock data)" in the Run and Debug panel.
+  // The switch is ApiConfig.useMockData (lib/core/config/api_config.dart).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flaunze (real data)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=USE_MOCK=false",
+        "--dart-define=API_BASE_URL=https://xrvchha4brib1ubwhpdr54me.200.234.46.28.sslip.io/"
+      ]
+    },
+    {
+      "name": "Flaunze (mock data)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": ["--dart-define=USE_MOCK=true"]
+    }
+  ]
+}

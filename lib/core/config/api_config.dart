@@ -18,7 +18,14 @@ abstract final class ApiConfig {
   /// `--dart-define=USE_MOCK=false --dart-define=API_BASE_URL=…`.
   /// `USE_MOCK` and `USE_MOCK_DATA` are the same switch; setting either one
   /// to `false` turns the mock data off.
+  ///
+  /// Easiest: `./tool/build_apk.ps1 real` or `./tool/build_apk.ps1 mock`
+  /// (or the two Run configurations in `.vscode/launch.json`).
   static const bool useMockData =
       bool.fromEnvironment('USE_MOCK_DATA', defaultValue: true) &&
       bool.fromEnvironment('USE_MOCK', defaultValue: true);
+
+  /// "MOCK data" / "REAL data (https://…)", printed when the app starts.
+  static String get dataModeLabel =>
+      useMockData ? 'MOCK data' : 'REAL data ($baseUrl)';
 }
