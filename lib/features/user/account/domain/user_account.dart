@@ -39,6 +39,11 @@ enum FashionInterest {
   final String label;
 }
 
+/// Shown when the server refuses a profile save without fashion interests
+/// (it asks for 1–6 on every save, though setup lets the customer skip).
+const interestsNeededMessage =
+    'Pick at least one fashion interest to save your profile.';
+
 /// The signed-in customer's personal details.
 class UserDetails {
   const UserDetails({
@@ -49,7 +54,11 @@ class UserDetails {
     this.dateOfBirth,
     this.gender,
     this.avatarUrl,
+    this.interests = const {},
   });
+
+  /// Fashion interests (optional at setup; editable on Edit Profile).
+  final Set<FashionInterest> interests;
 
   final String fullName;
   final String email;

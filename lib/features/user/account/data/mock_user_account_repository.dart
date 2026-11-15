@@ -123,6 +123,7 @@ class MockUserAccountRepository implements UserAccountRepository {
       dateOfBirth: r.dateOfBirth,
       gender: r.gender,
       avatarUrl: u.avatarUrl,
+      interests: r.interests,
     );
   }
 
@@ -146,7 +147,8 @@ class MockUserAccountRepository implements UserAccountRepository {
     final r = _record
       ..phone = details.phone.trim()
       ..dateOfBirth = details.dateOfBirth
-      ..gender = details.gender;
+      ..gender = details.gender
+      ..interests = details.interests;
     // Name, email, city and photo are what the rest of the app shows.
     Session.update(
       fullName: details.fullName.trim(),

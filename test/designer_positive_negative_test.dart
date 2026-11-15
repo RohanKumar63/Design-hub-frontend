@@ -249,6 +249,27 @@ void main() {
       },
     );
 
+    test('an offline tunnel is "no answer", never "route not found"', () {
+      final client = ApiClient(
+        baseUrl: 'https://api.test',
+        client: MockClient(
+          (_) async => http.Response(
+            'The endpoint is offline. ERR_NGROK_3200',
+            404,
+            headers: {'content-type': 'text/html'},
+          ),
+        ),
+      );
+      expect(
+        client.get('/api/stores/nearby'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.isOffline, 'isOffline', isTrue)
+              .having((e) => e.status, 'status', isNot(404)),
+        ),
+      );
+    });
+
     test('negative: an answer without a token is a login error', () async {
       final repo = _authServer(200, jsonEncode({'message': 'ok'}));
       await expectLater(

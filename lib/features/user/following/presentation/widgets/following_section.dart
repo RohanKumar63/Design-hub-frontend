@@ -6,6 +6,7 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/utils/text_scale.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_surfaces.dart';
@@ -130,7 +131,8 @@ class _FollowingSectionState extends State<FollowingSection> {
                       'store to keep up with its new work.',
                 ),
                 _ => SizedBox(
-                  height: 104,
+                  // Taller with large text (two-line names).
+                  height: 104 + 40 * (textGrowth(context) - 1),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 14),

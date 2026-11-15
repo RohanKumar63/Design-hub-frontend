@@ -145,6 +145,8 @@ void main() {
       addTearDown(Session.signOut);
       await tester.pumpWidget(_host(const ProfileScreen()));
       await tester.pump(const Duration(seconds: 1));
+      // The Following section loads after the profile.
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text('Meera Rao'), findsOneWidget);
       // No Wallet tile on the profile any more.
       expect(find.text('Wallet'), findsNothing);
@@ -165,6 +167,8 @@ void main() {
           ),
         ),
       );
+      await tester.pump(const Duration(seconds: 1));
+      // The Following section loads after the profile.
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('₹1,250'), findsNothing);
       expect(find.text('1 saved item'), findsOneWidget);

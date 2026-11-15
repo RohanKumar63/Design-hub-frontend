@@ -38,11 +38,10 @@ class ReelEditorScreen extends StatefulWidget {
   State<ReelEditorScreen> createState() => _ReelEditorScreenState();
 }
 
+/// Editor tools. Trim, Filters and Text were removed (2026-11-16): they
+/// change the video file and need a video-processing SDK.
 enum _Tool {
-  trim('Trim', AppIcons.scissors),
   cover('Cover', AppIcons.image),
-  filters('Filters', AppIcons.sparkles),
-  text('Text', AppIcons.type),
   music('Music', AppIcons.music);
 
   const _Tool(this.label, this.icon);
@@ -151,8 +150,8 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
       _pickCover();
       return;
     }
-    // Trim / filters / text / music change the video file itself, which
-    // needs a video-processing SDK (e.g. ffmpeg). Not part of this release.
+    // Music changes the video file itself, which needs a video-processing
+    // SDK (e.g. ffmpeg). Not part of this release.
     _toast('${tool.label} will come with the video editor.');
   }
 
@@ -317,7 +316,7 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
         Row(
           children: [
             for (final t in _Tool.values) ...[
-              if (t != _Tool.trim) const SizedBox(width: 8),
+              if (t != _Tool.values.first) const SizedBox(width: 8),
               Expanded(
                 child: _ToolButton(
                   tool: t,

@@ -646,3 +646,7 @@ Widgets that take an icon (`AppButton`, `LabeledField`, nav items…) take the `
 - Smoke test: `test/widget_test.dart` pumps every screen at 402×874 and checks there are no layout exceptions.
 
 **Profile → Following (customer):** `FollowingSection` (`features/user/following/presentation/widgets/`) under the Wishlist / Coins cards: followed stores as photo + name chips (max 10, tap = store), "See all" → Following page. Data: `FollowStore.loadStores()` → `FollowRepository.loadFollowedStores()` (mock: `MockBackend`; API: `ApiFollowRepository`, see BACKEND_GUIDE). Test: `test/following_test.dart`.
+
+**`ExpandableText` (core/widgets):** long text cut to `maxLines` (default 3) with a "more" / "less" link, shown only when the text overflows. Used for the designer bio on My Profile.
+
+**Removed 2026-11-16 (user request):** Store Live "What's Next?" + Pro Tip; Create Reel Trim / Filters / Text tools; Home nearby 5 / 10 / 15 km chips (the Search Filters sheet keeps its distances).

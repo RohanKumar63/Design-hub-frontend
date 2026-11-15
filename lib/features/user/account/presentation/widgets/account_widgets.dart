@@ -500,10 +500,18 @@ class AccountButton extends StatelessWidget {
 
 /// Centered spinner / retry message while a page's data loads.
 class AccountLoad extends StatelessWidget {
-  const AccountLoad({super.key, this.failed = false, this.onRetry});
+  const AccountLoad({
+    super.key,
+    this.failed = false,
+    this.onRetry,
+    this.message,
+  });
 
   final bool failed;
   final VoidCallback? onRetry;
+
+  /// Why it failed (e.g. "The server is offline…"); `null` = generic.
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -511,16 +519,34 @@ class AccountLoad extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 60),
       child: Center(
         child: failed
-            ? TextButton(
-                onPressed: onRetry,
-                child: Text(
-                  'Could not load. Retry',
-                  style: AppText.body(
-                    size: 14,
-                    weight: FontWeight.w600,
-                    color: AppColors.primary,
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (message case final m? when m.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        m,
+                        textAlign: TextAlign.center,
+                        style: AppText.body(
+                          size: 13,
+                          color: AppColors.textSecondary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  TextButton(
+                    onPressed: onRetry,
+                    child: Text(
+                      message == null ? 'Could not load. Retry' : 'Retry',
+                      style: AppText.body(
+                        size: 14,
+                        weight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               )
             : const CircularProgressIndicator(color: AppColors.primary),
       ),

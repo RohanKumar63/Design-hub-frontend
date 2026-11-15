@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/expandable_text.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
@@ -435,7 +436,8 @@ class _ProfileCard extends StatelessWidget {
           ),
           if (p.bio.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text(
+            // 3 lines, then "more" (a long bio filled the whole card).
+            ExpandableText(
               p.bio,
               style: AppText.body(
                 size: 12,

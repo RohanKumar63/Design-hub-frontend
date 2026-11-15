@@ -51,11 +51,21 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
       );
     }
     if (_profile == null) await _load();
-    await _put(
-      gender: details.gender,
-      city: details.city,
-      interests: _interestsOf(_profile),
-    );
+    try {
+      await _put(
+        gender: details.gender,
+        city: details.city,
+        // What the customer picked on Edit Profile (setup may have skipped
+        // them).
+        interests: details.interests,
+      );
+    } on AccountException catch (e) {
+      // The server requires 1–6 interests on every save (BACKEND_GUIDE).
+      if (e.message.toLowerCase().contains('interest')) {
+        throw const AccountException(interestsNeededMessage);
+      }
+      rethrow;
+    }
     // Phone, date of birth and photo: kept on the phone (no endpoint yet).
     return super.saveDetails(details, newAvatar: newAvatar);
   }
@@ -66,7 +76,17 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     required String city,
     required Set<FashionInterest> interests,
   }) async {
-    await _put(gender: gender, city: city, interests: interests);
+    try {
+      await _put(gender: gender, city: city, interests: interests);
+    } on AccountException catch (e) {
+      // Interests are optional at setup, but the server refuses a profile
+      // without them: keep the choices on the phone and carry on; Edit
+      // Profile sends them with the first interests picked.
+      if (interests.isNotEmpty ||
+          !e.message.toLowerCase().contains('interest')) {
+        rethrow;
+      }
+    }
     await super.saveSetup(gender: gender, city: city, interests: interests);
   }
 
@@ -257,6 +277,7 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
       dateOfBirth: local.dateOfBirth,
       gender: _gender(profile?['gender']) ?? local.gender,
       avatarUrl: local.avatarUrl,
+      interests: profile == null ? local.interests : _interestsOf(profile),
     );
   }
 

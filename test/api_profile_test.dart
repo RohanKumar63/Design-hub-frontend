@@ -33,6 +33,18 @@ void main() {
             400,
           );
         }
+        // Like the live server (2026-11-16): 1–6 interests on every save.
+        if (body['interests'] is! List || (body['interests'] as List).isEmpty) {
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'message': 'Select 1–6 distinct valid fashion interests',
+              }),
+            ),
+            400,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        }
         puts.add(body);
         profile = {...profile, ...body};
       }
@@ -80,12 +92,17 @@ void main() {
     final details = await repo.loadDetails();
     expect(details.gender, Gender.female);
     expect(details.city, 'Mumbai');
+    expect(details.interests, {
+      FashionInterest.ethnicWear,
+      FashionInterest.bridalWear,
+    });
     await repo.saveDetails(
       UserDetails(
         fullName: details.fullName,
         email: details.email,
         city: 'Pune',
         gender: Gender.preferNot,
+        interests: details.interests,
       ),
     );
     expect(puts.single, {
@@ -116,5 +133,58 @@ void main() {
         ),
       ),
     );
+  });
+
+  group('skipped interests at setup', () {
+    setUp(() => profile = {'location': 'Gorakhpur'});
+
+    test('setup without interests still goes on', () async {
+      await repo.saveSetup(
+        gender: Gender.male,
+        city: 'Gorakhpur',
+        interests: const {},
+      );
+      expect(puts, isEmpty); // refused by the server, kept on the phone
+    });
+
+    test('Edit Profile without interests: a clear message', () async {
+      final details = await repo.loadDetails();
+      expect(details.interests, isEmpty);
+      expect(
+        () => repo.saveDetails(
+          UserDetails(
+            fullName: details.fullName,
+            email: details.email,
+            city: 'Gorakhpur',
+            gender: Gender.male,
+          ),
+        ),
+        throwsA(
+          isA<AccountException>().having(
+            (e) => e.message,
+            'message',
+            interestsNeededMessage,
+          ),
+        ),
+      );
+    });
+
+    test('Edit Profile with interests picked: saved', () async {
+      final details = await repo.loadDetails();
+      await repo.saveDetails(
+        UserDetails(
+          fullName: details.fullName,
+          email: details.email,
+          city: 'Gorakhpur',
+          gender: Gender.male,
+          interests: const {FashionInterest.ethnicWear},
+        ),
+      );
+      expect(puts.single, {
+        'gender': 'MALE',
+        'location': 'Gorakhpur',
+        'interests': ['ETHNIC_WEAR'],
+      });
+    });
   });
 }

@@ -327,9 +327,11 @@ class ApiClient {
     }
     if (r.statusCode >= 200 && r.statusCode < 300) return json;
     // ngrok's own page (ERR_NGROK_3200 "endpoint offline", 3004, 8012…):
-    // the tunnel or the backend behind it is not running.
+    // the tunnel or the backend behind it is not running. Status 0 (no
+    // answer), not ngrok's 404: callers read a 404 as "route not built
+    // yet" and would show an empty screen instead of the outage.
     if (json == null && r.body.contains('ERR_NGROK')) {
-      throw ApiException(r.statusCode, serverOffline);
+      throw const ApiException(0, serverOffline);
     }
     final map = json is Map<String, dynamic> ? json : null;
     throw ApiException(

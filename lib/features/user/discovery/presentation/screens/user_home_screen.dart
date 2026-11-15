@@ -102,10 +102,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                     // No designers yet still shows the slider, styles and
                     // the fixed sections; only "Designers Near You" says
                     // so (Top Designers and Stores hide while empty).
-                    return _Sections(
-                      feed: snapshot.requireData,
-                      repository: _repository,
-                    );
+                    return _Sections(feed: snapshot.requireData);
                   },
                 ),
               ],
@@ -232,16 +229,7 @@ class _Header extends StatelessWidget {
                                 ),
                               ),
                               padding: const EdgeInsets.all(1.5),
-                              child: ClipOval(
-                                child: AppImage(
-                                  Session.avatarUrl ??
-                                      (MockBackend.sampleData
-                                          ? MockMedia.customerAvatar
-                                          : null),
-                                  fit: BoxFit.cover,
-                                  semanticLabel: 'User avatar',
-                                ),
-                              ),
+                              child: const ClipOval(child: _HomeAvatar()),
                             ),
                           ),
                         ),
@@ -342,10 +330,9 @@ class _SearchAndFilterRow extends StatelessWidget {
 // ── Sections (Feed Data Loaded) ──────────────────────────────────────────────
 
 class _Sections extends StatelessWidget {
-  const _Sections({required this.feed, required this.repository});
+  const _Sections({required this.feed});
 
   final HomeFeed feed;
-  final DiscoveryRepository repository;
 
   void _openStore(BuildContext context, String designerId) {
     context.push(AppRoutes.designerProfile(designerId));
@@ -391,12 +378,8 @@ class _Sections extends StatelessWidget {
           const SizedBox(height: 24),
         ],
 
-        // 3. Designers Near You: nearest first, within the chosen radius.
-        _NearbySection(
-          initial: nearby,
-          repository: repository,
-          onOpen: (id) => _openStore(context, id),
-        ),
+        // 3. Designers Near You: nearest first.
+        _NearbySection(stores: nearby, onOpen: (id) => _openStore(context, id)),
 
         // 4. Editorial Curated Banners ("Wedding Edit" & "Festive Finds")
         EditorialBannersRow(
@@ -544,77 +527,17 @@ class _LoadingState extends StatelessWidget {
   }
 }
 
-/// "Designers Near You" with 5 / 10 / 15 km chips. Starts with the feed's
-/// list (the largest radius); a chip reloads only this list, nearest
-/// first, each card showing how far the store is.
-class _NearbySection extends StatefulWidget {
-  const _NearbySection({
-    required this.initial,
-    required this.repository,
-    required this.onOpen,
-  });
+/// "Designers Near You": the stores within the default distance (15 km
+/// in the server build), nearest first, each card showing how far the
+/// store is. No distance chips (removed 2026-11-16).
+class _NearbySection extends StatelessWidget {
+  const _NearbySection({required this.stores, required this.onOpen});
 
-  final List<DesignerSummary> initial;
-  final DiscoveryRepository repository;
+  final List<DesignerSummary> stores;
   final ValueChanged<String> onOpen;
-
-  /// The chips; the feed comes with the largest.
-  static const radiiKm = [5, 10, 15];
-
-  @override
-  State<_NearbySection> createState() => _NearbySectionState();
-}
-
-class _NearbySectionState extends State<_NearbySection> {
-  int _radius = _NearbySection.radiiKm.last;
-  late List<DesignerSummary> _stores = widget.initial;
-  bool _loading = false;
-  bool _failed = false;
-  int _run = 0;
-
-  @override
-  void didUpdateWidget(_NearbySection old) {
-    super.didUpdateWidget(old);
-    // Home reloaded (pull to refresh, new city): back to the default.
-    if (!identical(old.initial, widget.initial)) {
-      _run++;
-      _radius = _NearbySection.radiiKm.last;
-      _stores = widget.initial;
-      _loading = false;
-      _failed = false;
-    }
-  }
-
-  Future<void> _select(int km) async {
-    if (km == _radius && !_failed) return;
-    final run = ++_run;
-    setState(() {
-      _radius = km;
-      _loading = true;
-      _failed = false;
-    });
-    try {
-      final stores = await widget.repository.loadNearby(
-        city: Session.city,
-        radiusKm: km,
-      );
-      if (!mounted || run != _run) return;
-      setState(() {
-        _stores = stores;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted || run != _run) return;
-      setState(() {
-        _loading = false;
-        _failed = true;
-      });
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
-    final stores = _stores;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -622,43 +545,15 @@ class _NearbySectionState extends State<_NearbySection> {
           title: 'Designers Near You',
           subtitle: stores.isEmpty
               ? null
-              : '${stores.length} within $_radius km, nearest first',
+              : '${stores.length} near you, nearest first',
           iconAsset: AppIcons.mapPin,
           onAction: stores.isEmpty
               ? null
               : () => context.push(AppRoutes.search),
         ),
-        SizedBox(
-          height: 48,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            children: [
-              for (final km in _NearbySection.radiiKm)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text('$km km'),
-                    selected: km == _radius,
-                    onSelected: _loading ? null : (_) => _select(km),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        if (_loading)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (_failed)
-          ErrorState(
-            message: 'Could not load designers near you.',
-            onRetry: () => _select(_radius),
-          )
-        else if (stores.isEmpty)
-          _EmptyState(city: Session.city, radiusKm: _radius)
+        const SizedBox(height: 4),
+        if (stores.isEmpty)
+          _EmptyState(city: Session.city)
         else
           SizedBox(
             height: 312 + 150 * (textGrowth(context) - 1),
@@ -671,7 +566,7 @@ class _NearbySectionState extends State<_NearbySection> {
                 final d = stores[i];
                 return NearbyDesignerStoreCard(
                   designer: d,
-                  onTap: () => widget.onOpen(d.id),
+                  onTap: () => onOpen(d.id),
                 );
               },
             ),
@@ -683,22 +578,16 @@ class _NearbySectionState extends State<_NearbySection> {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.city, this.radiusKm});
+  const _EmptyState({required this.city});
 
   final String city;
 
-  /// The chosen radius; a smaller one suggests trying a larger.
-  final int? radiusKm;
-
   @override
   Widget build(BuildContext context) {
-    final km = radiusKm;
     return EmptyState(
       icon: AppIcons.mapPin,
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
-      message: km != null && km < _NearbySection.radiiKm.last
-          ? 'No designers within $km km. Try a larger distance.'
-          : 'No designers near $city yet.',
+      message: 'No designers near $city yet.',
       actionLabel: 'Change location',
       onAction: () => showLocationPicker(context),
     );
@@ -715,6 +604,52 @@ class _ErrorState extends StatelessWidget {
     return ErrorState(
       message: 'Could not load designers near you.',
       onRetry: onRetry,
+    );
+  }
+}
+
+/// The customer's photo in the Home header; their initials on a soft
+/// circle while there is no photo (never a broken-picture icon). Follows
+/// the session, so a new photo or name shows at once.
+class _HomeAvatar extends StatelessWidget {
+  const _HomeAvatar();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Session.changes,
+      builder: (context, _) {
+        final url =
+            Session.avatarUrl ??
+            (MockBackend.sampleData ? MockMedia.customerAvatar : null);
+        if (url != null && url.isNotEmpty) {
+          return AppImage(url, fit: BoxFit.cover, semanticLabel: 'User avatar');
+        }
+        final words = Session.fullName.trim().split(RegExp(r'\s+'));
+        final initials = [
+          for (final w in words.take(2))
+            if (w.isNotEmpty) w[0].toUpperCase(),
+        ].join();
+        return ColoredBox(
+          color: AppColors.primaryLight,
+          child: Center(
+            child: initials.isEmpty
+                ? const AppIcon(
+                    AppIcons.user,
+                    size: 18,
+                    color: AppColors.primary,
+                  )
+                : Text(
+                    initials,
+                    style: AppText.heading(
+                      size: 15,
+                      weight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
+                  ),
+          ),
+        );
+      },
     );
   }
 }
