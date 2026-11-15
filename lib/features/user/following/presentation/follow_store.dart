@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../feed/domain/feed_models.dart';
 import '../domain/follow_repository.dart';
 
 /// The one app-wide answer to "do I follow this designer?".
@@ -27,6 +28,22 @@ class FollowStore extends ChangeNotifier {
 
   /// True while a follow / unfollow for [designerId] is in flight.
   bool isBusy(String designerId) => _pending.contains(designerId);
+
+  /// The followed stores (name, photo, category), newest follow first.
+  /// Also refreshes [followingIds] so every Follow button agrees.
+  Future<List<FollowedDesigner>> loadStores() async {
+    final stores = await _repository.loadFollowedStores();
+    final ids = {for (final s in stores) s.id};
+    if (_pending.isEmpty && (!_loaded || !_sameIds(ids))) {
+      _ids = ids;
+      _loaded = true;
+      notifyListeners();
+    }
+    return stores;
+  }
+
+  bool _sameIds(Set<String> other) =>
+      other.length == _ids.length && other.containsAll(_ids);
 
   /// Loads once; later calls reuse the first request. [force] reloads.
   Future<void> ensureLoaded({bool force = false}) {

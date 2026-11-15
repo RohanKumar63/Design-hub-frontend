@@ -16,7 +16,12 @@ class Reel {
     required this.views,
     this.videoUrl,
     this.audioTitle,
+    this.distanceText = '',
   });
+
+  /// How far the store is, in the server's words ("2.6 km away"); `''` =
+  /// unknown (not shown).
+  final String distanceText;
 
   final String id;
 
@@ -62,6 +67,7 @@ class Reel {
     likeCount: likeCount ?? this.likeCount,
     isLiked: isLiked ?? this.isLiked,
     views: views,
+    distanceText: distanceText,
   );
 }
 

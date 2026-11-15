@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -779,9 +781,41 @@ class _PromoCarousel extends StatefulWidget {
 class _PromoCarouselState extends State<_PromoCarousel> {
   final _controller = PageController();
   int _page = 0;
+  Timer? _timer;
+
+  /// Next slide every 5 s (like the customer Home slider), looping back to
+  /// the first; a swipe by hand restarts the wait.
+  static const autoPlayEvery = Duration(seconds: 5);
+
+  @override
+  void initState() {
+    super.initState();
+    _restartTimer();
+  }
+
+  @override
+  void didUpdateWidget(_PromoCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.promos.length != widget.promos.length) _restartTimer();
+  }
+
+  void _restartTimer() {
+    _timer?.cancel();
+    if (widget.promos.length < 2) return;
+    _timer = Timer.periodic(autoPlayEvery, (_) {
+      if (!mounted || !_controller.hasClients) return;
+      final next = (_page + 1) % widget.promos.length;
+      _controller.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -796,13 +830,20 @@ class _PromoCarouselState extends State<_PromoCarousel> {
         borderRadius: BorderRadius.circular(16),
         child: Stack(
           children: [
-            PageView.builder(
-              controller: _controller,
-              itemCount: promos.length,
-              onPageChanged: (i) => setState(() => _page = i),
-              itemBuilder: (context, i) => _PromoSlide(
-                promo: promos[i],
-                onTap: () => widget.onAction(promos[i].action),
+            // A swipe by hand (drag start) restarts the auto-play wait.
+            NotificationListener<ScrollStartNotification>(
+              onNotification: (n) {
+                if (n.dragDetails != null) _restartTimer();
+                return false;
+              },
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: promos.length,
+                onPageChanged: (i) => setState(() => _page = i),
+                itemBuilder: (context, i) => _PromoSlide(
+                  promo: promos[i],
+                  onTap: () => widget.onAction(promos[i].action),
+                ),
               ),
             ),
             if (promos.length > 1)

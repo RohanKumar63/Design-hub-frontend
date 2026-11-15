@@ -52,6 +52,9 @@ class _FailingFollows implements FollowRepository {
   Future<Set<String>> loadFollowing() async => {};
 
   @override
+  Future<List<FollowedDesigner>> loadFollowedStores() async => const [];
+
+  @override
   Future<void> setFollowing(String designerId, {required bool follow}) =>
       Future.error(Exception('offline'));
 }

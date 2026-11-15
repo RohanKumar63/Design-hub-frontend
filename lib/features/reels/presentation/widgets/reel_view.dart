@@ -206,7 +206,11 @@ class _DesignerRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '@${reel.designerHandle}',
+                    [
+                      if (reel.designerHandle.isNotEmpty)
+                        '@${reel.designerHandle}',
+                      if (reel.distanceText.isNotEmpty) reel.distanceText,
+                    ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.body(

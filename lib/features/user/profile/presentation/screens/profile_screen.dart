@@ -13,6 +13,7 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_surfaces.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
+import '../../../following/presentation/widgets/following_section.dart';
 import '../../domain/profile_repository.dart';
 import '../../domain/user_profile.dart';
 import '../../../../../core/content/app_banners.dart';
@@ -135,8 +136,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     },
                   ),
                 ),
+                // The stores this customer follows.
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 24, 20, 0),
+                  child: FollowingSection(),
+                ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
                   child: Column(
                     children: [
                       SettingsGroup(

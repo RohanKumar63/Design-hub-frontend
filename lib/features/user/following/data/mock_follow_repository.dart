@@ -1,5 +1,6 @@
 import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/mock/mock_backend.dart';
+import '../../feed/domain/feed_models.dart';
 import '../domain/follow_repository.dart';
 
 /// Keeps the followed ids in memory (until the app restarts), starting from
@@ -16,6 +17,22 @@ class MockFollowRepository implements FollowRepository {
     await fakeDelay(200);
     if (simulateError) throw Exception('Mock error');
     return {..._following};
+  }
+
+  @override
+  Future<List<FollowedDesigner>> loadFollowedStores() async {
+    final ids = await loadFollowing();
+    return [
+      for (final d in MockBackend.designers)
+        if (ids.contains(d.id))
+          FollowedDesigner(
+            id: d.id,
+            handle: d.handle,
+            avatarUrl: d.avatarUrl,
+            name: d.name,
+            category: d.categories.firstOrNull ?? '',
+          ),
+    ];
   }
 
   @override

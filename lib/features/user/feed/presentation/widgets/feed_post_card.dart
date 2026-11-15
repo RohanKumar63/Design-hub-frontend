@@ -226,8 +226,13 @@ class _Header extends StatelessWidget {
                             ),
                             const SizedBox(height: 1),
                             Text(
-                              Formatters.timeAgo(post.createdAt),
+                              [
+                                Formatters.timeAgo(post.createdAt),
+                                if (post.distanceText.isNotEmpty)
+                                  post.distanceText,
+                              ].join(' · '),
                               maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppText.body(
                                 size: 10,
                                 color: AppColors.textSecondary,

@@ -25,10 +25,7 @@ class _FollowingScreenState extends State<FollowingScreen> {
   /// The error (if any) is shown by [AsyncView]; `ignore` only stops it
   /// being reported again as uncaught when the page closes first.
   Future<List<FollowedDesigner>> _load() =>
-      Services.instance.feed
-          .loadFeed(FeedFilter.following)
-          .then((page) => page.followed)
-        ..ignore();
+      Services.instance.followStore.loadStores()..ignore();
 
   @override
   Widget build(BuildContext context) {
@@ -63,13 +60,31 @@ class _FollowingScreenState extends State<FollowingScreen> {
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
-                              '@${d.handle}',
-                              style: AppText.body(
-                                size: 14,
-                                weight: FontWeight.w600,
-                                color: AppColors.textPrimary,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  followedTitle(d),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.body(
+                                    size: 14,
+                                    weight: FontWeight.w600,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                if (followedSubtitle(d) case final sub
+                                    when sub.isNotEmpty)
+                                  Text(
+                                    sub,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppText.body(
+                                      size: 12,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                           _FollowButton(
@@ -96,6 +111,20 @@ class _FollowingScreenState extends State<FollowingScreen> {
     );
   }
 }
+
+/// A followed store's first line: its name, else `@handle`.
+String followedTitle(FollowedDesigner d) => d.name.isNotEmpty
+    ? d.name
+    : d.handle.isNotEmpty
+    ? '@${d.handle}'
+    : 'Designer';
+
+/// Second line: category, else `@handle` when the name is the first line.
+String followedSubtitle(FollowedDesigner d) => d.category.isNotEmpty
+    ? d.category
+    : d.name.isNotEmpty && d.handle.isNotEmpty
+    ? '@${d.handle}'
+    : '';
 
 class _FollowButton extends StatelessWidget {
   const _FollowButton({required this.following, required this.onTap});

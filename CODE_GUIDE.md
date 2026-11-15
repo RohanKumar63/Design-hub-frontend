@@ -644,3 +644,5 @@ Widgets that take an icon (`AppButton`, `LabeledField`, nav items…) take the `
 - The mock iOS status bar (time, signal, wifi, battery) was removed from every screen; the real device status bar is used via `SafeArea`.
 - Home search bar opens `/home/search` → results → designer profile. Filter button, bell, city chip and the designer "See all" links on Home are not wired yet (`// TODO(confirm)`); reel and designer cards are.
 - Smoke test: `test/widget_test.dart` pumps every screen at 402×874 and checks there are no layout exceptions.
+
+**Profile → Following (customer):** `FollowingSection` (`features/user/following/presentation/widgets/`) under the Wishlist / Coins cards: followed stores as photo + name chips (max 10, tap = store), "See all" → Following page. Data: `FollowStore.loadStores()` → `FollowRepository.loadFollowedStores()` (mock: `MockBackend`; API: `ApiFollowRepository`, see BACKEND_GUIDE). Test: `test/following_test.dart`.

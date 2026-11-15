@@ -65,6 +65,7 @@ import '../../features/user/rewards/domain/wallet.dart';
 import '../../features/user/wishlist/data/mock_wishlist_repository.dart';
 import '../../features/user/wishlist/domain/wishlist_repository.dart';
 import '../../features/user/wishlist/presentation/wishlist_store.dart';
+import '../../features/user/following/data/api_follow_repository.dart';
 import '../../features/user/following/data/mock_follow_repository.dart';
 import '../../features/user/following/domain/follow_repository.dart';
 import '../../features/user/following/presentation/follow_store.dart';
@@ -190,20 +191,21 @@ class Services {
     StoreLocationRepository? storeLocation,
     // A store's posts and reels from the server (store Post tab + reels).
     ApiStorePosts? storePosts,
+    FollowRepository? follows,
   }) {
     final s = scenario ?? MockScenario.current;
     final error = s == MockScenario.error;
     final empty = s == MockScenario.empty;
-    final follows = MockFollowRepository(simulateError: error);
+    final followRepo = follows ?? MockFollowRepository(simulateError: error);
     return Services(
       discovery:
           discovery ??
           MockDiscoveryRepository(simulateError: error, simulateEmpty: empty),
       designers: designers ?? MockDesignerRepository(simulateError: error),
       feed: storePosts != null
-          ? ApiFeedRepository(storePosts, follows: follows)
+          ? ApiFeedRepository(storePosts, follows: followRepo)
           : MockFeedRepository(
-              follows: follows,
+              follows: followRepo,
               simulateError: error,
               simulateEmpty: empty,
             ),
@@ -217,7 +219,7 @@ class Services {
       reels: storePosts != null
           ? ApiReelRepository(storePosts)
           : MockReelRepository(simulateError: error, simulateEmpty: empty),
-      follows: follows,
+      follows: followRepo,
       wishlist: MockWishlistRepository(simulateError: error),
       userNotifications: MockUserNotificationRepository(
         simulateError: error,
@@ -331,6 +333,8 @@ class Services {
       content: content,
       // Store Post tab and reels: the store's posts from the server.
       storePosts: ApiStorePosts(store),
+      // Follow / unfollow and the followed stores (Profile → Following).
+      follows: ApiFollowRepository(apiClient),
       // A store's Collection page and category galleries.
       portfolio: ApiPortfolioRepository(apiClient, designerPortfolio),
       // Store pages: the designer's own store from the server.

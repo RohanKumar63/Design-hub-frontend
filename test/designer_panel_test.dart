@@ -214,6 +214,33 @@ void main() {
     expect(find.text('Quick Actions'), findsOneWidget);
   });
 
+  testWidgets('dashboard slider moves to the next slide by itself', (
+    tester,
+  ) async {
+    _phone(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: const Scaffold(
+          body: DesignerDashboardScreen(
+            repository: MockDesignerDashboardRepository(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    double page() =>
+        tester.widget<PageView>(find.byType(PageView)).controller!.page!;
+    expect(page(), 0);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(page(), 1);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(page(), 2);
+  });
+
   testWidgets('dashboard error shows Retry', (tester) async {
     _phone(tester);
     await tester.pumpWidget(
