@@ -306,10 +306,15 @@ ThemeData buildAppTheme() {
       checkmarkColor: AppColors.onPrimary,
       side: const BorderSide(color: AppColors.border),
       shape: const StadiumBorder(),
-      labelStyle: AppText.body(
-        size: 13,
-        weight: FontWeight.w500,
-        color: AppColors.textPrimary,
+      // Selected chips sit on the dark green: their text turns white.
+      labelStyle: WidgetStateTextStyle.resolveWith(
+        (states) => AppText.body(
+          size: 13,
+          weight: FontWeight.w500,
+          color: states.contains(WidgetState.selected)
+              ? AppColors.onPrimary
+              : AppColors.textPrimary,
+        ),
       ),
       secondaryLabelStyle: AppText.body(
         size: 13,

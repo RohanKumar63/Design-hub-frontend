@@ -188,15 +188,22 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
     if (choice != null && mounted) _change(() => _city = choice);
   }
 
-  /// Multi-select sheet for the fashion interests.
-  Future<void> _pickInterests() async {
+  /// Multi-select sheet for the fashion interests. [forSave]: opened
+  /// because the server needs one to save; the sheet says so and, once
+  /// one is picked, the profile is saved straight away.
+  Future<void> _pickInterests({bool forSave = false}) async {
     final picked = await showModalBottomSheet<Set<FashionInterest>>(
       context: context,
       backgroundColor: AppColors.surface,
       showDragHandle: true,
-      builder: (context) => _InterestsSheet(selected: _interests),
+      // As tall as its content (the default caps it near half the screen).
+      isScrollControlled: true,
+      builder: (context) =>
+          _InterestsSheet(selected: _interests, needOne: forSave),
     );
-    if (picked != null && mounted) _change(() => _interests = picked);
+    if (picked == null || !mounted) return;
+    _change(() => _interests = picked);
+    if (forSave && picked.isNotEmpty) await _save();
   }
 
   Future<void> _save() async {
@@ -225,9 +232,14 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
       context.canPop() ? context.pop(true) : accountBack(context);
     } on AccountException catch (e) {
       if (!mounted) return;
+      // Skipped at setup, required by the server: the picker says so
+      // itself (no toast over its Done button).
+      if (e.message == interestsNeededMessage) {
+        setState(() => _busy = false);
+        await _pickInterests(forSave: true);
+        return;
+      }
       accountToast(context, e.message);
-      // Skipped at setup, required by the server: open the picker.
-      if (e.message == interestsNeededMessage) _pickInterests();
     } catch (_) {
       if (mounted) accountToast(context, 'Could not save. Try again.');
     } finally {
@@ -676,9 +688,13 @@ class _PickerBox extends StatelessWidget {
 /// Fashion Interests: tick any (none is fine for the app; the server asks
 /// for at least one when saving).
 class _InterestsSheet extends StatefulWidget {
-  const _InterestsSheet({required this.selected});
+  const _InterestsSheet({required this.selected, this.needOne = false});
 
   final Set<FashionInterest> selected;
+
+  /// Opened by a save that needs at least one: says so, and Done stays
+  /// off until one is picked.
+  final bool needOne;
 
   @override
   State<_InterestsSheet> createState() => _InterestsSheetState();
@@ -690,7 +706,7 @@ class _InterestsSheetState extends State<_InterestsSheet> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -709,6 +725,17 @@ class _InterestsSheetState extends State<_InterestsSheet> {
               'Pick what you like. We show you designers that match.',
               style: AppText.body(size: 12.5, color: AppColors.textSecondary),
             ),
+            if (widget.needOne) ...[
+              const SizedBox(height: 10),
+              Text(
+                'Pick at least one to save your profile.',
+                style: AppText.body(
+                  size: 12.5,
+                  weight: FontWeight.w600,
+                  color: AppColors.error,
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Wrap(
               spacing: 8,
@@ -725,8 +752,10 @@ class _InterestsSheetState extends State<_InterestsSheet> {
             ),
             const SizedBox(height: 20),
             AccountButton(
-              label: 'Done',
-              onTap: () => Navigator.of(context).pop(_picked),
+              label: widget.needOne ? 'Save' : 'Done',
+              onTap: widget.needOne && _picked.isEmpty
+                  ? null
+                  : () => Navigator.of(context).pop(_picked),
             ),
           ],
         ),

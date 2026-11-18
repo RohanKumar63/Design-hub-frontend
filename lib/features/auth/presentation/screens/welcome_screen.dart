@@ -7,7 +7,6 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../core/widgets/app_icon.dart';
-import '../../../user/auth/presentation/require_account.dart';
 
 /// Welcome / Get Started screen: dark editorial photo with "Designed Just
 /// for You", three promises and the Get Started button.
@@ -139,28 +138,6 @@ class WelcomeScreen extends StatelessWidget {
                           const _Tagline(),
                         ],
                       ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Skip (last, so nothing covers it): look around as a customer
-          // without an account.
-          Positioned(
-            top: 0,
-            right: 0,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: TextButton(
-                  onPressed: () => browseAsGuest(context),
-                  child: Text(
-                    'Skip',
-                    style: AppText.body(
-                      size: 14,
-                      weight: FontWeight.w600,
-                      color: _cream,
                     ),
                   ),
                 ),

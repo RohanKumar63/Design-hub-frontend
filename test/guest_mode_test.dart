@@ -56,15 +56,12 @@ void main() {
   });
   tearDown(Session.signOut);
 
-  testWidgets('Welcome → Skip opens Home as a guest', (tester) async {
+  testWidgets('Welcome has no Skip (only the customer Login does)', (
+    tester,
+  ) async {
     await _open(tester, AppRoutes.welcome);
-    await tester.tap(find.text('Skip'));
-    await _settle(tester);
-    expect(Session.isGuest, isTrue);
-    expect(find.text('Designer Marketplace'), findsOneWidget); // Home
-     // Home's sample data finishes loading.
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
+    expect(find.text('Skip'), findsNothing);
+    expect(find.text('Get Started'), findsOneWidget);
   });
 
   testWidgets('Login → Skip opens Home as a guest', (tester) async {
