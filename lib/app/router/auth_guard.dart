@@ -30,6 +30,15 @@ bool _isDesignerOnboarding(String path) =>
 bool _isShared(String path) =>
     path.startsWith('/store/') || path.startsWith('/portfolio/');
 
+/// Customer pages that need an account (a guest is sent to Profile).
+bool isAccountOnlyPath(String path) =>
+    path.startsWith('${AppRoutes.profile}/') ||
+    path == AppRoutes.userNotifications ||
+    path == AppRoutes.following ||
+    path.startsWith('/book/') ||
+    path == AppRoutes.bookings ||
+    path.startsWith('${AppRoutes.bookings}/');
+
 /// Pages that only exist while booking is switched on ([AppFeatures]).
 bool isBookingPath(String path) =>
     path.startsWith('/book/') ||
@@ -73,6 +82,10 @@ String? authRedirect(String path) {
   if (user == null) {
     return designerArea ? AppRoutes.designerLogin : AppRoutes.login;
   }
+  // A guest browses Home, search, stores, Feed and Reels; account pages
+  // (Coins, wishlist, edit profile, notifications, bookings) show the
+  // Profile tab's "Log in" panel instead.
+  if (Session.isGuest && isAccountOnlyPath(path)) return AppRoutes.profile;
   if (_isShared(path)) return null;
   final isDesigner = user.role == UserRole.designer;
   if (designerArea && !isDesigner) return AppRoutes.home;

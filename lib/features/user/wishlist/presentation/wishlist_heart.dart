@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/di/services.dart';
+import '../../auth/presentation/require_account.dart';
 
 /// Every heart in the app calls this: flips [designerId] in the app-wide
 /// wishlist and, if the server refuses (the heart flips back), says so.
@@ -11,6 +12,10 @@ Future<void> toggleWishlist(
   String designerId, {
   bool announce = false,
 }) async {
+  if (!await requireAccount(context, reason: 'save designers you like')) {
+    return;
+  }
+  if (!context.mounted) return;
   final store = Services.instance.wishlist;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final ok = await store.toggle(designerId);

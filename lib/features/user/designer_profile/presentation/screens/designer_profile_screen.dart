@@ -29,6 +29,7 @@ import '../widgets/reels_tab.dart';
 import '../widgets/service_detail_dialog.dart';
 import '../widgets/store_tab.dart';
 import '../../../wishlist/presentation/wishlist_heart.dart';
+import '../../../auth/presentation/require_account.dart';
 
 /// Designer store page with Store / Posts / Reels tabs: full-width banner
 /// with floating Back, Share and "..." buttons, header, tabs, tab content and
@@ -144,6 +145,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   }
 
   Future<void> _toggleFollow() async {
+    if (!await requireAccount(context, reason: 'follow designers')) return;
     final ok = await _follows.toggle(widget.designerId);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context)

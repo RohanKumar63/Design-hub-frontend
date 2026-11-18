@@ -8,6 +8,7 @@ import 'package:design_hub/core/network/api_client.dart';
 import 'package:design_hub/core/session/session.dart';
 import 'package:design_hub/core/session/session_store.dart';
 import 'package:design_hub/core/session/user_role.dart';
+import 'package:design_hub/core/utils/names.dart';
 import 'package:design_hub/features/user/account/data/api_user_account_repository.dart';
 import 'package:design_hub/features/user/account/domain/user_account.dart';
 
@@ -15,9 +16,13 @@ void main() {
   late List<Map<String, dynamic>> puts;
   late Map<String, dynamic> profile;
   late ApiUserAccountRepository repo;
+  late bool rejectName;
+  late String serverName;
 
   setUp(() {
     puts = [];
+    rejectName = false;
+    serverName = 'Jane Doe';
     profile = {
       'gender': 'FEMALE',
       'location': 'Mumbai',
@@ -27,6 +32,12 @@ void main() {
       expect(r.headers['Authorization'], 'Bearer token-1');
       if (r.method == 'PUT') {
         final body = jsonDecode(r.body) as Map<String, dynamic>;
+        if (rejectName && body.containsKey('fullName')) {
+          return http.Response(
+            jsonEncode({'message': '"fullName" is not allowed'}),
+            400,
+          );
+        }
         if (body['location'] == 'x') {
           return http.Response(
             jsonEncode({'message': 'Location is invalid'}),
@@ -46,11 +57,12 @@ void main() {
           );
         }
         puts.add(body);
-        profile = {...profile, ...body};
+        if (body['fullName'] case final String n) serverName = n;
+        profile = {...profile, ...body}..remove('fullName');
       }
       return http.Response(
         jsonEncode({
-          'fullName': 'Jane Doe',
+          'fullName': serverName,
           'email': 'janedoe@gmail.com',
           'profile': profile,
         }),
@@ -112,17 +124,66 @@ void main() {
     });
   });
 
-  test('name changes are refused; server errors show their message', () {
+  test('a new name is saved on the server and shown at once', () async {
+    final details = await repo.loadDetails();
+    await repo.saveDetails(
+      UserDetails(
+        fullName: 'Jane Rao',
+        email: details.email,
+        city: 'Mumbai',
+        interests: details.interests,
+      ),
+    );
+    expect(puts.single['fullName'], 'Jane Rao');
+    expect(serverName, 'Jane Rao');
+    expect(Session.fullName, 'Jane Rao');
+  });
+
+  test('the email cannot be changed', () {
     expect(
       () => repo.saveDetails(
         const UserDetails(
-          fullName: 'Someone Else',
-          email: 'janedoe@gmail.com',
+          fullName: 'Jane Doe',
+          email: 'someone@gmail.com',
           city: 'Pune',
         ),
       ),
-      throwsA(isA<AccountException>()),
+      throwsA(
+        isA<AccountException>().having(
+          (e) => e.message,
+          'message',
+          'Your email cannot be changed.',
+        ),
+      ),
     );
+  });
+
+  test('a server without fullName: the rest saves, name kept here', () async {
+    rejectName = true;
+    final details = await repo.loadDetails();
+    await repo.saveDetails(
+      UserDetails(
+        fullName: 'Jane Rao',
+        email: details.email,
+        city: 'Pune',
+        interests: details.interests,
+      ),
+    );
+    expect(puts.single.containsKey('fullName'), isFalse);
+    expect(puts.single['location'], 'Pune');
+    expect(Session.fullName, 'Jane Rao');
+  });
+
+  test('a name stored as the email counts as no name', () async {
+    serverName = 'janedoe@gmail.com';
+    expect(realName('janedoe@gmail.com', 'janedoe@gmail.com'), '');
+    expect(realName('other@gmail.com', 'janedoe@gmail.com'), '');
+    expect(realName('  Jane  ', 'janedoe@gmail.com'), 'Jane');
+    Session.update(fullName: '');
+    expect((await repo.loadDetails()).fullName, '');
+  });
+
+  test('server errors show their message', () {
     expect(
       () => repo.saveSetup(city: 'x', interests: const {}),
       throwsA(

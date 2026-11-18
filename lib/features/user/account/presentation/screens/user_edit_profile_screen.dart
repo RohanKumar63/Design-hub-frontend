@@ -38,8 +38,6 @@ class UserEditProfileScreen extends StatefulWidget {
 }
 
 class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
-  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
   UserAccountRepository get _repository =>
       widget.repository ?? Services.instance.userAccount;
 
@@ -122,9 +120,6 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
 
   String? get _nameError =>
       _name.text.trim().isEmpty ? 'Enter your full name' : null;
-  String? get _emailError => _emailPattern.hasMatch(_email.text.trim())
-      ? null
-      : 'Enter a valid email address';
 
   /// Optional, but if given it must have 10 digits (after +91).
   String? get _phoneError {
@@ -206,7 +201,7 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
 
   Future<void> _save() async {
     setState(() => _submitted = true);
-    if ([_nameError, _emailError, _phoneError].any((e) => e != null)) {
+    if ([_nameError, _phoneError].any((e) => e != null)) {
       return accountToast(context, 'Please fix the highlighted fields.');
     }
     FocusScope.of(context).unfocus();
@@ -321,14 +316,34 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
                     autofill: const [AutofillHints.name],
                     onChanged: () => _change(() {}),
                   ),
-                  _TextBox(
-                    label: 'Email Address',
-                    icon: AppIcons.mail,
-                    controller: _email,
-                    error: _show(_emailError),
-                    keyboard: TextInputType.emailAddress,
-                    autofill: const [AutofillHints.email],
-                    onChanged: () => _change(() {}),
+                  // The sign-in email is fixed after sign-up (read-only).
+                  Semantics(
+                    label: 'Email Address, ${_email.text}, cannot be changed',
+                    excludeSemantics: true,
+                    child: _FieldBox(
+                      icon: AppIcons.mail,
+                      label: 'Email Address',
+                      trailing: AppIcons.lock,
+                      child: Text(
+                        _email.text,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body(
+                          size: 13.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 9),
+                    child: Text(
+                      "Your email is your sign-in and can't be changed.",
+                      style: AppText.body(
+                        size: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ),
                   _TextBox(
                     label: 'Phone Number',

@@ -29,6 +29,8 @@ class ApiFollowRepository implements FollowRepository {
 
   @override
   Future<List<FollowedDesigner>> loadFollowedStores() async {
+    // A guest follows nobody (following needs an account).
+    if (Session.isGuest) return const [];
     final fromServer = await _serverList();
     if (fromServer != null) {
       await FollowedIdsStore.save(_userId, [for (final s in fromServer) s.id]);

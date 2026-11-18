@@ -14,6 +14,7 @@ import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_surfaces.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../../following/presentation/widgets/following_section.dart';
+import '../../../auth/presentation/require_account.dart';
 import '../../domain/profile_repository.dart';
 import '../../domain/user_profile.dart';
 import '../../../../../core/content/app_banners.dart';
@@ -49,8 +50,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     // Name, photo or city changed elsewhere (e.g. located from Home).
     Session.changes.addListener(_onSessionChanged);
-    // The Wishlist tile counts the saved hearts.
-    Services.instance.wishlist.ensureLoaded().ignore();
+    // The Wishlist tile counts the saved hearts (an account only).
+    if (!Session.isGuest) Services.instance.wishlist.ensureLoaded().ignore();
   }
 
   @override
@@ -93,6 +94,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    // Browsing without an account: only the way in.
+    if (Session.isGuest) return const _GuestProfile();
     return ColoredBox(
       color: AppColors.background,
       child: FutureBuilder<UserProfile>(
@@ -198,6 +201,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Profile tab for a guest ("Skip"): what an account adds, Log in /
+/// Create account, and the help and legal pages anyone may read.
+class _GuestProfile extends StatelessWidget {
+  const _GuestProfile();
+
+  @override
+  Widget build(BuildContext context) {
+    final router = GoRouter.of(context);
+    return ColoredBox(
+      color: AppColors.background,
+      child: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            40,
+            20,
+            MediaQuery.paddingOf(context).bottom + 24,
+          ),
+          child: AppCard(
+            padding: const EdgeInsets.only(top: 24),
+            child: LoginPromptPanel(
+              reason:
+                  'like posts and reels, follow designers, save your '
+                  'favourites and earn coins',
+              onLogin: () => leaveGuest(router, AppRoutes.login),
+              onSignup: () => leaveGuest(router, AppRoutes.signup),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -342,7 +380,10 @@ class _Header extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      profile.fullName,
+                      // No name yet (sign-up details skipped): ask for it.
+                      profile.fullName.trim().isEmpty
+                          ? 'Add your name'
+                          : profile.fullName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.heading(

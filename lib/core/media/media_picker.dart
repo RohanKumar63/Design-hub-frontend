@@ -39,9 +39,24 @@ abstract interface class MediaPicker {
 class GalleryMediaPicker implements MediaPicker {
   const GalleryMediaPicker();
 
+  /// Longest side of an uploaded photo, in pixels. Camera photos (4000 px,
+  /// 3–8 MB each) are scaled down on the phone so 5 photos upload in
+  /// seconds (~20 MB → under 1.5 MB); the server converts them to WebP.
+  static const maxPhotoSide = 1920.0;
+
+  /// JPEG quality (0–100) after scaling: no visible loss on a phone screen.
+  static const photoQuality = 80;
+
   @override
   Future<List<PickedImage>> pickImages({required int limit}) async {
-    final files = await ImagePicker().pickMultiImage(limit: limit);
+    // Scaled and re-compressed while picking (image_picker does it on the
+    // phone; smaller photos are left as they are).
+    final files = await ImagePicker().pickMultiImage(
+      limit: limit,
+      maxWidth: maxPhotoSide,
+      maxHeight: maxPhotoSide,
+      imageQuality: photoQuality,
+    );
     return [
       for (final f in files)
         PickedImage(name: f.name, bytes: await f.readAsBytes()),

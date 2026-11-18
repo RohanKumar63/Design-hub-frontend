@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -28,7 +30,9 @@ abstract final class LikeRewards {
   static bool get celebratedThisRun => _celebratedThisRun;
 
   /// Never throws: coins are a bonus and must never block or undo a like.
-  static Future<void> onLiked(
+  /// `true` = the "+1 Coin Earned!" popup was shown for this like (screens
+  /// then skip their own like animation).
+  static Future<bool> onLiked(
     BuildContext context, {
     required String designerId,
     required String contentId,
@@ -41,12 +45,14 @@ abstract final class LikeRewards {
         isReel: isReel,
       );
       if (result.earned <= 0 || _celebratedThisRun || !context.mounted) {
-        return;
+        return false;
       }
       _celebratedThisRun = true;
-      await showCoinEarned(context, result);
+      unawaited(showCoinEarned(context, result));
+      return true;
     } catch (_) {
       // Wallet unreachable: the like still stands; nothing to show.
+      return false;
     }
   }
 }

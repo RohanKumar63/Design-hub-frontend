@@ -24,6 +24,7 @@ import '../widgets/feed_post_card.dart';
 import '../../../following/presentation/follow_store.dart';
 import '../../../notifications/presentation/user_notification_bell.dart';
 import '../../../rewards/presentation/like_rewards.dart';
+import '../../../auth/presentation/require_account.dart';
 
 /// Feed tab (Figma 515:1047): search, filter chips, followed designers and
 /// designer posts.
@@ -182,6 +183,12 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
                                     onAuthor: () =>
                                         _openDesigner(post.designerId),
                                     onLike: (liked) async {
+                                      if (!await requireAccount(
+                                        context,
+                                        reason: 'like posts and earn coins',
+                                      )) {
+                                        return false;
+                                      }
                                       final ok = await _send(
                                         () => _repository.setLiked(
                                           post.id,
@@ -200,12 +207,20 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
                                       }
                                       return ok;
                                     },
-                                    onSave: (saved) => _send(
-                                      () => _repository.setSaved(
-                                        post.id,
-                                        saved: saved,
-                                      ),
-                                    ),
+                                    onSave: (saved) async {
+                                      if (!await requireAccount(
+                                        context,
+                                        reason: 'save posts',
+                                      )) {
+                                        return false;
+                                      }
+                                      return _send(
+                                        () => _repository.setSaved(
+                                          post.id,
+                                          saved: saved,
+                                        ),
+                                      );
+                                    },
                                     onMore: () =>
                                         showPostOptions(context, post),
                                   ),

@@ -13,6 +13,7 @@ import '../../../feed/domain/feed_models.dart';
 import '../../../feed/domain/feed_repository.dart';
 import '../../../feed/presentation/widgets/feed_post_card.dart';
 import '../../../rewards/presentation/like_rewards.dart';
+import '../../../auth/presentation/require_account.dart';
 
 /// One designer's posts as a feed (Instagram "tap a grid tile"), opened
 /// from the store's Post tab and scrolled to the tapped post. Uses the
@@ -148,6 +149,12 @@ class _DesignerPostsScreenState extends State<DesignerPostsScreen> {
               // The author is this store: go back to it.
               onAuthor: _back,
               onLike: (liked) async {
+                if (!await requireAccount(
+                  context,
+                  reason: 'like posts and earn coins',
+                )) {
+                  return false;
+                }
                 final ok = await _send(
                   () => _repository.setLiked(post.id, liked: liked),
                 );
@@ -162,8 +169,12 @@ class _DesignerPostsScreenState extends State<DesignerPostsScreen> {
                 }
                 return ok;
               },
-              onSave: (saved) =>
-                  _send(() => _repository.setSaved(post.id, saved: saved)),
+              onSave: (saved) async {
+                if (!await requireAccount(context, reason: 'save posts')) {
+                  return false;
+                }
+                return _send(() => _repository.setSaved(post.id, saved: saved));
+              },
               onMore: () => showPostOptions(context, post, showStore: false),
             ),
             const SizedBox(height: 16),

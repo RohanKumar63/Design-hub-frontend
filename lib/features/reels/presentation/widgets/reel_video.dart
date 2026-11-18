@@ -152,6 +152,9 @@ class _ReelVideoState extends State<ReelVideo> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final c = _controller;
     return GestureDetector(
+      // The whole reel takes taps, also where the playing video (a native
+      // texture) covers the poster: tap = pause, double tap = like.
+      behavior: HitTestBehavior.opaque,
       onTap: _togglePause,
       onDoubleTap: widget.onDoubleTap,
       child: Stack(

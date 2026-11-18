@@ -348,11 +348,17 @@ void main() {
       expect(Session.fullName, 'Rohan Verma');
     });
 
-    testWidgets('bad email and phone block saving; city picker works', (
+    testWidgets('email is fixed; bad phone blocks saving; city picker works', (
       tester,
     ) async {
       await _pump(tester, UserEditProfileScreen(picker: _Picker()));
-      await tester.enterText(find.widgetWithText(TextField, _me.email), 'nope');
+      // The sign-in email shows but cannot be typed in.
+      expect(find.text(_me.email), findsOneWidget);
+      expect(find.widgetWithText(TextField, _me.email), findsNothing);
+      expect(
+        find.text("Your email is your sign-in and can't be changed."),
+        findsOneWidget,
+      );
       await tester.enterText(
         find.widgetWithText(TextField, _me.user.phone!),
         '12345',
@@ -371,15 +377,12 @@ void main() {
       expect(Session.user!.email, _me.email, reason: 'nothing saved');
       await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
       await tester.pumpAndSettle();
-      expect(find.text('Enter a valid email address'), findsOneWidget);
       expect(find.text('Enter a 10-digit phone number'), findsOneWidget);
     });
   });
 
   group('Location Preferences', () {
-    testWidgets('shows the location only; turn off and on', (
-      tester,
-    ) async {
+    testWidgets('shows the location only; turn off and on', (tester) async {
       await _pump(tester, const LocationPreferencesScreen());
       expect(tester.takeException(), isNull);
       expect(find.text('Using your device location'), findsOneWidget);

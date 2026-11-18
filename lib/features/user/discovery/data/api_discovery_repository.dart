@@ -202,7 +202,12 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
           ? ApiMap(json).unwrap('data')
           : ApiMap(const {});
     } on ApiException catch (e) {
+      // No route yet, or a guest where the route needs a login: Home is
+      // built from the public slider and nearby routes.
       if (e.status == 404) return null;
+      if (Session.isGuest && (e.status == 401 || e.status == 403)) {
+        return null;
+      }
       rethrow;
     }
   }

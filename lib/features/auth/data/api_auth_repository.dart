@@ -3,6 +3,7 @@ import '../../../core/session/session.dart';
 import '../../../core/session/session_store.dart';
 import '../../../core/session/user_role.dart';
 import '../domain/auth_repository.dart';
+import '../../../core/utils/names.dart';
 
 /// Sign-in, sign-up and password recovery against `/api/auth`.
 ///
@@ -241,7 +242,9 @@ class ApiAuthRepository implements AuthRepository {
     return SignedInUser(
       id: id,
       role: role,
-      fullName: (json['fullName'] as String?) ?? '',
+      // An account whose name was stored as its email (sign-up details
+      // skipped) has no name yet: Profile asks for one.
+      fullName: realName(json['fullName'] as String?, json['email'] as String?),
       email: (json['email'] as String?) ?? '',
       city: '',
       designerId: role == UserRole.designer ? id : null,

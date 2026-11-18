@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_icon.dart';
 import '../../domain/reel.dart';
 import '../widgets/reel_view.dart';
 import '../../../user/rewards/presentation/like_rewards.dart';
+import '../../../user/auth/presentation/require_account.dart';
 
 /// Full-screen vertical reel player, shared by both sides of the app.
 /// Only [scope] differs:
@@ -144,9 +145,26 @@ class _ReelsScreenState extends State<ReelsScreen> {
     if (i >= 0) setState(() => _reels[i] = reel);
   }
 
+  /// Big-heart plays per reel id (bumped = play once more).
+  final _hearts = <String, int>{};
+
+  void _heart(String reelId) =>
+      setState(() => _hearts[reelId] = (_hearts[reelId] ?? 0) + 1);
+
   /// Optimistic like; rolled back with a message if the server refuses.
+  ///
+  /// The first coin of the app run shows the "+1 Coin Earned!" popup; every
+  /// other like (button or double tap) plays the Instagram-style big heart.
   Future<void> _toggleLike(Reel reel) async {
+    // Guests browse only: liking (and its coin) needs an account.
+    if (!await requireAccount(context, reason: 'like reels and earn coins')) {
+      return;
+    }
+    if (!mounted) return;
     final liked = !reel.isLiked;
+    // Popup already used this run: no coin popup can come, heart at once.
+    final popupUsed = LikeRewards.celebratedThisRun;
+    if (liked && popupUsed) _heart(reel.id);
     _replace(
       reel.copyWith(
         isLiked: liked,
@@ -164,12 +182,14 @@ class _ReelsScreenState extends State<ReelsScreen> {
     // 1 coin from this designer (once per reel); the first coin after the
     // app starts shows the "+1 Coin Earned!" popup.
     if (liked && mounted) {
-      LikeRewards.onLiked(
+      final popup = await LikeRewards.onLiked(
         context,
         designerId: reel.designerId,
         contentId: reel.id,
         isReel: true,
       );
+      // No coin this time (already earned for this reel): the heart.
+      if (!popup && !popupUsed && mounted) _heart(reel.id);
     }
   }
 
@@ -380,6 +400,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
           bottomInset: bottomInset,
           active: i == _current,
           onLike: _isOwner ? null : () => _toggleLike(reel),
+          heartTrigger: _hearts[reel.id] ?? 0,
           onDesigner: openStore,
           onViewStore: openStore,
         );

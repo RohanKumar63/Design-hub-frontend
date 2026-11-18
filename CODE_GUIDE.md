@@ -650,3 +650,9 @@ Widgets that take an icon (`AppButton`, `LabeledField`, nav items…) take the `
 **`ExpandableText` (core/widgets):** long text cut to `maxLines` (default 3) with a "more" / "less" link, shown only when the text overflows. Used for the designer bio on My Profile.
 
 **Removed 2026-11-16 (user request):** Store Live "What's Next?" + Pro Tip; Create Reel Trim / Filters / Text tools; Home nearby 5 / 10 / 15 km chips (the Search Filters sheet keeps its distances).
+
+**`LikeBurst` (core/widgets):** the big white heart after a double-tap like (pops in, holds, fades up; only fades with reduced motion). Bump `trigger` to play. Used by Feed photos (96 px) and Reels (120 px).
+
+**Customer Edit Profile (2026-11-18):** name editable (required), email read-only with a lock and "Your email is your sign-in and can't be changed.", Fashion Interests multi-select. `realName()` hides an email stored as the name; Profile header then says "Add your name".
+
+**Guest mode (customer "Skip", 2026-11-18):** Welcome and the customer Login have **Skip** → `browseAsGuest()` (`features/user/auth/presentation/require_account.dart`) → `Session.startGuest()` and Home. A guest is a customer session (`Session.isGuest`, id `guest`) with no tokens that is never saved. Open: Home, search, store pages, Feed, Reels. Every account action calls `await requireAccount(context, reason: '…')` first (reel like, post like / save, follow, wishlist heart); for a guest it shows the "Log in to continue" sheet and returns `false`. Account pages (`isAccountOnlyPath`: `/profile/*`, notifications, following, bookings) redirect a guest to Profile, which shows the guest panel. **New account-only actions must call `requireAccount`.**

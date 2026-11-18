@@ -4,6 +4,7 @@ import '../../../../core/network/api_json.dart';
 import '../../../../core/session/session.dart';
 import '../domain/user_account.dart';
 import 'mock_user_account_repository.dart';
+import '../../../../core/utils/names.dart';
 
 /// The customer's account against `/api/profile` (gender, city and
 /// fashion interests). The backend has no endpoints yet for the rest
@@ -42,14 +43,13 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     PickedImage? newAvatar,
   }) async {
     final user = Session.user;
+    // The sign-in email is fixed after sign-up; the name can change.
     if (user != null &&
-        (details.fullName.trim() != user.fullName.trim() ||
-            details.email.trim().toLowerCase() !=
-                user.email.trim().toLowerCase())) {
-      throw const AccountException(
-        'Changing your name or email is not available yet.',
-      );
+        details.email.trim().toLowerCase() != user.email.trim().toLowerCase()) {
+      throw const AccountException('Your email cannot be changed.');
     }
+    final name = details.fullName.trim();
+    final rename = user != null && name.isNotEmpty && name != user.fullName;
     if (_profile == null) await _load();
     try {
       await _put(
@@ -58,8 +58,19 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
         // What the customer picked on Edit Profile (setup may have skipped
         // them).
         interests: details.interests,
+        fullName: rename ? name : null,
       );
     } on AccountException catch (e) {
+      // A server that does not take `fullName` on /api/profile yet: save
+      // the rest; the new name stays on this phone (BACKEND_GUIDE).
+      if (rename && _rejectsName(e.message)) {
+        await _put(
+          gender: details.gender,
+          city: details.city,
+          interests: details.interests,
+        );
+        return super.saveDetails(details, newAvatar: newAvatar);
+      }
       // The server requires 1–6 interests on every save (BACKEND_GUIDE).
       if (e.message.toLowerCase().contains('interest')) {
         throw const AccountException(interestsNeededMessage);
@@ -90,16 +101,27 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     await super.saveSetup(gender: gender, city: city, interests: interests);
   }
 
+  /// The server refused the `fullName` field (not that the name is bad).
+  static bool _rejectsName(String message) {
+    final m = message.toLowerCase();
+    return m.contains('fullname') ||
+        m.contains('not allowed') ||
+        m.contains('unknown field') ||
+        m.contains('unrecognized');
+  }
+
   /// `PUT /api/profile`. Fields the customer has not given are left out.
   Future<void> _put({
     Gender? gender,
     required String city,
     required Set<FashionInterest> interests,
+    String? fullName,
   }) async {
     final json = await _guard(
       () => _api.put(
         '/api/profile',
         body: {
+          'fullName': ?fullName,
           'gender': ?_genderCode(gender),
           if (city.trim().isNotEmpty) 'location': city.trim(),
           if (interests.isNotEmpty)
@@ -270,7 +292,10 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     final city = profile?['location'] as String?;
     if (city != null && city.isNotEmpty) Session.update(city: city);
     return UserDetails(
-      fullName: (json['fullName'] as String?) ?? local.fullName,
+      fullName: realName(
+        json['fullName'] as String?,
+        json['email'] as String?,
+      ).ifEmpty(local.fullName),
       email: (json['email'] as String?) ?? local.email,
       city: city ?? local.city,
       phone: local.phone,

@@ -261,7 +261,14 @@ class ApiClient {
 
   /// Rotates the tokens with the saved refresh cookie. `false` = the login
   /// is over (the user was signed out).
-  Future<bool> _refresh() => _refreshing ??= () async {
+  Future<bool> _refresh() {
+    // A guest has no login to refresh: a route that needs one just fails
+    // (the screens ask them to log in), never signs them out.
+    if (Session.isGuest) return Future.value(false);
+    return _refreshing ??= _refreshOnce();
+  }
+
+  Future<bool> _refreshOnce() async {
     try {
       final tokens = await refreshTokens(Session.refreshToken);
       if (tokens == null) {
@@ -275,7 +282,7 @@ class ApiClient {
     } finally {
       _refreshing = null;
     }
-  }();
+  }
 
   /// `POST /api/auth/refresh`. `null` = refused (expired, revoked, reused);
   /// throws [ApiException] when the server cannot be reached.

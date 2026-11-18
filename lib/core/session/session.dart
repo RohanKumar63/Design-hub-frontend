@@ -90,6 +90,30 @@ abstract final class Session {
   static SignedInUser? get user => _user;
   static bool get isSignedIn => _user != null;
 
+  /// Id of the browse-only visitor ("Skip" on Welcome / Login).
+  static const guestId = 'guest';
+
+  /// Browsing without an account: Home, search, stores, Feed and Reels
+  /// open; likes, follows, saves, coins and the account need a login
+  /// (`requireAccount`). Never saved on the phone and has no tokens.
+  static bool get isGuest => _user?.id == guestId;
+
+  /// Skip: a customer session without an account (ends on app restart,
+  /// [signIn] or [signOut]).
+  static void startGuest() {
+    _user = const SignedInUser(
+      id: guestId,
+      role: UserRole.user,
+      fullName: '',
+      email: '',
+      city: '',
+    );
+    _tokens = null;
+    _staged = null;
+    role = UserRole.user;
+    _changes.value++;
+  }
+
   /// Where the login survives restarts. The app sets [SecureSessionStore]
   /// in `main()`; tests keep the in-memory one.
   static SessionStore store = MemorySessionStore();
@@ -122,7 +146,8 @@ abstract final class Session {
 
   static void _save() {
     final u = _user;
-    if (u == null) return;
+    // A guest is never kept: reopening the app shows Welcome again.
+    if (u == null || u.id == guestId) return;
     store.write(StoredSession(user: u, tokens: _tokens)).catchError((_) {
       // Could not save: the app still works, it just asks to log in again
       // next time.

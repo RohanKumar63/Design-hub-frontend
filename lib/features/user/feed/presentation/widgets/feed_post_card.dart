@@ -9,6 +9,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/like_burst.dart';
 import '../../domain/feed_models.dart';
 
 /// One post in the feed: author row, photo carousel, likes / save, caption
@@ -314,7 +315,7 @@ class _Media extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned.fill(child: _LikeBurst(trigger: burst)),
+            Positioned.fill(child: LikeBurst(trigger: burst)),
             if (urls.length > 1)
               Positioned(
                 top: 8,
@@ -408,116 +409,6 @@ class _ToggleIconState extends State<_ToggleIcon>
         child: ScaleTransition(
           scale: _scale,
           child: AppIcon(widget.asset, size: 18, color: widget.color),
-        ),
-      ),
-    );
-  }
-}
-
-/// The big white heart over the photo after a double tap: pops in with a
-/// little overshoot, holds, then fades and floats up. With reduced motion
-/// it only fades in and out.
-class _LikeBurst extends StatefulWidget {
-  const _LikeBurst({required this.trigger});
-
-  /// Starts the animation whenever it changes (0 = never played).
-  final int trigger;
-
-  @override
-  State<_LikeBurst> createState() => _LikeBurstState();
-}
-
-class _LikeBurstState extends State<_LikeBurst>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: AppAnimations.likeBurst,
-  );
-
-  // 0–30 % grow past full size, 30–45 % settle, hold, 75–100 % fade out.
-  late final Animation<double> _scale = TweenSequence<double>([
-    TweenSequenceItem(
-      tween: Tween(
-        begin: 0.2,
-        end: 1.2,
-      ).chain(CurveTween(curve: Curves.easeOut)),
-      weight: 30,
-    ),
-    TweenSequenceItem(
-      tween: Tween(
-        begin: 1.2,
-        end: 1.0,
-      ).chain(CurveTween(curve: Curves.easeIn)),
-      weight: 15,
-    ),
-    TweenSequenceItem(tween: ConstantTween(1.0), weight: 55),
-  ]).animate(_c);
-
-  late final Animation<double> _opacity = TweenSequence<double>([
-    TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 15),
-    TweenSequenceItem(tween: ConstantTween(1.0), weight: 60),
-    TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 25),
-  ]).animate(_c);
-
-  late final Animation<double> _rise = CurvedAnimation(
-    parent: _c,
-    curve: const Interval(0.75, 1, curve: Curves.easeIn),
-  );
-
-  @override
-  void didUpdateWidget(_LikeBurst old) {
-    super.didUpdateWidget(old);
-    if (widget.trigger != old.trigger) _c.forward(from: 0);
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final still = AppAnimations.reduceMotion(context);
-    // Decorative: the like itself is announced by the Like button.
-    return IgnorePointer(
-      child: ExcludeSemantics(
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, child) {
-            if (!_c.isAnimating) return const SizedBox.shrink();
-            return Opacity(
-              opacity: _opacity.value,
-              child: Transform.translate(
-                offset: Offset(0, still ? 0 : -24 * _rise.value),
-                child: Transform.scale(
-                  scale: still ? 1 : _scale.value,
-                  child: child,
-                ),
-              ),
-            );
-          },
-          child: const Center(
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Soft shadow so the white heart shows on light photos.
-                Opacity(
-                  opacity: 0.25,
-                  child: AppIcon(
-                    AppIcons.heartFilled,
-                    size: 104,
-                    color: AppColors.primaryDark,
-                  ),
-                ),
-                AppIcon(
-                  AppIcons.heartFilled,
-                  size: 96,
-                  color: AppColors.onPrimary,
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );
