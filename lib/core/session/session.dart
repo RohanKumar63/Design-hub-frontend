@@ -87,6 +87,10 @@ abstract final class Session {
   static SignedInUser? _user;
   static AuthTokens? _tokens;
 
+  /// Set only by [startGuest]: a real account is never a guest, whatever
+  /// its id.
+  static bool _guest = false;
+
   static SignedInUser? get user => _user;
   static bool get isSignedIn => _user != null;
 
@@ -96,11 +100,15 @@ abstract final class Session {
   /// Browsing without an account: Home, search, stores, Feed and Reels
   /// open; likes, follows, saves, coins and the account need a login
   /// (`requireAccount`). Never saved on the phone and has no tokens.
-  static bool get isGuest => _user?.id == guestId;
+  static bool get isGuest => _guest && _user != null;
 
   /// Skip: a customer session without an account (ends on app restart,
   /// [signIn] or [signOut]).
   static void startGuest() {
+    // Someone still signed in (e.g. Login reached with a session): a full
+    // logout first, so their saved login and data never reach the guest.
+    if (_user != null && !_guest) signOut();
+    _guest = true;
     _user = const SignedInUser(
       id: guestId,
       role: UserRole.user,
@@ -131,6 +139,7 @@ abstract final class Session {
   static Future<SignedInUser?> restore() async {
     final saved = await store.read();
     if (saved == null) return null;
+    _guest = false;
     _user = saved.user;
     _tokens = saved.tokens;
     role = saved.user.role;
@@ -147,7 +156,7 @@ abstract final class Session {
   static void _save() {
     final u = _user;
     // A guest is never kept: reopening the app shows Welcome again.
-    if (u == null || u.id == guestId) return;
+    if (u == null || _guest) return;
     store.write(StoredSession(user: u, tokens: _tokens)).catchError((_) {
       // Could not save: the app still works, it just asks to log in again
       // next time.
@@ -174,6 +183,7 @@ abstract final class Session {
   /// [tokens] come from the backend login (the mock has none); without
   /// them the ones from [stageTokens] are used.
   static void signIn(SignedInUser user, {AuthTokens? tokens}) {
+    _guest = false;
     _user = user;
     _tokens = tokens ?? _staged;
     _staged = null;
@@ -203,6 +213,7 @@ abstract final class Session {
     }
     _user = null;
     _tokens = null;
+    _guest = false;
     _changes.value++;
     store.clear().catchError((_) {});
     for (final hook in signOutHooks) {

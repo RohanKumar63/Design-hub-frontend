@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/di/services.dart';
@@ -6,6 +7,7 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/session/session.dart';
+import '../../../../../core/utils/names.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
@@ -82,6 +84,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Future<void> _continue() async {
     if (_busy) return;
     final name = _name.text.trim();
+    // The name is optional here, but a typed one must be a real name.
+    final problem = name.isEmpty ? null : nameProblem(name);
+    if (problem != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(problem)));
+      return;
+    }
     setState(() => _busy = true);
     try {
       await Services.instance.userAccount.saveSetup(
@@ -221,6 +231,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             child: TextField(
                               controller: _name,
                               keyboardType: TextInputType.name,
+                              inputFormatters: [
+                                LengthLimitingTextInputFormatter(maxNameLength),
+                              ],
                               textCapitalization: TextCapitalization.words,
                               textInputAction: TextInputAction.done,
                               autofillHints: const [AutofillHints.name],

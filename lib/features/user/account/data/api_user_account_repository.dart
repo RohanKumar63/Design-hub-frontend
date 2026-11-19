@@ -49,6 +49,12 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
       throw const AccountException('Your email cannot be changed.');
     }
     final name = details.fullName.trim();
+    // Same rule as the form: never send a bad name, even if a screen
+    // forgets to check.
+    if (name.isNotEmpty) {
+      final problem = nameProblem(name);
+      if (problem != null) throw AccountException(problem);
+    }
     final rename = user != null && name.isNotEmpty && name != user.fullName;
     if (_profile == null) await _load();
     try {
@@ -72,7 +78,11 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
         return super.saveDetails(details, newAvatar: newAvatar);
       }
       // The server requires 1–6 interests on every save (BACKEND_GUIDE).
-      if (e.message.toLowerCase().contains('interest')) {
+      // Only when none were picked: any other interest error (bad code,
+      // too many) is shown as the server said it, so the picker does not
+      // re-open forever.
+      if (details.interests.isEmpty &&
+          e.message.toLowerCase().contains('interest')) {
         throw const AccountException(interestsNeededMessage);
       }
       rethrow;

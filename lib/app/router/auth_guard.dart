@@ -33,6 +33,8 @@ bool _isShared(String path) =>
 /// Customer pages that need an account (a guest is sent to Profile).
 bool isAccountOnlyPath(String path) =>
     path.startsWith('${AppRoutes.profile}/') ||
+    path == AppRoutes.profileSetup ||
+    path == AppRoutes.success ||
     path == AppRoutes.userNotifications ||
     path == AppRoutes.following ||
     path.startsWith('/book/') ||

@@ -12,6 +12,7 @@ import '../../../../../core/constants/app_images.dart';
 import '../../../../../core/media/media_picker.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/utils/formatters.dart';
+import '../../../../../core/utils/names.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
@@ -118,8 +119,7 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
 
   // ---- Validation (shown after the first Save tap) ----
 
-  String? get _nameError =>
-      _name.text.trim().isEmpty ? 'Enter your full name' : null;
+  String? get _nameError => nameProblem(_name.text);
 
   /// Optional, but if given it must have 10 digits (after +91).
   String? get _phoneError {
@@ -324,6 +324,9 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
                     icon: AppIcons.user,
                     controller: _name,
                     error: _show(_nameError),
+                    formatters: [
+                      LengthLimitingTextInputFormatter(maxNameLength),
+                    ],
                     capitalization: TextCapitalization.words,
                     autofill: const [AutofillHints.name],
                     onChanged: () => _change(() {}),

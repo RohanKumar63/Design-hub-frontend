@@ -279,6 +279,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
   }
 
   Future<void> _report(Reel reel) async {
+    if (!await requireAccount(context, reason: 'report reels')) return;
     try {
       await _repository.report(reel.id);
       if (mounted) _toast('Thanks. Our team will review this reel.');

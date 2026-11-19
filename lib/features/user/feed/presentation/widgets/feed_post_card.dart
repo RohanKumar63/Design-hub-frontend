@@ -5,6 +5,7 @@ import '../../../../../app/theme/app_animations.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -48,6 +49,11 @@ class _FeedPostCardState extends State<FeedPostCard> {
   /// Double-tap the photo: always likes (never unlikes, like Instagram)
   /// and plays the big heart, even when the post was already liked.
   void _doubleTapLike() {
+    // A guest gets the login sheet only: no heart, no "liked" flash.
+    if (Session.isGuest) {
+      widget.onLike?.call(true);
+      return;
+    }
     HapticFeedback.lightImpact();
     setState(() => _burst++);
     if (!_liked) _toggleLike();
@@ -56,6 +62,10 @@ class _FeedPostCardState extends State<FeedPostCard> {
   /// Optimistic: flips at once, rolls back if the server refuses.
   Future<void> _toggleLike() async {
     final next = !_liked;
+    if (Session.isGuest) {
+      await widget.onLike?.call(next); // the login sheet; nothing changes
+      return;
+    }
     setState(() => _liked = next);
     final ok = await (widget.onLike?.call(next) ?? Future.value(true));
     if (!ok && mounted) setState(() => _liked = !next);
@@ -63,6 +73,10 @@ class _FeedPostCardState extends State<FeedPostCard> {
 
   Future<void> _toggleSave() async {
     final next = !_saved;
+    if (Session.isGuest) {
+      await widget.onSave?.call(next);
+      return;
+    }
     setState(() => _saved = next);
     final ok = await (widget.onSave?.call(next) ?? Future.value(true));
     if (!ok && mounted) setState(() => _saved = !next);
