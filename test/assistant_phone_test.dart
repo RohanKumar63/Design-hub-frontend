@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/features/designer/profile/data/mock_designer_profile_repository.dart';
-import 'package:design_hub/features/user/bookings/data/mock_booking_repository.dart';
-import 'package:design_hub/features/user/designer_profile/data/mock_designer_repository.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/features/designer/profile/data/mock_designer_profile_repository.dart';
+import 'package:flaunze/features/user/bookings/data/mock_booking_repository.dart';
+import 'package:flaunze/features/user/designer_profile/data/mock_designer_repository.dart';
 
 import 'support/test_session.dart';
 

@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/core/media/media_picker.dart';
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/features/designer/store_setup/data/api_store_setup_repository.dart';
-import 'package:design_hub/features/designer/store_setup/domain/store_setup_models.dart';
-import 'package:design_hub/features/designer/store_setup/domain/store_setup_repository.dart';
+import 'package:flaunze/core/media/media_picker.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/features/designer/store_setup/data/api_store_setup_repository.dart';
+import 'package:flaunze/features/designer/store_setup/domain/store_setup_models.dart';
+import 'package:flaunze/features/designer/store_setup/domain/store_setup_repository.dart';
 
 PickedImage _jpeg(String name) => PickedImage(
   name: name,

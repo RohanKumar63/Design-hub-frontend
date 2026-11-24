@@ -4,15 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/auth/data/api_auth_repository.dart';
-import 'package:design_hub/features/auth/domain/auth_repository.dart';
-import 'package:design_hub/features/designer/auth/data/api_designer_auth_repository.dart';
-import 'package:design_hub/features/designer/auth/domain/designer_auth_repository.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/auth/data/api_auth_repository.dart';
+import 'package:flaunze/features/auth/domain/auth_repository.dart';
+import 'package:flaunze/features/designer/auth/data/api_designer_auth_repository.dart';
+import 'package:flaunze/features/designer/auth/domain/designer_auth_repository.dart';
 
-/// A fake Design Hub server that answers like the README describes.
+/// A fake Flaunze server that answers like the README describes.
 class _Server {
   final calls = <http.Request>[];
   var access = 'access-1';

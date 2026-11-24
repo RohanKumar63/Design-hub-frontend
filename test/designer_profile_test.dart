@@ -4,16 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/core/mock/mock_accounts.dart';
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/media/media_picker.dart';
-import 'package:design_hub/features/designer/profile/data/mock_designer_profile_repository.dart';
-import 'package:design_hub/features/designer/profile/domain/designer_profile.dart';
-import 'package:design_hub/features/designer/profile/domain/designer_profile_repository.dart';
-import 'package:design_hub/features/designer/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/core/mock/mock_accounts.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/media/media_picker.dart';
+import 'package:flaunze/features/designer/profile/data/mock_designer_profile_repository.dart';
+import 'package:flaunze/features/designer/profile/domain/designer_profile.dart';
+import 'package:flaunze/features/designer/profile/domain/designer_profile_repository.dart';
+import 'package:flaunze/features/designer/profile/presentation/screens/edit_profile_screen.dart';
 
 import 'support/test_session.dart';
 

@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/app/theme/app_animations.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/widgets/hide_on_scroll.dart';
-import 'package:design_hub/features/designer/shell/presentation/widgets/designer_bottom_nav.dart';
-import 'package:design_hub/features/user/shell/presentation/widgets/user_bottom_nav.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/app/theme/app_animations.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/widgets/hide_on_scroll.dart';
+import 'package:flaunze/features/designer/shell/presentation/widgets/designer_bottom_nav.dart';
+import 'package:flaunze/features/user/shell/presentation/widgets/user_bottom_nav.dart';
 
 import 'support/test_session.dart';
 

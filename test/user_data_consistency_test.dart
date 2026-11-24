@@ -4,20 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/features/user/designer_profile/data/mock_designer_repository.dart';
-import 'package:design_hub/features/user/designer_profile/domain/designer_repository.dart';
-import 'package:design_hub/features/user/discovery/data/mock_discovery_repository.dart';
-import 'package:design_hub/features/user/feed/data/mock_feed_repository.dart';
-import 'package:design_hub/features/user/feed/domain/feed_models.dart';
-import 'package:design_hub/features/user/feed/presentation/widgets/feed_post_card.dart';
-import 'package:design_hub/features/user/following/data/mock_follow_repository.dart';
-import 'package:design_hub/features/user/following/domain/follow_repository.dart';
-import 'package:design_hub/features/user/following/presentation/follow_store.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/features/user/designer_profile/data/mock_designer_repository.dart';
+import 'package:flaunze/features/user/designer_profile/domain/designer_repository.dart';
+import 'package:flaunze/features/user/discovery/data/mock_discovery_repository.dart';
+import 'package:flaunze/features/user/feed/data/mock_feed_repository.dart';
+import 'package:flaunze/features/user/feed/domain/feed_models.dart';
+import 'package:flaunze/features/user/feed/presentation/widgets/feed_post_card.dart';
+import 'package:flaunze/features/user/following/data/mock_follow_repository.dart';
+import 'package:flaunze/features/user/following/domain/follow_repository.dart';
+import 'package:flaunze/features/user/following/presentation/follow_store.dart';
 
 import 'support/test_session.dart';
 

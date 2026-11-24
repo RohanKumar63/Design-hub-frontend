@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/theme/app_colors.dart';
+import 'package:flaunze/app/theme/app_colors.dart';
 
 /// WCAG 2 contrast ratio between two opaque colours.
 double contrast(Color a, Color b) {

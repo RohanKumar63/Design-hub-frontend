@@ -1,5 +1,5 @@
-import 'package:design_hub/features/auth/data/mock_auth_repository.dart';
-import 'package:design_hub/features/designer/auth/presentation/screens/designer_login_screen.dart';
+import 'package:flaunze/features/auth/data/mock_auth_repository.dart';
+import 'package:flaunze/features/designer/auth/presentation/screens/designer_login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,7 +28,7 @@ void main() {
   testWidgets('backend rejection is shown on the form', (tester) async {
     await _pump(tester, fail: true);
     final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), 'a@designhub.com');
+    await tester.enterText(fields.at(0), 'a@flaunze.com');
     await tester.enterText(fields.at(1), 'secret123');
     await tester.tap(find.text('Log In'));
     await tester.pump(const Duration(seconds: 1));

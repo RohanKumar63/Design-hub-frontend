@@ -7,7 +7,7 @@ Keep it short: the details live in the guides below; this file says *where we ar
 
 ## 1. Project in one paragraph
 
-**Flaunze** (`design_hub`): a Flutter app to discover and book fashion designers. One app, two sides: **user** (customer) and **designer** (store owner). Feature-first architecture: `features/<side>/<feature>/{domain,data,presentation}`. Screens never touch data directly: Screen → repository interface → `Mock…Repository` (default) or `Api…Repository` (backend). Mock vs API is chosen in one place: [lib/app/di/services.dart](lib/app/di/services.dart) (`Services.mock()` / `Services.api()`).
+**Flaunze** (`flaunze`): a Flutter app to discover and book fashion designers. One app, two sides: **user** (customer) and **designer** (store owner). Feature-first architecture: `features/<side>/<feature>/{domain,data,presentation}`. Screens never touch data directly: Screen → repository interface → `Mock…Repository` (default) or `Api…Repository` (backend). Mock vs API is chosen in one place: [lib/app/di/services.dart](lib/app/di/services.dart) (`Services.mock()` / `Services.api()`).
 
 ## 2. Doc map (where to look)
 
@@ -46,7 +46,7 @@ flutter build apk --release                   # always check login persistence o
 ./tool/build_apk.ps1 mock [-Release] [-Install]   # APK on mock data
 ```
 
-Test logins (mock): `user@designhub.test` / `User@1234`, `designer@designhub.test` / `Designer@1234`, `pending@designhub.test` / `Designer@1234`.
+Test logins (mock): `user@flaunze.test` / `User@1234`, `designer@flaunze.test` / `Designer@1234`, `pending@flaunze.test` / `Designer@1234`.
 
 ## 5. Current state (keep this up to date)
 

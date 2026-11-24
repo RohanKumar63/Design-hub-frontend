@@ -6,15 +6,15 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/features/designer/content/data/api_content_repository.dart';
-import 'package:design_hub/features/designer/dashboard/data/api_designer_dashboard_repository.dart';
-import 'package:design_hub/features/designer/dashboard/domain/designer_dashboard.dart';
-import 'package:design_hub/features/designer/dashboard/presentation/screens/designer_dashboard_screen.dart';
-import 'package:design_hub/features/designer/store_setup/data/api_designer_store.dart';
-import 'package:design_hub/features/designer/store_setup/data/api_store_setup_repository.dart';
-import 'package:design_hub/features/designer/store_setup/data/store_setup_draft_store.dart';
-import 'package:design_hub/features/designer/store_setup/domain/store_setup_models.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/features/designer/content/data/api_content_repository.dart';
+import 'package:flaunze/features/designer/dashboard/data/api_designer_dashboard_repository.dart';
+import 'package:flaunze/features/designer/dashboard/domain/designer_dashboard.dart';
+import 'package:flaunze/features/designer/dashboard/presentation/screens/designer_dashboard_screen.dart';
+import 'package:flaunze/features/designer/store_setup/data/api_designer_store.dart';
+import 'package:flaunze/features/designer/store_setup/data/api_store_setup_repository.dart';
+import 'package:flaunze/features/designer/store_setup/data/store_setup_draft_store.dart';
+import 'package:flaunze/features/designer/store_setup/domain/store_setup_models.dart';
 
 /// [me] answers `/api/auth/designer/me`: a map, or an int status code.
 ApiDesignerDashboardRepository _repo({

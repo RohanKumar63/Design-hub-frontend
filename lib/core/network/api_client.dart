@@ -73,7 +73,7 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Every call to the Design Hub API goes through here (see
+/// Every call to the Flaunze API goes through here (see
 /// BACKEND_GUIDE.md):
 /// - JSON in and out; errors become [ApiException] with the server's
 ///   message;

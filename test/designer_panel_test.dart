@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/utils/formatters.dart';
-import 'package:design_hub/features/designer/bookings/presentation/screens/booking_history_screen.dart';
-import 'package:design_hub/features/designer/dashboard/data/mock_designer_dashboard_repository.dart';
-import 'package:design_hub/features/designer/dashboard/presentation/screens/designer_dashboard_screen.dart';
-import 'package:design_hub/features/designer/services/domain/designer_service.dart';
-import 'package:design_hub/features/designer/services/presentation/screens/manage_services_screen.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/utils/formatters.dart';
+import 'package:flaunze/features/designer/bookings/presentation/screens/booking_history_screen.dart';
+import 'package:flaunze/features/designer/dashboard/data/mock_designer_dashboard_repository.dart';
+import 'package:flaunze/features/designer/dashboard/presentation/screens/designer_dashboard_screen.dart';
+import 'package:flaunze/features/designer/services/domain/designer_service.dart';
+import 'package:flaunze/features/designer/services/presentation/screens/manage_services_screen.dart';
 
 import 'support/test_session.dart';
 

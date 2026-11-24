@@ -4,19 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/core/mock/fake_delay.dart';
-import 'package:design_hub/core/mock/mock_accounts.dart';
-import 'package:design_hub/core/mock/mock_scenario.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/auth/domain/auth_repository.dart';
-import 'package:design_hub/features/designer/notifications/presentation/screens/designer_notifications_screen.dart';
-import 'package:design_hub/features/designer/portfolio/presentation/screens/my_portfolio_screen.dart';
-import 'package:design_hub/features/reels/domain/reel.dart';
-import 'package:design_hub/features/reels/presentation/screens/reels_screen.dart';
-import 'package:design_hub/features/user/bookings/presentation/screens/bookings_screen.dart';
-import 'package:design_hub/features/user/discovery/presentation/screens/user_home_screen.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/core/mock/fake_delay.dart';
+import 'package:flaunze/core/mock/mock_accounts.dart';
+import 'package:flaunze/core/mock/mock_scenario.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/auth/domain/auth_repository.dart';
+import 'package:flaunze/features/designer/notifications/presentation/screens/designer_notifications_screen.dart';
+import 'package:flaunze/features/designer/portfolio/presentation/screens/my_portfolio_screen.dart';
+import 'package:flaunze/features/reels/domain/reel.dart';
+import 'package:flaunze/features/reels/presentation/screens/reels_screen.dart';
+import 'package:flaunze/features/user/bookings/presentation/screens/bookings_screen.dart';
+import 'package:flaunze/features/user/discovery/presentation/screens/user_home_screen.dart';
 
 Future<void> _pump(WidgetTester tester, Widget screen) async {
   tester.view.physicalSize = const Size(402, 874);

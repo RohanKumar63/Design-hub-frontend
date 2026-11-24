@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/core/location/device_location.dart';
-import 'package:design_hub/core/mock/mock_accounts.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/user/account/data/mock_user_account_repository.dart';
-import 'package:design_hub/features/user/discovery/presentation/widgets/location_picker_sheet.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/core/location/device_location.dart';
+import 'package:flaunze/core/mock/mock_accounts.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/user/account/data/mock_user_account_repository.dart';
+import 'package:flaunze/features/user/discovery/presentation/widgets/location_picker_sheet.dart';
 
 Future<void> _open(WidgetTester tester, MockUserAccountRepository repo) async {
   tester.view.physicalSize = const Size(393, 852);
@@ -113,7 +113,7 @@ void main() {
         id: 'new-customer',
         role: UserRole.user,
         fullName: 'New Customer',
-        email: 'new@designhub.test',
+        email: 'new@flaunze.test',
         city: 'Bangalore',
       ),
     );

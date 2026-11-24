@@ -21,9 +21,9 @@ class MockAccount {
 ///
 /// | Side     | Email                    | Password       |
 /// |----------|--------------------------|----------------|
-/// | User     | user@designhub.test      | User@1234      |
-/// | Designer | designer@designhub.test  | Designer@1234  |
-/// | Designer, under review | pending@designhub.test | Designer@1234 |
+/// | User     | user@flaunze.test        | User@1234      |
+/// | Designer | designer@flaunze.test    | Designer@1234  |
+/// | Designer, under review | pending@flaunze.test | Designer@1234 |
 ///
 /// The under-review login opens the status page; its first "Check Status"
 /// there counts as the team approving it ([MockAuthRepository]).
@@ -32,13 +32,13 @@ class MockAccount {
 /// the dashboard, My Profile, own store and the customer view all show it.
 abstract final class MockAccounts {
   static const user = MockAccount(
-    email: 'user@designhub.test',
+    email: 'user@flaunze.test',
     password: 'User@1234',
     user: SignedInUser(
       id: 'user-rohan',
       role: UserRole.user,
       fullName: 'Rohan Kumar',
-      email: 'user@designhub.test',
+      email: 'user@flaunze.test',
       city: 'Bangalore',
       avatarUrl: MockMedia.customerAvatar,
       phone: '+91 98765 11111',
@@ -46,13 +46,13 @@ abstract final class MockAccounts {
   );
 
   static const designer = MockAccount(
-    email: 'designer@designhub.test',
+    email: 'designer@flaunze.test',
     password: 'Designer@1234',
     user: SignedInUser(
       id: 'designer-aarna',
       role: UserRole.designer,
       fullName: 'Aarna Singh',
-      email: 'designer@designhub.test',
+      email: 'designer@flaunze.test',
       city: 'Bangalore',
       avatarUrl: MockMedia.aarnaDesignerPortraitAsset,
       phone: '+91 98765 43210',
@@ -62,13 +62,13 @@ abstract final class MockAccounts {
 
   /// A designer whose account is waiting for approval.
   static const pendingDesigner = MockAccount(
-    email: 'pending@designhub.test',
+    email: 'pending@flaunze.test',
     password: 'Designer@1234',
     user: SignedInUser(
       id: 'designer-aarna',
       role: UserRole.designer,
       fullName: 'Aarna Singh',
-      email: 'pending@designhub.test',
+      email: 'pending@flaunze.test',
       city: 'Bangalore',
       avatarUrl: MockMedia.aarnaDesignerPortraitAsset,
       phone: '+91 98765 43210',

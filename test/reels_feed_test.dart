@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/designer/content/data/api_store_posts.dart';
-import 'package:design_hub/features/designer/store_setup/data/api_designer_store.dart';
-import 'package:design_hub/features/reels/data/api_reel_repository.dart';
-import 'package:design_hub/features/reels/domain/reel.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/designer/content/data/api_store_posts.dart';
+import 'package:flaunze/features/designer/store_setup/data/api_designer_store.dart';
+import 'package:flaunze/features/reels/data/api_reel_repository.dart';
+import 'package:flaunze/features/reels/domain/reel.dart';
 
 /// The real answer of `GET /api/stores/reels` (2026-11-15, near Gorakhpur).
 Map<String, Object?> _feed({bool hasMore = false, int page = 1}) => {

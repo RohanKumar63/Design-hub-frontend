@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:design_hub/features/user/feed/data/mock_feed_repository.dart';
-import 'package:design_hub/features/user/following/data/mock_follow_repository.dart';
-import 'package:design_hub/features/user/feed/presentation/screens/user_feed_screen.dart';
+import 'package:flaunze/features/user/feed/data/mock_feed_repository.dart';
+import 'package:flaunze/features/user/following/data/mock_follow_repository.dart';
+import 'package:flaunze/features/user/feed/presentation/screens/user_feed_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

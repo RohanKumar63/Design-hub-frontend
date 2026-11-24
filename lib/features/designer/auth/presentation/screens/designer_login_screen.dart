@@ -98,7 +98,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
       background: const _DesignerBackdrop(),
       onBack: () => context.go(AppRoutes.role),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -130,7 +130,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
             const SizedBox(height: 8),
             RecoveryField(
               controller: _email,
-              hint: 'you@designhub.com',
+              hint: 'you@flaunze.com',
               iconAsset: AppIcons.mail,
               iconInCircle: true,
               height: 40,

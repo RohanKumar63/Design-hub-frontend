@@ -4,17 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/designer/content/data/api_content_repository.dart';
-import 'package:design_hub/features/designer/portfolio/data/api_designer_portfolio_repository.dart';
-import 'package:design_hub/features/designer/profile/data/api_designer_profile_repository.dart';
-import 'package:design_hub/features/designer/services/data/api_designer_service_repository.dart';
-import 'package:design_hub/features/designer/store_setup/data/api_designer_store.dart';
-import 'package:design_hub/features/user/designer_profile/data/api_designer_repository.dart';
-import 'package:design_hub/features/user/designer_profile/domain/designer_repository.dart';
-import 'package:design_hub/features/user/portfolio/data/api_portfolio_repository.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/designer/content/data/api_content_repository.dart';
+import 'package:flaunze/features/designer/portfolio/data/api_designer_portfolio_repository.dart';
+import 'package:flaunze/features/designer/profile/data/api_designer_profile_repository.dart';
+import 'package:flaunze/features/designer/services/data/api_designer_service_repository.dart';
+import 'package:flaunze/features/designer/store_setup/data/api_designer_store.dart';
+import 'package:flaunze/features/user/designer_profile/data/api_designer_repository.dart';
+import 'package:flaunze/features/user/designer_profile/domain/designer_repository.dart';
+import 'package:flaunze/features/user/portfolio/data/api_portfolio_repository.dart';
 
 /// A server like the README: the designer's own store after publishing.
 ApiClient _server() => ApiClient(

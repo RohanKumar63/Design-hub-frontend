@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/features/legal/data/legal_texts.dart';
-import 'package:design_hub/features/legal/domain/legal.dart';
-import 'package:design_hub/features/legal/presentation/legal_screen.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/features/legal/data/legal_texts.dart';
+import 'package:flaunze/features/legal/domain/legal.dart';
+import 'package:flaunze/features/legal/presentation/legal_screen.dart';
 
 void main() {
   setUp(() => Services.instance = Services.mock());

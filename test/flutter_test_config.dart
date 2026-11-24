@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/core/config/app_features.dart';
-import 'package:design_hub/features/designer/auth/data/signup_details_store.dart';
-import 'package:design_hub/features/user/following/data/api_follow_repository.dart';
-import 'package:design_hub/features/designer/store_setup/data/store_setup_draft_store.dart';
-import 'package:design_hub/features/user/discovery/presentation/widgets/location_picker_sheet.dart';
+import 'package:flaunze/core/config/app_features.dart';
+import 'package:flaunze/features/designer/auth/data/signup_details_store.dart';
+import 'package:flaunze/features/user/following/data/api_follow_repository.dart';
+import 'package:flaunze/features/designer/store_setup/data/store_setup_draft_store.dart';
+import 'package:flaunze/features/user/discovery/presentation/widgets/location_picker_sheet.dart';
 
 /// Runs before every test file.
 ///
@@ -19,7 +19,7 @@ import 'package:design_hub/features/user/discovery/presentation/widgets/location
 /// placeholder, which is what the tests and goldens expect.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final cacheDir = Directory.systemTemp.createTempSync('designhub_test_cache');
+  final cacheDir = Directory.systemTemp.createTempSync('flaunze_test_cache');
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/path_provider'),
