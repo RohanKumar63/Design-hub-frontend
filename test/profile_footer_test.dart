@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/features/user/designer_profile/presentation/widgets/profile_header.dart';
+import 'package:flaunze/features/user/designer_profile/presentation/widgets/profile_header.dart';
 
 void main() {
   testWidgets('alone, Get Directions spans the screen and shows the distance', (

@@ -4,14 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/designer/content/data/api_store_posts.dart';
-import 'package:design_hub/features/designer/store_setup/data/api_designer_store.dart';
-import 'package:design_hub/features/user/feed/data/api_feed_repository.dart';
-import 'package:design_hub/features/user/feed/domain/feed_models.dart';
-import 'package:design_hub/features/user/following/data/api_follow_repository.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/designer/content/data/api_store_posts.dart';
+import 'package:flaunze/features/designer/store_setup/data/api_designer_store.dart';
+import 'package:flaunze/features/user/feed/data/api_feed_repository.dart';
+import 'package:flaunze/features/user/feed/domain/feed_models.dart';
+import 'package:flaunze/features/user/following/data/api_follow_repository.dart';
 
 Map<String, Object?> _post(
   int id,

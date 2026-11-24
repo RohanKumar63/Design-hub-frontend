@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/core/mock/mock_accounts.dart';
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/features/auth/presentation/screens/role_selection_screen.dart';
-import 'package:design_hub/features/auth/presentation/screens/welcome_screen.dart';
-import 'package:design_hub/features/user/auth/presentation/screens/login_screen.dart';
-import 'package:design_hub/features/user/booking_flow/data/mock_availability_repository.dart';
-import 'package:design_hub/features/user/booking_flow/presentation/screens/book_appointment_screen.dart';
-import 'package:design_hub/features/user/designer_profile/presentation/screens/designer_profile_screen.dart';
-import 'package:design_hub/features/user/discovery/presentation/screens/user_home_screen.dart';
-import 'package:design_hub/features/user/discovery/presentation/screens/user_search_screen.dart';
-import 'package:design_hub/features/user/feed/data/mock_feed_repository.dart';
-import 'package:design_hub/features/user/following/data/mock_follow_repository.dart';
-import 'package:design_hub/features/user/profile/presentation/screens/profile_screen.dart';
-import 'package:design_hub/features/user/shell/presentation/widgets/user_bottom_nav.dart';
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/main.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/core/mock/mock_accounts.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/features/auth/presentation/screens/role_selection_screen.dart';
+import 'package:flaunze/features/auth/presentation/screens/welcome_screen.dart';
+import 'package:flaunze/features/user/auth/presentation/screens/login_screen.dart';
+import 'package:flaunze/features/user/booking_flow/data/mock_availability_repository.dart';
+import 'package:flaunze/features/user/booking_flow/presentation/screens/book_appointment_screen.dart';
+import 'package:flaunze/features/user/designer_profile/presentation/screens/designer_profile_screen.dart';
+import 'package:flaunze/features/user/discovery/presentation/screens/user_home_screen.dart';
+import 'package:flaunze/features/user/discovery/presentation/screens/user_search_screen.dart';
+import 'package:flaunze/features/user/feed/data/mock_feed_repository.dart';
+import 'package:flaunze/features/user/following/data/mock_follow_repository.dart';
+import 'package:flaunze/features/user/profile/presentation/screens/profile_screen.dart';
+import 'package:flaunze/features/user/shell/presentation/widgets/user_bottom_nav.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/main.dart';
 
 /// The store the flow books at (the test designer's own store).
 const _storeId = 'aarna-couture';
@@ -81,12 +81,12 @@ void prepareMainUserFlow() {
 /// Open app → log in → Home → search → store → book an appointment →
 /// confirmation → Profile → log out.
 ///
-/// Starts the app's own widget tree ([DesignHubApp]) on mock data. It does
+/// Starts the app's own widget tree ([FlaunzeApp]) on mock data. It does
 /// not call `main()`, so the phone's real GPS is not asked for (no system
 /// permission dialog in the middle of the run).
 Future<void> runMainUserFlow(WidgetTester tester) async {
   prepareMainUserFlow();
-  await tester.pumpWidget(const DesignHubApp(showSplash: false));
+  await tester.pumpWidget(const FlaunzeApp(showSplash: false));
 
   // Welcome → choose the user side → login.
   await _waitFor(tester, find.byType(WelcomeScreen));

@@ -6,15 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:go_router/go_router.dart';
 
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/utils/formatters.dart';
-import 'package:design_hub/features/designer/account/data/mock_account_settings_repository.dart';
-import 'package:design_hub/features/designer/account/domain/account_settings.dart';
-import 'package:design_hub/features/designer/account/presentation/screens/change_password_screen.dart';
-import 'package:design_hub/features/designer/account/presentation/screens/delete_account_screen.dart';
-import 'package:design_hub/features/designer/account/presentation/screens/notification_settings_screen.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/utils/formatters.dart';
+import 'package:flaunze/features/designer/account/data/mock_account_settings_repository.dart';
+import 'package:flaunze/features/designer/account/domain/account_settings.dart';
+import 'package:flaunze/features/designer/account/presentation/screens/change_password_screen.dart';
+import 'package:flaunze/features/designer/account/presentation/screens/delete_account_screen.dart';
+import 'package:flaunze/features/designer/account/presentation/screens/notification_settings_screen.dart';
 
 import 'support/test_session.dart';
 

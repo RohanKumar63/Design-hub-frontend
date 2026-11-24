@@ -6,22 +6,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/media/media_picker.dart';
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/features/designer/content/data/mock_content_repository.dart';
-import 'package:design_hub/features/designer/content/domain/content_models.dart';
-import 'package:design_hub/features/designer/content/presentation/screens/post_editor_screen.dart';
-import 'package:design_hub/features/designer/content/presentation/screens/reel_editor_screen.dart';
-import 'package:design_hub/features/designer/content/presentation/widgets/editor_widgets.dart';
-import 'package:design_hub/features/reels/data/mock_reel_repository.dart';
-import 'package:design_hub/features/reels/domain/reel.dart';
-import 'package:design_hub/features/user/designer_profile/data/mock_designer_repository.dart';
-import 'package:design_hub/features/user/feed/data/mock_feed_repository.dart';
-import 'package:design_hub/features/user/following/data/mock_follow_repository.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/media/media_picker.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/features/designer/content/data/mock_content_repository.dart';
+import 'package:flaunze/features/designer/content/domain/content_models.dart';
+import 'package:flaunze/features/designer/content/presentation/screens/post_editor_screen.dart';
+import 'package:flaunze/features/designer/content/presentation/screens/reel_editor_screen.dart';
+import 'package:flaunze/features/designer/content/presentation/widgets/editor_widgets.dart';
+import 'package:flaunze/features/reels/data/mock_reel_repository.dart';
+import 'package:flaunze/features/reels/domain/reel.dart';
+import 'package:flaunze/features/user/designer_profile/data/mock_designer_repository.dart';
+import 'package:flaunze/features/user/feed/data/mock_feed_repository.dart';
+import 'package:flaunze/features/user/following/data/mock_follow_repository.dart';
 
 import 'support/test_session.dart';
 

@@ -43,13 +43,13 @@ flutter run
 
 # Real backend
 flutter run --dart-define=USE_MOCK=false \
-            --dart-define=API_BASE_URL=https://api.designhub.app/v1 \
-            --dart-define=MEDIA_BASE_URL=https://cdn.designhub.app
+            --dart-define=API_BASE_URL=https://api.flaunze.app/v1 \
+            --dart-define=MEDIA_BASE_URL=https://cdn.flaunze.app
 ```
 
 **Current state:** see §2.1 below. The mock-only "Test account (tap to fill)" box on the login screens disappears automatically when `USE_MOCK=false`.
 
-### 2.1 The Design Hub API (Node / Express, `/api/...`)
+### 2.1 The Flaunze API (Node / Express, `/api/...`)
 
 ```bash
 flutter run --dart-define=USE_MOCK=false             --dart-define=API_BASE_URL=https://darkened-sagging-bristle.ngrok-free.dev
@@ -464,8 +464,8 @@ For anything else, such as no internet or a server error, just throw. Every list
   "reviewCount": 120,
   "postCount": 9,
   "followerCount": 12500,
-  "logoUrl": "https://cdn.designhub.app/stores/aarna/logo.jpg",
-  "bannerUrl": "https://cdn.designhub.app/stores/aarna/banner.jpg",
+  "logoUrl": "https://cdn.flaunze.app/stores/aarna/logo.jpg",
+  "bannerUrl": "https://cdn.flaunze.app/stores/aarna/banner.jpg",
   "categories": ["Bridal Wear", "Custom Design"],
   "area": "Indiranagar, Bangalore",
   "address": "12th Main Road, Indiranagar, Bangalore - 560038",
@@ -478,7 +478,7 @@ For anything else, such as no internet or a server error, just throw. Every list
   "owner": {
     "name": "Aarna Singh",
     "role": "Founder & Designer",
-    "photoUrl": "https://cdn.designhub.app/stores/aarna/owner.jpg",
+    "photoUrl": "https://cdn.flaunze.app/stores/aarna/owner.jpg",
     "about": "Aarna Couture is led by Aarna, a passionate fashion designer…",
     "experienceYears": 8,
     "languages": ["English", "Hindi", "Kannada"],

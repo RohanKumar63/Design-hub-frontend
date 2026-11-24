@@ -1,13 +1,13 @@
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/mock/mock_accounts.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/features/auth/data/mock_auth_repository.dart';
-import 'package:design_hub/features/auth/domain/auth_repository.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/designer/auth/domain/designer_auth_repository.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/mock/mock_accounts.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/features/auth/data/mock_auth_repository.dart';
+import 'package:flaunze/features/auth/domain/auth_repository.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/designer/auth/domain/designer_auth_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -49,7 +49,7 @@ Future<void> main() async {
   // Reels play their videos in the app (tests keep the poster only).
   ReelVideo.enabled = true;
   if (kDebugMode) _labelErrors();
-  runApp(const DesignHubApp());
+  runApp(const FlaunzeApp());
   unawaited(_confirmLogin());
 }
 
@@ -97,7 +97,7 @@ Future<void> _confirmLogin() async {
 }
 
 /// Debug only: after Flutter's normal report, prints every error again as a
-/// short block starting with "### DESIGNHUB ERROR", with the app's own stack
+/// short block starting with "### FLAUNZE ERROR", with the app's own stack
 /// lines. Follow-on errors are otherwise cut to one line ("Another exception
 /// was thrown"), which hides where the first one came from.
 void _labelErrors() {
@@ -108,11 +108,11 @@ void _labelErrors() {
     final frames = details.stack
         .toString()
         .split('\n')
-        .where((line) => line.contains('package:design_hub/'))
+        .where((line) => line.contains('package:flaunze/'))
         .take(8)
         .join('\n');
     debugPrint(
-      '### DESIGNHUB ERROR ${++count}: ${details.exceptionAsString()}\n'
+      '### FLAUNZE ERROR ${++count}: ${details.exceptionAsString()}\n'
       '### while: ${details.context?.toDescription() ?? '-'}\n'
       '### in: ${details.library ?? '-'}\n'
       '${frames.isEmpty ? '### (no app frames)' : frames}\n'
@@ -121,8 +121,8 @@ void _labelErrors() {
   };
 }
 
-class DesignHubApp extends StatelessWidget {
-  const DesignHubApp({super.key, this.showSplash = true});
+class FlaunzeApp extends StatelessWidget {
+  const FlaunzeApp({super.key, this.showSplash = true});
 
   /// The opening logo animation (`false` in tests).
   final bool showSplash;

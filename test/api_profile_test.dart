@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/session_store.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/core/utils/names.dart';
-import 'package:design_hub/features/user/account/data/api_user_account_repository.dart';
-import 'package:design_hub/features/user/account/domain/user_account.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/session_store.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/core/utils/names.dart';
+import 'package:flaunze/features/user/account/data/api_user_account_repository.dart';
+import 'package:flaunze/features/user/account/domain/user_account.dart';
 
 void main() {
   late List<Map<String, dynamic>> puts;

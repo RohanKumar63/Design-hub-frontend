@@ -1,13 +1,13 @@
 import 'dart:io';
 
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/core/media/media_picker.dart';
-import 'package:design_hub/features/designer/store_setup/data/mock_store_setup_repository.dart';
-import 'package:design_hub/features/designer/store_setup/domain/store_setup_models.dart';
-import 'package:design_hub/features/designer/store_setup/presentation/screens/store_live_screen.dart';
-import 'package:design_hub/features/designer/store_setup/presentation/screens/store_portfolio_screen.dart';
-import 'package:design_hub/features/designer/store_setup/presentation/screens/store_preview_screen.dart';
-import 'package:design_hub/features/designer/store_setup/presentation/screens/store_services_screen.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/core/media/media_picker.dart';
+import 'package:flaunze/features/designer/store_setup/data/mock_store_setup_repository.dart';
+import 'package:flaunze/features/designer/store_setup/domain/store_setup_models.dart';
+import 'package:flaunze/features/designer/store_setup/presentation/screens/store_live_screen.dart';
+import 'package:flaunze/features/designer/store_setup/presentation/screens/store_portfolio_screen.dart';
+import 'package:flaunze/features/designer/store_setup/presentation/screens/store_preview_screen.dart';
+import 'package:flaunze/features/designer/store_setup/presentation/screens/store_services_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

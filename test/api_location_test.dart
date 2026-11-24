@@ -4,19 +4,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/core/location/device_location.dart';
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/session_store.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/designer/store_location/data/api_store_location_repository.dart';
-import 'package:design_hub/features/designer/store_location/data/mock_store_location_repository.dart';
-import 'package:design_hub/features/designer/store_location/domain/store_location.dart';
-import 'package:design_hub/features/designer/store_setup/data/api_designer_store.dart';
-import 'package:design_hub/features/user/account/data/api_user_account_repository.dart';
-import 'package:design_hub/features/user/account/data/mock_user_account_repository.dart';
-import 'package:design_hub/features/user/discovery/data/api_discovery_repository.dart';
-import 'package:design_hub/features/user/discovery/domain/discovery_models.dart';
+import 'package:flaunze/core/location/device_location.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/session_store.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/designer/store_location/data/api_store_location_repository.dart';
+import 'package:flaunze/features/designer/store_location/data/mock_store_location_repository.dart';
+import 'package:flaunze/features/designer/store_location/domain/store_location.dart';
+import 'package:flaunze/features/designer/store_setup/data/api_designer_store.dart';
+import 'package:flaunze/features/user/account/data/api_user_account_repository.dart';
+import 'package:flaunze/features/user/account/data/mock_user_account_repository.dart';
+import 'package:flaunze/features/user/discovery/data/api_discovery_repository.dart';
+import 'package:flaunze/features/user/discovery/domain/discovery_models.dart';
 
 /// Every request the fake server saw, and a server answering [routes]
 /// (`'METHOD /path'` → JSON); anything else is 404.

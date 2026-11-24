@@ -1,7 +1,7 @@
-import 'package:design_hub/core/config/auth_config.dart';
-import 'package:design_hub/features/auth/presentation/screens/forgot_password_screen.dart';
-import 'package:design_hub/features/auth/presentation/screens/reset_password_screen.dart';
-import 'package:design_hub/features/auth/presentation/screens/verify_otp_screen.dart';
+import 'package:flaunze/core/config/auth_config.dart';
+import 'package:flaunze/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:flaunze/features/auth/presentation/screens/reset_password_screen.dart';
+import 'package:flaunze/features/auth/presentation/screens/verify_otp_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

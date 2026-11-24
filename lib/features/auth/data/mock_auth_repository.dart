@@ -7,8 +7,8 @@ import '../domain/auth_repository.dart';
 
 /// Local stand-in with a fake delay.
 /// - Login accepts only the test accounts in [MockAccounts]
-///   (user@designhub.test / User@1234, designer@designhub.test /
-///   Designer@1234). pending@designhub.test is a designer under review:
+///   (user@flaunze.test / User@1234, designer@flaunze.test /
+///   Designer@1234). pending@flaunze.test is a designer under review:
 ///   its first login is refused with [AccountUnderReviewException], the
 ///   next one (Check Status on the status page) is let in, as if the team
 ///   approved it meanwhile.

@@ -1,17 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/core/mock/mock_coupon_offers.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/designer/insights/data/mock_designer_insights_repository.dart';
-import 'package:design_hub/features/designer/insights/domain/insights.dart';
-import 'package:design_hub/features/designer/profile/data/mock_designer_profile_repository.dart';
-import 'package:design_hub/features/designer/shell/data/mock_designer_account_repository.dart';
-import 'package:design_hub/features/designer/store_location/data/mock_store_location_repository.dart';
-import 'package:design_hub/features/user/designer_profile/data/mock_designer_repository.dart';
-import 'package:design_hub/features/user/discovery/data/mock_discovery_repository.dart';
-import 'package:design_hub/features/user/rewards/data/mock_wallet_repository.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/core/mock/mock_coupon_offers.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/designer/insights/data/mock_designer_insights_repository.dart';
+import 'package:flaunze/features/designer/insights/domain/insights.dart';
+import 'package:flaunze/features/designer/profile/data/mock_designer_profile_repository.dart';
+import 'package:flaunze/features/designer/shell/data/mock_designer_account_repository.dart';
+import 'package:flaunze/features/designer/store_location/data/mock_store_location_repository.dart';
+import 'package:flaunze/features/user/designer_profile/data/mock_designer_repository.dart';
+import 'package:flaunze/features/user/discovery/data/mock_discovery_repository.dart';
+import 'package:flaunze/features/user/rewards/data/mock_wallet_repository.dart';
 
 /// Production (`USE_MOCK=false`) turns [MockBackend.sampleData] off. Even
 /// the parts that are not connected to the server yet must then show only

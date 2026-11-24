@@ -9,25 +9,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/mock/mock_accounts.dart';
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/session_store.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/core/utils/names.dart';
-import 'package:design_hub/features/user/account/data/api_user_account_repository.dart';
-import 'package:design_hub/features/user/account/data/mock_user_account_repository.dart';
-import 'package:design_hub/features/user/account/domain/user_account.dart';
-import 'package:design_hub/features/user/account/presentation/screens/user_edit_profile_screen.dart';
-import 'package:design_hub/features/user/auth/presentation/screens/profile_setup_screen.dart';
-import 'package:design_hub/features/user/following/presentation/screens/following_screen.dart';
-import 'package:design_hub/features/user/notifications/presentation/screens/user_notifications_screen.dart';
-import 'package:design_hub/core/media/media_picker.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/mock/mock_accounts.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/session_store.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/core/utils/names.dart';
+import 'package:flaunze/features/user/account/data/api_user_account_repository.dart';
+import 'package:flaunze/features/user/account/data/mock_user_account_repository.dart';
+import 'package:flaunze/features/user/account/domain/user_account.dart';
+import 'package:flaunze/features/user/account/presentation/screens/user_edit_profile_screen.dart';
+import 'package:flaunze/features/user/auth/presentation/screens/profile_setup_screen.dart';
+import 'package:flaunze/features/user/following/presentation/screens/following_screen.dart';
+import 'package:flaunze/features/user/notifications/presentation/screens/user_notifications_screen.dart';
+import 'package:flaunze/core/media/media_picker.dart';
 
 Future<void> _loadFont(String family, String path) async {
   final bytes = File(path).readAsBytesSync();
@@ -181,7 +181,7 @@ void main() {
 
   final badNames = {
     'P6 invisible name (zero-width space)': '​​',
-    'P7 email as the name': 'support@designhub.com',
+    'P7 email as the name': 'support@flaunze.com',
     'P9 right-to-left override spoof': 'Rohan‮gnp.exe',
     'P10 markup in the name': '<script>alert(1)</script>',
     'P11 digits/symbols only': '1234567 !!!',

@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:design_hub/core/constants/app_images.dart';
-import 'package:design_hub/core/content/app_banners.dart';
-import 'package:design_hub/core/content/app_photos.dart';
-import 'package:design_hub/core/widgets/app_image.dart';
+import 'package:flaunze/core/constants/app_images.dart';
+import 'package:flaunze/core/content/app_banners.dart';
+import 'package:flaunze/core/content/app_photos.dart';
+import 'package:flaunze/core/widgets/app_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

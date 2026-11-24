@@ -3,17 +3,17 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/core/mock/mock_coupon_offers.dart';
-import 'package:design_hub/core/utils/redeem_qr.dart';
-import 'package:design_hub/features/designer/coupons/data/mock_designer_coupon_repository.dart';
-import 'package:design_hub/features/designer/coupons/domain/designer_coupon.dart';
-import 'package:design_hub/features/user/rewards/data/mock_wallet_repository.dart';
-import 'package:design_hub/features/user/rewards/domain/wallet.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/core/mock/mock_coupon_offers.dart';
+import 'package:flaunze/core/utils/redeem_qr.dart';
+import 'package:flaunze/features/designer/coupons/data/mock_designer_coupon_repository.dart';
+import 'package:flaunze/features/designer/coupons/domain/designer_coupon.dart';
+import 'package:flaunze/features/user/rewards/data/mock_wallet_repository.dart';
+import 'package:flaunze/features/user/rewards/domain/wallet.dart';
 
 import 'support/test_session.dart';
 

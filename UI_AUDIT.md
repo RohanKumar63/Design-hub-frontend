@@ -1,4 +1,4 @@
-# DesignHub UI/UX audit
+# Flaunze UI/UX audit
 
 Phase 1 of the UI work: findings only, no app code changed. Covers all 55 routes on the user and designer sides.
 

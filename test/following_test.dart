@@ -5,13 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/user/following/data/api_follow_repository.dart';
-import 'package:design_hub/features/user/following/presentation/follow_store.dart';
-import 'package:design_hub/features/user/following/presentation/widgets/following_section.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/user/following/data/api_follow_repository.dart';
+import 'package:flaunze/features/user/following/presentation/follow_store.dart';
+import 'package:flaunze/features/user/following/presentation/widgets/following_section.dart';
 
 /// A server like the live one (2026-11-15): follow routes, `/social`,
 /// `/api/stores/{id}`; no following list unless [withList].

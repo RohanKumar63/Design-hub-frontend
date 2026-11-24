@@ -3,9 +3,9 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:design_hub/core/media/media_picker.dart';
-import 'package:design_hub/features/designer/store_setup/data/store_setup_draft_store.dart';
-import 'package:design_hub/features/designer/store_setup/domain/store_setup_models.dart';
+import 'package:flaunze/core/media/media_picker.dart';
+import 'package:flaunze/features/designer/store_setup/data/store_setup_draft_store.dart';
+import 'package:flaunze/features/designer/store_setup/domain/store_setup_models.dart';
 
 void main() {
   setUp(() {
