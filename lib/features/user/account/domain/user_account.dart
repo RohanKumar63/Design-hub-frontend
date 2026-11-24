@@ -225,8 +225,10 @@ abstract interface class UserAccountRepository {
     PickedImage? newAvatar,
   });
 
-  /// Cities the app serves.
-  Future<List<String>> loadCities();
+  /// Cities the customer can pick. Empty [query]: the popular ones;
+  /// otherwise every city whose name (or alias) matches what was typed,
+  /// searched on the server (it knows ~1,400 cities).
+  Future<List<String>> loadCities({String query = ''});
 
   /// Profile Setup (after sign-up): gender, city and the styles they like.
   /// Throws [AccountException] when the backend refuses.

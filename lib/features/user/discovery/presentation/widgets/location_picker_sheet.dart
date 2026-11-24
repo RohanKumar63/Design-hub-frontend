@@ -7,12 +7,13 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../account/domain/user_account.dart';
+import '../../../account/presentation/widgets/city_search.dart';
 
 /// The location popup behind the city label on Home and search (like the
 /// food-delivery apps, but nothing is delivered): live location, or a
-/// city from the backend's list (`loadCities`) to browse its designers.
-/// The search box only filters that list: a typed name that is not on it
-/// cannot be chosen. There is no address anywhere in the app:
+/// city to browse its designers: popular cities as chips, or type in the
+/// search box to find any city the server knows (`loadCities(query:)`,
+/// [CitySearch]). Only a city from the server's answer can be chosen. There is no address anywhere in the app:
 /// the location is kept only for records and analytics.
 ///
 /// [firstTime]: Home opens it once on a new account ("Where should we look?").
@@ -79,7 +80,7 @@ class LocationPickerSheet extends StatefulWidget {
 
 class _LocationPickerSheetState extends State<LocationPickerSheet> {
   final _query = TextEditingController();
-  late Future<List<String>> _cities = widget.repository.loadCities();
+  late final _search = CitySearch(widget.repository);
   CurrentLocation? _current;
 
   /// Live location or a city being applied.
@@ -97,6 +98,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
 
   @override
   void dispose() {
+    _search.dispose();
     _query.dispose();
     super.dispose();
   }
@@ -143,8 +145,14 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
   void _pick(String city) =>
       _run(city, () => widget.repository.browseCity(city));
 
-  void _retryCities() =>
-      setState(() => _cities = widget.repository.loadCities());
+  void _retryCities() => setState(_search.retry);
+
+  void _typed(String text) {
+    setState(() => _error = null);
+    _search.update(text, () {
+      if (mounted) setState(() {});
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -172,10 +180,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
             _Header(firstTime: widget.firstTime),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-              child: _SearchField(
-                controller: _query,
-                onChanged: (_) => setState(() => _error = null),
-              ),
+              child: CitySearchField(controller: _query, onChanged: _typed),
             ),
             Flexible(
               child: SingleChildScrollView(
@@ -199,11 +204,12 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                     ],
                     const SizedBox(height: 20),
                     FutureBuilder<List<String>>(
-                      future: _cities,
+                      future: _search.results,
                       builder: (context, snap) => _CityChoices(
-                        cities: snap.data,
+                        cities: snap.hasError ? null : snap.data,
+                        loading: snap.connectionState != ConnectionState.done,
                         failed: snap.hasError,
-                        query: _query.text.trim(),
+                        query: _search.query,
                         selected: _current?.enabled ?? false
                             ? null
                             : Session.city,
@@ -272,59 +278,6 @@ class _Header extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.controller, required this.onChanged});
-
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.border),
-    );
-    return TextField(
-      controller: controller,
-      onChanged: onChanged,
-      textCapitalization: TextCapitalization.words,
-      textInputAction: TextInputAction.search,
-      style: AppText.body(size: 14, color: AppColors.textPrimary),
-      decoration: InputDecoration(
-        hintText: 'Search cities',
-        hintStyle: AppText.body(size: 14, color: AppColors.textHint),
-        filled: true,
-        fillColor: AppColors.surface,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        prefixIcon: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
-          child: AppIcon(AppIcons.search, size: 20, color: AppColors.primary),
-        ),
-        prefixIconConstraints: const BoxConstraints(minWidth: 44),
-        suffixIcon: controller.text.isEmpty
-            ? null
-            : IconButton(
-                tooltip: 'Clear',
-                onPressed: () {
-                  controller.clear();
-                  onChanged('');
-                },
-                icon: const AppIcon(
-                  AppIcons.x,
-                  size: 16,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-        border: border,
-        enabledBorder: border,
-        focusedBorder: border.copyWith(
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-        ),
       ),
     );
   }
@@ -496,6 +449,7 @@ class _ErrorNote extends StatelessWidget {
 class _CityChoices extends StatelessWidget {
   const _CityChoices({
     required this.cities,
+    required this.loading,
     required this.failed,
     required this.query,
     required this.selected,
@@ -506,7 +460,10 @@ class _CityChoices extends StatelessWidget {
 
   /// `null` while loading.
   final List<String>? cities;
+  final bool loading;
   final bool failed;
+
+  /// What [cities] were searched for (`''` = popular).
   final String query;
 
   /// The city being browsed; `null` while on live location.
@@ -536,8 +493,8 @@ class _CityChoices extends StatelessWidget {
         ),
       );
     }
-    if (all.isEmpty) return const _Note('No cities are available yet.');
     if (query.isEmpty) {
+      if (all.isEmpty) return const _Note('No cities are available yet.');
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -559,33 +516,16 @@ class _CityChoices extends StatelessWidget {
         ],
       );
     }
-    final q = query.toLowerCase();
-    final matches = [
-      ...all.where((c) => c.toLowerCase().startsWith(q)),
-      ...all.where(
-        (c) => !c.toLowerCase().startsWith(q) && c.toLowerCase().contains(q),
-      ),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _Eyebrow('SEARCH RESULTS'),
-        const SizedBox(height: 6),
-        if (matches.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: _Note(
-              'No city found for “$query”. Pick one of the cities we serve.',
-            ),
-          ),
-        for (final c in matches)
-          _CityRow(
-            title: c,
-            selected: c == selected,
-            busy: c == busyCity,
-            onTap: () => onPick(c),
-          ),
-      ],
+    // Typed: the server's matches (names and aliases), as a list.
+    return CityResults(
+      cities: all,
+      loading: loading,
+      failed: false,
+      query: query,
+      selected: selected,
+      busyCity: busyCity,
+      onPick: onPick,
+      onRetry: onRetry,
     );
   }
 }
@@ -681,72 +621,6 @@ class _CityChip extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CityRow extends StatelessWidget {
-  const _CityRow({
-    required this.title,
-    required this.onTap,
-    this.selected = false,
-    this.busy = false,
-  });
-
-  final String title;
-  final bool selected;
-  final bool busy;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: title,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-          child: Row(
-            children: [
-              const AppIcon(
-                AppIcons.mapPin,
-                size: 18,
-                color: AppColors.secondaryFill,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppText.body(
-                    size: 14,
-                    weight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              if (busy)
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.primary,
-                  ),
-                )
-              else if (selected)
-                const AppIcon(
-                  AppIcons.check,
-                  size: 18,
-                  color: AppColors.primary,
-                ),
-            ],
           ),
         ),
       ),

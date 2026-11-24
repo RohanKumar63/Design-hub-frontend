@@ -59,16 +59,19 @@ void main() {
       'picked', (tester) async {
     await _open(tester, const MockUserAccountRepository());
     await tester.enterText(find.byType(TextField), 'pu');
+    await tester.pump(const Duration(milliseconds: 350)); // search delay
     await tester.pumpAndSettle();
     expect(find.text('SEARCH RESULTS'), findsOneWidget);
     expect(find.bySemanticsLabel('Pune'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'gorakhpur');
+    await tester.pump(const Duration(milliseconds: 350)); // search delay
     await tester.pumpAndSettle();
     expect(find.textContaining('No city found'), findsOneWidget);
     expect(find.textContaining('Explore designers in'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'pune');
+    await tester.pump(const Duration(milliseconds: 350)); // search delay
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Pune'));
     await tester.pumpAndSettle();

@@ -156,8 +156,15 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
   /// Never a built-in list: a failed call throws, so the picker can offer
   /// Retry; an empty answer means no cities yet.
   @override
-  Future<List<String>> loadCities() async {
-    final json = await _api.get('/api/cities', auth: false);
+  Future<List<String>> loadCities({String query = ''}) async {
+    // `GET /api/cities?q=&limit=`: the server searches names and aliases
+    // ("Royal City" → Patiala); without `q` it sends the popular ones.
+    final q = query.trim();
+    final json = await _api.get(
+      '/api/cities',
+      query: {if (q.isNotEmpty) 'q': q, 'limit': '50'},
+      auth: false,
+    );
     final raw = switch (json) {
       final List<dynamic> l => l,
       {'cities': final List<dynamic> l} => l,

@@ -177,9 +177,16 @@ class MockUserAccountRepository implements UserAccountRepository {
   }
 
   @override
-  Future<List<String>> loadCities() async {
+  Future<List<String>> loadCities({String query = ''}) async {
     await _guard(150);
-    return _cities;
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return _cities;
+    return [
+      ..._cities.where((c) => c.toLowerCase().startsWith(q)),
+      ..._cities.where(
+        (c) => !c.toLowerCase().startsWith(q) && c.toLowerCase().contains(q),
+      ),
+    ];
   }
 
   @override

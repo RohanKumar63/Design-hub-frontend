@@ -19,6 +19,7 @@ import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../../../../core/widgets/option_picker.dart';
 import '../../domain/user_account.dart';
 import '../widgets/account_widgets.dart';
+import '../widgets/city_search.dart';
 
 /// USER: Edit Profile (Figma 788:22080), opened from the Profile tab's
 /// "Edit profile" / "Complete Profile". Pops `true` when saved, so the
@@ -46,7 +47,6 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
   final _email = TextEditingController();
   final _phone = TextEditingController();
   UserDetails? _loaded;
-  List<String> _cities = const [];
   DateTime? _dob;
   Gender? _gender;
   Set<FashionInterest> _interests = {};
@@ -80,18 +80,13 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
       _error = null;
     });
     try {
-      final (details, cities) = await (
-        _repository.loadDetails(),
-        // The city list (backend) is retried when City is tapped.
-        _repository.loadCities().catchError((Object _) => <String>[]),
-      ).wait;
+      final details = await _repository.loadDetails();
       if (!mounted) return;
       _name.text = details.fullName;
       _email.text = details.email;
       _phone.text = details.phone;
       setState(() {
         _loaded = details;
-        _cities = cities;
         _dob = details.dateOfBirth;
         _gender = details.gender;
         _interests = {...details.interests};
@@ -168,21 +163,11 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
     _change(() => _gender = Gender.values.firstWhere((g) => g.label == choice));
   }
 
+  /// Type to find the city (searched on the server), tap to choose it.
   Future<void> _pickCity() async {
-    if (_cities.isEmpty) {
-      try {
-        final cities = await _repository.loadCities();
-        if (mounted) setState(() => _cities = cities);
-      } catch (_) {}
-      if (!mounted) return;
-      if (_cities.isEmpty) {
-        return accountToast(context, 'Could not load cities. Try again.');
-      }
-    }
-    final choice = await showOptionPicker(
+    final choice = await showCitySearchSheet(
       context,
-      title: 'City',
-      options: _cities,
+      repository: _repository,
       selected: _city,
     );
     if (choice != null && mounted) _change(() => _city = choice);

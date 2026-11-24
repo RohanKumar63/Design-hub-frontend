@@ -8,6 +8,7 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/utils/names.dart';
+import '../../../account/presentation/widgets/city_search.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
@@ -61,19 +62,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final Set<String> _selected = {'Ethnic Wear'};
   // The city the account already has; the list comes from the backend.
   String _city = Session.city;
-  List<String> _cities = const [];
   bool _agreed = true;
   bool _busy = false;
-
-  /// Loaded when the picker is first opened.
-  Future<void> _loadCities() async {
-    try {
-      final cities = await Services.instance.userAccount.loadCities();
-      if (mounted) setState(() => _cities = cities);
-    } catch (_) {
-      // Tapping the city again retries.
-    }
-  }
 
   @override
   void dispose() {
@@ -124,40 +114,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     );
   }
 
+  /// Type to find the city (searched on the server), tap to choose it.
   Future<void> _pickCity() async {
-    if (_cities.isEmpty) await _loadCities();
-    if (!mounted || _cities.isEmpty) return;
-    final city = await showModalBottomSheet<String>(
-      context: context,
+    final city = await showCitySearchSheet(
+      context,
+      repository: Services.instance.userAccount,
+      selected: _city,
       backgroundColor: AppColors.authBackground,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          children: [
-            for (final city in _cities)
-              ListTile(
-                title: Text(
-                  city,
-                  style: AppText.body(size: 14, color: AppColors.primaryDark),
-                ),
-                trailing: city == _city
-                    ? const Icon(
-                        Icons.check,
-                        color: AppColors.primaryDark,
-                        size: 18,
-                      )
-                    : null,
-                onTap: () => Navigator.pop(context, city),
-              ),
-          ],
-        ),
-      ),
     );
-    if (city != null) setState(() => _city = city);
+    if (city != null && mounted) setState(() => _city = city);
   }
 
   @override
