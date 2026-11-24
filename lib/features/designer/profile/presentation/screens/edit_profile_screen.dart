@@ -149,13 +149,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<PickedImage?> _pickPhoto() async {
-    final picked = await widget.picker.pickImages(limit: 1);
-    if (picked.isEmpty || !mounted) return null;
-    if (picked.first.sizeInBytes > DesignerConfig.maxImageBytes) {
-      _snack('That photo is over 5 MB. Choose a smaller one.');
+    try {
+      final picked = await widget.picker.pickImages(limit: 1);
+      if (picked.isEmpty || !mounted) return null;
+      if (picked.first.sizeInBytes > DesignerConfig.maxImageBytes) {
+        _snack('That photo is over 5 MB. Choose a smaller one.');
+        return null;
+      }
+      return picked.first;
+    } on MediaPickerException catch (e) {
+      if (mounted) _snack(e.message);
       return null;
     }
-    return picked.first;
   }
 
   Future<void> _changeAvatar() async {

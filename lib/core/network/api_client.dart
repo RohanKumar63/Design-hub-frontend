@@ -114,7 +114,7 @@ class ApiClient {
   /// Headers for a signed-in request (also for images / videos, which the
   /// backend only serves with the login token).
   Map<String, String> authHeaders([String? token]) => {
-    'ngrok-skip-browser-warning': 'true',
+    if (baseUrl.contains('ngrok')) 'ngrok-skip-browser-warning': 'true',
     if ((token ?? Session.accessToken) case final t?)
       'Authorization': 'Bearer $t',
   };
@@ -135,7 +135,8 @@ class ApiClient {
   Future<dynamic> patch(String path, {Object? body}) =>
       _json('PATCH', path, body: body ?? const {});
 
-  Future<dynamic> delete(String path) => _json('DELETE', path);
+  Future<dynamic> delete(String path, {Object? body}) =>
+      _json('DELETE', path, body: body);
 
   /// [post] for the login calls: also returns the refresh token from the
   /// `Set-Cookie` header.
@@ -218,7 +219,7 @@ class ApiClient {
     final req = http.Request(method, u)
       ..headers.addAll({
         'Accept': 'application/json',
-        'ngrok-skip-browser-warning': 'true',
+        if (baseUrl.contains('ngrok')) 'ngrok-skip-browser-warning': 'true',
         'Authorization': ?(token == null ? null : 'Bearer $token'),
         'Cookie': ?(cookie == null ? null : 'refreshToken=$cookie'),
       });

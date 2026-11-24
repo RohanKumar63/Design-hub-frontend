@@ -101,25 +101,33 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
   Future<void> _addPhotos() async {
     final room = _maxPhotos - _media.length;
     if (room <= 0) return _toast('You can add up to $_maxPhotos photos');
-    final picked = await widget.picker.pickImages(limit: room);
-    if (picked.isEmpty || !mounted) return;
-    _change(() {
-      _media = [..._media, ...picked.map(LocalMedia.new)];
-      _preview = _media.length - picked.length;
-    });
+    try {
+      final picked = await widget.picker.pickImages(limit: room);
+      if (picked.isEmpty || !mounted) return;
+      _change(() {
+        _media = [..._media, ...picked.map(LocalMedia.new)];
+        _preview = _media.length - picked.length;
+      });
+    } on MediaPickerException catch (e) {
+      if (mounted) _toast(e.message);
+    }
   }
 
   /// "Change Cover": on the cover → pick a new cover photo; on another
   /// photo → make it the cover.
   Future<void> _coverAction() async {
     if (_preview != _cover) return _change(() => _cover = _preview);
-    final picked = await widget.picker.pickImages(limit: 1);
-    if (picked.isEmpty || !mounted) return;
-    _change(() {
-      _media = [LocalMedia(picked.first), ..._media];
-      _cover = 0;
-      _preview = 0;
-    });
+    try {
+      final picked = await widget.picker.pickImages(limit: 1);
+      if (picked.isEmpty || !mounted) return;
+      _change(() {
+        _media = [LocalMedia(picked.first), ..._media];
+        _cover = 0;
+        _preview = 0;
+      });
+    } on MediaPickerException catch (e) {
+      if (mounted) _toast(e.message);
+    }
   }
 
   void _remove(int index) => _change(() {

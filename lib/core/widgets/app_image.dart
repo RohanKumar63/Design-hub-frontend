@@ -79,7 +79,7 @@ class AppImage extends StatelessWidget {
     final api = ApiConfig.baseUrl;
     if (api.isEmpty || !url.startsWith(_noSlash(api))) return null;
     return {
-      'ngrok-skip-browser-warning': 'true',
+      if (api.contains('ngrok')) 'ngrok-skip-browser-warning': 'true',
       if (Session.accessToken case final t?) 'Authorization': 'Bearer $t',
     };
   }

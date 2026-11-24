@@ -104,7 +104,7 @@ class _StyleTile extends StatelessWidget {
     final countText = count == null
         ? null
         : count == 0
-        ? 'Coming soon'
+        ? 'No designers yet'
         : '$count ${count == 1 ? 'designer' : 'designers'}';
     return Semantics(
       button: true,

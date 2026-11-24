@@ -1,6 +1,15 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+
+/// Thrown when the photo library cannot be opened (e.g. permission denied).
+class MediaPickerException implements Exception {
+  const MediaPickerException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
 
 /// An image chosen by the user. Bytes are kept in memory so it renders on
 /// every platform (mobile and web).
@@ -49,30 +58,51 @@ class GalleryMediaPicker implements MediaPicker {
 
   @override
   Future<List<PickedImage>> pickImages({required int limit}) async {
-    // Scaled and re-compressed while picking (image_picker does it on the
-    // phone; smaller photos are left as they are).
-    final files = await ImagePicker().pickMultiImage(
-      limit: limit,
-      maxWidth: maxPhotoSide,
-      maxHeight: maxPhotoSide,
-      imageQuality: photoQuality,
-    );
-    return [
-      for (final f in files)
-        PickedImage(name: f.name, bytes: await f.readAsBytes()),
-    ];
+    try {
+      // Scaled and re-compressed while picking (image_picker does it on the
+      // phone; smaller photos are left as they are).
+      final files = await ImagePicker().pickMultiImage(
+        limit: limit,
+        maxWidth: maxPhotoSide,
+        maxHeight: maxPhotoSide,
+        imageQuality: photoQuality,
+      );
+      return [
+        for (final f in files)
+          PickedImage(name: f.name, bytes: await f.readAsBytes()),
+      ];
+    } on PlatformException catch (e) {
+      throw _deniedOrError(e);
+    }
   }
 
   @override
   Future<PickedVideo?> pickVideo() async {
-    final file = await ImagePicker().pickVideo(source: ImageSource.gallery);
-    if (file == null) return null;
-    int? bytes;
     try {
-      bytes = await file.length();
-    } catch (_) {
-      // Unknown: the server still checks it.
+      final file = await ImagePicker().pickVideo(source: ImageSource.gallery);
+      if (file == null) return null;
+      int? bytes;
+      try {
+        bytes = await file.length();
+      } catch (_) {
+        // Unknown: the server still checks it.
+      }
+      return PickedVideo(name: file.name, path: file.path, bytes: bytes);
+    } on PlatformException catch (e) {
+      throw _deniedOrError(e);
     }
-    return PickedVideo(name: file.name, path: file.path, bytes: bytes);
+  }
+
+  static MediaPickerException _deniedOrError(PlatformException e) {
+    final code = e.code.toLowerCase();
+    if (code.contains('denied') || code.contains('access')) {
+      return const MediaPickerException(
+        'Allow photo library access in your phone\'s Settings to choose '
+        'photos or videos.',
+      );
+    }
+    return const MediaPickerException(
+      'Could not open your photo library. Please try again.',
+    );
   }
 }

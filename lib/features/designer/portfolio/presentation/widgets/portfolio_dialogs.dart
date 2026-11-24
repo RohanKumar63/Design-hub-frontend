@@ -20,8 +20,14 @@ Future<List<LocalMedia>> pickPortfolioImages(
   BuildContext context,
   MediaPicker picker,
 ) async {
-  // No portfolio limit; this only caps one trip to the gallery.
-  final picked = await picker.pickImages(limit: 50);
+  final List<PickedImage> picked;
+  try {
+    // No portfolio limit; this only caps one trip to the gallery.
+    picked = await picker.pickImages(limit: 50);
+  } on MediaPickerException catch (e) {
+    if (context.mounted) _toast(context, e.message);
+    return const [];
+  }
   final ok = picked.where((p) => p.sizeInBytes <= maxPortfolioImageBytes);
   if (ok.length < picked.length && context.mounted) {
     _toast(context, 'Images over 5 MB were skipped');

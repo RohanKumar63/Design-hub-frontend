@@ -94,7 +94,6 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     });
     try {
       await _repository.deleteAccount();
-      // TODO(confirm): clear the real session/token once auth is wired.
       if (!mounted) return;
       Session.signOut();
       context.go(AppRoutes.designerAccountDeleted);

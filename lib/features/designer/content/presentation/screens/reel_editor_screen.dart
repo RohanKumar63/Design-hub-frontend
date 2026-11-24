@@ -113,7 +113,13 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
   bool get _canSave => _hasVideo && _caption.text.trim().isNotEmpty && !_busy;
 
   Future<void> _pickVideo() async {
-    final video = await widget.picker.pickVideo();
+    final PickedVideo? video;
+    try {
+      video = await widget.picker.pickVideo();
+    } on MediaPickerException catch (e) {
+      if (mounted) _toast(e.message);
+      return;
+    }
     if (video == null || !mounted) return;
     // The server takes one MP4 / WebM up to 10 MB: say so now, not after
     // a long upload.
@@ -131,9 +137,13 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
   }
 
   Future<void> _pickCover() async {
-    final picked = await widget.picker.pickImages(limit: 1);
-    if (picked.isEmpty || !mounted) return;
-    _change(() => _cover = LocalMedia(picked.first));
+    try {
+      final picked = await widget.picker.pickImages(limit: 1);
+      if (picked.isEmpty || !mounted) return;
+      _change(() => _cover = LocalMedia(picked.first));
+    } on MediaPickerException catch (e) {
+      if (mounted) _toast(e.message);
+    }
   }
 
   Future<void> _preview() async {

@@ -28,10 +28,8 @@
 	<string>Flaunze adds your appointments to your calendar.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>Flaunze adds your appointments to your calendar.</string>
-	<key>NSContactsUsageDescription</key>
-	<string>Used by the calendar to suggest a location for your appointment.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Flaunze uses the camera to take photos for your profile and posts, and to scan coupon QR codes at your store.</string>
+	<string>Flaunze uses the camera to scan customer coupon QR codes at your store.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Flaunze lets you choose photos and videos for your profile, posts, reels and portfolio.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

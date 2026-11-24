@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -503,6 +504,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
             controller: _camera,
             onDetect: _onDetect,
             errorBuilder: (context, error) => _CameraError(
+              permissionDenied:
+                  error.errorCode == MobileScannerErrorCode.permissionDenied,
               message:
                   error.errorCode == MobileScannerErrorCode.permissionDenied
                   ? 'Allow camera access in your phone\'s Settings to scan '
@@ -580,9 +583,10 @@ class _QrScanScreenState extends State<QrScanScreen> {
 }
 
 class _CameraError extends StatelessWidget {
-  const _CameraError({required this.message});
+  const _CameraError({required this.message, this.permissionDenied = false});
 
   final String message;
+  final bool permissionDenied;
 
   @override
   Widget build(BuildContext context) {
@@ -606,6 +610,18 @@ class _CameraError extends StatelessWidget {
                 style: AppText.body(size: 14, color: AppColors.onPrimary),
               ),
               const SizedBox(height: 16),
+              if (permissionDenied)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: FilledButton(
+                    onPressed: Geolocator.openAppSettings,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
+                    ),
+                    child: const Text('Open Settings'),
+                  ),
+                ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(

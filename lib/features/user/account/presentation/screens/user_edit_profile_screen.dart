@@ -131,12 +131,16 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
   // ---- Actions ----
 
   Future<void> _pickPhoto() async {
-    final picked = await widget.picker.pickImages(limit: 1);
-    if (picked.isEmpty || !mounted) return;
-    if (picked.first.sizeInBytes > 5 * 1024 * 1024) {
-      return accountToast(context, 'Choose a photo under 5 MB');
+    try {
+      final picked = await widget.picker.pickImages(limit: 1);
+      if (picked.isEmpty || !mounted) return;
+      if (picked.first.sizeInBytes > 5 * 1024 * 1024) {
+        return accountToast(context, 'Choose a photo under 5 MB');
+      }
+      _change(() => _newAvatar = picked.first);
+    } on MediaPickerException catch (e) {
+      if (mounted) accountToast(context, e.message);
     }
-    _change(() => _newAvatar = picked.first);
   }
 
   Future<void> _pickDob() async {

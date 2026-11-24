@@ -249,7 +249,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     _profile = _load();
   });
 
-  void _comingSoon(String what) => _toast('$what coming soon');
+  void _comingSoon(String what) => _toast('$what is not available yet');
 
   Future<void> _openLink(StoreSocialLink link) async {
     final ok = await Services.instance.links.open(link.url);

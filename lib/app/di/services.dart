@@ -16,6 +16,7 @@ import '../../features/designer/store_setup/data/api_designer_store.dart';
 import '../../features/designer/store_setup/data/api_store_setup_repository.dart';
 import '../../features/user/account/data/api_user_account_repository.dart';
 import '../../features/auth/data/mock_auth_repository.dart';
+import '../../features/designer/account/data/api_account_settings_repository.dart';
 import '../../features/designer/account/data/mock_account_settings_repository.dart';
 import '../../features/designer/account/domain/account_settings.dart';
 import '../../features/designer/auth/data/mock_designer_auth_repository.dart';
@@ -192,6 +193,7 @@ class Services {
     // A store's posts and reels from the server (store Post tab + reels).
     ApiStorePosts? storePosts,
     FollowRepository? follows,
+    AccountSettingsRepository? accountSettings,
   }) {
     final s = scenario ?? MockScenario.current;
     final error = s == MockScenario.error;
@@ -283,6 +285,7 @@ class Services {
       auth: auth,
       designerAuth: designerAuth,
       userAccount: userAccount,
+      accountSettings: accountSettings ?? const MockAccountSettingsRepository(),
       storeSetup: storeSetup,
       designerCatalog:
           designerCatalog ??
@@ -326,6 +329,7 @@ class Services {
       auth: auth,
       designerAuth: ApiDesignerAuthRepository(apiClient, auth),
       userAccount: ApiUserAccountRepository(apiClient),
+      accountSettings: ApiAccountSettingsRepository(apiClient),
       storeSetup: ApiStoreSetupRepository(apiClient),
       designerServices: designerServices,
       designerPortfolio: designerPortfolio,

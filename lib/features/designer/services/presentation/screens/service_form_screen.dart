@@ -195,20 +195,24 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
     if (room <= 0) {
       return _toast('You can add up to $maxServiceImages images');
     }
-    final picked = await widget.picker.pickImages(limit: room);
-    if (picked.isEmpty || !mounted) return;
-    final tooBig = picked.where((p) => p.sizeInBytes > 5 * 1024 * 1024);
-    if (tooBig.isNotEmpty) _toast('Images over 5 MB were skipped');
-    setState(() {
-      _images = [
-        ..._images,
-        ...picked
-            .where((p) => p.sizeInBytes <= 5 * 1024 * 1024)
-            .take(room)
-            .map(LocalMedia.new),
-      ];
-      _dirty = true;
-    });
+    try {
+      final picked = await widget.picker.pickImages(limit: room);
+      if (picked.isEmpty || !mounted) return;
+      final tooBig = picked.where((p) => p.sizeInBytes > 5 * 1024 * 1024);
+      if (tooBig.isNotEmpty) _toast('Images over 5 MB were skipped');
+      setState(() {
+        _images = [
+          ..._images,
+          ...picked
+              .where((p) => p.sizeInBytes <= 5 * 1024 * 1024)
+              .take(room)
+              .map(LocalMedia.new),
+        ];
+        _dirty = true;
+      });
+    } on MediaPickerException catch (e) {
+      if (mounted) _toast(e.message);
+    }
   }
 
   void _removeImage(int i) => setState(() {
