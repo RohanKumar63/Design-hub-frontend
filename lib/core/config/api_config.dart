@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 /// Backend settings, read from `--dart-define` so each build (dev / staging /
 /// prod) points at its own server without code changes:
 ///
@@ -11,31 +9,35 @@ abstract final class ApiConfig {
   static const String defaultServerUrl =
       'https://xrvchha4brib1ubwhpdr54me.200.234.46.28.sslip.io';
 
+  /// Test-only overrides (set in `test/flutter_test_config.dart`).
+  static bool? testUseMockDataOverride;
+  static String? testBaseUrlOverride;
+
   /// Prefix for media paths the backend returns without a host,
   /// e.g. `/uploads/reels/12.jpg`. Empty means "use the path as given".
   static const String mediaBaseUrl = String.fromEnvironment('MEDIA_BASE_URL');
 
   /// Server address without `/api` (the paths include it).
-  /// Reads from `--dart-define=API_BASE_URL=…`, falling back to the production
-  /// server address in release builds when not provided.
+  /// Reads from `--dart-define=API_BASE_URL=…`, falling back to
+  /// [defaultServerUrl] for all app builds.
   static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
-  static String get baseUrl => _envBaseUrl.isNotEmpty
-      ? _envBaseUrl
-      : (kReleaseMode ? defaultServerUrl : '');
+  static String get baseUrl {
+    if (testBaseUrlOverride != null) return testBaseUrlOverride!;
+    return _envBaseUrl.isNotEmpty ? _envBaseUrl : defaultServerUrl;
+  }
 
-  /// In release mode (e.g. App Store / production APK builds), always connect
-  /// to the real server unless `--dart-define=USE_MOCK=true` is explicitly requested.
-  /// In debug/test mode, defaults to mock data unless `--dart-define=USE_MOCK=false`.
+  /// App builds always connect to the real server (`false`) unless explicitly
+  /// overridden with `--dart-define=USE_MOCK=true` (or in tests).
   static const bool _hasMockOverride =
       bool.hasEnvironment('USE_MOCK') || bool.hasEnvironment('USE_MOCK_DATA');
 
   static bool get useMockData {
+    if (testUseMockDataOverride != null) return testUseMockDataOverride!;
     if (_hasMockOverride) {
-      return bool.fromEnvironment('USE_MOCK_DATA', defaultValue: true) &&
-          bool.fromEnvironment('USE_MOCK', defaultValue: true);
+      return bool.fromEnvironment('USE_MOCK_DATA', defaultValue: false) &&
+          bool.fromEnvironment('USE_MOCK', defaultValue: false);
     }
-    // Release builds (like App Store submission) connect to the real server by default.
-    return !kReleaseMode;
+    return false;
   }
 
   /// "MOCK data" / "REAL data (https://…)", printed when the app starts.

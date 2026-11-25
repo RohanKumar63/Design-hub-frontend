@@ -18,6 +18,9 @@ flutter pub get
 
 # Generate iOS build configuration and FlutterGeneratedPluginSwiftPackage
 # so Xcode Cloud can resolve Swift Package dependencies and archive.
-flutter build ios --config-only --release --no-codesign
+# Always build against the live server (never mock data).
+flutter build ios --config-only --release --no-codesign \
+  --dart-define=USE_MOCK=false \
+  --dart-define=API_BASE_URL=https://xrvchha4brib1ubwhpdr54me.200.234.46.28.sslip.io
 
 exit 0

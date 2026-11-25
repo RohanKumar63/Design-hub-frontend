@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:flaunze/core/config/api_config.dart';
 import 'package:flaunze/core/config/app_features.dart';
 import 'package:flaunze/core/widgets/app_image.dart';
 import 'package:flaunze/features/designer/auth/data/signup_details_store.dart';
@@ -20,6 +21,8 @@ import 'package:flaunze/features/user/discovery/presentation/widgets/location_pi
 /// block real HTTP, so the downloads fail quietly and `AppImage` shows its
 /// placeholder, which is what the tests and goldens expect.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  ApiConfig.testUseMockDataOverride = true;
+  ApiConfig.testBaseUrlOverride = '';
   TestWidgetsFlutterBinding.ensureInitialized();
   final cacheDir = Directory.systemTemp.createTempSync('flaunze_test_cache');
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
