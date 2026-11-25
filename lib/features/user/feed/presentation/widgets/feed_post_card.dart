@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../../app/theme/app_animations.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/like_burst.dart';
 import '../../domain/feed_models.dart';
 
 /// One post in the feed: author row, photo carousel, likes / save, caption
@@ -38,9 +43,29 @@ class _FeedPostCardState extends State<FeedPostCard> {
   late bool _saved = widget.post.saved;
   int _page = 0;
 
+  /// Bumped on every double tap; the big heart replays when it changes.
+  int _burst = 0;
+
+  /// Double-tap the photo: always likes (never unlikes, like Instagram)
+  /// and plays the big heart, even when the post was already liked.
+  void _doubleTapLike() {
+    // A guest gets the login sheet only: no heart, no "liked" flash.
+    if (Session.isGuest) {
+      widget.onLike?.call(true);
+      return;
+    }
+    HapticFeedback.lightImpact();
+    setState(() => _burst++);
+    if (!_liked) _toggleLike();
+  }
+
   /// Optimistic: flips at once, rolls back if the server refuses.
   Future<void> _toggleLike() async {
     final next = !_liked;
+    if (Session.isGuest) {
+      await widget.onLike?.call(next); // the login sheet; nothing changes
+      return;
+    }
     setState(() => _liked = next);
     final ok = await (widget.onLike?.call(next) ?? Future.value(true));
     if (!ok && mounted) setState(() => _liked = !next);
@@ -48,6 +73,10 @@ class _FeedPostCardState extends State<FeedPostCard> {
 
   Future<void> _toggleSave() async {
     final next = !_saved;
+    if (Session.isGuest) {
+      await widget.onSave?.call(next);
+      return;
+    }
     setState(() => _saved = next);
     final ok = await (widget.onSave?.call(next) ?? Future.value(true));
     if (!ok && mounted) setState(() => _saved = !next);
@@ -80,6 +109,8 @@ class _FeedPostCardState extends State<FeedPostCard> {
             post: p,
             page: _page,
             onPage: (i) => setState(() => _page = i),
+            burst: _burst,
+            onDoubleTap: _doubleTapLike,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
@@ -210,8 +241,13 @@ class _Header extends StatelessWidget {
                             ),
                             const SizedBox(height: 1),
                             Text(
-                              Formatters.timeAgo(post.createdAt),
+                              [
+                                Formatters.timeAgo(post.createdAt),
+                                if (post.distanceText.isNotEmpty)
+                                  post.distanceText,
+                              ].join(' · '),
                               maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppText.body(
                                 size: 10,
                                 color: AppColors.textSecondary,
@@ -254,11 +290,21 @@ class _Header extends StatelessWidget {
 }
 
 class _Media extends StatelessWidget {
-  const _Media({required this.post, required this.page, required this.onPage});
+  const _Media({
+    required this.post,
+    required this.page,
+    required this.onPage,
+    required this.burst,
+    required this.onDoubleTap,
+  });
 
   final FeedPost post;
   final int page;
   final ValueChanged<int> onPage;
+
+  /// Changes on each double tap (replays the heart).
+  final int burst;
+  final VoidCallback onDoubleTap;
 
   @override
   Widget build(BuildContext context) {
@@ -270,14 +316,20 @@ class _Media extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            PageView.builder(
-              itemCount: urls.isEmpty ? 1 : urls.length,
-              onPageChanged: onPage,
-              itemBuilder: (_, i) => AppImage(
-                urls.isEmpty ? null : urls[i],
-                semanticLabel: '${post.title} by ${post.handle}',
+            // Double tap anywhere on the photo likes it; swiping still
+            // pages through the photos.
+            GestureDetector(
+              onDoubleTap: onDoubleTap,
+              child: PageView.builder(
+                itemCount: urls.isEmpty ? 1 : urls.length,
+                onPageChanged: onPage,
+                itemBuilder: (_, i) => AppImage(
+                  urls.isEmpty ? null : urls[i],
+                  semanticLabel: '${post.title} by ${post.handle}',
+                ),
               ),
             ),
+            Positioned.fill(child: LikeBurst(trigger: burst)),
             if (urls.length > 1)
               Positioned(
                 top: 8,
@@ -308,7 +360,7 @@ class _Media extends StatelessWidget {
   }
 }
 
-class _ToggleIcon extends StatelessWidget {
+class _ToggleIcon extends StatefulWidget {
   const _ToggleIcon({
     required this.label,
     required this.selected,
@@ -324,16 +376,54 @@ class _ToggleIcon extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_ToggleIcon> createState() => _ToggleIconState();
+}
+
+/// Bumps only when it turns on (a like from the button or a double tap),
+/// not for posts that were already liked when the feed opened.
+class _ToggleIconState extends State<_ToggleIcon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _bump = AnimationController(
+    vsync: this,
+    duration: AppAnimations.likeBump,
+    value: 1,
+  );
+
+  late final Animation<double> _scale = Tween(
+    begin: 1.35,
+    end: 1.0,
+  ).chain(CurveTween(curve: Curves.easeOutBack)).animate(_bump);
+
+  @override
+  void didUpdateWidget(_ToggleIcon old) {
+    super.didUpdateWidget(old);
+    if (widget.selected &&
+        !old.selected &&
+        !AppAnimations.reduceMotion(context)) {
+      _bump.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _bump.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      toggled: selected,
-      label: label,
+      toggled: widget.selected,
+      label: widget.label,
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: widget.onTap,
         behavior: HitTestBehavior.opaque,
-        child: AppIcon(asset, size: 18, color: color),
+        child: ScaleTransition(
+          scale: _scale,
+          child: AppIcon(widget.asset, size: 18, color: widget.color),
+        ),
       ),
     );
   }

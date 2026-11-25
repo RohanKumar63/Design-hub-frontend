@@ -53,6 +53,13 @@ abstract class DeviceLocation {
   /// the user to the phone settings. Pass `false` for a background refresh
   /// nobody asked for.
   Future<DevicePlace> current({bool openSettings = true});
+
+  /// Coordinates of a typed place name ("Bandra West, Mumbai"), through the
+  /// phone's geocoder (no permission needed). `null` when it cannot be
+  /// found. Never throws.
+  Future<({double latitude, double longitude})?> coordinatesOf(
+    String place,
+  ) async => null;
 }
 
 /// A fixed place, for tests and previews.
@@ -78,6 +85,14 @@ class FakeDeviceLocation extends DeviceLocation {
     if (error != null) throw LocationException(error!);
     return place;
   }
+
+  /// Any non-empty text is found at [place]'s pin.
+  @override
+  Future<({double latitude, double longitude})?> coordinatesOf(
+    String text,
+  ) async => text.trim().isEmpty
+      ? null
+      : (latitude: place.latitude, longitude: place.longitude);
 }
 
 /// The real one: GPS through `geolocator`, place name through `geocoding`
@@ -122,6 +137,25 @@ class GeolocatorDeviceLocation extends DeviceLocation {
       throw const LocationException(
         'Location access is off. Turn it on in your phone settings.',
       );
+    }
+  }
+
+  @override
+  Future<({double latitude, double longitude})?> coordinatesOf(
+    String place,
+  ) async {
+    if (place.trim().isEmpty) return null;
+    try {
+      final found = await Geocoding().locationFromAddress(
+        place.trim(),
+        locale: const Locale('en', 'IN'),
+      );
+      final first = found.firstOrNull;
+      return first == null
+          ? null
+          : (latitude: first.latitude, longitude: first.longitude);
+    } catch (_) {
+      return null;
     }
   }
 

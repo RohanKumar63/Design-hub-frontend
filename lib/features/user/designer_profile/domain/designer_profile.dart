@@ -31,6 +31,7 @@ class DesignerProfile {
     this.owner,
     this.socialLinks = const [],
     this.tagline = '',
+    this.assistantPhone,
   });
 
   final String id;
@@ -85,6 +86,9 @@ class DesignerProfile {
   /// "Connect with Designer" buttons, in display order.
   final List<StoreSocialLink> socialLinks;
 
+  /// Optional store assistant number ("Store Assistance"); `null` hides it.
+  final String? assistantPhone;
+
   bool get isOpenToday => opensAt != null && closesAt != null;
 
   /// Where Get Directions goes: the studio pin, else the address.
@@ -110,6 +114,7 @@ class StoreOwner {
     this.languages = const [],
     this.skills = const [],
     this.specializations = const [],
+    this.highlights = const [],
   });
 
   final String name;
@@ -128,6 +133,11 @@ class StoreOwner {
 
   /// What they make, e.g. "Bridal Wear".
   final List<String> specializations;
+
+  /// Short credentials under the role, from the backend, e.g.
+  /// `["NIFT Alumna", "140+ Brides Styled"]`: the first shows as a badge,
+  /// the rest as plain text. Empty = no row.
+  final List<String> highlights;
 }
 
 /// Links a store shows under "Connect with Designer": the same fields the
@@ -166,17 +176,25 @@ class DesignerService {
     required this.price,
     required this.turnaroundDays,
     required this.imageUrl,
+    this.priceMax,
     this.description = '',
     this.about = '',
     this.iconKey,
     this.photoUrls = const [],
+    this.badge,
   });
 
   final String id;
   final String title;
 
-  /// Starting price in raw rupees; format with `Formatters.rupees`.
+  /// Small label on the card photo, e.g. the category the designer chose
+  /// ("Bridal Wear"); `null` or empty = none.
+  final String? badge;
+
+  /// Price range in raw rupees, from [price] up to [priceMax] (`null` =
+  /// one fixed price); format with `Formatters.priceRange`.
   final num price;
+  final num? priceMax;
   final int turnaroundDays;
 
   /// Card / list picture.
@@ -207,11 +225,15 @@ class PortfolioItem {
     required this.title,
     required this.imageUrl,
     this.collectionId,
+    this.photoCount = 0,
   });
 
   final String id;
   final String title;
   final String? imageUrl;
+
+  /// Photos in the collection ("12 PHOTOS" on the tile); 0 = not shown.
+  final int photoCount;
 
   /// Portfolio collection this picture belongs to; tapping it opens that
   /// collection. Null when it has no collection page.

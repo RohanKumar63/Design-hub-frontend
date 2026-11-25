@@ -52,7 +52,7 @@ class RecoveryScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: Stack(
         children: [
           if (topBlob)
@@ -342,7 +342,7 @@ class RecoveryButton extends StatelessWidget {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.background,
+                        color: AppColors.authBackground,
                       ),
                     )
                   : Row(
@@ -353,14 +353,14 @@ class RecoveryButton extends StatelessWidget {
                           style: AppText.body(
                             size: 15.5,
                             weight: FontWeight.w700,
-                            color: AppColors.background,
+                            color: AppColors.authBackground,
                           ),
                         ),
                         const SizedBox(width: 10),
                         const AppIcon(
                           AppIcons.arrowRight,
                           size: 18,
-                          color: AppColors.background,
+                          color: AppColors.authBackground,
                         ),
                       ],
                     ),
@@ -459,7 +459,7 @@ class RecoveryField extends StatelessWidget {
           height: height,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: AppColors.background,
+            color: AppColors.authBackground,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: hasError ? AppColors.error : AppColors.border,

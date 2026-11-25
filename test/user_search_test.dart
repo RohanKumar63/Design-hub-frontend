@@ -337,7 +337,7 @@ void main() {
         await _settle(tester);
         expect(tester.takeException(), isNull);
         expect(find.text('Fashion Category'), findsOneWidget);
-        expect(find.text('Service Budget'), findsOneWidget);
+        expect(find.text('New Arrival Budget'), findsOneWidget);
 
         await tester.tap(find.text('10 km'));
         await tester.tap(find.text('Bridal Wear').last);

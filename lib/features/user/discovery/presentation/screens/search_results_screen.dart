@@ -12,6 +12,7 @@ import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
+import '../widgets/location_picker_sheet.dart';
 import '../widgets/discovery_header.dart';
 import '../widgets/search_filter_sheet.dart';
 import '../widgets/search_result_card.dart';
@@ -142,7 +143,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   onBack: () => context.canPop()
                       ? context.pop()
                       : context.go(AppRoutes.search),
-                  onCity: () => context.push(AppRoutes.homeLocation),
+                  onCity: () => showLocationPicker(context),
                 ),
               ),
               Padding(

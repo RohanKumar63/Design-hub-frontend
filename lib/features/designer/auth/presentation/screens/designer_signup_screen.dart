@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/di/services.dart';
@@ -17,6 +20,10 @@ import '../../../../auth/domain/auth_repository.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../catalog/domain/designer_catalog_repository.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
+import '../../../store_location/presentation/widgets/use_current_location_button.dart';
+import '../../../store_location/domain/store_location.dart';
+import '../../../store_location/presentation/widgets/pin_fields.dart';
+import '../../data/signup_details_store.dart';
 import '../../domain/designer_auth_repository.dart';
 
 /// DESIGNER section: sign up (Figma 55:1241).
@@ -41,14 +48,68 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
+  /// The server takes Gmail addresses only for designers.
+  static bool _isGmail(String email) =>
+      email.trim().toLowerCase().endsWith('@gmail.com');
+
   final _name = TextEditingController();
   final _email = TextEditingController();
+  final _mobile = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   final _brand = TextEditingController();
   final _category = TextEditingController();
   final _gst = TextEditingController();
   final _address = TextEditingController();
+  final _location = TextEditingController();
+
+  /// The place "Use my current location" found: its pin goes with the
+  /// sign-up and to store setup.
+  StoreLocation? _detected;
+
+  /// Latitude / longitude shown under Location and sent with the sign-up:
+  /// from GPS, else looked up from the typed place.
+  ({double latitude, double longitude})? _coords;
+  bool _findingCoords = false;
+  Timer? _lookup;
+  int _lookupRun = 0;
+
+  /// Typed Location: clears the old pin and looks the place up once the
+  /// designer stops typing (no lookup per key press).
+  void _onLocationTyped(String text) {
+    _clearError('location');
+    if (_pin != null) return; // Still the GPS place.
+    _lookup?.cancel();
+    setState(() => _coords = null);
+    if (text.trim().length < 3) return;
+    _lookup = Timer(const Duration(milliseconds: 900), () => _lookUp(text));
+  }
+
+  Future<void> _lookUp(String text) async {
+    final run = ++_lookupRun;
+    setState(() => _findingCoords = true);
+    ({double latitude, double longitude})? found;
+    try {
+      found = await Services.instance.storeLocation.coordinatesOf(text);
+    } catch (_) {
+      // Not found: the fields stay empty.
+    }
+    if (!mounted || run != _lookupRun) return;
+    setState(() {
+      _coords = found;
+      _findingCoords = false;
+    });
+  }
+
+  /// The pin only while the Location field still shows the found place
+  /// (typed over by hand = no pin).
+  StoreLocation? get _pin =>
+      _detected != null &&
+          _detected!.hasPin &&
+          _detected!.placeName.isNotEmpty &&
+          _location.text.trim() == _detected!.placeName
+      ? _detected
+      : null;
 
   bool _hidePassword = true;
   bool _hideConfirm = true;
@@ -62,15 +123,18 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     for (final c in [
       _name,
       _email,
+      _mobile,
       _password,
       _confirm,
       _brand,
       _category,
       _gst,
       _address,
+      _location,
     ]) {
       c.dispose();
     }
+    _lookup?.cancel();
     super.dispose();
   }
 
@@ -83,6 +147,13 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     if (_name.text.trim().isEmpty) errors['name'] = 'Enter your full name';
     if (!_emailPattern.hasMatch(_email.text.trim())) {
       errors['email'] = 'Enter a valid email address';
+    } else if (!_isGmail(_email.text)) {
+      errors['email'] = 'Use a Gmail address (name@gmail.com)';
+    }
+    if (_mobile.text.isEmpty) {
+      errors['mobile'] = 'Enter your mobile number';
+    } else if (!DesignerConfig.mobilePattern.hasMatch(_mobile.text)) {
+      errors['mobile'] = 'Enter a valid 10-digit mobile number';
     }
     if (_password.text.length < AuthConfig.minPasswordLength) {
       errors['password'] =
@@ -100,6 +171,9 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
       errors['gst'] = 'Enter a valid 15-character GST number';
     }
     if (_address.text.trim().isEmpty) errors['address'] = 'Enter your address';
+    if (_location.text.trim().isEmpty) {
+      errors['location'] = 'Tap "Use my current location" or type your area';
+    }
     setState(() {
       _errors
         ..clear()
@@ -115,21 +189,59 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     if (!_validate()) return;
     setState(() => _busy = true);
     try {
-      await _authRepository.register(
+      // The server stores the pin with the sign-up: from GPS, else from
+      // the typed place name (the phone's geocoder).
+      _lookup?.cancel();
+      var pin = _coords;
+      if (pin == null) {
+        try {
+          pin = await Services.instance.storeLocation.coordinatesOf(
+            _location.text,
+          );
+        } catch (_) {
+          // Sent without a pin.
+        }
+      }
+      final challenge = await _authRepository.register(
         DesignerRegistration(
           fullName: _name.text.trim(),
           email: _email.text.trim(),
+          mobile: _mobile.text,
           password: _password.text,
           brandName: _brand.text.trim(),
           category: _category.text,
           gstNumber: _gst.text.trim().toUpperCase(),
           address: _address.text.trim(),
+          location: _location.text.trim(),
+          latitude: pin?.latitude,
+          longitude: pin?.longitude,
+        ),
+      );
+      // Store setup (after approval) starts from these on this phone.
+      await SignupDetailsStore.save(
+        _email.text,
+        SignupDetails(
+          brandName: _brand.text.trim(),
+          category: _category.text,
+          mobile: _mobile.text,
+          address: _address.text.trim(),
+          location: _pin,
         ),
       );
       if (!mounted) return;
-      context.go(AppRoutes.designerVerification);
+      // Backend: confirm the email first (same code screen as customers).
+      if (challenge != null) {
+        context.go(AppRoutes.signupVerify, extra: challenge);
+      } else {
+        context.go(AppRoutes.designerVerification);
+      }
     } on AuthException catch (e) {
       if (mounted) setState(() => _formError = e.message);
+    } catch (_) {
+      // A broken answer or a bug: never a silent spinner.
+      if (mounted) {
+        setState(() => _formError = 'Something went wrong. Please try again.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -174,7 +286,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: SafeArea(
         child: FitScroll(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 25),
@@ -262,6 +374,21 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
               ),
               const SizedBox(height: 12),
               DesignerField(
+                label: 'Mobile Number',
+                hint: '10-digit mobile number',
+                leadingText: '+91',
+                controller: _mobile,
+                style: style,
+                keyboardType: TextInputType.phone,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                maxLength: 10,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.telephoneNumberNational],
+                errorText: _errors['mobile'],
+                onChanged: (_) => _clearError('mobile'),
+              ),
+              const SizedBox(height: 12),
+              DesignerField(
                 label: 'Password',
                 hint: 'Create a strong password',
                 iconAsset: AppIcons.lock,
@@ -329,10 +456,51 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                 iconAsset: AppIcons.layoutGrid,
                 controller: _address,
                 style: style,
-                textInputAction: TextInputAction.done,
+                textInputAction: TextInputAction.next,
                 errorText: _errors['address'],
                 onChanged: (_) => _clearError('address'),
+              ),
+              const SizedBox(height: 12),
+              // The place name from GPS ("Area, City, State Pincode,
+              // Country"); typing it is allowed when GPS is unavailable.
+              DesignerField(
+                label: 'Location',
+                hint: 'Area, city, state',
+                iconAsset: AppIcons.mapPin,
+                controller: _location,
+                style: style,
+                textInputAction: TextInputAction.done,
+                errorText: _errors['location'],
+                onChanged: _onLocationTyped,
                 onSubmitted: (_) => _submit(),
+              ),
+              UseCurrentLocationButton(
+                onFound: (found) {
+                  final place = found.placeName.isNotEmpty
+                      ? found.placeName
+                      : UseCurrentLocationButton.addressOf(found);
+                  _lookup?.cancel();
+                  _lookupRun++;
+                  setState(() {
+                    if (place.isNotEmpty) _location.text = place;
+                    _detected = found.copyWith(placeName: place);
+                    _coords = found.hasPin
+                        ? (
+                            latitude: found.latitude!,
+                            longitude: found.longitude!,
+                          )
+                        : null;
+                    _findingCoords = false;
+                    _errors.remove('location');
+                  });
+                },
+              ),
+              const SizedBox(height: 4),
+              PinFields(
+                latitude: _coords?.latitude,
+                longitude: _coords?.longitude,
+                finding: _findingCoords,
+                style: style,
               ),
               const SizedBox(height: 15),
               Row(
@@ -358,7 +526,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                             baseline: TextBaseline.alphabetic,
                             child: GestureDetector(
                               onTap: () =>
-                                  context.push(AppRoutes.legal('terms')),
+                                  context.push(AppRoutes.designerTerms),
                               child: Text(
                                 'Terms & Conditions',
                                 style: linkStyle,
@@ -371,7 +539,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
                             baseline: TextBaseline.alphabetic,
                             child: GestureDetector(
                               onTap: () =>
-                                  context.push(AppRoutes.legal('privacy')),
+                                  context.push(AppRoutes.designerPrivacy),
                               child: Text('Privacy Policy', style: linkStyle),
                             ),
                           ),

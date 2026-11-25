@@ -24,7 +24,7 @@ class AccountCreatedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: Stack(
         children: [
           const AuthWaveFooter(height: 204, bottom: -26),
@@ -297,7 +297,7 @@ class _Feature extends StatelessWidget {
             height: 36,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: AppColors.background,
+              color: AppColors.authBackground,
               shape: BoxShape.circle,
             ),
             child: AppIcon(icon, size: 16, color: AppColors.primaryDark),

@@ -137,7 +137,7 @@ class _Box extends StatelessWidget {
       height: width + 8,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: AppColors.authBackground,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: error

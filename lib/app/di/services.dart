@@ -1,8 +1,20 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/config/api_config.dart';
+import '../../core/config/app_features.dart';
 import '../../core/content/app_banners.dart';
 import '../../core/mock/mock_scenario.dart';
+import '../../core/network/api_client.dart';
+import '../../features/auth/data/api_auth_repository.dart';
+import '../../features/designer/auth/data/api_designer_auth_repository.dart';
+import '../../features/designer/content/data/api_store_posts.dart';
+import '../../features/designer/content/data/api_content_repository.dart';
+import '../../features/designer/portfolio/data/api_designer_portfolio_repository.dart';
+import '../../features/designer/profile/data/api_designer_profile_repository.dart';
+import '../../features/designer/services/data/api_designer_service_repository.dart';
+import '../../features/designer/store_setup/data/api_designer_store.dart';
+import '../../features/designer/store_setup/data/api_store_setup_repository.dart';
+import '../../features/user/account/data/api_user_account_repository.dart';
 import '../../features/auth/data/mock_auth_repository.dart';
 import '../../features/designer/account/data/mock_account_settings_repository.dart';
 import '../../features/designer/account/domain/account_settings.dart';
@@ -11,7 +23,11 @@ import '../../features/designer/auth/domain/designer_auth_repository.dart';
 import '../../features/designer/bookings/data/mock_designer_booking_repository.dart';
 import '../../features/designer/bookings/domain/designer_booking_repository.dart';
 import '../../features/designer/catalog/data/mock_designer_catalog_repository.dart';
+import '../../features/designer/coupons/data/mock_designer_coupon_repository.dart';
+import '../../features/designer/coupons/domain/designer_coupon.dart';
 import '../../features/designer/catalog/domain/designer_catalog_repository.dart';
+import '../../features/designer/catalog/data/api_designer_catalog_repository.dart';
+import '../../features/designer/dashboard/data/api_designer_dashboard_repository.dart';
 import '../../features/designer/dashboard/data/mock_designer_dashboard_repository.dart';
 import '../../features/designer/dashboard/domain/designer_dashboard.dart';
 import '../../features/designer/profile/data/mock_designer_profile_repository.dart';
@@ -31,15 +47,29 @@ import '../../features/user/profile/domain/profile_repository.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/user/booking_flow/data/mock_availability_repository.dart';
 import '../../features/user/booking_flow/domain/availability_repository.dart';
+import '../../features/user/designer_profile/data/api_designer_repository.dart';
 import '../../features/user/designer_profile/data/mock_designer_repository.dart';
 import '../../features/user/designer_profile/domain/designer_repository.dart';
+import '../../core/content/api_banner_repository.dart';
+import '../../features/user/discovery/data/api_discovery_repository.dart';
 import '../../features/user/discovery/data/mock_discovery_repository.dart';
 import '../../features/user/discovery/domain/discovery_repository.dart';
+import '../../features/user/feed/data/api_feed_repository.dart';
 import '../../features/user/feed/data/mock_feed_repository.dart';
 import '../../features/user/feed/domain/feed_repository.dart';
+import '../../features/user/notifications/data/mock_user_notification_repository.dart';
+import '../../features/user/notifications/domain/user_notification.dart';
+import '../../features/user/notifications/presentation/user_notification_center.dart';
+import '../../features/user/rewards/data/mock_wallet_repository.dart';
+import '../../features/user/rewards/domain/wallet.dart';
+import '../../features/user/wishlist/data/mock_wishlist_repository.dart';
+import '../../features/user/wishlist/domain/wishlist_repository.dart';
+import '../../features/user/wishlist/presentation/wishlist_store.dart';
+import '../../features/user/following/data/api_follow_repository.dart';
 import '../../features/user/following/data/mock_follow_repository.dart';
 import '../../features/user/following/domain/follow_repository.dart';
 import '../../features/user/following/presentation/follow_store.dart';
+import '../../features/user/portfolio/data/api_portfolio_repository.dart';
 import '../../features/user/portfolio/data/mock_portfolio_repository.dart';
 import '../../features/user/portfolio/domain/portfolio_repository.dart';
 import '../../features/designer/availability/data/mock_designer_availability_repository.dart';
@@ -51,11 +81,13 @@ import '../../features/designer/notifications/presentation/notification_center.d
 import '../../features/designer/portfolio/data/mock_designer_portfolio_repository.dart';
 import '../../features/designer/portfolio/domain/designer_portfolio.dart';
 import '../../features/designer/content/domain/content_models.dart';
+import '../../features/reels/data/api_reel_repository.dart';
 import '../../features/reels/data/mock_reel_repository.dart';
 import '../../features/user/account/data/mock_user_account_repository.dart';
 import '../../features/user/account/domain/user_account.dart';
 import '../../features/reels/domain/reel.dart';
 import '../../core/utils/link_launcher.dart';
+import '../../core/utils/contact_launcher.dart';
 import '../../core/utils/maps_launcher.dart';
 import '../../features/designer/reviews/data/mock_designer_reviews_repository.dart';
 import '../../features/designer/reviews/domain/reviews.dart';
@@ -64,6 +96,7 @@ import '../../features/designer/insights/domain/insights.dart';
 import '../../features/legal/data/mock_legal_repository.dart';
 import '../../features/legal/domain/legal.dart';
 import '../../core/utils/share_launcher.dart';
+import '../../features/designer/store_location/data/api_store_location_repository.dart';
 import '../../features/designer/store_location/data/mock_store_location_repository.dart';
 import '../../features/designer/store_location/domain/store_location.dart';
 
@@ -100,6 +133,7 @@ class Services {
     this.designerDashboard = const MockDesignerDashboardRepository(),
     this.designerBookings = const MockDesignerBookingRepository(),
     this.designerServices = const MockDesignerServiceRepository(),
+    this.designerCoupons = const MockDesignerCouponRepository(),
     this.designerProfile = const MockDesignerProfileRepository(),
     this.accountSettings = const MockAccountSettingsRepository(),
     this.storeSetup = const MockStoreSetupRepository(),
@@ -110,12 +144,21 @@ class Services {
     this.reviews = const MockDesignerReviewsRepository(),
     this.legal = const MockLegalRepository(),
     this.maps = const GoogleMapsLauncher(),
+    this.appConfig = const MockAppConfigRepository(),
+    this.contacts = const UrlContactLauncher(),
     this.share = const PlatformShareLauncher(),
     this.links = const ExternalLinkLauncher(),
     DesignerNotificationRepository notifications =
         const MockDesignerNotificationRepository(),
     required FollowRepository follows,
+    WishlistRepository? wishlist,
+    UserNotificationRepository? userNotifications,
+    this.wallet = const MockWalletRepository(),
   }) : followStore = FollowStore(follows),
+       wishlist = WishlistStore(wishlist ?? MockWishlistRepository()),
+       userNotifications = UserNotificationCenter(
+         userNotifications ?? MockUserNotificationRepository(),
+       ),
        designerNotifications = NotificationCenter(notifications);
 
   /// Mock repositories, all reading the same `MockBackend` data so one
@@ -129,91 +172,201 @@ class Services {
   factory Services.mock({
     MockScenario? scenario,
     LinkLauncher links = const ExternalLinkLauncher(),
+    AuthRepository auth = const MockAuthRepository(),
+    DesignerAuthRepository designerAuth = const MockDesignerAuthRepository(),
+    UserAccountRepository userAccount = const MockUserAccountRepository(),
+    StoreSetupRepository storeSetup = const MockStoreSetupRepository(),
+    DesignerServiceRepository? designerServices,
+    DesignerCouponRepository? designerCoupons,
+    DesignerPortfolioRepository? designerPortfolio,
+    DesignerProfileRepository? designerProfile,
+    ContentRepository? content,
+    DesignerDashboardRepository? designerDashboard,
+    DesignerNotificationRepository? designerNotifications,
+    DesignerCatalogRepository? designerCatalog,
+    DesignerRepository? designers,
+    PortfolioRepository? portfolio,
+    DiscoveryRepository? discovery,
+    BannerRepository banners = const MockBannerRepository(),
+    StoreLocationRepository? storeLocation,
+    // A store's posts and reels from the server (store Post tab + reels).
+    ApiStorePosts? storePosts,
+    FollowRepository? follows,
   }) {
     final s = scenario ?? MockScenario.current;
     final error = s == MockScenario.error;
     final empty = s == MockScenario.empty;
-    final follows = MockFollowRepository(simulateError: error);
+    final followRepo = follows ?? MockFollowRepository(simulateError: error);
     return Services(
-      discovery: MockDiscoveryRepository(
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
-      designers: MockDesignerRepository(simulateError: error),
-      feed: MockFeedRepository(
-        follows: follows,
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
-      portfolio: MockPortfolioRepository(
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
+      discovery:
+          discovery ??
+          MockDiscoveryRepository(simulateError: error, simulateEmpty: empty),
+      designers: designers ?? MockDesignerRepository(simulateError: error),
+      feed: storePosts != null
+          ? ApiFeedRepository(storePosts, follows: followRepo)
+          : MockFeedRepository(
+              follows: followRepo,
+              simulateError: error,
+              simulateEmpty: empty,
+            ),
+      portfolio:
+          portfolio ??
+          MockPortfolioRepository(simulateError: error, simulateEmpty: empty),
       availability: MockAvailabilityRepository(
         simulateError: error,
         simulateEmpty: empty,
       ),
-      reels: MockReelRepository(simulateError: error, simulateEmpty: empty),
-      follows: follows,
-      content: MockContentRepository(simulateError: error),
+      reels: storePosts != null
+          ? ApiReelRepository(storePosts)
+          : MockReelRepository(simulateError: error, simulateEmpty: empty),
+      follows: followRepo,
+      wishlist: MockWishlistRepository(simulateError: error),
+      userNotifications: MockUserNotificationRepository(
+        simulateError: error,
+        simulateEmpty: empty,
+      ),
+      wallet: MockWalletRepository(simulateError: error),
+      content: content ?? MockContentRepository(simulateError: error),
       bookings: MockBookingRepository(
         simulateError: error,
         simulateEmpty: empty,
       ),
       profile: MockProfileRepository(simulateError: error),
-      designerPortfolio: MockDesignerPortfolioRepository(
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
+      designerPortfolio:
+          designerPortfolio ??
+          MockDesignerPortfolioRepository(
+            simulateError: error,
+            simulateEmpty: empty,
+          ),
       designerAvailability: MockDesignerAvailabilityRepository(
         simulateError: error,
       ),
-      designerDashboard: MockDesignerDashboardRepository(
-        simulateError: error,
-        simulateNoBookings: empty,
-      ),
+      designerDashboard:
+          designerDashboard ??
+          MockDesignerDashboardRepository(
+            simulateError: error,
+            simulateNoBookings: empty,
+          ),
       designerBookings: MockDesignerBookingRepository(
         simulateError: error,
         simulateEmpty: empty,
       ),
-      designerServices: MockDesignerServiceRepository(
+      designerServices:
+          designerServices ??
+          MockDesignerServiceRepository(
+            simulateError: error,
+            simulateEmpty: empty,
+          ),
+      designerCoupons:
+          designerCoupons ??
+          MockDesignerCouponRepository(
+            simulateError: error,
+            simulateEmpty: empty,
+          ),
+      designerProfile:
+          designerProfile ??
+          MockDesignerProfileRepository(simulateError: error),
+      support: MockSupportRepository(simulateError: error),
+      storeLocation:
+          storeLocation ?? MockStoreLocationRepository(simulateError: error),
+      insights: MockDesignerInsightsRepository(
         simulateError: error,
         simulateEmpty: empty,
       ),
-      designerProfile: MockDesignerProfileRepository(simulateError: error),
-      support: MockSupportRepository(simulateError: error),
-      storeLocation: MockStoreLocationRepository(simulateError: error),
-      insights: MockDesignerInsightsRepository(simulateError: error),
       reviews: MockDesignerReviewsRepository(
         simulateError: error,
         simulateEmpty: empty,
       ),
       legal: MockLegalRepository(simulateError: error),
+      banners: banners,
       links: links,
-      notifications: MockDesignerNotificationRepository(
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
+      auth: auth,
+      designerAuth: designerAuth,
+      userAccount: userAccount,
+      storeSetup: storeSetup,
+      designerCatalog:
+          designerCatalog ??
+          MockDesignerCatalogRepository(simulateError: error),
+      notifications:
+          designerNotifications ??
+          MockDesignerNotificationRepository(
+            simulateError: error,
+            simulateEmpty: empty,
+          ),
     );
   }
 
-  /// Real backend. Each `Mock…` below is replaced by its `Api…` class as
-  /// that endpoint is built (same interface, so no screen changes):
-  ///
-  /// ```dart
-  /// designers: ApiDesignerRepository(http, ApiConfig.baseUrl),
-  /// ```
-  ///
-  /// Until then the mock stays in place for that repository, and a warning
-  /// is printed in debug builds so it is obvious which parts are still mock.
+  /// Real backend ([ApiConfig.baseUrl]). Each `Mock…` is replaced by its
+  /// `Api…` class as the backend gets that endpoint (same interface, so no
+  /// screen changes). Connected so far: login, sign-up, email codes,
+  /// password reset, session refresh / logout (customer and designer),
+  /// the customer profile (gender, city, interests), designer store setup,
+  /// the designer's collections, portfolio, profile and posts / reels, and
+  /// (once their routes exist) location: the customer's browse location,
+  /// search and the designer's store pin.
+  /// Everything else still runs on mock data; see BACKEND_GUIDE.md for
+  /// the list.
   factory Services.api() {
-    // TODO(backend): replace each mock with its API implementation.
-    debugPrint(
-      'Services.api(): no API repositories are implemented yet; '
-      'falling back to mock data (API_BASE_URL=${ApiConfig.baseUrl}).',
+    final auth = ApiAuthRepository(apiClient);
+    final store = ApiDesignerStore(apiClient);
+    final designerServices = ApiDesignerServiceRepository(store);
+    final designerPortfolio = ApiDesignerPortfolioRepository(store);
+    final designerProfile = ApiDesignerProfileRepository(apiClient);
+    final content = ApiContentRepository(store);
+    if (ApiConfig.baseUrl.isEmpty) {
+      debugPrint(
+        'Services.api(): API_BASE_URL is empty; '
+        'run with --dart-define=API_BASE_URL=https://…',
+      );
+    }
+    // Parts not connected to the server yet start EMPTY, never with
+    // sample data (MockBackend.sampleData is off in this build too).
+    return Services.mock(
+      scenario: MockScenario.empty,
+      auth: auth,
+      designerAuth: ApiDesignerAuthRepository(apiClient, auth),
+      userAccount: ApiUserAccountRepository(apiClient),
+      storeSetup: ApiStoreSetupRepository(apiClient),
+      designerServices: designerServices,
+      designerPortfolio: designerPortfolio,
+      designerProfile: designerProfile,
+      content: content,
+      // Store Post tab and reels: the store's posts from the server.
+      storePosts: ApiStorePosts(store),
+      // Follow / unfollow and the followed stores (Profile → Following).
+      follows: ApiFollowRepository(apiClient),
+      // A store's Collection page and category galleries.
+      portfolio: ApiPortfolioRepository(apiClient, designerPortfolio),
+      // Store pages: the designer's own store from the server.
+      designers: ApiDesignerRepository(
+        store: store,
+        profile: designerProfile,
+        services: designerServices,
+        portfolio: designerPortfolio,
+        content: content,
+      ),
+      // Own store data only: no sample store, bookings or notifications.
+      designerDashboard: ApiDesignerDashboardRepository(
+        store: store,
+        setup: ApiStoreSetupRepository(apiClient),
+        content: content,
+      ),
+      designerNotifications: const MockDesignerNotificationRepository(
+        simulateEmpty: true,
+      ),
+      // Home slider (admin banners) and home sections: GET /api/home.
+      discovery: ApiDiscoveryRepository(apiClient),
+      // Banner pictures the admin replaced: GET /api/banners.
+      banners: ApiBannerRepository(apiClient),
+      // Categories the admin switched on (GET /api/categories).
+      designerCatalog: ApiDesignerCatalogRepository(apiClient),
+      // Studio address + map pin: GET/PUT /api/designer/store/location.
+      storeLocation: ApiStoreLocationRepository(store),
     );
-    return Services.mock();
   }
+
+  /// The one HTTP client for every `Api…` repository (tokens, refresh).
+  static final ApiClient apiClient = ApiClient();
 
   static Services instance = ApiConfig.useMockData
       ? Services.mock()
@@ -261,6 +414,10 @@ class Services {
   /// Designer side: the services they offer.
   final DesignerServiceRepository designerServices;
 
+  /// Designer side: coupons customers unlock with the coins they earn on
+  /// this designer's posts and reels (Store Coupons).
+  final DesignerCouponRepository designerCoupons;
+
   /// Designer side: My Profile / Edit Profile.
   final DesignerProfileRepository designerProfile;
 
@@ -288,6 +445,17 @@ class Services {
   /// App-wide follow state (shared by store page, feed, …).
   final FollowStore followStore;
 
+  /// App-wide saved designers (every heart, the Profile count and the
+  /// Wishlist page).
+  final WishlistStore wishlist;
+
+  /// Customer notifications: every bell's dot and the Notifications page.
+  final UserNotificationCenter userNotifications;
+
+  /// Coins earned by liking designers' posts / reels, and their coupons
+  /// (Profile → Coins → My Wallet).
+  final WalletRepository wallet;
+
   /// Designer side: where the store is (address + map pin).
   final StoreLocationRepository storeLocation;
 
@@ -302,6 +470,13 @@ class Services {
 
   /// Opens Google Maps (directions, a place, a search).
   final MapsLauncher maps;
+
+  /// Feature switches from the backend (e.g. booking on / off), read by
+  /// [AppFeatures].
+  final AppConfigRepository appConfig;
+
+  /// Opens the phone dialer / mail app (e.g. Call store assistance).
+  final ContactLauncher contacts;
 
   /// Opens the phone's share sheet.
   final ShareLauncher share;

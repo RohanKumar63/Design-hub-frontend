@@ -87,8 +87,40 @@ abstract final class Session {
   static SignedInUser? _user;
   static AuthTokens? _tokens;
 
+  /// Set only by [startGuest]: a real account is never a guest, whatever
+  /// its id.
+  static bool _guest = false;
+
   static SignedInUser? get user => _user;
   static bool get isSignedIn => _user != null;
+
+  /// Id of the browse-only visitor ("Skip" on Welcome / Login).
+  static const guestId = 'guest';
+
+  /// Browsing without an account: Home, search, stores, Feed and Reels
+  /// open; likes, follows, saves, coins and the account need a login
+  /// (`requireAccount`). Never saved on the phone and has no tokens.
+  static bool get isGuest => _guest && _user != null;
+
+  /// Skip: a customer session without an account (ends on app restart,
+  /// [signIn] or [signOut]).
+  static void startGuest() {
+    // Someone still signed in (e.g. Login reached with a session): a full
+    // logout first, so their saved login and data never reach the guest.
+    if (_user != null && !_guest) signOut();
+    _guest = true;
+    _user = const SignedInUser(
+      id: guestId,
+      role: UserRole.user,
+      fullName: '',
+      email: '',
+      city: '',
+    );
+    _tokens = null;
+    _staged = null;
+    role = UserRole.user;
+    _changes.value++;
+  }
 
   /// Where the login survives restarts. The app sets [SecureSessionStore]
   /// in `main()`; tests keep the in-memory one.
@@ -107,6 +139,7 @@ abstract final class Session {
   static Future<SignedInUser?> restore() async {
     final saved = await store.read();
     if (saved == null) return null;
+    _guest = false;
     _user = saved.user;
     _tokens = saved.tokens;
     role = saved.user.role;
@@ -122,7 +155,8 @@ abstract final class Session {
 
   static void _save() {
     final u = _user;
-    if (u == null) return;
+    // A guest is never kept: reopening the app shows Welcome again.
+    if (u == null || _guest) return;
     store.write(StoredSession(user: u, tokens: _tokens)).catchError((_) {
       // Could not save: the app still works, it just asks to log in again
       // next time.
@@ -134,10 +168,25 @@ abstract final class Session {
   static Listenable get changes => _changes;
   static final _changes = ValueNotifier<int>(0);
 
-  /// [tokens] come from the backend login (the mock has none).
+  /// Tokens a backend login received, waiting for the screen's [signIn]
+  /// (the screens only pass the account; see [stageTokens]).
+  static AuthTokens? _staged;
+
+  /// The API login keeps its tokens here; the next [signIn] takes them.
+  static void stageTokens(AuthTokens tokens) => _staged = tokens;
+
+  /// Run with the ending login's tokens on [signOut], before they are
+  /// forgotten (the API ends the session on the server). Errors are
+  /// ignored.
+  static final List<Future<void> Function(AuthTokens tokens)> revokeHooks = [];
+
+  /// [tokens] come from the backend login (the mock has none); without
+  /// them the ones from [stageTokens] are used.
   static void signIn(SignedInUser user, {AuthTokens? tokens}) {
+    _guest = false;
     _user = user;
-    _tokens = tokens;
+    _tokens = tokens ?? _staged;
+    _staged = null;
     role = user.role;
     _changes.value++;
     _save();
@@ -156,8 +205,15 @@ abstract final class Session {
   /// Logout / account deleted: forgets the user and tokens in memory and
   /// on the phone, then runs [signOutHooks].
   static void signOut() {
+    final ending = _tokens;
+    if (ending != null) {
+      for (final hook in revokeHooks) {
+        hook(ending).catchError((_) {});
+      }
+    }
     _user = null;
     _tokens = null;
+    _guest = false;
     _changes.value++;
     store.clear().catchError((_) {});
     for (final hook in signOutHooks) {
@@ -217,7 +273,4 @@ abstract final class Session {
   static String get city => _user?.city ?? 'Bangalore';
   static String get country => _user?.country ?? 'India';
   static String? get avatarUrl => _user?.avatarUrl;
-
-  // TODO(confirm): from a notifications repository.
-  static int unreadNotifications = 1;
 }

@@ -1,6 +1,7 @@
 import '../../../../core/location/device_location.dart';
 import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/mock/mock_backend.dart';
+import '../../../../core/session/session.dart';
 import '../domain/store_location.dart';
 
 /// Reads and writes the signed-in designer's row in [MockBackend], so the
@@ -19,17 +20,31 @@ class MockStoreLocationRepository implements StoreLocationRepository {
 
   static final _pincode = RegExp(r'\b(\d{6})\b');
 
-  MockDesigner get _designer =>
+  MockDesigner? get _designer =>
       MockBackend.designer(MockBackend.currentDesignerId) ??
-      MockBackend.designers.first;
+      MockBackend.designers.firstOrNull;
+
+  /// Key for the saved location: the store, or the signed-in account.
+  String get _key => _designer?.id ?? Session.user?.id ?? 'me';
+
+  /// What this designer saved on this phone (this run), or `null`.
+  StoreLocation? get savedOnPhone => _saved[_key];
 
   @override
   Future<StoreLocation> load() async {
     await fakeDelay(300);
     if (simulateError) throw const StoreLocationException('Could not load.');
-    final d = _designer;
-    final saved = _saved[d.id];
+    final saved = _saved[_key];
     if (saved != null) return saved;
+    final d = _designer;
+    if (d == null) {
+      return const StoreLocation(
+        storeName: '',
+        addressLine: '',
+        area: '',
+        city: '',
+      );
+    }
     // First visit: split the store's one-line address into the form, e.g.
     // "12th Main Road, Indiranagar, Bangalore - 560038".
     final pin = _pincode.firstMatch(d.address)?.group(1) ?? '';
@@ -57,6 +72,24 @@ class MockStoreLocationRepository implements StoreLocationRepository {
     if (simulateError) {
       throw const StoreLocationException('Could not save. Try again.');
     }
+    validate(location);
+    _saved[_key] = location;
+    final d = _designer;
+    if (d == null) return location;
+    MockBackend.updateDesigner(
+      d.id,
+      address: location.fullAddress,
+      area: '${location.area}, ${location.city}',
+      city: location.city,
+      latitude: location.latitude,
+      longitude: location.longitude,
+    );
+    return location;
+  }
+
+  /// The form's rules (the API repository checks them before sending).
+  /// Throws [StoreLocationException].
+  static void validate(StoreLocation location) {
     if (location.addressLine.trim().isEmpty ||
         location.area.trim().isEmpty ||
         location.city.trim().isEmpty) {
@@ -68,18 +101,11 @@ class MockStoreLocationRepository implements StoreLocationRepository {
         !RegExp(r'^\d{6}$').hasMatch(location.pincode)) {
       throw const StoreLocationException('Pincode must be 6 digits.');
     }
-    final d = _designer;
-    _saved[d.id] = location;
-    MockBackend.updateDesigner(
-      d.id,
-      address: location.fullAddress,
-      area: '${location.area}, ${location.city}',
-      city: location.city,
-      latitude: location.latitude,
-      longitude: location.longitude,
-    );
-    return location;
   }
+
+  @override
+  Future<({double latitude, double longitude})?> coordinatesOf(String place) =>
+      DeviceLocation.instance.coordinatesOf(place);
 
   @override
   Future<StoreLocation> detect(StoreLocation current) async {
@@ -98,6 +124,10 @@ class MockStoreLocationRepository implements StoreLocationRepository {
         pincode: pin.isEmpty ? current.pincode : pin,
         latitude: place.latitude,
         longitude: place.longitude,
+        placeName: [
+          place.address,
+          place.country,
+        ].where((s) => s.trim().isNotEmpty).join(', '),
       );
     } on LocationException catch (e) {
       throw StoreLocationException(e.message);

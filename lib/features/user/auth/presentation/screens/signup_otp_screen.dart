@@ -11,6 +11,7 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/config/auth_config.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/session/session.dart';
+import '../../../../../core/session/user_role.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
@@ -22,6 +23,10 @@ import '../../../../auth/presentation/widgets/otp_boxes.dart';
 import 'profile_setup_screen.dart';
 
 /// Sign Up → **Verify your email** → Profile Setup.
+///
+/// Designers (backend sign-up, [SignupChallenge.role]) use the same screen:
+/// Designer Sign Up → Verify your email → "under review" (no sign-in until
+/// the team approves the account).
 ///
 /// The account is only created (and signed in) once the emailed code is
 /// right. Security rules, enforced by the server and mirrored here:
@@ -46,6 +51,10 @@ class SignupOtpScreen extends StatefulWidget {
 
 class _SignupOtpScreenState extends State<SignupOtpScreen> {
   AuthRepository get _repository => widget.repository ?? Services.instance.auth;
+
+  bool get _designer => widget.challenge.role == UserRole.designer;
+  String get _signupRoute =>
+      _designer ? AppRoutes.designerSignup : AppRoutes.signup;
 
   final _otp = TextEditingController();
   final _focus = FocusNode();
@@ -101,6 +110,14 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
       _error = null;
     });
     try {
+      if (_designer) {
+        await Services.instance.designerAuth.verifyEmail(
+          email: _challenge.email,
+          otp: _otp.text,
+        );
+        if (mounted) context.go(AppRoutes.designerVerification);
+        return;
+      }
       final user = await _repository.verifySignupOtp(
         email: _challenge.email,
         otp: _otp.text,
@@ -136,7 +153,9 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
     if (!_canResend) return;
     setState(() => _resending = true);
     try {
-      final next = await _repository.resendSignupOtp(_challenge.email);
+      final next = _designer
+          ? await Services.instance.designerAuth.resendCode(_challenge.email)
+          : await _repository.resendSignupOtp(_challenge.email);
       if (!mounted) return;
       _otp.clear();
       setState(() {
@@ -161,6 +180,7 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
             fullName: _challenge.fullName,
             expiresAt: _challenge.expiresAt,
             resendsLeft: 0,
+            role: _challenge.role,
           );
         }
       });
@@ -179,7 +199,7 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
 
   /// Back to the filled sign-up form (to fix the email or start again).
   void _backToSignup() =>
-      context.canPop() ? context.pop() : context.go(AppRoutes.signup);
+      context.canPop() ? context.pop() : context.go(_signupRoute);
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +209,7 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
       height: 1.45,
     );
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: Stack(
         children: [
           const AuthWaveFooter(height: 204),
@@ -283,7 +303,7 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
                     AppButton(
                       label: 'Sign Up Again',
                       iconAsset: AppIcons.arrowRight,
-                      onPressed: () => context.go(AppRoutes.signup),
+                      onPressed: () => context.go(_signupRoute),
                     )
                   else
                     AppButton(

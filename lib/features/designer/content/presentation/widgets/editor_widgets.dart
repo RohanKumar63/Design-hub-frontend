@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -158,7 +159,7 @@ class EditorLabel extends StatelessWidget {
 BoxDecoration editorBox() => BoxDecoration(
   color: AppColors.surface,
   borderRadius: BorderRadius.circular(11),
-  border: Border.all(color: AppColors.border),
+  boxShadow: AppDecor.cardShadows,
 );
 
 /// Multi-line caption box (76 tall in the design, grows with the text).
@@ -560,7 +561,7 @@ Future<List<String>?> showProductPicker(
                 Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Add services to your store to tag them here.',
+                    'Add new arrivals to your store to tag them here.',
                     style: AppText.body(size: 13, color: AppColors.textHint),
                   ),
                 ),

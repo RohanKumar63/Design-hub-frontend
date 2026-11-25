@@ -8,7 +8,10 @@ import '../domain/auth_repository.dart';
 /// Local stand-in with a fake delay.
 /// - Login accepts only the test accounts in [MockAccounts]
 ///   (user@designhub.test / User@1234, designer@designhub.test /
-///   Designer@1234).
+///   Designer@1234). pending@designhub.test is a designer under review:
+///   its first login is refused with [AccountUnderReviewException], the
+///   next one (Check Status on the status page) is let in, as if the team
+///   approved it meanwhile.
 /// - [simulateError]: every call fails (to see error UI).
 /// - OTP `000000` is rejected as invalid; any other 6 digits is accepted
 ///   (password reset and sign-up). Sign-up codes also follow the real
@@ -44,6 +47,10 @@ class MockAuthRepository implements AuthRepository {
             : 'This is a designer account. Use the designer login.',
       );
     }
+    if (account == MockAccounts.pendingDesigner &&
+        _reviewLogins.add(account.email)) {
+      throw const AccountUnderReviewException();
+    }
     return account.user;
   }
 
@@ -54,7 +61,13 @@ class MockAuthRepository implements AuthRepository {
   static final Map<String, _PendingSignup> _pending = {};
 
   /// Forgets every pending sign-up (tests).
-  static void reset() => _pending.clear();
+  static void reset() {
+    _pending.clear();
+    _reviewLogins.clear();
+  }
+
+  /// Under-review accounts already refused once (the next login passes).
+  static final Set<String> _reviewLogins = {};
 
   /// The mock's clock, so tests can move time forward.
   static DateTime Function() clock = DateTime.now;

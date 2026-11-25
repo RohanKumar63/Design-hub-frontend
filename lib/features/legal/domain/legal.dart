@@ -1,12 +1,18 @@
-/// Legal pages the admin panel manages.
+/// Legal pages: customers and designers each have their own Terms &
+/// Conditions and Privacy Policy.
 enum LegalDoc {
-  terms('terms'),
-  privacy('privacy');
+  terms('terms', 'Terms & Conditions'),
+  privacy('privacy', 'Privacy Policy'),
+  designerTerms('designer-terms', 'Terms & Conditions'),
+  designerPrivacy('designer-privacy', 'Privacy Policy');
 
-  const LegalDoc(this.slug);
+  const LegalDoc(this.slug, this.title);
 
   /// Used in the route, `/legal/<slug>`.
   final String slug;
+  final String title;
+
+  bool get forDesigners => this == designerTerms || this == designerPrivacy;
 
   static LegalDoc? fromSlug(String slug) =>
       values.where((d) => d.slug == slug).firstOrNull;

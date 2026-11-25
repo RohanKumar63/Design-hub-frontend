@@ -18,11 +18,19 @@ class FollowedDesigner {
     required this.id,
     required this.handle,
     required this.avatarUrl,
+    this.name = '',
+    this.category = '',
   });
 
   final String id;
   final String handle;
   final String? avatarUrl;
+
+  /// Store name ("Aarna Couture"); `''` = show the handle.
+  final String name;
+
+  /// What the store makes ("Bridal Wear"); `''` = unknown.
+  final String category;
 }
 
 /// One designer post (photo carousel + caption).
@@ -42,7 +50,17 @@ class FeedPost {
     this.liked = false,
     this.saved = false,
     this.isPinned = false,
+    this.distanceText = '',
+    this.category = '',
   });
+
+  /// How far the store is, in the server's words ("2.6 km away"); `''` =
+  /// unknown (not shown).
+  final String distanceText;
+
+  /// What the store makes ("Bridal Wear"), for the Bridal / Festive /
+  /// Casual chips; `''` = unknown.
+  final String category;
 
   final String id;
   final String designerId;

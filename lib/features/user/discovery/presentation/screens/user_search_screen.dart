@@ -13,12 +13,15 @@ import '../../../../../core/session/session.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/notification_bell.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
+import '../widgets/location_picker_sheet.dart';
 import '../widgets/home_cards.dart';
 import '../widgets/search_filter_sheet.dart';
+import '../../../wishlist/presentation/wishlist_heart.dart';
+import '../../../wishlist/presentation/wishlist_store.dart';
+import '../../../notifications/presentation/user_notification_bell.dart';
 
 /// Search, opened from the Home search bar. Results and suggestions follow
 /// the text as it is typed; "See all" opens the full results page.
@@ -60,8 +63,12 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
   /// Loaded the first time the Filters sheet is opened.
   SearchFilterOptions? _filterOptions;
 
-  // TODO(confirm): persist via the favourites repository.
-  final _saved = <String>{};
+  /// Hearts come from the app-wide wishlist.
+  WishlistStore get _wishlist => Services.instance.wishlist;
+
+  void _onWishlistChanged() {
+    if (mounted) setState(() {});
+  }
 
   String get _text => _query.text.trim();
 
@@ -69,6 +76,8 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
   void initState() {
     super.initState();
     Session.changes.addListener(_onSessionChanged);
+    _wishlist.addListener(_onWishlistChanged);
+    _wishlist.ensureLoaded().ignore();
     _load();
   }
 
@@ -80,6 +89,7 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
   @override
   void dispose() {
     Session.changes.removeListener(_onSessionChanged);
+    _wishlist.removeListener(_onWishlistChanged);
     _debounce?.cancel();
     _query.dispose();
     _focus.dispose();
@@ -204,7 +214,7 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
                     onBack: () => context.canPop()
                         ? context.pop()
                         : context.go(AppRoutes.home),
-                    onCity: () => context.push(AppRoutes.homeLocation),
+                    onCity: () => showLocationPicker(context),
                   ),
                   _SearchRow(
                     controller: _query,
@@ -259,14 +269,10 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
                         if (i > 0) const SizedBox(height: 12),
                         _DesignerTile(
                           designer: d,
-                          saved: _saved.contains(d.id),
+                          saved: _wishlist.isSaved(d.id),
                           onTap: () =>
                               context.push(AppRoutes.designerProfile(d.id)),
-                          onSave: () => setState(() {
-                            _saved.contains(d.id)
-                                ? _saved.remove(d.id)
-                                : _saved.add(d.id);
-                          }),
+                          onSave: () => toggleWishlist(context, d.id),
                         ),
                       ],
                   ],
@@ -360,7 +366,7 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           const Spacer(),
-          NotificationBell(unreadCount: Session.unreadNotifications),
+          const UserNotificationBell(),
         ],
       ),
     );

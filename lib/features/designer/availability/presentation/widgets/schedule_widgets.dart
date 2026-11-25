@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
@@ -312,7 +313,7 @@ class _TimeRangeSheetState extends State<_TimeRangeSheet> {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
+              boxShadow: AppDecor.cardShadows,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

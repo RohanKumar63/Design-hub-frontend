@@ -20,6 +20,7 @@ class DesignerProfile {
     required this.email,
     required this.phone,
     required this.bio,
+    this.assistantPhone = '',
     this.website,
     this.socialLinks = const {},
     this.avatarUrl,
@@ -37,6 +38,10 @@ class DesignerProfile {
   final String location;
   final String email;
   final String phone;
+
+  /// Optional number of the store assistant customers can call; empty =
+  /// none.
+  final String assistantPhone;
   final String bio;
   final String? website;
 
@@ -57,6 +62,7 @@ class DesignerProfile {
     String? location,
     String? email,
     String? phone,
+    String? assistantPhone,
     String? bio,
     String? website,
     Map<SocialNetwork, String>? socialLinks,
@@ -69,6 +75,7 @@ class DesignerProfile {
     location: location ?? this.location,
     email: email ?? this.email,
     phone: phone ?? this.phone,
+    assistantPhone: assistantPhone ?? this.assistantPhone,
     bio: bio ?? this.bio,
     website: website ?? this.website,
     socialLinks: socialLinks ?? this.socialLinks,

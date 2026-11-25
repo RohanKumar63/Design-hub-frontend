@@ -5,6 +5,7 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -258,14 +259,17 @@ class _Filters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final filters = NotificationFilter.shown(
+      booking: AppFeatures.instance.booking,
+    );
     return SizedBox(
       height: 32,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: NotificationFilter.values.length,
+        itemCount: filters.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (_, i) {
-          final f = NotificationFilter.values[i];
+          final f = filters[i];
           final selected = f == current;
           return Semantics(
             button: true,

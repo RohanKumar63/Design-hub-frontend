@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:design_hub/core/constants/app_icons.dart';
 import 'package:design_hub/app/di/services.dart';
 import 'package:design_hub/app/router/app_router.dart';
 import 'package:design_hub/app/theme/app_colors.dart';
@@ -124,7 +125,7 @@ List<_Finding> _check(WidgetTester tester, String route) {
     if (fg.a == 0 || fg == AppColors.textDisabled) continue;
     // Rating stars sit next to the rating number, so they are decorative
     // (WCAG 1.4.11 does not apply); they keep the gold fill.
-    if (icon.asset.endsWith('star-filled.svg')) continue;
+    if (icon.asset == AppIcons.starFilled) continue;
     final bg = _behind(element);
     if (bg == null) continue;
     final ratio = _contrast(_over(fg, bg), bg);

@@ -23,6 +23,10 @@ abstract final class AppRoutes {
   static String legal(String slug) => '/legal/$slug';
   static const String legalPattern = '/legal/:doc';
 
+  /// The designers' own Terms & Conditions / Privacy Policy.
+  static const String designerTerms = '/legal/designer-terms';
+  static const String designerPrivacy = '/legal/designer-privacy';
+
   // Designer section.
   static const String designerLogin = '/designer/login';
   static const String designerHome = '/designer/home';
@@ -118,6 +122,16 @@ abstract final class AppRoutes {
   static const String designerAnalytics = '/designer/home/analytics';
   static const String designerReviews = '/designer/home/reviews';
 
+  /// Store Coupons: coupons customers unlock with coins.
+  static const String designerCoupons = '/designer/home/coupons';
+  static const String designerCouponNew = '/designer/home/coupons/new';
+  static String designerCouponEdit(String id) => '/designer/home/coupons/$id';
+
+  /// Counter: scan a customer's coupon QR, then check the bill.
+  static const String designerCouponRedeem = '/designer/home/coupons/redeem';
+  static String designerRedemption(String redemptionId) =>
+      '/designer/home/coupons/redeem/$redemptionId';
+
   /// Post / reel insights; [kind] is `post` or `reel`.
   static String designerContentInsights(String kind, String id) =>
       '/designer/home/insights/$kind/$id';
@@ -193,12 +207,32 @@ abstract final class AppRoutes {
       ? '/store/$designerId/reels'
       : '/store/$designerId/reels?start=$startReelId';
   static const String bookings = '/bookings';
+
+  /// Bookings tab → "See all".
+  static const String bookingsUpcoming = '/bookings/upcoming';
+  static const String bookingsPast = '/bookings/past';
   static const String profile = '/profile';
 
   // Pages opened from the user's Profile tab (keep the bottom nav).
   static const String userEditProfile = '/profile/edit';
   static const String userLocation = '/profile/location';
   static const String userHelp = '/profile/help';
+
+  /// Home → Explore by Style → See all. Inside the Home tab (like Search),
+  /// so a style's results open on top of it and Back returns here.
+  static const String allStyles = '/home/styles';
+
+  /// Customer notifications (full screen, from any bell).
+  static const String userNotifications = '/notifications';
+  static const String userWishlist = '/profile/wishlist';
+
+  /// My Wallet (coins by designer) and its pages.
+  static const String userCoins = '/profile/coins';
+  static const String userMyCoupons = '/profile/coins/my-coupons';
+  static String userWalletDesigner(String designerId) =>
+      '/profile/coins/designer/$designerId';
+  static String userCoupon(String couponId) =>
+      '/profile/coins/coupon/$couponId';
   static const String userNotificationSettings = '/profile/notifications';
   static const String userAccountSettings = '/profile/account';
   static const String userChangePassword = '/profile/account/password';

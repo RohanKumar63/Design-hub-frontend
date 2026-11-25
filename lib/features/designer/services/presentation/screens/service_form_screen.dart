@@ -6,6 +6,7 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/network/api_json.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/media/media_picker.dart';
 import '../../../../../core/utils/formatters.dart';
@@ -50,6 +51,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   final _title = TextEditingController();
   final _description = TextEditingController();
   final _price = TextEditingController();
+  final _priceMax = TextEditingController();
   final _category = TextEditingController();
   final _delivery = TextEditingController();
   List<String> _categories = const [];
@@ -62,14 +64,21 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   @override
   void initState() {
     super.initState();
-    for (final c in [_title, _description, _price, _delivery]) {
+    for (final c in [_title, _description, _price, _priceMax, _delivery]) {
       c.addListener(_markDirty);
     }
   }
 
   @override
   void dispose() {
-    for (final c in [_title, _description, _price, _category, _delivery]) {
+    for (final c in [
+      _title,
+      _description,
+      _price,
+      _priceMax,
+      _category,
+      _delivery,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -90,6 +99,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
       _title.text = service.title;
       _description.text = service.description;
       _price.text = service.price.round().toString();
+      _priceMax.text = (service.priceMax ?? service.price).round().toString();
       _category.text = service.category;
       _delivery.text = service.deliveryDays.toString();
       _images = [for (final u in service.photoUrls) RemoteMedia(u)];
@@ -101,19 +111,37 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   // ---- Validation (shown after the first Save tap) ----
 
   String? get _titleError =>
-      _title.text.trim().isEmpty ? 'Enter a service title' : null;
+      _title.text.trim().isEmpty ? 'Enter a new arrival title' : null;
   String? get _categoryError =>
       _category.text.isEmpty ? 'Choose a category' : null;
   String? get _descriptionError =>
-      _description.text.trim().isEmpty ? 'Describe your service' : null;
+      _description.text.trim().isEmpty ? 'Describe your new arrival' : null;
   int? get _priceValue => int.tryParse(_price.text);
   String? get _priceError {
     final v = _priceValue;
-    if (v == null || v <= 0) return 'Enter a price';
+    if (v == null || v <= 0) return 'Enter the starting price';
     if (v < minServicePrice) {
       return 'Price must be at least ${Formatters.rupees(minServicePrice)}';
     }
     return null;
+  }
+
+  int? get _priceMaxValue => int.tryParse(_priceMax.text);
+  String? get _priceMaxError {
+    final v = _priceMaxValue;
+    if (v == null || v <= 0) return 'Enter the highest price';
+    final min = _priceValue;
+    if (min != null && v < min) return 'Must be at least the starting price';
+    return null;
+  }
+
+  /// Like [_livePriceError]: only once the number is as long as the
+  /// starting price, so it does not flash while typing.
+  String? get _livePriceMaxError {
+    final v = _priceMaxValue;
+    return v != null && _priceMax.text.length >= _price.text.length
+        ? _priceMaxError
+        : null;
   }
 
   /// A full-length price below the minimum is wrong already; shorter ones may
@@ -140,6 +168,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
     _categoryError,
     _descriptionError,
     _priceError,
+    _priceMaxError,
     _daysError,
   ].every((e) => e == null);
 
@@ -196,6 +225,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
       category: _category.text,
       description: _description.text.trim(),
       price: int.parse(_price.text),
+      priceMax: int.parse(_priceMax.text),
       deliveryDays: _days!,
       images: _images,
       publish: _publish,
@@ -205,10 +235,14 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
           ? await _repository.updateService(widget.serviceId!, draft)
           : await _repository.createService(draft);
       if (mounted) context.pop(saved);
-    } catch (_) {
+    } on ServiceLimitException catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _toast('Could not save the service. Try again.');
+      _toast(e.message);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _toast(errorMessage(e, 'Could not save the new arrival. Try again.'));
     }
   }
 
@@ -259,8 +293,8 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                       return Center(
                         child: Text(
                           snapshot.error is ServiceNotFoundException
-                              ? 'This service no longer exists.'
-                              : 'Could not load the service.',
+                              ? 'This new arrival no longer exists.'
+                              : 'Could not load the new arrival.',
                           style: AppText.body(
                             size: 14,
                             color: AppColors.textSecondary,
@@ -285,7 +319,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
       children: [
         Text(
-          _isEdit ? 'Edit Service' : 'Add New Service',
+          _isEdit ? 'Edit New Arrival' : 'Add New Arrival',
           style: AppText.heading(
             size: 30,
             weight: FontWeight.w700,
@@ -295,13 +329,13 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
         const SizedBox(height: 6),
         Text(
           _isEdit
-              ? 'Update the details clients see for this service.'
+              ? 'Update the details clients see for this new arrival.'
               : 'Showcase your skills and reach more clients.',
           style: AppText.body(size: 14, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 24),
         DesignerField(
-          label: 'Service Title',
+          label: 'New Arrival Title',
           hint: 'e.g. Bridal Lehenga Design',
           controller: _title,
           style: style,
@@ -331,7 +365,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
         DesignerTextArea(
           label: 'Description',
           hint:
-              "Describe your service, what's included, and what makes it "
+              "Describe your collection, what's included, and what makes it "
               'special...',
           controller: _description,
           style: style,
@@ -345,7 +379,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
           children: [
             Expanded(
               child: DesignerField(
-                label: 'Price (INR)',
+                label: 'Price From (INR)',
                 hint: 'e.g. 5000',
                 controller: _price,
                 style: style,
@@ -358,6 +392,33 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
               ),
             ),
             const SizedBox(width: 12),
+            Expanded(
+              child: DesignerField(
+                label: 'Price Up To (INR)',
+                hint: 'e.g. 12000',
+                controller: _priceMax,
+                style: style,
+                isRequired: true,
+                leadingText: '₹',
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                maxLength: 7,
+                errorText: _show(_priceMaxError) ?? _livePriceMaxError,
+              ),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 8),
+          child: Text(
+            'Clients see this range. Use the same amount twice for a fixed '
+            'price.',
+            style: AppText.body(size: 11, color: AppColors.textSecondary),
+          ),
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Expanded(
               child: DesignerField(
                 label: 'Delivery Time',
@@ -373,6 +434,8 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                 errorText: _show(_daysError),
               ),
             ),
+            const SizedBox(width: 12),
+            const Spacer(),
           ],
         ),
         const SizedBox(height: 24),
@@ -391,7 +454,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
         ),
         const SizedBox(height: 24),
         _SaveButton(
-          label: _isEdit ? 'Save Changes' : 'Save Service',
+          label: _isEdit ? 'Save Changes' : 'Save New Arrival',
           busy: _busy,
           onTap: _save,
         ),
@@ -422,7 +485,7 @@ class _ImagesSection extends StatelessWidget {
             Expanded(
               child: Text.rich(
                 TextSpan(
-                  text: 'Service Images ',
+                  text: 'New Arrival Images ',
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w700,
@@ -710,7 +773,7 @@ class _PublishCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Publish Service',
+                  'Publish New Arrival',
                   style: AppText.body(
                     size: 14,
                     weight: FontWeight.w700,
@@ -720,7 +783,7 @@ class _PublishCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   value
-                      ? 'Make this service visible to clients immediately.'
+                      ? 'Make this new arrival visible to clients immediately.'
                       : 'Saved as a draft. Clients will not see it yet.',
                   style: AppText.body(size: 11, color: AppColors.textSecondary),
                 ),
@@ -731,7 +794,7 @@ class _PublishCard extends StatelessWidget {
           SettingsSwitch(
             value: value,
             onChanged: onChanged,
-            label: 'Publish Service',
+            label: 'Publish New Arrival',
           ),
         ],
       ),

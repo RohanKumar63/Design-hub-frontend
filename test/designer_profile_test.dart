@@ -34,7 +34,8 @@ Future<void> _precache(WidgetTester tester) => tester.runAsync(() async {
   final element = tester.element(find.byType(Scaffold).first);
   for (final f in [
     ...Directory('assets/images').listSync(),
-  ].whereType<File>()) {
+  ].whereType<File>().where((f) => !f.path.endsWith('.gif'))) {
+    // The animated splash GIF never finishes precaching in tests.
     await precacheImage(
       AssetImage(f.path.replaceAll(Platform.pathSeparator, '/')),
       element,
@@ -133,7 +134,7 @@ void main() {
     );
     expect(find.text('Delete Account'), findsOneWidget);
     // The one designer nav bar is on this page too.
-    expect(find.text('Portfolio'), findsOneWidget);
+    expect(find.text('Collection'), findsOneWidget);
   });
 
   testWidgets('edit, save and see the change on the profile page', (

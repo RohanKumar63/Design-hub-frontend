@@ -87,7 +87,7 @@ void main() {
 
     await _scrollTo(tester, find.text(owner.name));
     expect(find.text('About the Designer'), findsOneWidget);
-    expect(find.text('Founder & Designer'), findsOneWidget);
+    expect(find.text(owner.role), findsOneWidget);
     expect(find.text('${owner.experienceYears}+ years'), findsOneWidget);
     expect(find.text(owner.languages.join(', ')), findsOneWidget);
 

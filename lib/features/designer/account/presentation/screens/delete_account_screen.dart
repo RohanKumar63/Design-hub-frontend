@@ -8,6 +8,7 @@ import '../../../../../core/session/session.dart';
 
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -25,13 +26,13 @@ const _deletedItems = [
   ),
   (
     AppIcons.briefcase,
-    'Your Services',
-    'All service listings, pricing and related information.',
+    'Your New Arrivals',
+    'All new arrival listings, pricing and related information.',
   ),
   (
     AppIcons.layoutGrid,
-    'Your Portfolio',
-    'All uploaded images and portfolio items.',
+    'Your Collection',
+    'All uploaded images and collection items.',
   ),
   (AppIcons.calendar, 'Booking History', 'All past and upcoming bookings.'),
   (
@@ -215,7 +216,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.border),
+                      boxShadow: AppDecor.cardShadows,
                     ),
                     child: TextField(
                       controller: _confirm,
@@ -335,7 +336,7 @@ class _DeletedList extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppDecor.cardShadows,
       ),
       child: Column(
         children: [

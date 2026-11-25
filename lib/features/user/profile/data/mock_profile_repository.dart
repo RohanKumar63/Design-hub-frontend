@@ -1,7 +1,7 @@
 import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/session/session.dart';
 import '../../account/data/mock_user_account_repository.dart';
-import '../../bookings/data/mock_booking_repository.dart';
+import '../../rewards/data/mock_wallet_repository.dart';
 import '../domain/profile_repository.dart';
 import '../domain/user_profile.dart';
 
@@ -29,8 +29,8 @@ class MockProfileRepository implements ProfileRepository {
       avatarUrl: details.avatarUrl,
       walletBalance: fullyPopulated ? 1250 : 0,
       wishlistCount: fullyPopulated ? 5 : 0,
-      // Same bookings as the Bookings tab.
-      bookingCount: MockBookingRepository.bookingCount,
+      // Same total as My Wallet.
+      coinBalance: MockWalletRepository.totalNow,
       // Counted from the details the user has filled in.
       profileCompletion: fullyPopulated ? 1 : details.completion,
     );

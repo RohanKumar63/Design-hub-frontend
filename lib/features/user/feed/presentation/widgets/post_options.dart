@@ -9,6 +9,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/share_launcher.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/simple_page.dart';
+import '../../../auth/presentation/require_account.dart';
 import '../../domain/feed_models.dart';
 
 /// The "…" on a post (Feed and a store's posts): share it, open the store
@@ -62,6 +63,8 @@ Future<void> showPostOptions(
     case 'store':
       context.push(AppRoutes.designerProfile(post.designerId));
     case 'report':
+      if (!await requireAccount(context, reason: 'report posts')) return;
+      if (!context.mounted) return;
       await _report(context, post);
   }
 }

@@ -14,6 +14,8 @@ import '../../../../auth/domain/auth_repository.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/recovery_widgets.dart';
 import '../../../../../core/constants/app_images.dart';
+import '../../../store_setup/data/designer_start.dart';
+import '../../domain/designer_auth_repository.dart';
 
 /// DESIGNER section: designer login (Figma 256:1265).
 class DesignerLoginScreen extends StatefulWidget {
@@ -66,9 +68,22 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
       );
       if (!mounted) return;
       Session.signIn(user);
-      context.go(AppRoutes.designerHome);
+      // Store not set up yet (or its publish failed): setup first.
+      final start = await designerStartRoute();
+      if (!mounted) return;
+      context.go(start);
+    } on AccountUnderReviewException {
+      // Not approved yet: show where the review is, not an error.
+      if (!mounted) return;
+      PendingDesignerLogin.set(email: email, password: _password.text);
+      context.go(AppRoutes.designerVerification);
     } on AuthException catch (e) {
       if (mounted) setState(() => _formError = e.message);
+    } catch (_) {
+      // A broken answer or a bug: never a silent spinner.
+      if (mounted) {
+        setState(() => _formError = 'Something went wrong. Please try again.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

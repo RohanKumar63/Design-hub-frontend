@@ -11,7 +11,10 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/app_surfaces.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
+import '../../../following/presentation/widgets/following_section.dart';
+import '../../../auth/presentation/require_account.dart';
 import '../../domain/profile_repository.dart';
 import '../../domain/user_profile.dart';
 import '../../../../../core/content/app_banners.dart';
@@ -47,6 +50,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     // Name, photo or city changed elsewhere (e.g. located from Home).
     Session.changes.addListener(_onSessionChanged);
+    // The Wishlist tile counts the saved hearts (an account only).
+    if (!Session.isGuest) Services.instance.wishlist.ensureLoaded().ignore();
   }
 
   @override
@@ -89,6 +94,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    // Browsing without an account: only the way in.
+    if (Session.isGuest) return const _GuestProfile();
     return ColoredBox(
       color: AppColors.background,
       child: FutureBuilder<UserProfile>(
@@ -106,54 +113,87 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _Header(profile: profile, onEdit: _editProfile),
                 if (!profile.isComplete)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 2),
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 2),
                     child: _CompleteProfileBanner(onTap: _editProfile),
                   ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(
-                    24,
-                    profile.isComplete ? 20 : 2,
-                    24,
+                    20,
+                    profile.isComplete ? 20 : 14,
+                    20,
                     0,
                   ),
-                  child: _MetricsRow(profile: profile),
+                  // Wishlist count follows the hearts live.
+                  child: ListenableBuilder(
+                    listenable: Services.instance.wishlist,
+                    builder: (context, _) {
+                      final wishlist = Services.instance.wishlist;
+                      return _MetricsRow(
+                        profile: profile,
+                        wishlistCount: wishlist.isLoaded
+                            ? wishlist.count
+                            : profile.wishlistCount,
+                        onWishlist: () => context.push(AppRoutes.userWishlist),
+                        onCoins: () => context.push(AppRoutes.userCoins),
+                      );
+                    },
+                  ),
+                ),
+                // The stores this customer follows.
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 24, 20, 0),
+                  child: FollowingSection(),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
                   child: Column(
                     children: [
-                      _MenuRow(
-                        icon: AppIcons.mapPin,
-                        title: 'My Addresses',
-                        subtitle: 'Your location and saved addresses',
-                        onTap: () => _open(AppRoutes.userLocation),
+                      SettingsGroup(
+                        label: 'Preferences',
+                        children: [
+                          SettingsTile(
+                            icon: AppIcons.mapPin,
+                            title: 'My Location',
+                            subtitle: 'Live location or a city to explore',
+                            onTap: () => _open(AppRoutes.userLocation),
+                          ),
+                          SettingsTile(
+                            icon: AppIcons.bell,
+                            title: 'Notifications',
+                            subtitle: 'Manage your notification preferences',
+                            onTap: () => context.push(
+                              AppRoutes.userNotificationSettings,
+                            ),
+                          ),
+                        ],
                       ),
-                      _MenuRow(
-                        icon: AppIcons.circleHelp,
-                        title: 'Help & Support',
-                        subtitle: "We're here for you",
-                        onTap: () => context.push(AppRoutes.userHelp),
+                      const SizedBox(height: 22),
+                      SettingsGroup(
+                        label: 'Account',
+                        children: [
+                          SettingsTile(
+                            icon: AppIcons.settings,
+                            title: 'Account Settings',
+                            subtitle: 'Privacy, security and account deletion',
+                            onTap: () =>
+                                context.push(AppRoutes.userAccountSettings),
+                          ),
+                          SettingsTile(
+                            icon: AppIcons.circleHelp,
+                            title: 'Help & Support',
+                            subtitle: "We're here for you",
+                            onTap: () => context.push(AppRoutes.userHelp),
+                          ),
+                          SettingsTile(
+                            icon: AppIcons.logOut,
+                            title: 'Logout',
+                            subtitle: "Come back soon. We'll miss you",
+                            onTap: _logout,
+                            destructive: true,
+                          ),
+                        ],
                       ),
-                      _MenuRow(
-                        icon: AppIcons.bell,
-                        title: 'Notifications',
-                        subtitle: 'Manage your notification preferences',
-                        onTap: () =>
-                            context.push(AppRoutes.userNotificationSettings),
-                      ),
-                      _MenuRow(
-                        icon: AppIcons.settings,
-                        title: 'Account Settings',
-                        subtitle: 'Privacy, security and account deletion',
-                        onTap: () =>
-                            context.push(AppRoutes.userAccountSettings),
-                      ),
-                      _MenuRow(
-                        icon: AppIcons.logOut,
-                        title: 'Logout',
-                        subtitle: "Come back soon. We'll miss you",
-                        onTap: _logout,
-                      ),
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
@@ -161,6 +201,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Profile tab for a guest ("Skip"): what an account adds, Log in /
+/// Create account, and the help and legal pages anyone may read.
+class _GuestProfile extends StatelessWidget {
+  const _GuestProfile();
+
+  @override
+  Widget build(BuildContext context) {
+    final router = GoRouter.of(context);
+    return ColoredBox(
+      color: AppColors.background,
+      child: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            40,
+            20,
+            MediaQuery.paddingOf(context).bottom + 24,
+          ),
+          child: AppCard(
+            padding: const EdgeInsets.only(top: 24),
+            child: LoginPromptPanel(
+              reason:
+                  'like posts and reels, follow designers, save your '
+                  'favourites and earn coins',
+              onLogin: () => leaveGuest(router, AppRoutes.login),
+              onSignup: () => leaveGuest(router, AppRoutes.signup),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -305,7 +380,10 @@ class _Header extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      profile.fullName,
+                      // No name yet (sign-up details skipped): ask for it.
+                      profile.fullName.trim().isEmpty
+                          ? 'Add your name'
+                          : profile.fullName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.heading(
@@ -429,49 +507,54 @@ class _CompleteProfileBanner extends StatelessWidget {
 }
 
 class _MetricsRow extends StatelessWidget {
-  const _MetricsRow({required this.profile});
+  const _MetricsRow({
+    required this.profile,
+    required this.wishlistCount,
+    required this.onWishlist,
+    required this.onCoins,
+  });
 
   final UserProfile profile;
+  final int wishlistCount;
+  final VoidCallback onWishlist;
+  final VoidCallback onCoins;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _MetricCard(
-            icon: AppIcons.creditCard,
-            value: Formatters.rupees(profile.walletBalance),
-            label: 'Wallet',
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _MetricCard(
-            icon: AppIcons.heart,
-            value: Formatters.countOrEmpty(
-              profile.wishlistCount,
-              empty: 'No saved items',
-              singular: 'saved item',
-              plural: 'saved items',
+    // Same height whatever the values say.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _MetricCard(
+              icon: AppIcons.heart,
+              value: Formatters.countOrEmpty(
+                wishlistCount,
+                empty: 'No saved items',
+                singular: 'saved item',
+                plural: 'saved items',
+              ),
+              label: 'Wishlist',
+              onTap: onWishlist,
             ),
-            label: 'Wishlist',
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _MetricCard(
-            icon: AppIcons.calendar,
-            value: Formatters.countOrEmpty(
-              profile.bookingCount,
-              empty: 'No bookings',
-              singular: 'booking',
-              plural: 'bookings',
+          const SizedBox(width: 14),
+          Expanded(
+            child: _MetricCard(
+              icon: AppIcons.coins,
+              value: Formatters.countOrEmpty(
+                profile.coinBalance,
+                empty: 'Start earning',
+                singular: 'coin',
+                plural: 'coins',
+              ),
+              label: 'Coins',
+              onTap: onCoins,
             ),
-            label: 'Bookings',
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -481,125 +564,62 @@ class _MetricCard extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.label,
+    this.onTap,
   });
 
   final String icon;
   final String value;
   final String label;
 
+  /// `null` = not tappable.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
+    return AppCard(
+      onTap: onTap,
+      semanticLabel: '$label: $value',
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      child: Row(
         children: [
-          AppIcon(icon, size: 28, color: AppColors.primary),
-          const SizedBox(height: 8),
-          // Room for two lines in every tile, so the three labels below
-          // stay on one line whatever the values say.
-          SizedBox(
-            height: 32,
-            child: Center(
-              child: Text(
-                value,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.body(
-                  size: 12,
-                  weight: FontWeight.w500,
-                  color: AppColors.textSecondary,
-                  height: 16 / 12,
-                ),
-              ),
+          Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.primaryLight,
+              shape: BoxShape.circle,
             ),
+            child: AppIcon(icon, size: 20, color: AppColors.primary),
           ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: AppText.body(
-              size: 13,
-              weight: FontWeight.w700,
-              color: AppColors.textPrimary,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: AppText.body(
+                    size: 14,
+                    weight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.body(
+                    size: 11.5,
+                    weight: FontWeight.w500,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _MenuRow extends StatelessWidget {
-  const _MenuRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final String icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: title,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppColors.border)),
-          ),
-          child: Row(
-            children: [
-              AppIcon(icon, size: 22, color: AppColors.primary),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            title,
-                            style: AppText.body(
-                              size: 15,
-                              weight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: AppText.body(
-                        size: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const AppIcon(
-                AppIcons.chevronRight,
-                size: 16,
-                color: AppColors.textSecondary,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

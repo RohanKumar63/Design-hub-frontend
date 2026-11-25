@@ -12,6 +12,9 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/tap_target.dart';
+import '../../../../../app/di/services.dart';
+import '../../../wishlist/presentation/wishlist_heart.dart';
+import '../../../wishlist/presentation/wishlist_store.dart';
 import '../../domain/discovery_models.dart';
 
 // ── Reusable Section Header ──────────────────────────────────────────────────
@@ -78,33 +81,35 @@ class HomeSectionHeader extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onAction,
-            child: MinTapArea(
-              minWidth: 0,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    action,
-                    style: AppText.body(
+          if (onAction != null) ...[
+            const SizedBox(width: 12),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onAction,
+              child: MinTapArea(
+                minWidth: 0,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      action,
+                      style: AppText.body(
+                        size: 13,
+                        weight: FontWeight.w600,
+                        color: AppColors.secondary,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const AppIcon(
+                      AppIcons.arrowRight,
                       size: 13,
-                      weight: FontWeight.w600,
                       color: AppColors.secondary,
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  const AppIcon(
-                    AppIcons.arrowRight,
-                    size: 13,
-                    color: AppColors.secondary,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -113,10 +118,13 @@ class HomeSectionHeader extends StatelessWidget {
 
 // ── Hero Carousel Banner ─────────────────────────────────────────────────────
 
+/// The customer home slider. [slides] come from the home feed (admin
+/// content); the colours are the app's.
 class HeroCarouselBanner extends StatefulWidget {
-  const HeroCarouselBanner({super.key, this.onExplore});
+  const HeroCarouselBanner({super.key, required this.slides, this.onExplore});
 
-  final VoidCallback? onExplore;
+  final List<HeroSlide> slides;
+  final ValueChanged<HeroSlide>? onExplore;
 
   @override
   State<HeroCarouselBanner> createState() => _HeroCarouselBannerState();
@@ -127,45 +135,7 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
   int _currentPage = 0;
   Timer? _timer;
 
-  static const _slides = [
-    (
-      eyebrow: 'BRIDAL COLLECTION ——',
-      title: 'Design\nyour Dream Look',
-      subtitle:
-          'Discover verified designers\nnear you for every special moment.',
-      buttonLabel: 'Explore Designers',
-      imageUrl: MockMedia.bridal01,
-      gradientStart: AppColors.primaryDark,
-      gradientEnd: AppColors.mediaBackground,
-    ),
-    (
-      eyebrow: 'FESTIVE EDIT ——',
-      title: 'Celebrate in\nTimeless Grace',
-      subtitle: 'Handcrafted sarees and lehengas\nfor all your celebrations.',
-      buttonLabel: 'Explore Designers',
-      imageUrl: MockMedia.collectionFestive,
-      gradientStart: AppColors.primaryDark,
-      gradientEnd: AppColors.mediaBackground,
-    ),
-    (
-      eyebrow: 'BESPOKE ATELIER ——',
-      title: 'Crafted for\nYour Silhouette',
-      subtitle: 'Connect with top couturiers\nand bring your vision to life.',
-      buttonLabel: 'Explore Designers',
-      imageUrl: MockMedia.serviceBridalStudio,
-      gradientStart: AppColors.primaryDark,
-      gradientEnd: AppColors.mediaBackground,
-    ),
-    (
-      eyebrow: 'HERITAGE WEAVES ——',
-      title: 'Royal Craft &\nHeirloom Sarees',
-      subtitle: 'Discover authentic silks and\nartisanal weaves for life.',
-      buttonLabel: 'Explore Designers',
-      imageUrl: MockMedia.collectionSaree,
-      gradientStart: AppColors.primaryDark,
-      gradientEnd: AppColors.mediaBackground,
-    ),
-  ];
+  List<HeroSlide> get _slides => widget.slides;
 
   @override
   void initState() {
@@ -216,7 +186,10 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [s.gradientStart, s.gradientEnd],
+                        colors: [
+                          AppColors.primaryDark,
+                          AppColors.mediaBackground,
+                        ],
                       ),
                     ),
                   ),
@@ -287,7 +260,7 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
                           button: true,
                           label: s.buttonLabel,
                           child: GestureDetector(
-                            onTap: widget.onExplore,
+                            onTap: () => widget.onExplore?.call(s),
                             behavior: HitTestBehavior.opaque,
                             child: MinTapArea(
                               child: Container(
@@ -377,66 +350,20 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
 class ExploreByStyleRow extends StatelessWidget {
   const ExploreByStyleRow({
     super.key,
-    this.categories,
+    required this.categories,
     this.onSeeAll,
     this.onStyleSelected,
   });
 
-  /// Dynamic categories sent by the discovery API / editable by admin panel.
-  final List<StyleCategory>? categories;
+  /// The admin's categories (`GET /api/categories`); Home hides this row
+  /// while the list is empty.
+  final List<StyleCategory> categories;
   final VoidCallback? onSeeAll;
   final ValueChanged<String>? onStyleSelected;
 
-  static const defaultCategories = [
-    StyleCategory(
-      id: 'bridal',
-      name: 'Bridal',
-      imageUrl: MockMedia.styleBridal,
-      tag: 'Bridal',
-    ),
-    StyleCategory(
-      id: 'sarees',
-      name: 'Sarees',
-      imageUrl: MockMedia.styleSarees,
-      tag: 'Sarees',
-    ),
-    StyleCategory(
-      id: 'lehengas',
-      name: 'Lehengas',
-      imageUrl: MockMedia.styleLehengas,
-      tag: 'Lehengas',
-    ),
-    StyleCategory(
-      id: 'blouses',
-      name: 'Blouses',
-      imageUrl: MockMedia.styleBlouses,
-      tag: 'Blouses',
-    ),
-    StyleCategory(
-      id: 'indo-western',
-      name: 'Indo-Western',
-      imageUrl: MockMedia.styleIndoWestern,
-      tag: 'Indo-Western',
-    ),
-    StyleCategory(
-      id: 'gowns',
-      name: 'Gowns',
-      imageUrl: MockMedia.styleGowns,
-      tag: 'Gowns',
-    ),
-    StyleCategory(
-      id: 'custom-design',
-      name: 'Custom Design',
-      imageUrl: MockMedia.styleCustomDesign,
-      tag: 'Custom Design',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final list = (categories != null && categories!.isNotEmpty)
-        ? categories!
-        : defaultCategories;
+    final list = categories;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -526,7 +453,26 @@ class NearbyDesignerStoreCard extends StatefulWidget {
 }
 
 class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
-  bool _favorite = false;
+  /// The app-wide wishlist decides the heart, so it matches every screen.
+  WishlistStore get _wishlist => Services.instance.wishlist;
+  bool get _favorite => _wishlist.isSaved(widget.designer.id);
+
+  @override
+  void initState() {
+    super.initState();
+    _wishlist.addListener(_refresh);
+    _wishlist.ensureLoaded().ignore();
+  }
+
+  @override
+  void dispose() {
+    _wishlist.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -577,8 +523,9 @@ class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () {
-                          setState(() => _favorite = !_favorite);
-                          widget.onFavoriteToggle?.call(_favorite);
+                          toggleWishlist(context, widget.designer.id).then(
+                            (_) => widget.onFavoriteToggle?.call(_favorite),
+                          );
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(8),
@@ -602,44 +549,45 @@ class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
                       ),
                     ),
                   ),
-                  // Bottom-left Verified badge
-                  Positioned(
-                    bottom: 8,
-                    left: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.onPrimary.withValues(alpha: 0.94),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: AppColors.successBg,
-                          width: 1,
+                  // Bottom-left Verified badge (admin-verified stores only)
+                  if (d.isVerified)
+                    Positioned(
+                      bottom: 8,
+                      left: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const AppIcon(
-                            AppIcons.check,
-                            size: 11,
-                            color: AppColors.success,
+                        decoration: BoxDecoration(
+                          color: AppColors.onPrimary.withValues(alpha: 0.94),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: AppColors.successBg,
+                            width: 1,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Verified',
-                            style: AppText.body(
-                              size: 10,
-                              weight: FontWeight.w700,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const AppIcon(
+                              AppIcons.check,
+                              size: 11,
                               color: AppColors.success,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Text(
+                              'Verified',
+                              style: AppText.body(
+                                size: 10,
+                                weight: FontWeight.w700,
+                                color: AppColors.success,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -661,36 +609,38 @@ class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    // Rating & reviews & distance
+                    // Rating & reviews (once it has reviews) & distance
                     Row(
                       children: [
-                        const AppIcon(
-                          AppIcons.starFilled,
-                          size: 12,
-                          color: AppColors.secondaryFill,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          Formatters.rating(d.rating),
-                          style: AppText.body(
-                            size: 11,
-                            weight: FontWeight.w700,
-                            color: AppColors.primary,
+                        if (d.reviewCount > 0) ...[
+                          const AppIcon(
+                            AppIcons.starFilled,
+                            size: 12,
+                            color: AppColors.secondaryFill,
                           ),
-                        ),
-                        const SizedBox(width: 3),
-                        Flexible(
-                          child: Text(
-                            '(${Formatters.reviews(d.reviewCount)})  ·',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          const SizedBox(width: 4),
+                          Text(
+                            Formatters.rating(d.rating),
                             style: AppText.body(
                               size: 11,
-                              color: AppColors.textSecondary,
+                              weight: FontWeight.w700,
+                              color: AppColors.primary,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
+                          const SizedBox(width: 3),
+                          Flexible(
+                            child: Text(
+                              '(${Formatters.reviews(d.reviewCount)})  ·',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.body(
+                                size: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         const AppIcon(
                           AppIcons.mapPin,
                           size: 12,
@@ -698,7 +648,9 @@ class _NearbyDesignerStoreCardState extends State<NearbyDesignerStoreCard> {
                         ),
                         const SizedBox(width: 3),
                         Text(
-                          Formatters.distanceShort(d.distanceKm),
+                          d.distanceText.isNotEmpty
+                              ? d.distanceText
+                              : Formatters.distanceShort(d.distanceKm),
                           style: AppText.body(
                             size: 11,
                             color: AppColors.textSecondary,
@@ -1353,7 +1305,7 @@ class ExploreCollectionsRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         HomeSectionHeader(
-          title: 'Explore Collections',
+          title: 'Explore New Arrivals',
           iconAsset: AppIcons.layoutGrid,
           action: 'See all',
           onAction: onSeeAll,
@@ -1583,7 +1535,26 @@ class StoreListCard extends StatefulWidget {
 }
 
 class _StoreListCardState extends State<StoreListCard> {
-  bool _favorite = false;
+  /// The app-wide wishlist decides the heart, so it matches every screen.
+  WishlistStore get _wishlist => Services.instance.wishlist;
+  bool get _favorite => _wishlist.isSaved(widget.store.id);
+
+  @override
+  void initState() {
+    super.initState();
+    _wishlist.addListener(_refresh);
+    _wishlist.ensureLoaded().ignore();
+  }
+
+  @override
+  void dispose() {
+    _wishlist.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
 
   static const _photoHeight = 132.0;
 
@@ -1636,8 +1607,9 @@ class _StoreListCardState extends State<StoreListCard> {
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () {
-                            setState(() => _favorite = !_favorite);
-                            widget.onFavoriteToggle?.call(_favorite);
+                            toggleWishlist(context, widget.store.id).then(
+                              (_) => widget.onFavoriteToggle?.call(_favorite),
+                            );
                           },
                           child: Padding(
                             padding: const EdgeInsets.all(8),

@@ -8,7 +8,9 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/config/designer_config.dart';
 import '../../../../../core/media/media_picker.dart';
+import '../../../../../core/network/api_json.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/option_picker.dart';
@@ -36,11 +38,10 @@ class ReelEditorScreen extends StatefulWidget {
   State<ReelEditorScreen> createState() => _ReelEditorScreenState();
 }
 
+/// Editor tools. Trim, Filters and Text were removed (2026-11-16): they
+/// change the video file and need a video-processing SDK.
 enum _Tool {
-  trim('Trim', AppIcons.scissors),
   cover('Cover', AppIcons.image),
-  filters('Filters', AppIcons.sparkles),
-  text('Text', AppIcons.type),
   music('Music', AppIcons.music);
 
   const _Tool(this.label, this.icon);
@@ -114,6 +115,17 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
   Future<void> _pickVideo() async {
     final video = await widget.picker.pickVideo();
     if (video == null || !mounted) return;
+    // The server takes one MP4 / WebM up to 10 MB: say so now, not after
+    // a long upload.
+    final type = video.name.split('.').last.toLowerCase();
+    if (video.name.contains('.') && !DesignerConfig.videoTypes.contains(type)) {
+      _toast('Choose an MP4 or WebM video.');
+      return;
+    }
+    if ((video.bytes ?? 0) > DesignerConfig.maxVideoBytes) {
+      _toast('This video is over 10 MB. Choose a shorter one.');
+      return;
+    }
     // TODO(backend): the server reports the real length after upload.
     _change(() => _video = video);
   }
@@ -138,8 +150,8 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
       _pickCover();
       return;
     }
-    // Trim / filters / text / music change the video file itself, which
-    // needs a video-processing SDK (e.g. ffmpeg). Not part of this release.
+    // Music changes the video file itself, which needs a video-processing
+    // SDK (e.g. ffmpeg). Not part of this release.
     _toast('${tool.label} will come with the video editor.');
   }
 
@@ -189,10 +201,11 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
         await _repository.createReel(draft);
       }
       if (mounted) context.pop(EditorResult.saved);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _toast('Could not save. Try again.');
+      // The server's reason (file too big, wrong type, …) when it gave one.
+      _toast(errorMessage(e, 'Could not save. Try again.'));
     }
   }
 
@@ -303,7 +316,7 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
         Row(
           children: [
             for (final t in _Tool.values) ...[
-              if (t != _Tool.trim) const SizedBox(width: 8),
+              if (t != _Tool.values.first) const SizedBox(width: 8),
               Expanded(
                 child: _ToolButton(
                   tool: t,

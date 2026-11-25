@@ -54,7 +54,8 @@ Future<void> _openRoute(WidgetTester tester, String location) async {
     final element = tester.element(find.byType(Scaffold).first);
     for (final f in [
       ...Directory('assets/images').listSync(),
-    ].whereType<File>()) {
+    ].whereType<File>().where((f) => !f.path.endsWith('.gif'))) {
+      // The animated splash GIF never finishes precaching in tests.
       await precacheImage(
         AssetImage(f.path.replaceAll(Platform.pathSeparator, '/')),
         element,
@@ -117,7 +118,7 @@ void main() {
         await _openRoute(tester, route);
         expect(tester.takeException(), isNull);
         expect(find.text(text), findsWidgets);
-        expect(find.text('Portfolio'), findsOneWidget);
+        expect(find.text('Collection'), findsOneWidget);
       });
     }
 
@@ -127,7 +128,7 @@ void main() {
       await _openRoute(tester, '/designer/account-deleted');
       expect(tester.takeException(), isNull);
       expect(find.text('Account Deleted'), findsOneWidget);
-      expect(find.text('Portfolio'), findsNothing);
+      expect(find.text('Collection'), findsNothing);
       await _scrollTo(tester, find.text('Back to Welcome'));
       expect(find.text('Back to Welcome'), findsOneWidget);
     });

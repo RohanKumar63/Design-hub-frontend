@@ -18,11 +18,13 @@ import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/notification_bell.dart';
 import '../../domain/feed_models.dart';
 import '../../domain/feed_repository.dart';
 import '../widgets/feed_post_card.dart';
 import '../../../following/presentation/follow_store.dart';
+import '../../../notifications/presentation/user_notification_bell.dart';
+import '../../../rewards/presentation/like_rewards.dart';
+import '../../../auth/presentation/require_account.dart';
 
 /// Feed tab (Figma 515:1047): search, filter chips, followed designers and
 /// designer posts.
@@ -180,18 +182,45 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
                                     post: post,
                                     onAuthor: () =>
                                         _openDesigner(post.designerId),
-                                    onLike: (liked) => _send(
-                                      () => _repository.setLiked(
-                                        post.id,
-                                        liked: liked,
-                                      ),
-                                    ),
-                                    onSave: (saved) => _send(
-                                      () => _repository.setSaved(
-                                        post.id,
-                                        saved: saved,
-                                      ),
-                                    ),
+                                    onLike: (liked) async {
+                                      if (!await requireAccount(
+                                        context,
+                                        reason: 'like posts and earn coins',
+                                      )) {
+                                        return false;
+                                      }
+                                      final ok = await _send(
+                                        () => _repository.setLiked(
+                                          post.id,
+                                          liked: liked,
+                                        ),
+                                      );
+                                      // 1 coin from the designer (once
+                                      // per post).
+                                      if (ok && liked && context.mounted) {
+                                        LikeRewards.onLiked(
+                                          context,
+                                          designerId: post.designerId,
+                                          contentId: post.id,
+                                          isReel: false,
+                                        );
+                                      }
+                                      return ok;
+                                    },
+                                    onSave: (saved) async {
+                                      if (!await requireAccount(
+                                        context,
+                                        reason: 'save posts',
+                                      )) {
+                                        return false;
+                                      }
+                                      return _send(
+                                        () => _repository.setSaved(
+                                          post.id,
+                                          saved: saved,
+                                        ),
+                                      );
+                                    },
                                     onMore: () =>
                                         showPostOptions(context, post),
                                   ),
@@ -229,15 +258,10 @@ class _Header extends StatelessWidget {
               semanticLabel: AppLogo.name,
             ),
             const Spacer(),
-            // TODO(confirm): open notifications once that screen is designed.
-            NotificationBell(
-              unreadCount: Session.unreadNotifications,
+            const UserNotificationBell(
               outlined: false,
               size: 32,
               iconSize: 24,
-              iconColor: AppColors.primary,
-              dotColor: AppColors.like,
-              dotSize: 8,
               dotBorderColor: AppColors.background,
             ),
             const SizedBox(width: 15),

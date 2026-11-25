@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../app/theme/app_animations.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
@@ -6,6 +9,7 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/like_burst.dart';
 import '../../domain/reel.dart';
 import 'reel_video.dart';
 
@@ -14,7 +18,11 @@ import 'reel_video.dart';
 ///
 /// [onLike] `null` hides the like button (a designer viewing their own
 /// reels sees the count only). [onViewStore] `null` hides the store button.
-class ReelView extends StatelessWidget {
+///
+/// Double-tap the video: likes the reel if it was not (never unliked). The
+/// big heart then comes from the screen ([heartTrigger]); on a reel that is
+/// already liked it pops at once, like Instagram.
+class ReelView extends StatefulWidget {
   const ReelView({
     super.key,
     required this.reel,
@@ -23,7 +31,12 @@ class ReelView extends StatelessWidget {
     this.onLike,
     this.onDesigner,
     this.onViewStore,
+    this.heartTrigger = 0,
   });
+
+  /// The screen plays the big heart after a like by changing this (it
+  /// skips the heart when the "+1 Coin Earned!" popup shows instead).
+  final int heartTrigger;
 
   final Reel reel;
 
@@ -37,16 +50,44 @@ class ReelView extends StatelessWidget {
   final VoidCallback? onViewStore;
 
   @override
+  State<ReelView> createState() => _ReelViewState();
+}
+
+class _ReelViewState extends State<ReelView> {
+  /// Bumped on a double tap of an already-liked reel.
+  int _burst = 0;
+
+  void _doubleTapLike() {
+    final like = widget.onLike;
+    if (like == null) return; // own reels: no likes
+    HapticFeedback.lightImpact();
+    if (widget.reel.isLiked) {
+      setState(() => _burst++);
+    } else {
+      like(); // the screen plays the heart (or the coin popup)
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final reel = widget.reel;
+    final bottomInset = widget.bottomInset;
+    final onLike = widget.onLike;
+    final onDesigner = widget.onDesigner;
+    final onViewStore = widget.onViewStore;
     return Stack(
       fit: StackFit.expand,
       children: [
         ReelVideo(
           posterUrl: reel.posterUrl,
           videoUrl: reel.videoUrl,
-          active: active,
+          active: widget.active,
           semanticLabel: reel.caption,
-          onDoubleTap: reel.isLiked ? null : onLike,
+          onDoubleTap: onLike == null ? null : _doubleTapLike,
+        ),
+        // The big heart after a double tap (over the video, under the text).
+        Positioned.fill(
+          child: LikeBurst(trigger: _burst + widget.heartTrigger, size: 120),
         ),
         // Shading so the white text stays readable on light photos.
         const IgnorePointer(
@@ -77,11 +118,12 @@ class ReelView extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: Column(
                   children: [
-                    if (reel.videoUrl != null) ...[
-                      const ReelMuteButton(),
-                      const SizedBox(height: 14),
-                    ],
                     _LikeButton(reel: reel, onTap: onLike),
+                    // Sound on / off under the like button.
+                    if (reel.videoUrl != null) ...[
+                      const SizedBox(height: 14),
+                      const ReelMuteButton(),
+                    ],
                   ],
                 ),
               ),
@@ -93,7 +135,7 @@ class ReelView extends StatelessWidget {
               _AudioPill(title: reel.audioTitle),
               if (onViewStore != null) ...[
                 const SizedBox(height: 40),
-                _ViewStoreButton(onTap: onViewStore!),
+                _ViewStoreButton(onTap: onViewStore),
               ],
             ],
           ),
@@ -103,14 +145,50 @@ class ReelView extends StatelessWidget {
   }
 }
 
-class _LikeButton extends StatelessWidget {
+class _LikeButton extends StatefulWidget {
   const _LikeButton({required this.reel, required this.onTap});
 
   final Reel reel;
   final VoidCallback? onTap;
 
   @override
+  State<_LikeButton> createState() => _LikeButtonState();
+}
+
+/// Pops when the reel turns liked (button or double tap).
+class _LikeButtonState extends State<_LikeButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _bump = AnimationController(
+    vsync: this,
+    duration: AppAnimations.likeBump,
+    value: 1,
+  );
+
+  late final Animation<double> _scale = Tween(
+    begin: 1.4,
+    end: 1.0,
+  ).chain(CurveTween(curve: Curves.easeOutBack)).animate(_bump);
+
+  @override
+  void didUpdateWidget(_LikeButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.reel.isLiked &&
+        !oldWidget.reel.isLiked &&
+        !AppAnimations.reduceMotion(context)) {
+      _bump.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _bump.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final reel = widget.reel;
+    final onTap = widget.onTap;
     final count = Text(
       Formatters.compactCount(reel.likeCount),
       style: AppText.body(
@@ -119,10 +197,13 @@ class _LikeButton extends StatelessWidget {
         color: AppColors.surface,
       ),
     );
-    final icon = AppIcon(
-      reel.isLiked ? AppIcons.heartFilled : AppIcons.heart,
-      size: 28,
-      color: reel.isLiked ? AppColors.like : AppColors.surface,
+    final icon = ScaleTransition(
+      scale: _scale,
+      child: AppIcon(
+        reel.isLiked ? AppIcons.heartFilled : AppIcons.heart,
+        size: 28,
+        color: reel.isLiked ? AppColors.like : AppColors.surface,
+      ),
     );
     return Semantics(
       button: onTap != null,
@@ -206,7 +287,11 @@ class _DesignerRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '@${reel.designerHandle}',
+                    [
+                      if (reel.designerHandle.isNotEmpty)
+                        '@${reel.designerHandle}',
+                      if (reel.distanceText.isNotEmpty) reel.distanceText,
+                    ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.body(

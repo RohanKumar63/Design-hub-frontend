@@ -15,6 +15,7 @@ import '../../../../auth/domain/auth_repository.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../../auth/presentation/widgets/demo_login_hint.dart';
+import '../require_account.dart';
 
 /// Step 2: log in (Figma 62:170).
 class LoginScreen extends StatefulWidget {
@@ -76,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: Stack(
         children: [
           const AuthWaveFooter(height: 158),
@@ -98,8 +99,25 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        AuthBackButton(
-                          onPressed: () => context.go(AppRoutes.role),
+                        Row(
+                          children: [
+                            AuthBackButton(
+                              onPressed: () => context.go(AppRoutes.role),
+                            ),
+                            const Spacer(),
+                            // Look around first; log in when liking etc.
+                            TextButton(
+                              onPressed: () => browseAsGuest(context),
+                              child: Text(
+                                'Skip',
+                                style: AppText.body(
+                                  size: 14,
+                                  weight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 28),
                         Text(

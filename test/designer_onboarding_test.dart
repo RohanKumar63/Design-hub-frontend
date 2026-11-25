@@ -42,17 +42,19 @@ class _FakePicker implements MediaPicker {
 Future<void> _fillValidSignup(WidgetTester tester, String category) async {
   final f = find.byType(TextField);
   await tester.enterText(f.at(0), 'Asha Rao');
-  await tester.enterText(f.at(1), 'asha@studio.com');
-  await tester.enterText(f.at(2), 'longenough1');
+  await tester.enterText(f.at(1), 'asha.studio@gmail.com');
+  await tester.enterText(f.at(2), '9876543210');
   await tester.enterText(f.at(3), 'longenough1');
-  await tester.enterText(f.at(4), 'Asha Studio');
+  await tester.enterText(f.at(4), 'longenough1');
+  await tester.enterText(f.at(5), 'Asha Studio');
   await tester.tap(find.text('Select your design category'));
   await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();
   await tester.tap(find.text(category));
   await tester.pumpAndSettle();
-  await tester.enterText(f.at(6), '29ABCDE1234F1Z5');
-  await tester.enterText(f.at(7), '12 MG Road, Bangalore');
+  await tester.enterText(f.at(7), '29ABCDE1234F1Z5');
+  await tester.enterText(f.at(8), '12 MG Road');
+  await tester.enterText(f.at(9), 'Indiranagar, Bangalore, Karnataka 560038');
   await tester.ensureVisible(find.text('Sign Up as Designer'));
   await tester.tap(find.text('Sign Up as Designer'));
 }
@@ -194,40 +196,45 @@ void main() {
     ) async {
       _phone(tester);
       await tester.pumpWidget(const MaterialApp(home: StoreBasicInfoScreen()));
-      await tester.ensureVisible(find.text('Next: Add Services'));
-      await tester.tap(find.text('Next: Add Services'));
+      await tester.ensureVisible(find.text('Next: Add New Arrivals'));
+      await tester.tap(find.text('Next: Add New Arrivals'));
       await tester.pump();
       expect(find.text('Select your years of experience'), findsOneWidget);
+      expect(find.text('Enter your mobile number'), findsOneWidget);
     });
 
-    testWidgets('services: validation, counter, add/remove, images', (
+    testWidgets('collections: validation, counter, add/remove, images', (
       tester,
     ) async {
       _phone(tester);
       await tester.pumpWidget(
         MaterialApp(home: StoreServicesScreen(picker: _FakePicker())),
       );
-      await tester.ensureVisible(find.text('Next: Add Portfolio'));
-      await tester.tap(find.text('Next: Add Portfolio'));
+      await tester.ensureVisible(find.text('Next: Add Collection'));
+      await tester.tap(find.text('Next: Add Collection'));
       await tester.pump();
-      expect(find.text('Enter a service title'), findsOneWidget);
-      expect(find.text('Describe your service'), findsOneWidget);
-      expect(find.text('Enter a price'), findsOneWidget);
-      expect(find.text('Select a duration'), findsOneWidget);
+      expect(find.text('Enter a new arrival title'), findsOneWidget);
+      expect(find.text('Describe your new arrival'), findsOneWidget);
+      expect(find.text('Enter the starting price'), findsOneWidget);
+      expect(find.text('Enter the highest price'), findsOneWidget);
+      expect(find.text('Enter the delivery time in days'), findsOneWidget);
+      // No store category from step 1 here, so none is filled in.
+      expect(find.text('Choose a category'), findsOneWidget);
 
-      expect(find.text('0/300'), findsOneWidget);
-      await tester.enterText(find.byType(TextField).at(1), 'Hand-embroidered');
+      expect(find.text('0/500'), findsOneWidget);
+      // Fields: title, category, description, …
+      await tester.enterText(find.byType(TextField).at(2), 'Hand-embroidered');
       await tester.pump();
-      expect(find.text('16/300'), findsOneWidget);
+      expect(find.text('16/500'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Add Service'));
-      await tester.tap(find.text('Add Service'));
+      await tester.ensureVisible(find.text('Add New Arrival'));
+      await tester.tap(find.text('Add New Arrival'));
       await tester.pump();
-      expect(find.text('Remove Service'), findsNWidgets(2));
-      await tester.ensureVisible(find.text('Remove Service').last);
-      await tester.tap(find.text('Remove Service').last);
+      expect(find.text('Remove New Arrival'), findsNWidgets(2));
+      await tester.ensureVisible(find.text('Remove New Arrival').last);
+      await tester.tap(find.text('Remove New Arrival').last);
       await tester.pump();
-      expect(find.text('Remove Service'), findsOneWidget);
+      expect(find.text('Remove New Arrival'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Choose Files'));
       await tester.tap(find.text('Choose Files'));

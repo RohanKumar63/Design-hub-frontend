@@ -83,6 +83,10 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       ).showSnackBar(const SnackBar(content: Text('A new OTP has been sent')));
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Something went wrong. Please try again.');
+      }
     }
   }
 
@@ -101,6 +105,10 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       );
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Something went wrong. Please try again.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

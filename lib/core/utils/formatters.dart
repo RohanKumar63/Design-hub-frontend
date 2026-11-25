@@ -183,6 +183,19 @@ abstract final class Formatters {
   }
 
   /// ₹1,250 (no decimals when the amount is whole).
+  /// Service price range: 15000, 25000 → "₹15,000 – ₹25,000". No [max]
+  /// (or not above [min]) → a single price "₹15,000". [compact] shortens
+  /// for narrow cards: "₹15K – ₹25K".
+  static String priceRange(num min, num? max, {bool compact = false}) {
+    String f(num v) => compact ? compactRupees(v) : rupees(v);
+    if (max == null || max <= min) return f(min);
+    return '${f(min)} – ${f(max)}';
+  }
+
+  /// 15000 → "₹15K", 4500 → "₹4.5K", 900 → "₹900".
+  static String compactRupees(num amount) =>
+      '₹${NumberFormat.compact(locale: 'en').format(amount)}';
+
   static String rupees(num amount) => NumberFormat.currency(
     locale: 'en_IN',
     symbol: '₹',

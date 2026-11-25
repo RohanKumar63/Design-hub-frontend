@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/di/services.dart';
@@ -6,11 +7,13 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/session/session.dart';
+import '../../../../../core/utils/names.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
+import '../../../account/domain/user_account.dart';
 
 /// Data carried over from the sign-up screen.
 class ProfileSetupArgs {
@@ -23,20 +26,21 @@ class ProfileSetupArgs {
 enum _Gender { male, female, preferNot }
 
 class _Interest {
-  const _Interest(this.label, this.iconAsset);
+  const _Interest(this.interest, this.iconAsset);
 
-  final String label;
+  final FashionInterest interest;
   final String iconAsset;
+
+  String get label => interest.label;
 }
 
 // TODO(confirm): Ethnic Wear / Indo-Western use a placeholder circle-x icon in Figma.
 const _interests = [
-  _Interest('Ethnic Wear', AppIcons.sparkles),
-  _Interest('Western Wear', AppIcons.shirt),
-  _Interest('Indo-Western', AppIcons.gem),
-  _Interest('Bridal Wear', AppIcons.bellRing),
-  _Interest('Occasion Wear', AppIcons.calendar),
-  _Interest('Custom Design', AppIcons.scissors),
+  _Interest(FashionInterest.ethnicWear, AppIcons.sparkles),
+  _Interest(FashionInterest.westernWear, AppIcons.shirt),
+  _Interest(FashionInterest.indoWestern, AppIcons.gem),
+  _Interest(FashionInterest.bridalWear, AppIcons.bellRing),
+  _Interest(FashionInterest.customDesign, AppIcons.scissors),
 ];
 
 /// Step 4: tell us about yourself (Figma 49:115).
@@ -59,6 +63,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   String _city = Session.city;
   List<String> _cities = const [];
   bool _agreed = true;
+  bool _busy = false;
 
   /// Loaded when the picker is first opened.
   Future<void> _loadCities() async {
@@ -76,9 +81,42 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     super.dispose();
   }
 
-  void _continue() {
+  Future<void> _continue() async {
+    if (_busy) return;
     final name = _name.text.trim();
-    // TODO(backend): save the profile (gender, interests) to the API.
+    // The name is optional here, but a typed one must be a real name.
+    final problem = name.isEmpty ? null : nameProblem(name);
+    if (problem != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(problem)));
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await Services.instance.userAccount.saveSetup(
+        gender: switch (_gender) {
+          _Gender.male => Gender.male,
+          _Gender.female => Gender.female,
+          _Gender.preferNot => Gender.preferNot,
+          null => null,
+        },
+        city: _city,
+        interests: {
+          for (final i in _interests)
+            if (_selected.contains(i.label)) i.interest,
+        },
+      );
+    } on AccountException catch (e) {
+      if (mounted) {
+        setState(() => _busy = false);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(e.message)));
+      }
+      return;
+    }
+    if (!mounted) return;
     Session.update(fullName: name.isEmpty ? null : name, city: _city);
     context.go(
       AppRoutes.success,
@@ -91,7 +129,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     if (!mounted || _cities.isEmpty) return;
     final city = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -126,7 +164,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Widget build(BuildContext context) {
     final email = widget.args.email;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.authBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -193,6 +231,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             child: TextField(
                               controller: _name,
                               keyboardType: TextInputType.name,
+                              inputFormatters: [
+                                LengthLimitingTextInputFormatter(maxNameLength),
+                              ],
                               textCapitalization: TextCapitalization.words,
                               textInputAction: TextInputAction.done,
                               autofillHints: const [AutofillHints.name],
@@ -357,8 +398,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       labelStyle: AppText.body(
                         size: 15,
                         weight: FontWeight.w600,
-                        color: AppColors.background,
+                        color: AppColors.authBackground,
                       ),
+                      loading: _busy,
                       onPressed: _continue,
                     ),
                   ],
@@ -402,7 +444,7 @@ class _Box extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     constraints: const BoxConstraints(minHeight: 44),
     decoration: BoxDecoration(
-      color: AppColors.background,
+      color: AppColors.authBackground,
       borderRadius: BorderRadius.circular(8),
       border: Border.all(color: AppColors.border),
     ),
@@ -464,7 +506,7 @@ class _GenderOption extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           decoration: BoxDecoration(
-            color: AppColors.background,
+            color: AppColors.authBackground,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: selected ? AppColors.primary : AppColors.border,
@@ -510,7 +552,7 @@ class _InterestChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.background : AppColors.primaryDark;
+    final color = selected ? AppColors.authBackground : AppColors.primaryDark;
     return Semantics(
       button: true,
       selected: selected,
@@ -520,7 +562,7 @@ class _InterestChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.primary : AppColors.background,
+            color: selected ? AppColors.primary : AppColors.authBackground,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: selected ? AppColors.primary : AppColors.border,

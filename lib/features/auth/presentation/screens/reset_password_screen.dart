@@ -74,6 +74,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       context.go(AppRoutes.loginFor(Session.role));
     } on AuthException catch (e) {
       if (mounted) setState(() => _confirmError = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _confirmError = 'Something went wrong. Please try again.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

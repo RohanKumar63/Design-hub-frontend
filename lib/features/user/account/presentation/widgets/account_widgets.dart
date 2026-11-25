@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -193,38 +194,38 @@ class AccountCard extends StatelessWidget {
   const AccountCard({
     super.key,
     required this.children,
-    this.color = AppColors.background,
+    this.color = AppColors.card,
     this.border = true,
   });
 
   final List<Widget> children;
   final Color color;
+
+  /// Raised (soft shadow) when true; flat when false (a tinted panel such
+  /// as Delete Account).
   final bool border;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: color,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: border
-            ? const BorderSide(color: AppColors.border)
-            : BorderSide.none,
+    final shape = BorderRadius.circular(AppDecor.radius);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: shape,
+        boxShadow: border ? AppDecor.cardShadows : null,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0)
-              const Divider(
-                height: 1,
-                indent: 10,
-                endIndent: 10,
-                color: AppColors.border,
-              ),
-            children[i],
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: shape,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) const Divider(height: 1, indent: 64, endIndent: 16),
+              children[i],
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -499,10 +500,18 @@ class AccountButton extends StatelessWidget {
 
 /// Centered spinner / retry message while a page's data loads.
 class AccountLoad extends StatelessWidget {
-  const AccountLoad({super.key, this.failed = false, this.onRetry});
+  const AccountLoad({
+    super.key,
+    this.failed = false,
+    this.onRetry,
+    this.message,
+  });
 
   final bool failed;
   final VoidCallback? onRetry;
+
+  /// Why it failed (e.g. "The server is offline…"); `null` = generic.
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -510,16 +519,34 @@ class AccountLoad extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 60),
       child: Center(
         child: failed
-            ? TextButton(
-                onPressed: onRetry,
-                child: Text(
-                  'Could not load. Retry',
-                  style: AppText.body(
-                    size: 14,
-                    weight: FontWeight.w600,
-                    color: AppColors.primary,
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (message case final m? when m.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        m,
+                        textAlign: TextAlign.center,
+                        style: AppText.body(
+                          size: 13,
+                          color: AppColors.textSecondary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  TextButton(
+                    onPressed: onRetry,
+                    child: Text(
+                      message == null ? 'Could not load. Retry' : 'Retry',
+                      style: AppText.body(
+                        size: 14,
+                        weight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               )
             : const CircularProgressIndicator(color: AppColors.primary),
       ),

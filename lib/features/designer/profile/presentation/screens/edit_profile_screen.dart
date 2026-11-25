@@ -52,6 +52,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _profession = TextEditingController();
   final _location = TextEditingController();
   final _phone = TextEditingController();
+  final _assistant = TextEditingController();
   final _email = TextEditingController();
   final _website = TextEditingController();
   final _bio = TextEditingController();
@@ -83,6 +84,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _profession,
       _location,
       _phone,
+      _assistant,
       _email,
       _website,
       _bio,
@@ -106,6 +108,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _profession.text = p.profession;
       _location.text = p.location;
       _phone.text = p.phone;
+      _assistant.text = p.assistantPhone;
       _email.text = p.email;
       _website.text = p.website ?? '';
       _bio.text = p.bio;
@@ -167,10 +170,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   /// A value is a usable link when it has a host (a scheme is added if the
   /// user left it out).
+  /// A web link to a real site: http(s) and a host like `name.in`
+  /// (not `.com`, `studio.`, or an ftp / other kind of link).
   static bool _validLink(String v) {
     final uri = Uri.tryParse(v.contains('://') ? v : 'https://$v');
-    return uri != null && uri.host.contains('.');
+    if (uri == null || !(uri.scheme == 'http' || uri.scheme == 'https')) {
+      return false;
+    }
+    return _host.hasMatch(uri.host);
   }
+
+  static final _host = RegExp(r'^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$');
 
   static String _normalizeLink(String v) {
     final t = v.trim();
@@ -188,7 +198,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
     if (_location.text.trim().isEmpty) e['location'] = 'Enter your location';
     final digits = _phone.text.replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 10) e['phone'] = 'Enter a valid phone number';
+    // 10 digits, or with a country code (+91…): at most 13.
+    if (digits.length < 10 || digits.length > 13) {
+      e['phone'] = 'Enter a valid phone number';
+    }
+    final assistant = _assistant.text.replaceAll(RegExp(r'\D'), '');
+    if (assistant.isNotEmpty) {
+      if (assistant.length < 10 || assistant.length > 13) {
+        e['assistant'] = 'Enter a valid phone number';
+      } else if (assistant == digits) {
+        e['assistant'] = 'Use a different number from your own';
+      }
+    }
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_email.text.trim())) {
       e['email'] = 'Enter a valid email';
     }
@@ -221,6 +242,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       location: _location.text.trim(),
       email: _email.text.trim(),
       phone: _phone.text.trim(),
+      assistantPhone: _assistant.text.trim(),
       bio: _bio.text.trim(),
       website: _normalizeLink(_website.text),
       socialLinks: {
@@ -266,6 +288,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _profession.text != p.profession ||
         _location.text != p.location ||
         _phone.text != p.phone ||
+        _assistant.text != p.assistantPhone ||
         _email.text != p.email ||
         _website.text != (p.website ?? '') ||
         _bio.text != p.bio ||
@@ -430,6 +453,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
           ),
         ],
+      ),
+      const SizedBox(height: 16),
+      field(
+        'assistant',
+        'Assistant Number',
+        _assistant,
+        icon: AppIcons.headset,
+        required: false,
+        type: TextInputType.phone,
+      ),
+      const SizedBox(height: 6),
+      Text(
+        'Optional. A second number customers can call, e.g. your store '
+        'assistant. Shown on your store page and on their bookings.',
+        style: AppText.body(size: 12, color: AppColors.textSecondary),
       ),
       const SizedBox(height: 16),
       Row(

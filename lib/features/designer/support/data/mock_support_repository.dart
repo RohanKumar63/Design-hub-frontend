@@ -26,8 +26,8 @@ class MockSupportRepository implements SupportRepository {
     ),
     SupportTopic(
       id: 'services',
-      title: 'Services',
-      subtitle: 'Add, edit, or manage your services',
+      title: 'Collections',
+      subtitle: 'Add, edit, or manage your collections',
       icon: 'grid',
     ),
     SupportTopic(
@@ -141,7 +141,7 @@ class MockSupportRepository implements SupportRepository {
         ),
         ArticleStep(
           title: 'Client review',
-          body: 'The client is invited to rate and review your service.',
+          body: 'The client is invited to rate and review your work.',
         ),
       ],
     ),
@@ -163,16 +163,16 @@ class MockSupportRepository implements SupportRepository {
     ),
     SupportArticle(
       id: 'add-service',
-      title: 'How do I add a new service?',
-      summary: 'List a new service with price and delivery time.',
+      title: 'How do I add a new collection?',
+      summary: 'List a new collection with price and delivery time.',
       updatedAt: DateTime(2025, 8, 12),
       steps: const [
         ArticleStep(
-          title: 'Open Services',
-          body: 'Tap Services in the bottom navigation bar.',
+          title: 'Open Collections',
+          body: 'Tap Collections in the bottom navigation bar.',
         ),
         ArticleStep(
-          title: 'Add New Service',
+          title: 'Add New Collection',
           body: 'Fill in the details, add photos and save.',
         ),
       ],

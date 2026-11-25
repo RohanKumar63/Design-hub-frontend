@@ -41,8 +41,12 @@ abstract final class AppColors {
 
   // ── Surfaces ────────────────────────────────────────────────────────────
 
-  /// Page / scaffold background.
-  static const Color background = Color(0xFFF9F7F3);
+  /// Page / scaffold background: a soft warm grey, so the white cards
+  /// (raised with [cardShadow], no outline) stand out from it.
+  static const Color background = Color(0xFFF5F3EF);
+
+  /// Login, sign-up and welcome pages keep their original ivory page.
+  static const Color authBackground = Color(0xFFF9F7F3);
 
   /// Sheets, dialogs, raised panels.
   static const Color surface = Color(0xFFFFFFFF);
@@ -134,6 +138,11 @@ abstract final class AppColors {
   /// Card and bar shadows.
   static const Color shadow = Color(0x0F0C2219); // primaryDark 6 %
 
+  /// Soft card shadow: a wide, faint one plus a tight contact one
+  /// ([AppDecor.cardShadows]).
+  static const Color cardShadow = Color(0x140C2219); // primaryDark 8 %
+  static const Color cardShadowTight = Color(0x0A0C2219); // primaryDark 4 %
+
   /// Secondary text and icons on dark media / scrims (white 80 %).
   static const Color onScrimMuted = Color(0xCCFFFFFF);
 
@@ -143,6 +152,10 @@ abstract final class AppColors {
   // ── Special cases (artwork and third-party brands, not palette roles) ──
 
   /// Logo emblem glow and inner disc (part of the logo artwork).
+  /// Opening animation background (matches the native launch screen, so
+  /// there is no flash between them).
+  static const Color splashBackground = Color(0xFFFEFCFF);
+
   static const Color logoGlow = Color(0xFFFAF5EB);
   static const Color logoInner = Color(0xFFF4F1E6);
 

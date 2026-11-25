@@ -3,6 +3,7 @@ import 'package:design_hub/core/session/user_role.dart';
 import 'package:design_hub/features/user/account/data/mock_user_account_repository.dart';
 import 'package:design_hub/core/utils/formatters.dart';
 import 'package:design_hub/core/widgets/app_image.dart';
+import 'package:design_hub/app/di/services.dart';
 import 'package:design_hub/features/user/bookings/data/mock_booking_repository.dart';
 import 'package:design_hub/features/user/bookings/presentation/screens/bookings_screen.dart';
 import 'package:design_hub/features/user/profile/data/mock_profile_repository.dart';
@@ -35,6 +36,10 @@ void main() {
     });
     test('rupees and empty-count text', () {
       expect(Formatters.rupees(0), '₹0');
+      expect(Formatters.priceRange(15000, 25000), '₹15,000 – ₹25,000');
+      expect(Formatters.priceRange(15000, null), '₹15,000');
+      expect(Formatters.priceRange(15000, 15000), '₹15,000');
+      expect(Formatters.priceRange(15000, 25000, compact: true), '₹15K – ₹25K');
       expect(Formatters.rupees(1250), '₹1,250');
       expect(
         Formatters.countOrEmpty(
@@ -140,13 +145,21 @@ void main() {
       addTearDown(Session.signOut);
       await tester.pumpWidget(_host(const ProfileScreen()));
       await tester.pump(const Duration(seconds: 1));
+      // The Following section loads after the profile.
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text('Meera Rao'), findsOneWidget);
-      expect(find.text('₹0'), findsOneWidget);
+      // No Wallet tile on the profile any more.
+      expect(find.text('Wallet'), findsNothing);
       expect(find.text('No saved items'), findsOneWidget);
       expect(find.text('Complete your profile'), findsOneWidget);
     });
 
     testWidgets('populated account: real values, no banner', (tester) async {
+      Services.instance = Services.mock();
+      // One heart saved anywhere shows on the Wishlist tile.
+      await tester.runAsync(
+        () => Services.instance.wishlist.toggle('aarna-couture'),
+      );
       await tester.pumpWidget(
         _host(
           const ProfileScreen(
@@ -155,9 +168,14 @@ void main() {
         ),
       );
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('₹1,250'), findsOneWidget);
-      expect(find.text('5 saved items'), findsOneWidget);
-      expect(find.text('3 bookings'), findsOneWidget);
+      // The Following section loads after the profile.
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('₹1,250'), findsNothing);
+      expect(find.text('1 saved item'), findsOneWidget);
+      // Bookings tile was replaced by Coins.
+      expect(find.text('Coins'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^\d+ coins$')), findsOneWidget);
+      expect(find.text('Bookings'), findsNothing);
       expect(find.text('Complete your profile'), findsNothing);
     });
   });

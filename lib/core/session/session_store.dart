@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -52,37 +53,50 @@ class MemorySessionStore implements SessionStore {
 /// phone's first unlock and only on this device (never synced or restored
 /// to another phone).
 class SecureSessionStore implements SessionStore {
-  SecureSessionStore({FlutterSecureStorage? storage})
-    : _storage =
-          storage ??
-          const FlutterSecureStorage(
-            aOptions: AndroidOptions(),
-            iOptions: IOSOptions(
-              accessibility: KeychainAccessibility.first_unlock_this_device,
-              synchronizable: false,
-            ),
-          );
+  SecureSessionStore({
+    FlutterSecureStorage? storage,
+    bool? keychainOutlivesUninstall,
+  }) : _keychainOutlivesUninstall = keychainOutlivesUninstall ?? Platform.isIOS,
+       _storage =
+           storage ??
+           const FlutterSecureStorage(
+             aOptions: AndroidOptions(),
+             iOptions: IOSOptions(
+               accessibility: KeychainAccessibility.first_unlock_this_device,
+               synchronizable: false,
+             ),
+           );
 
   final FlutterSecureStorage _storage;
+
+  /// iOS: the Keychain survives an uninstall (tests can force it).
+  final bool _keychainOutlivesUninstall;
 
   static const _userKey = 'session.user';
   static const _accessKey = 'session.accessToken';
   static const _refreshKey = 'session.refreshToken';
 
-  /// Plain (not secret) flag in app preferences. The iOS Keychain outlives
-  /// an uninstall; when this flag is missing the app was (re)installed, so
-  /// any old login left in the Keychain is wiped instead of reused.
+  /// Plain (not secret) flag in app preferences. iOS only: the Keychain
+  /// outlives an uninstall, so when this flag is missing the app was
+  /// (re)installed and any old login left in the Keychain is wiped instead
+  /// of reused. Android deletes everything on uninstall, so it skips this.
   static const _installedFlag = 'app.installed';
 
   bool _checkedInstall = false;
 
+  /// Never throws: if the check itself fails, the saved login is kept
+  /// (a failed check must not log anyone out).
   Future<void> _wipeAfterReinstall() async {
-    if (_checkedInstall) return;
+    if (_checkedInstall || !_keychainOutlivesUninstall) return;
     _checkedInstall = true;
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(_installedFlag) ?? false) return;
-    await _storage.deleteAll();
-    await prefs.setBool(_installedFlag, true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_installedFlag) ?? false) return;
+      await _storage.deleteAll();
+      await prefs.setBool(_installedFlag, true);
+    } catch (_) {
+      // Preferences unavailable: keep the login.
+    }
   }
 
   @override
@@ -102,11 +116,15 @@ class SecureSessionStore implements SessionStore {
             ? null
             : AuthTokens(accessToken: access, refreshToken: refresh),
       );
+    } on FormatException {
+      return _corrupt();
+    } on TypeError {
+      return _corrupt();
     } catch (e) {
-      // Unreadable (e.g. keys reset by the OS): start signed out, and do
-      // not leave half-readable data behind.
-      if (kDebugMode) debugPrint('Session restore failed; signing out.');
-      await clear();
+      // Storage briefly unavailable (or a plugin error): start signed out
+      // this time but KEEP the saved login, so the next launch still
+      // restores it. Only corrupt data is wiped.
+      if (kDebugMode) debugPrint('Session restore failed: $e');
       return null;
     }
   }
@@ -126,6 +144,13 @@ class SecureSessionStore implements SessionStore {
       await _storage.write(key: _accessKey, value: t.accessToken);
       await _storage.write(key: _refreshKey, value: t.refreshToken);
     }
+  }
+
+  /// The saved login cannot be decoded: wipe it and start signed out.
+  Future<StoredSession?> _corrupt() async {
+    if (kDebugMode) debugPrint('Saved session unreadable; cleared.');
+    await clear();
+    return null;
   }
 
   @override

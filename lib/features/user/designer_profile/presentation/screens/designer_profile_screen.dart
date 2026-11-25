@@ -9,7 +9,9 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../designer/content/domain/content_models.dart';
 import '../../../../designer/content/presentation/screens/my_reels_screen.dart'
@@ -26,6 +28,8 @@ import '../widgets/posts_tab.dart';
 import '../widgets/reels_tab.dart';
 import '../widgets/service_detail_dialog.dart';
 import '../widgets/store_tab.dart';
+import '../../../wishlist/presentation/wishlist_heart.dart';
+import '../../../auth/presentation/require_account.dart';
 
 /// Designer store page with Store / Posts / Reels tabs: full-width banner
 /// with floating Back, Share and "..." buttons, header, tabs, tab content and
@@ -72,8 +76,9 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   int _postsRevision = 0;
 
   bool get _isOwner => widget.viewer == StoreViewer.owner;
-  // TODO(confirm): persist the wishlist via a favourites repository.
-  bool _saved = false;
+
+  /// Saved in the app-wide wishlist (same heart state as every card).
+  bool get _saved => Services.instance.wishlist.isSaved(widget.designerId);
 
   /// The banner has scrolled away: the top buttons get a solid bar and the
   /// status bar dark icons.
@@ -112,10 +117,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                 ),
                 onTap: () {
                   Navigator.of(sheet).pop();
-                  setState(() => _saved = !_saved);
-                  _toast(
-                    _saved ? 'Saved to wishlist' : 'Removed from wishlist',
-                  );
+                  toggleWishlist(context, widget.designerId, announce: true);
                 },
               ),
             ],
@@ -129,6 +131,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   void initState() {
     super.initState();
     _follows.ensureLoaded().ignore();
+    Services.instance.wishlist.ensureLoaded().ignore();
   }
 
   @override
@@ -142,6 +145,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   }
 
   Future<void> _toggleFollow() async {
+    if (!await requireAccount(context, reason: 'follow designers')) return;
     final ok = await _follows.toggle(widget.designerId);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context)
@@ -217,8 +221,12 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   /// The last loaded profile (for the footer's Get Directions and Share).
   DesignerProfile? _loaded;
 
+  /// Also rebuilds the footer, which shows the distance once it is known.
   Future<DesignerProfile> _load() =>
-      _repository.loadProfile(widget.designerId).then((p) => _loaded = p);
+      _repository.loadProfile(widget.designerId).then((p) {
+        if (mounted) setState(() => _loaded = p);
+        return p;
+      });
 
   Future<void> _directions() async {
     final p = _loaded;
@@ -256,11 +264,24 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
 
   Widget _footer() {
     if (!_isOwner) {
-      return ProfileFooter(
-        withDirections: _tab == DesignerTab.store,
-        onDirections: _directions,
-        onBook: () =>
-            context.push(AppRoutes.bookAppointment(widget.designerId)),
+      // Book Appointment only while booking is switched on; without it
+      // the Store tab keeps Get Directions and the other tabs have none.
+      return BookingFeature(
+        builder: (context, booking) => ProfileFooter(
+          withDirections: _tab == DesignerTab.store,
+          onDirections: _directions,
+          // Only what is known: no "0.0 km · ~ 0 min drive".
+          distanceLabel: switch (_loaded) {
+            final p? when p.distanceKm > 0 => [
+              Formatters.distanceShort(p.distanceKm),
+              if (p.driveMinutes > 0) Formatters.driveTime(p.driveMinutes),
+            ].join(' · '),
+            _ => null,
+          },
+          onBook: booking
+              ? () => context.push(AppRoutes.bookAppointment(widget.designerId))
+              : null,
+        ),
       );
     }
     // The owner does not book themselves; Post / Reels get Create.
@@ -326,6 +347,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                             onReel: _openReel,
                             onComingSoon: _comingSoon,
                             onSocial: _openLink,
+                            onDirections: _directions,
                             owner: _isOwner
                                 ? _OwnerTools(
                                     postsRevision: _postsRevision,
@@ -358,6 +380,8 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                       ),
                 onShare: _shareStore,
                 onMore: _isOwner ? null : _more,
+                title: _loaded?.name,
+                area: _loaded?.area,
               ),
             ),
           ],
@@ -392,6 +416,7 @@ class _Body extends StatelessWidget {
     required this.onReel,
     required this.onComingSoon,
     required this.onSocial,
+    required this.onDirections,
     this.owner,
   });
 
@@ -403,6 +428,9 @@ class _Body extends StatelessWidget {
   final ValueChanged<DesignerReel> onReel;
   final ValueChanged<String> onComingSoon;
   final ValueChanged<StoreSocialLink> onSocial;
+
+  /// "Map ↗" on Store Information.
+  final VoidCallback onDirections;
 
   /// `null` for customers.
   final _OwnerTools? owner;
@@ -439,12 +467,12 @@ class _Body extends StatelessWidget {
             DesignerTab.store => StoreTab(
               profile: p,
               onViewAll: (section) => switch (section) {
-                'Portfolio' => context.push(AppRoutes.portfolio(p.id)),
+                'Collection' => context.push(AppRoutes.portfolio(p.id)),
                 // The owner manages services on their Services tab.
-                'Our Services' when owner != null => context.go(
+                'Our New Arrivals' when owner != null => context.go(
                   AppRoutes.designerServices,
                 ),
-                'Our Services' => context.push(
+                'Our New Arrivals' => context.push(
                   AppRoutes.storeServiceList(
                     GoRouterState.of(context).uri.path,
                   ),
@@ -461,6 +489,7 @@ class _Body extends StatelessWidget {
                       ),
               ),
               onFullProfile: (o) => showDesignerAbout(context, o),
+              onMap: onDirections,
               onSocial: onSocial,
               onPortfolio: (item) {
                 final collection = item.collectionId;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/widgets/expandable_text.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../app/di/services.dart';
@@ -9,9 +10,12 @@ import '../../../../../core/session/session.dart';
 
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/app_surfaces.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../../shell/presentation/widgets/designer_top_bar.dart';
@@ -40,6 +44,11 @@ class _MenuItem {
 
   /// Signs out instead of opening a page.
   final bool isLogout;
+
+  /// Availability and Booking Calendar: only while booking is on.
+  bool get needsBooking =>
+      route == AppRoutes.designerAvailability ||
+      route == AppRoutes.designerProfileCalendar;
 }
 
 // Fixed navigation entries of the app, not backend data.
@@ -91,6 +100,18 @@ const _menu = [
     'Help & Support',
     'Get answers or reach out to our team',
     route: AppRoutes.designerSupport,
+  ),
+  _MenuItem(
+    AppIcons.fileText,
+    'Terms & Conditions',
+    'The rules for designers on Flaunze',
+    route: AppRoutes.designerTerms,
+  ),
+  _MenuItem(
+    AppIcons.shieldCheck,
+    'Privacy Policy',
+    'How we use your information',
+    route: AppRoutes.designerPrivacy,
   ),
   _MenuItem(
     AppIcons.trash2,
@@ -227,10 +248,31 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       )
                     else ...[
                       _ProfileCard(profile: _profile!, onEdit: _edit),
-                      const SizedBox(height: 10),
-                      for (final item in _menu) ...[
-                        _MenuRow(item: item, onTap: () => _open(item)),
-                        const SizedBox(height: 10),
+                      const SizedBox(height: 24),
+                      // Settings in one raised card, then the destructive
+                      // rows (Log Out, …) in their own.
+                      for (final (label, destructive) in const [
+                        ('Store & settings', false),
+                        ('Account', true),
+                      ]) ...[
+                        SettingsGroup(
+                          label: label,
+                          children: [
+                            for (final item in _menu)
+                              if ((item.destructive || item.isLogout) ==
+                                      destructive &&
+                                  (!item.needsBooking ||
+                                      AppFeatures.instance.booking))
+                                SettingsTile(
+                                  icon: item.icon,
+                                  title: item.title,
+                                  subtitle: item.subtitle,
+                                  destructive: destructive,
+                                  onTap: () => _open(item),
+                                ),
+                          ],
+                        ),
+                        const SizedBox(height: 22),
                       ],
                     ],
                   ],
@@ -363,14 +405,7 @@ class _ProfileCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: [...AppDecor.cardShadows],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,7 +436,8 @@ class _ProfileCard extends StatelessWidget {
           ),
           if (p.bio.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text(
+            // 3 lines, then "more" (a long bio filled the whole card).
+            ExpandableText(
               p.bio,
               style: AppText.body(
                 size: 12,
@@ -586,90 +622,9 @@ class _Details extends StatelessWidget {
         if (p.location.isNotEmpty) line(AppIcons.mapPin, p.location),
         if (p.email.isNotEmpty) line(AppIcons.mail, p.email),
         if (p.phone.isNotEmpty) line(AppIcons.phone, p.phone),
+        if (p.assistantPhone.isNotEmpty)
+          line(AppIcons.headset, 'Assistant: ${p.assistantPhone}'),
       ],
-    );
-  }
-}
-
-class _MenuRow extends StatelessWidget {
-  const _MenuRow({required this.item, required this.onTap});
-
-  final _MenuItem item;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final d = item.destructive;
-    return Material(
-      color: d ? AppColors.errorBg : AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: d ? AppColors.border : AppColors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: d ? AppColors.surface : AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Center(
-                  child: AppIcon(
-                    item.icon,
-                    size: 18,
-                    color: d ? AppColors.error : AppColors.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            item.title,
-                            style: AppText.body(
-                              size: 14,
-                              weight: FontWeight.w600,
-                              color: d
-                                  ? AppColors.error
-                                  : AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      item.subtitle,
-                      style: AppText.body(
-                        size: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              AppIcon(
-                AppIcons.chevronRight,
-                size: 16,
-                color: d ? AppColors.error : AppColors.textSecondary,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

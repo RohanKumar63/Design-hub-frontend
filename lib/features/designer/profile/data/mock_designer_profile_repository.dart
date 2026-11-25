@@ -31,7 +31,23 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
     final user = Session.user?.designerId != null
         ? Session.user!
         : MockAccounts.designer.user;
-    final store = MockBackend.designer(user.designerId!)!;
+    final store = MockBackend.designer(MockBackend.currentDesignerId);
+    if (store == null) {
+      // Production: nothing invented; the server's answer fills it in.
+      return DesignerProfile(
+        fullName: user.fullName,
+        displayName: '',
+        profession: '',
+        location: '',
+        email: user.email,
+        phone: user.phone ?? '',
+        assistantPhone: '',
+        bio: '',
+        website: '',
+        socialLinks: const {},
+        avatarUrl: user.avatarUrl,
+      );
+    }
     return DesignerProfile(
       fullName: user.fullName,
       displayName: store.name,
@@ -39,6 +55,7 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
       location: store.city,
       email: user.email,
       phone: user.phone ?? '',
+      assistantPhone: MockBackend.assistantPhoneOf(store.id) ?? '',
       bio: store.bio,
       website: MockBackend.linksOf(store.id)['website'] ?? '',
       socialLinks: {
@@ -73,8 +90,7 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
     // The real backend uploads the picked photos and returns their URLs;
     // the mock keeps the current ones.
     // The "server" keeps the account and the store in step.
-    final storeId =
-        Session.user?.designerId ?? MockAccounts.designer.user.designerId!;
+    final storeId = MockBackend.currentDesignerId;
     MockBackend.updateDesigner(
       storeId,
       name: profile.displayName,
@@ -89,6 +105,7 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
         MockBackend.ownerOf(store).copyWith(name: profile.fullName),
       );
     }
+    MockBackend.updateAssistantPhone(storeId, profile.assistantPhone);
     MockBackend.updateSocialLinks(storeId, {
       for (final MapEntry(:key, :value) in profile.socialLinks.entries)
         if (value.trim().isNotEmpty) _key(key): value.trim(),

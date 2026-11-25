@@ -31,12 +31,8 @@ class MockFeedRepository implements FeedRepository {
   @override
   Future<FeedPage> loadFeed(FeedFilter filter) async {
     await _guard();
-    final followingIds = await follows.loadFollowing();
-    final followed = [
-      for (final d in MockBackend.designers)
-        if (followingIds.contains(d.id))
-          FollowedDesigner(id: d.id, handle: d.handle, avatarUrl: d.avatarUrl),
-    ];
+    final followed = await follows.loadFollowedStores();
+    final followingIds = {for (final d in followed) d.id};
     if (simulateEmpty) return FeedPage(followed: followed, posts: const []);
 
     final all = _posts(MockBackend.designers);

@@ -7,8 +7,10 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/simple_page.dart';
 import '../domain/legal.dart';
 
-/// Terms & Conditions / Privacy Policy (`/legal/terms`, `/legal/privacy`).
-/// Opened from both sign-ups and Data & Privacy; works signed out.
+/// Terms & Conditions / Privacy Policy. Customers: `/legal/terms`,
+/// `/legal/privacy` (sign-up, Data & Privacy). Designers:
+/// `/legal/designer-terms`, `/legal/designer-privacy` (designer sign-up,
+/// My Profile). Works signed out.
 class LegalScreen extends StatefulWidget {
   const LegalScreen({super.key, required this.doc});
 
@@ -24,9 +26,7 @@ class _LegalScreenState extends State<LegalScreen> {
   @override
   Widget build(BuildContext context) {
     return SimplePage(
-      title: widget.doc == LegalDoc.terms
-          ? 'Terms & Conditions'
-          : 'Privacy Policy',
+      title: widget.doc.title,
       children: [
         AsyncView<LegalDocument>(
           future: _doc,

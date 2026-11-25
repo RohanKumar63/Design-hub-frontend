@@ -50,9 +50,10 @@ class _ReelVideoState extends State<ReelVideo> with WidgetsBindingObserver {
   bool _foreground = true;
 
   String? get _url {
-    final url = widget.videoUrl?.trim();
-    if (!ReelVideo.enabled || url == null) return null;
-    return url.startsWith('https://') || url.startsWith('http://') ? url : null;
+    if (!ReelVideo.enabled) return null;
+    // Server videos come as `/api/...` paths: made absolute like pictures.
+    final url = AppImage.resolve(widget.videoUrl);
+    return url != null && url.startsWith('http') ? url : null;
   }
 
   @override
@@ -89,7 +90,11 @@ class _ReelVideoState extends State<ReelVideo> with WidgetsBindingObserver {
   Future<void> _open() async {
     final url = _url;
     if (url == null) return;
-    final controller = VideoPlayerController.networkUrl(Uri.parse(url));
+    final controller = VideoPlayerController.networkUrl(
+      Uri.parse(url),
+      // The login token (and ngrok header) for the server's own videos.
+      httpHeaders: AppImage.headersFor(url) ?? const {},
+    );
     _controller = controller;
     try {
       await controller.initialize();
@@ -147,6 +152,9 @@ class _ReelVideoState extends State<ReelVideo> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final c = _controller;
     return GestureDetector(
+      // The whole reel takes taps, also where the playing video (a native
+      // texture) covers the poster: tap = pause, double tap = like.
+      behavior: HitTestBehavior.opaque,
       onTap: _togglePause,
       onDoubleTap: widget.onDoubleTap,
       child: Stack(
@@ -241,8 +249,11 @@ Future<bool> showVideoPreview(
   final VideoPlayerController controller;
   if (filePath != null && filePath.isNotEmpty) {
     controller = VideoPlayerController.file(File(filePath));
-  } else if (url != null && url.startsWith('http')) {
-    controller = VideoPlayerController.networkUrl(Uri.parse(url));
+  } else if (AppImage.resolve(url) case final u? when u.startsWith('http')) {
+    controller = VideoPlayerController.networkUrl(
+      Uri.parse(u),
+      httpHeaders: AppImage.headersFor(u) ?? const {},
+    );
   } else {
     return false;
   }

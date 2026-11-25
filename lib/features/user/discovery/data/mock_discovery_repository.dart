@@ -2,11 +2,47 @@ import '../../../../core/mock/fake_delay.dart';
 import '../../../../core/mock/mock_backend.dart';
 import '../domain/discovery_models.dart';
 import '../domain/discovery_repository.dart';
+import '../../../../core/mock/mock_media.dart';
 
 /// Home and search data built from [MockBackend], so every card carries a
 /// real designer id that opens that designer's own store. Toggle
 /// [simulateError] / [simulateEmpty] to see the error and empty states.
 class MockDiscoveryRepository implements DiscoveryRepository {
+  /// Sample home slides (mock builds only). Against the server Home shows
+  /// only the slides made in the admin panel (`GET /api/home` →
+  /// `heroSlides`), never these.
+  static const sampleSlides = [
+    HeroSlide(
+      id: 'bridal',
+      eyebrow: 'BRIDAL COLLECTION ——',
+      title: 'Design\nyour Dream Look',
+      subtitle:
+          'Discover verified designers\nnear you for every special moment.',
+      imageUrl: MockMedia.bridal01,
+    ),
+    HeroSlide(
+      id: 'festive',
+      eyebrow: 'FESTIVE EDIT ——',
+      title: 'Celebrate in\nTimeless Grace',
+      subtitle: 'Handcrafted sarees and lehengas\nfor all your celebrations.',
+      imageUrl: MockMedia.collectionFestive,
+    ),
+    HeroSlide(
+      id: 'bespoke',
+      eyebrow: 'BESPOKE ATELIER ——',
+      title: 'Crafted for\nYour Silhouette',
+      subtitle: 'Connect with top couturiers\nand bring your vision to life.',
+      imageUrl: MockMedia.serviceBridalStudio,
+    ),
+    HeroSlide(
+      id: 'heritage',
+      eyebrow: 'HERITAGE WEAVES ——',
+      title: 'Royal Craft &\nHeirloom Sarees',
+      subtitle: 'Discover authentic silks and\nartisanal weaves for life.',
+      imageUrl: MockMedia.collectionSaree,
+    ),
+  ];
+
   const MockDiscoveryRepository({
     this.simulateError = false,
     this.simulateEmpty = false,
@@ -114,7 +150,8 @@ class MockDiscoveryRepository implements DiscoveryRepository {
       final inBudget = d.services.any(
         (s) =>
             s.status == 'active' &&
-            s.price >= (f.minBudget ?? 0) &&
+            // The service's range overlaps the budget.
+            (s.priceMax ?? s.price) >= (f.minBudget ?? 0) &&
             s.price <= (f.maxBudget ?? double.infinity),
       );
       if (!inBudget) return false;
@@ -130,10 +167,42 @@ class MockDiscoveryRepository implements DiscoveryRepository {
   }
 
   @override
+  Future<List<StyleCategory>> loadStyleCategories({
+    required String city,
+  }) async {
+    await _guard(300);
+    if (simulateEmpty) return const [];
+    // Counted like a search for the style's tag (singular form too, so
+    // "Sarees" also finds "saree").
+    final near = MockBackend.nearby(limit: 1000);
+    int count(StyleCategory c) {
+      final word = (c.tag.isNotEmpty ? c.tag : c.name).toLowerCase();
+      final stem = word.endsWith('s')
+          ? word.substring(0, word.length - 1)
+          : word;
+      return near.where((d) => _searchText(d).contains(stem)).length;
+    }
+
+    return [
+      for (final c in MockBackend.styleCategories)
+        StyleCategory(
+          id: c.id,
+          name: c.name,
+          imageUrl: c.imageUrl,
+          tag: c.tag,
+          designerCount: count(c),
+        ),
+    ];
+  }
+
+  @override
   Future<SearchFilterOptions> loadFilterOptions() async {
     await _guard(150);
     return _filterOptions;
   }
+
+  /// Card data for [d] (also used by the wishlist mock).
+  static DesignerSummary summaryOf(MockDesigner d) => _summary(d);
 
   static DesignerSummary _summary(MockDesigner d) => DesignerSummary(
     id: d.id,
@@ -151,6 +220,7 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     category: d.categories.take(2).join(' · '),
     description: d.bio,
     logoUrl: d.avatarUrl,
+    isVerified: d.isVerified,
   );
 
   Future<void> _guard([int ms = 500]) async {
@@ -204,6 +274,7 @@ class MockDiscoveryRepository implements DiscoveryRepository {
       // session (the mock reads it from `Session`).
       nearbyDesigners: MockBackend.nearby().map(_summary).toList(),
       styleCategories: List.unmodifiable(MockBackend.styleCategories),
+      heroSlides: sampleSlides,
       stores:
           (MockBackend.nearby(limit: 20)
                 ..sort((a, b) => b.rating.compareTo(a.rating)))
@@ -233,6 +304,16 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     ];
     return ranked.take(_maxSuggestions).toList();
   }
+
+  @override
+  Future<List<DesignerSummary>> loadNearby({
+    required String city,
+    required int radiusKm,
+  }) => searchDesigners(
+    query: '',
+    city: city,
+    filters: DesignerFilters(maxDistanceKm: radiusKm),
+  );
 
   @override
   Future<List<DesignerSummary>> searchDesigners({

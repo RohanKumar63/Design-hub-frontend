@@ -69,7 +69,7 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
     final saved = await context.push<Object?>(AppRoutes.designerPortfolioNew);
     if (saved != null && mounted) {
       await _load();
-      _toast('Category added to your portfolio');
+      _toast('Category added to your collection');
     }
   }
 
@@ -183,7 +183,7 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
                       const DesignerLoading(color: AppColors.primary)
                     else if (_failed && _categories.isEmpty)
                       DesignerMessage(
-                        text: 'Could not load your portfolio.',
+                        text: 'Could not load your collection.',
                         actionLabel: 'Retry',
                         onAction: _load,
                         color: AppColors.primary,
@@ -223,7 +223,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'My Portfolio',
+                'My Collection',
                 style: AppText.heading(
                   size: 30,
                   weight: FontWeight.w700,
@@ -281,8 +281,7 @@ class _Summary extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
@@ -401,10 +400,9 @@ class _CategoryCard extends StatelessWidget {
     final count = '${c.photoCount} ${c.photoCount == 1 ? 'Photo' : 'Photos'}';
     return Material(
       color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.border),
-      ),
+      elevation: 3,
+      shadowColor: AppColors.cardShadow,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -544,7 +542,7 @@ class _Tips extends StatelessWidget {
     'Upload clear, high-quality images',
     'Show different types of designs',
     'Include close-up shots to highlight details',
-    'Keep your portfolio updated regularly',
+    'Keep your collection updated regularly',
   ];
 
   @override
@@ -554,8 +552,7 @@ class _Tips extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -578,12 +575,14 @@ class _Tips extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                'Tips for a Great Portfolio',
-                style: AppText.body(
-                  size: 13,
-                  weight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+              Expanded(
+                child: Text(
+                  'Tips for a Great Collection',
+                  style: AppText.body(
+                    size: 13,
+                    weight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],

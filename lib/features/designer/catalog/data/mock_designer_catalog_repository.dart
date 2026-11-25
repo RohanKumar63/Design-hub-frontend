@@ -19,9 +19,7 @@ class MockDesignerCatalogRepository implements DesignerCatalogRepository {
     'Ethnic Wear',
     'Western Wear',
     'Indo-Western',
-    'Occasion Wear',
     'Custom Design',
-    'Accessories',
   ]);
 
   @override
@@ -34,14 +32,7 @@ class MockDesignerCatalogRepository implements DesignerCatalogRepository {
   ]);
 
   @override
-  Future<List<String>> loadProfessions() => _list(const [
-    'Fashion Designer',
-    'Fashion Stylist',
-    'Costume Designer',
-    'Tailor / Couturier',
-    'Textile Designer',
-    'Jewellery Designer',
-  ]);
+  Future<List<String>> loadProfessions() => _list(const ['Fashion Designer']);
 
   @override
   Future<List<String>> loadDeliveryTimes() => _list(const [

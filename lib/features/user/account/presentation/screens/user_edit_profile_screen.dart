@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/network/api_client.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/constants/app_images.dart';
 import '../../../../../core/media/media_picker.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/utils/formatters.dart';
+import '../../../../../core/utils/names.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
@@ -37,8 +39,6 @@ class UserEditProfileScreen extends StatefulWidget {
 }
 
 class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
-  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
   UserAccountRepository get _repository =>
       widget.repository ?? Services.instance.userAccount;
 
@@ -49,9 +49,13 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
   List<String> _cities = const [];
   DateTime? _dob;
   Gender? _gender;
+  Set<FashionInterest> _interests = {};
   String _city = '';
   PickedImage? _newAvatar;
   bool _failed = false;
+
+  /// Why loading failed (the server's / network message), if known.
+  String? _error;
   bool _busy = false;
   bool _submitted = false;
   bool _dirty = false;
@@ -71,11 +75,15 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
   }
 
   Future<void> _load() async {
-    setState(() => _failed = false);
+    setState(() {
+      _failed = false;
+      _error = null;
+    });
     try {
       final (details, cities) = await (
         _repository.loadDetails(),
-        _repository.loadCities(),
+        // The city list (backend) is retried when City is tapped.
+        _repository.loadCities().catchError((Object _) => <String>[]),
       ).wait;
       if (!mounted) return;
       _name.text = details.fullName;
@@ -86,11 +94,21 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
         _cities = cities;
         _dob = details.dateOfBirth;
         _gender = details.gender;
+        _interests = {...details.interests};
         _city = details.city;
         _dirty = false;
       });
-    } catch (_) {
-      if (mounted) setState(() => _failed = true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _failed = true;
+          _error = switch (e) {
+            AccountException(:final message) => message,
+            ApiException(:final message) => message,
+            _ => null,
+          };
+        });
+      }
     }
   }
 
@@ -101,11 +119,7 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
 
   // ---- Validation (shown after the first Save tap) ----
 
-  String? get _nameError =>
-      _name.text.trim().isEmpty ? 'Enter your full name' : null;
-  String? get _emailError => _emailPattern.hasMatch(_email.text.trim())
-      ? null
-      : 'Enter a valid email address';
+  String? get _nameError => nameProblem(_name.text);
 
   /// Optional, but if given it must have 10 digits (after +91).
   String? get _phoneError {
@@ -155,6 +169,16 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
   }
 
   Future<void> _pickCity() async {
+    if (_cities.isEmpty) {
+      try {
+        final cities = await _repository.loadCities();
+        if (mounted) setState(() => _cities = cities);
+      } catch (_) {}
+      if (!mounted) return;
+      if (_cities.isEmpty) {
+        return accountToast(context, 'Could not load cities. Try again.');
+      }
+    }
     final choice = await showOptionPicker(
       context,
       title: 'City',
@@ -164,9 +188,27 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
     if (choice != null && mounted) _change(() => _city = choice);
   }
 
+  /// Multi-select sheet for the fashion interests. [forSave]: opened
+  /// because the server needs one to save; the sheet says so and, once
+  /// one is picked, the profile is saved straight away.
+  Future<void> _pickInterests({bool forSave = false}) async {
+    final picked = await showModalBottomSheet<Set<FashionInterest>>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      showDragHandle: true,
+      // As tall as its content (the default caps it near half the screen).
+      isScrollControlled: true,
+      builder: (context) =>
+          _InterestsSheet(selected: _interests, needOne: forSave),
+    );
+    if (picked == null || !mounted) return;
+    _change(() => _interests = picked);
+    if (forSave && picked.isNotEmpty) await _save();
+  }
+
   Future<void> _save() async {
     setState(() => _submitted = true);
-    if ([_nameError, _emailError, _phoneError].any((e) => e != null)) {
+    if ([_nameError, _phoneError].any((e) => e != null)) {
       return accountToast(context, 'Please fix the highlighted fields.');
     }
     FocusScope.of(context).unfocus();
@@ -181,6 +223,7 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
           gender: _gender,
           city: _city,
           avatarUrl: _loaded?.avatarUrl,
+          interests: _interests,
         ),
         newAvatar: _newAvatar,
       );
@@ -188,7 +231,15 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
       accountToast(context, 'Profile updated');
       context.canPop() ? context.pop(true) : accountBack(context);
     } on AccountException catch (e) {
-      if (mounted) accountToast(context, e.message);
+      if (!mounted) return;
+      // Skipped at setup, required by the server: the picker says so
+      // itself (no toast over its Done button).
+      if (e.message == interestsNeededMessage) {
+        setState(() => _busy = false);
+        await _pickInterests(forSave: true);
+        return;
+      }
+      accountToast(context, e.message);
     } catch (_) {
       if (mounted) accountToast(context, 'Could not save. Try again.');
     } finally {
@@ -252,7 +303,7 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
             ),
           ),
           if (loaded == null)
-            AccountLoad(failed: _failed, onRetry: _load)
+            AccountLoad(failed: _failed, onRetry: _load, message: _error)
           else
             Transform.translate(
               offset: const Offset(0, -28),
@@ -273,18 +324,41 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
                     icon: AppIcons.user,
                     controller: _name,
                     error: _show(_nameError),
+                    formatters: [
+                      LengthLimitingTextInputFormatter(maxNameLength),
+                    ],
                     capitalization: TextCapitalization.words,
                     autofill: const [AutofillHints.name],
                     onChanged: () => _change(() {}),
                   ),
-                  _TextBox(
-                    label: 'Email Address',
-                    icon: AppIcons.mail,
-                    controller: _email,
-                    error: _show(_emailError),
-                    keyboard: TextInputType.emailAddress,
-                    autofill: const [AutofillHints.email],
-                    onChanged: () => _change(() {}),
+                  // The sign-in email is fixed after sign-up (read-only).
+                  Semantics(
+                    label: 'Email Address, ${_email.text}, cannot be changed',
+                    excludeSemantics: true,
+                    child: _FieldBox(
+                      icon: AppIcons.mail,
+                      label: 'Email Address',
+                      trailing: AppIcons.lock,
+                      child: Text(
+                        _email.text,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body(
+                          size: 13.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 9),
+                    child: Text(
+                      "Your email is your sign-in and can't be changed.",
+                      style: AppText.body(
+                        size: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ),
                   _TextBox(
                     label: 'Phone Number',
@@ -312,6 +386,17 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
                     icon: AppIcons.users,
                     value: _gender?.label,
                     onTap: _pickGender,
+                  ),
+                  _PickerBox(
+                    label: 'Fashion Interests',
+                    icon: AppIcons.heart,
+                    value: _interests.isEmpty
+                        ? null
+                        : [
+                            for (final i in FashionInterest.values)
+                              if (_interests.contains(i)) i.label,
+                          ].join(', '),
+                    onTap: _pickInterests,
                   ),
                   _PickerBox(
                     label: 'City',
@@ -597,6 +682,85 @@ class _PickerBox extends StatelessWidget {
                 ? AppColors.textSecondary
                 : AppColors.textPrimary,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fashion Interests: tick any (none is fine for the app; the server asks
+/// for at least one when saving).
+class _InterestsSheet extends StatefulWidget {
+  const _InterestsSheet({required this.selected, this.needOne = false});
+
+  final Set<FashionInterest> selected;
+
+  /// Opened by a save that needs at least one: says so, and Done stays
+  /// off until one is picked.
+  final bool needOne;
+
+  @override
+  State<_InterestsSheet> createState() => _InterestsSheetState();
+}
+
+class _InterestsSheetState extends State<_InterestsSheet> {
+  late final Set<FashionInterest> _picked = {...widget.selected};
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Fashion Interests',
+              style: AppText.heading(
+                size: 20,
+                weight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Pick what you like. We show you designers that match.',
+              style: AppText.body(size: 12.5, color: AppColors.textSecondary),
+            ),
+            if (widget.needOne) ...[
+              const SizedBox(height: 10),
+              Text(
+                'Pick at least one to save your profile.',
+                style: AppText.body(
+                  size: 12.5,
+                  weight: FontWeight.w600,
+                  color: AppColors.error,
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final i in FashionInterest.values)
+                  FilterChip(
+                    label: Text(i.label),
+                    selected: _picked.contains(i),
+                    onSelected: (on) =>
+                        setState(() => on ? _picked.add(i) : _picked.remove(i)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            AccountButton(
+              label: widget.needOne ? 'Save' : 'Done',
+              onTap: widget.needOne && _picked.isEmpty
+                  ? null
+                  : () => Navigator.of(context).pop(_picked),
+            ),
+          ],
         ),
       ),
     );

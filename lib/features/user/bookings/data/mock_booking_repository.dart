@@ -22,8 +22,11 @@ class MockBookingRepository implements BookingRepository {
     return DateTime(now.year, now.month, now.day + days, hour);
   }
 
-  /// How many bookings the customer has (the Profile tile).
+  /// How many bookings the customer has.
   static int get bookingCount => _bookings.length;
+
+  /// The bookings as stored (other mocks derive from them, e.g. coins).
+  static List<Booking> get all => List.unmodifiable(_bookings);
 
   // Not const: slots are built with DateTime.
   static final _bookings = [
@@ -41,6 +44,7 @@ class MockBookingRepository implements BookingRepository {
       note: 'Looking for a pastel lehenga for a December wedding.',
       bookedAt: _slot(-2, 18),
       price: 15000,
+      priceMax: 25000,
       designerPhone: '+91 98765 43210',
       designerEmail: 'studio@anitadongre.example',
     ),
@@ -57,6 +61,7 @@ class MockBookingRepository implements BookingRepository {
       serviceTitle: 'Couture Fitting',
       bookedAt: _slot(-5, 11),
       price: 25000,
+      priceMax: 40000,
       designerPhone: '+91 98200 11223',
     ),
     Booking(
@@ -72,6 +77,7 @@ class MockBookingRepository implements BookingRepository {
       address: 'Lavelle Road, Bangalore - 560001',
       bookedAt: _slot(-30, 10),
       price: 8000,
+      priceMax: 13000,
       note: 'Silk saree for a family function.',
     ),
   ];
@@ -109,9 +115,12 @@ class MockBookingRepository implements BookingRepository {
       longitude: d.longitude,
       designerPhone: b.designerPhone,
       designerEmail: b.designerEmail,
+      // What the store has set today on Edit Profile.
+      assistantPhone: MockBackend.assistantPhoneOf(d.id),
       note: b.note,
       bookedAt: b.bookedAt,
       price: b.price,
+      priceMax: b.priceMax,
     );
   }
 }

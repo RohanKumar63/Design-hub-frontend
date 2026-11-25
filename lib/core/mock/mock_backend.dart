@@ -10,8 +10,10 @@ library;
 
 import 'dart:math' as math;
 
+import '../config/api_config.dart';
 import '../session/session.dart';
 import '../../features/user/discovery/domain/discovery_models.dart';
+import 'mock_coupon_offers.dart';
 import 'mock_media.dart';
 
 /// One designer row, as the backend would store it. Raw values only.
@@ -146,10 +148,14 @@ class MockStoreOwner {
     this.languages = const [],
     this.skills = const [],
     this.specializations,
+    this.highlights = const [],
   });
 
   final String name;
   final String role;
+
+  /// Badges under the role, e.g. "NIFT Alumna".
+  final List<String> highlights;
 
   /// `null` = the store's own avatar.
   final String? photoUrl;
@@ -181,6 +187,7 @@ class MockStoreOwner {
     languages: languages ?? this.languages,
     skills: skills ?? this.skills,
     specializations: specializations ?? this.specializations,
+    highlights: highlights,
   );
 }
 
@@ -197,13 +204,17 @@ class MockService {
     this.photoUrls = const [],
     this.category = '',
     this.status = 'active',
+    this.priceMax,
   });
 
   final String id;
   final String title;
 
-  /// Starting price in rupees.
+  /// Lowest price in rupees (the range starts here).
   final num price;
+
+  /// Highest price; `null` = filled in by [MockBackend.serviceDetails].
+  final num? priceMax;
   final int days;
   final String imageUrl;
 
@@ -409,9 +420,6 @@ abstract final class MockBackend {
   static const _custom = MockCollection('custom', 'Custom Design', [
     MockMedia.collectionCustom,
     MockMedia.portfolio4,
-  ]);
-  static const _occasion = MockCollection('occasion', 'Occasion Wear', [
-    MockMedia.collectionOccasion,
   ]);
   static const _blouse = MockCollection('blouse', 'Blouse Designs', [
     MockMedia.collectionBlouse,
@@ -695,10 +703,14 @@ abstract final class MockBackend {
       s.price,
       s.days,
       s.imageUrl,
+      // Rows without a top price get a typical range (about +60 %,
+      // rounded to ₹500); the real backend stores both.
+      priceMax: s.priceMax ?? (s.price * 1.6 / 500).round() * 500,
       description: s.description.isNotEmpty ? s.description : kind.$3,
       about: s.about.isNotEmpty ? s.about : kind.$4,
       iconKey: s.iconKey.isNotEmpty ? s.iconKey : kind.$2,
       photoUrls: photos,
+      category: s.category,
     );
   }
 
@@ -762,7 +774,15 @@ abstract final class MockBackend {
 
   // ---- Designers ----
 
-  static final List<MockDesigner> designers = [
+  /// Sample stores, posts and reels. Off when the app talks to the real
+  /// server (`USE_MOCK=false`): then [designers] is empty and [designer]
+  /// finds nothing, so production never shows sample data.
+  static bool sampleData = ApiConfig.useMockData;
+
+  /// Every sample designer; empty when [sampleData] is off.
+  static List<MockDesigner> get designers => sampleData ? _designers : [];
+
+  static final List<MockDesigner> _designers = [
     MockDesigner(
       id: 'aarna-couture',
       name: 'Aarna Couture',
@@ -777,12 +797,7 @@ abstract final class MockBackend {
       distanceKm: 1.2,
       driveMinutes: 5,
       tags: const ['Bridal', 'Lehenga', 'Custom Design'],
-      categories: const [
-        'Bridal Wear',
-        'Custom Design',
-        'Festive Wear',
-        'Occasion Wear',
-      ],
+      categories: const ['Bridal Wear', 'Custom Design', 'Festive Wear'],
       bio: 'Bridal, festive and contemporary wear designed for your special moments.',
       avatarUrl: MockMedia.aarnaDesignerPortraitAsset,
       coverUrl: MockMedia.aarnaStorefrontAsset,
@@ -800,16 +815,24 @@ abstract final class MockBackend {
           15000,
           7,
           MockMedia.bridalLehenga,
+          category: 'Bridal',
         ),
-        MockService('aarna-s2', 'Custom Saree', 8000, 5, MockMedia.customSaree),
+        MockService(
+          'aarna-s2',
+          'Custom Saree',
+          8000,
+          5,
+          MockMedia.customSaree,
+          category: 'Handloom',
+        ),
         MockService(
           'aarna-s3',
           'Blouse Design',
           3000,
           3,
           MockMedia.blouseDesign,
+          category: 'Festive',
         ),
-        MockService('aarna-s4', 'Occasion Wear', 12000, 6, MockMedia.sherwani),
         MockService(
           'aarna-s5',
           'Sherwani (Men’s Wear)',
@@ -825,14 +848,7 @@ abstract final class MockBackend {
           MockMedia.fabricSelection,
         ),
       ],
-      collections: [
-        _bridal(0, 12),
-        _saree,
-        _festive,
-        _custom,
-        _occasion,
-        _blouse,
-      ],
+      collections: [_bridal(0, 12), _saree, _festive, _custom, _blouse],
       reels: _reels('aarna-couture', 0, 9),
       posts: [
         ..._archive('aarna-couture', 8),
@@ -929,7 +945,7 @@ abstract final class MockBackend {
       distanceKm: 2.8,
       driveMinutes: 12,
       tags: const ['Festive', 'Couture'],
-      categories: const ['Festive Wear', 'Occasion Wear', 'Custom Design'],
+      categories: const ['Festive Wear', 'Custom Design'],
       bio: 'Draped in tradition, tailored for today. Couture for every festival.',
       avatarUrl: MockMedia.aayraAvatar,
       coverUrl: MockMedia.aayraAvatar,
@@ -961,7 +977,7 @@ abstract final class MockBackend {
           MockMedia.serviceSaree,
         ),
       ],
-      collections: [_festive, _occasion, _custom],
+      collections: [_festive, _custom],
       reels: _reels('aayra-designs', 9, 4),
       posts: [
         ..._archive('aayra-designs', 6),
@@ -993,7 +1009,7 @@ abstract final class MockBackend {
       distanceKm: 3.4,
       driveMinutes: 15,
       tags: const ['Casual', 'Indo-Western'],
-      categories: const ['Custom Design', 'Occasion Wear'],
+      categories: const ['Custom Design'],
       bio: 'Easy everyday Indo-Western pieces with a handcrafted touch.',
       avatarUrl: MockMedia.meherAvatar,
       coverUrl: MockMedia.designerCard2,
@@ -1018,7 +1034,7 @@ abstract final class MockBackend {
           MockMedia.serviceBlouseForm,
         ),
       ],
-      collections: [_custom, _occasion],
+      collections: [_custom],
       reels: _reels('meher-studio', 6, 4),
       posts: [
         ..._archive('meher-studio', 4),
@@ -1169,7 +1185,7 @@ abstract final class MockBackend {
       distanceKm: 3.1,
       driveMinutes: 14,
       tags: const ['Indo-Western', 'Fusion', 'Party Wear'],
-      categories: const ['Occasion Wear', 'Custom Design'],
+      categories: const ['Custom Design'],
       bio: 'Indian couture with a modern, fluid silhouette.',
       avatarUrl: MockMedia.designerCard2,
       coverUrl: MockMedia.designerCard2,
@@ -1194,7 +1210,7 @@ abstract final class MockBackend {
           MockMedia.serviceCustomSaree,
         ),
       ],
-      collections: [_occasion, _custom, _festive],
+      collections: [_custom, _festive],
       reels: _reels('tarun-tahiliani', 9, 3),
       posts: [
         ..._archive('tarun-tahiliani', 4),
@@ -1226,7 +1242,7 @@ abstract final class MockBackend {
       distanceKm: 2.8,
       driveMinutes: 11,
       tags: const ['Pret Wear', 'Saree'],
-      categories: const ['Festive Wear', 'Occasion Wear'],
+      categories: const ['Festive Wear'],
       bio: 'Sustainable craft-led pret and sarees.',
       avatarUrl: MockMedia.designerCard3,
       coverUrl: MockMedia.designerCard3,
@@ -1251,7 +1267,7 @@ abstract final class MockBackend {
           MockMedia.serviceSaree,
         ),
       ],
-      collections: [_saree, _occasion],
+      collections: [_saree],
       reels: _reels('anita-dongre', 10, 3),
       posts: _archive('anita-dongre', 4),
     ),
@@ -1311,8 +1327,8 @@ abstract final class MockBackend {
       reviewCount: 98,
       distanceKm: 2.1,
       driveMinutes: 9,
-      tags: const ['Sarees', 'Ethnic Wear', 'Occasion Wear'],
-      categories: const ['Festive Wear', 'Occasion Wear'],
+      tags: const ['Sarees', 'Ethnic Wear'],
+      categories: const ['Festive Wear'],
       bio: 'Pure silk sarees, curated from weavers across India.',
       avatarUrl: MockMedia.featured3,
       coverUrl: MockMedia.shopInterior,
@@ -1355,12 +1371,7 @@ abstract final class MockBackend {
       distanceKm: 2.4,
       driveMinutes: 10,
       tags: const ['Bridal', 'Lehengas', 'Custom Design'],
-      categories: const [
-        'Bridal Wear',
-        'Custom Design',
-        'Festive Wear',
-        'Occasion Wear',
-      ],
+      categories: const ['Bridal Wear', 'Custom Design', 'Festive Wear'],
       bio: 'Bespoke bridal lehengas, festive wear and custom designs.',
       avatarUrl: MockMedia.featured1,
       coverUrl: MockMedia.shopInterior,
@@ -1464,7 +1475,7 @@ abstract final class MockBackend {
       distanceKm: 3.1,
       driveMinutes: 14,
       tags: const ['Sarees', 'Indo-Western', 'Festive Wear'],
-      categories: const ['Occasion Wear', 'Custom Design', 'Festive Wear'],
+      categories: const ['Custom Design', 'Festive Wear'],
       bio: 'Bespoke sarees, fusion silhouettes and festive collections.',
       avatarUrl: MockMedia.featured2,
       coverUrl: MockMedia.storefront,
@@ -1490,7 +1501,7 @@ abstract final class MockBackend {
           MockMedia.serviceCustomSaree,
         ),
       ],
-      collections: [_saree, _occasion, _custom],
+      collections: [_saree, _custom],
       reels: _reels('label-nyra', 4, 3),
       posts: _archive('label-nyra', 4),
     ),
@@ -1545,7 +1556,7 @@ abstract final class MockBackend {
       distanceKm: 4.0,
       driveMinutes: 18,
       tags: const ['Indo-Western', 'Casual', 'Gowns'],
-      categories: const ['Custom Design', 'Occasion Wear'],
+      categories: const ['Custom Design'],
       bio: 'Breezy silhouettes and modern Indo-Western pieces.',
       avatarUrl: MockMedia.meherAvatar,
       coverUrl: MockMedia.designerCard2,
@@ -1564,7 +1575,7 @@ abstract final class MockBackend {
           MockMedia.serviceOccasionWear,
         ),
       ],
-      collections: [_custom, _occasion],
+      collections: [_custom],
       reels: _reels('meher-designs', 4, 3),
       posts: _archive('meher-designs', 3),
     ),
@@ -1608,11 +1619,11 @@ abstract final class MockBackend {
   ];
 
   static final Map<String, MockDesigner> _byId = {
-    for (final d in designers) d.id: d,
+    for (final d in _designers) d.id: d,
   };
 
-  /// `null` when no designer has this id.
-  static MockDesigner? designer(String id) => _byId[id];
+  /// `null` when no designer has this id (always, without [sampleData]).
+  static MockDesigner? designer(String id) => sampleData ? _byId[id] : null;
 
   // ---- Location (what the server works out from the customer's position) --
 
@@ -1708,7 +1719,6 @@ abstract final class MockBackend {
     'Bridal Wear',
     'Custom Design',
     'Festive Wear',
-    'Occasion Wear',
     'Blouse Design',
     'Menswear',
     'Alteration',
@@ -1716,9 +1726,14 @@ abstract final class MockBackend {
   ];
 
   /// The store of whoever is signed in on the designer side (the server
-  /// knows this from the login token). Falls back to the test designer.
-  static String get currentDesignerId =>
-      Session.user?.designerId ?? signedInDesignerId;
+  /// knows this from the login token). Falls back to the test designer,
+  /// also for a real backend designer, whose id is not in the mock data:
+  /// screens not connected yet then show the sample store instead of
+  /// failing.
+  static String get currentDesignerId {
+    final id = Session.user?.designerId;
+    return id != null && designer(id) != null ? id : signedInDesignerId;
+  }
 
   /// My Profile / Store Location saved new details: the store page, every
   /// card, distances and directions show them too.
@@ -1760,7 +1775,7 @@ abstract final class MockBackend {
 
   /// Content as it was before any change (taken before the first change).
   static final Map<String, _Snapshot> _original = {
-    for (final d in designers)
+    for (final d in _designers)
       d.id: (
         designer: d,
         posts: List.of(d.posts),
@@ -1801,6 +1816,7 @@ abstract final class MockBackend {
     schedules = _newSchedules();
     styleCategories = _defaultStyleCategories();
     resetOwners();
+    MockCouponOffers.reset();
   }
 
   /// Call before editing a designer's lists in place, so [resetContent]
@@ -1896,7 +1912,10 @@ abstract final class MockBackend {
   static const signedInDesignerId = 'aarna-couture';
 
   /// Who the signed-in user follows when the app starts.
-  static const initialFollowing = {
+  static Set<String> get initialFollowing =>
+      sampleData ? _initialFollowing : const {};
+
+  static const _initialFollowing = {
     'style-by-neha',
     'aayra-designs',
     'meher-studio',
@@ -1904,8 +1923,7 @@ abstract final class MockBackend {
   };
 
   static List<MockDesigner> byIds(List<String> ids) => [
-    for (final id in ids)
-      if (_byId[id] != null) _byId[id]!,
+    for (final id in ids) ?designer(id),
   ];
 
   // ── Store owner ("About the Designer") and social links ──────────────────
@@ -1915,6 +1933,28 @@ abstract final class MockBackend {
 
   static Map<String, MockStoreOwner> owners = _defaultOwners();
   static Map<String, Map<String, String>> socialLinks = _defaultSocialLinks();
+
+  /// Optional store assistant numbers (Edit Profile → Assistant Number),
+  /// shown to customers on the store page and their bookings.
+  static Map<String, String> assistantPhones = _defaultAssistantPhones();
+
+  /// [designerId]'s assistant number; `null` = none set.
+  static String? assistantPhoneOf(String designerId) {
+    final v = assistantPhones[designerId]?.trim() ?? '';
+    return v.isEmpty ? null : v;
+  }
+
+  /// Empty [phone] removes the number.
+  static void updateAssistantPhone(String designerId, String phone) {
+    assistantPhones = {...assistantPhones}..remove(designerId);
+    if (phone.trim().isNotEmpty) assistantPhones[designerId] = phone.trim();
+  }
+
+  static Map<String, String> _defaultAssistantPhones() => {
+    signedInDesignerId: '+91 98450 22110',
+    'anita-dongre': '+91 98111 40221',
+    'style-by-neha': '+91 99000 31245',
+  };
 
   /// The owner of [d]'s store; a store missing from the table shows its
   /// own name and bio.
@@ -1935,8 +1975,9 @@ abstract final class MockBackend {
   static Map<String, MockStoreOwner> _defaultOwners() => {
     signedInDesignerId: const MockStoreOwner(
       name: 'Aarna Singh',
-      role: 'Founder & Designer',
+      role: 'Founder & Lead Designer',
       photoUrl: MockMedia.aarnaDesignerPortraitAsset,
+      highlights: ['NIFT Alumna', '140+ Brides Styled'],
       about: 'Aarna Couture is led by Aarna, a passionate fashion designer with a vision to create timeless ethnic wear that blends tradition with modern elegance.',
       experienceYears: 8,
       languages: ['English', 'Hindi', 'Kannada'],
@@ -2028,6 +2069,7 @@ abstract final class MockBackend {
   static void resetOwners() {
     owners = _defaultOwners();
     socialLinks = _defaultSocialLinks();
+    assistantPhones = _defaultAssistantPhones();
   }
 
   // ── Style Categories (Explore by Style, dress photos only, admin editable) ──

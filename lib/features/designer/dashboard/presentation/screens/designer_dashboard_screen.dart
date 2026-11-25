@@ -1,16 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/utils/text_scale.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_logo.dart';
+import '../../../../../core/widgets/app_surfaces.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../bookings/domain/designer_booking.dart';
@@ -35,9 +40,21 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
   DesignerDashboardRepository get _repository =>
       widget.repository ?? Services.instance.designerDashboard;
 
-  late Future<DesignerDashboard> _data = _repository.loadDashboard();
+  late Future<DesignerDashboard> _data = _load();
 
-  void _retry() => setState(() => _data = _repository.loadDashboard());
+  void _retry() => setState(() => _data = _load());
+
+  /// A store that is not set up yet (or whose publish failed) goes back
+  /// to store setup instead of showing an empty or failing dashboard.
+  Future<DesignerDashboard> _load() =>
+      _repository.loadDashboard().catchError((Object e) {
+        if (e is StoreNotSetUpException) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) context.go(AppRoutes.storeBasicInfo);
+          });
+        }
+        throw e;
+      });
 
   /// Opens a Create Post / Reel editor; on success refreshes the counts.
   Future<void> _create(String route, String done) async {
@@ -59,7 +76,7 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
       'Reel posted',
     ),
     _QuickAction.manageStore => context.go(AppRoutes.designerServices),
-    _QuickAction.manageBookings => context.go(AppRoutes.designerBookings),
+    _QuickAction.myAvailability => context.push(AppRoutes.designerAvailability),
     _QuickAction.viewAnalytics => context.push(AppRoutes.designerAnalytics),
   };
 
@@ -70,20 +87,34 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
       AppRoutes.designerAvailability,
     ),
     DashboardAction.services => context.go(AppRoutes.designerServices),
+    DashboardAction.portfolio => context.go(AppRoutes.designerPortfolio),
+    DashboardAction.bookings => context.go(AppRoutes.designerBookings),
     DashboardAction.tips => context.push(AppRoutes.designerSupport),
   };
 
   /// "See All" next to Quick Actions: every shortcut in one sheet.
   Future<void> _allActions() async {
+    final booking = AppFeatures.instance.booking;
     final more = [
-      for (final a in _QuickAction.values)
+      for (final a in _QuickAction.shown)
         (a.icon, a.label, () => _quickAction(a)),
-      (
-        AppIcons.calendarDays,
-        'My Availability',
-        () => context.push(AppRoutes.designerAvailability),
-      ),
+      if (booking)
+        (
+          AppIcons.calendarCheck,
+          'Manage Bookings',
+          () => context.go(AppRoutes.designerBookings),
+        ),
       (AppIcons.star, 'Reviews', () => context.push(AppRoutes.designerReviews)),
+      (
+        AppIcons.badgePercent,
+        'Store Coupons',
+        () => context.push(AppRoutes.designerCoupons),
+      ),
+      (
+        AppIcons.scanLine,
+        'Redeem Coupon',
+        () => context.push(AppRoutes.designerCouponRedeem),
+      ),
       (
         AppIcons.mapPin,
         'Store Location',
@@ -92,13 +123,45 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
     ];
     await showModalBottomSheet<void>(
       context: context,
+      // Above the designer bottom bar, and scrolls when the list is taller
+      // than the space (small phones, large text).
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: AppColors.background,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+      ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (sheet) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 10, bottom: 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.borderStrong,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                child: Text(
+                  'All Actions',
+                  style: AppText.heading(
+                    size: 20,
+                    weight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
               for (final (icon, label, onTap) in more)
                 ListTile(
                   leading: AppIcon(icon, size: 22, color: AppColors.primary),
@@ -153,7 +216,8 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
                   future: _data,
                   builder: (context, snapshot) {
                     final Widget body;
-                    if (snapshot.connectionState != ConnectionState.done) {
+                    if (snapshot.connectionState != ConnectionState.done ||
+                        snapshot.error is StoreNotSetUpException) {
                       body = const DesignerLoading();
                     } else if (snapshot.hasError) {
                       body = DesignerMessage(
@@ -162,19 +226,24 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
                         onAction: _retry,
                       );
                     } else {
-                      body = _Content(
-                        data: snapshot.requireData,
-                        onStore: () => context.push(AppRoutes.designerStore),
-                        onAction: _quickAction,
-                        onAllActions: _allActions,
-                        onPromo: _promoAction,
-                        onPosts: () =>
-                            context.push('${AppRoutes.designerStore}?tab=post'),
-                        onReels: () =>
-                            context.push(AppRoutes.designerReelsManage),
-                        onViewAll: () => context.go(AppRoutes.designerBookings),
-                        onBooking: (b) =>
-                            context.push(AppRoutes.designerHomeBooking(b.id)),
+                      // Booking sections follow the booking switch.
+                      body = BookingFeature(
+                        builder: (context, _) => _Content(
+                          data: snapshot.requireData,
+                          onStore: () => context.push(AppRoutes.designerStore),
+                          onAction: _quickAction,
+                          onAllActions: _allActions,
+                          onPromo: _promoAction,
+                          onPosts: () => context.push(
+                            '${AppRoutes.designerStore}?tab=post',
+                          ),
+                          onReels: () =>
+                              context.push(AppRoutes.designerReelsManage),
+                          onViewAll: () =>
+                              context.go(AppRoutes.designerBookings),
+                          onBooking: (b) =>
+                              context.push(AppRoutes.designerHomeBooking(b.id)),
+                        ),
                       );
                     }
                     return ListView(
@@ -202,7 +271,7 @@ enum _QuickAction {
   createPost('Create\nPost', 'Create Post', AppIcons.plus),
   createReel('Create\nReel', 'Create Reel', AppIcons.circlePlay),
   manageStore('Manage\nStore', 'Manage Store', AppIcons.store),
-  manageBookings('Manage\nBookings', 'Manage Bookings', AppIcons.calendarDays),
+  myAvailability('My\nAvailability', 'My Availability', AppIcons.calendarDays),
   viewAnalytics('View\nAnalytics', 'View Analytics', AppIcons.chartColumn);
 
   const _QuickAction(this.tileLabel, this.label, this.icon);
@@ -210,6 +279,12 @@ enum _QuickAction {
   final String tileLabel;
   final String label;
   final String icon;
+
+  /// The actions to show: My Availability only while booking is on.
+  static List<_QuickAction> get shown => [
+    for (final a in values)
+      if (a != myAvailability || AppFeatures.instance.booking) a,
+  ];
 }
 
 class _Content extends StatelessWidget {
@@ -243,9 +318,18 @@ class _Content extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final booking = AppFeatures.instance.booking;
     final bookings = data.upcomingBookings;
-    final tip = data.tip;
-    final trend = data.trend;
+    // Slides / tips that lead to availability or bookings need booking on.
+    bool shown(DashboardAction a) =>
+        booking ||
+        (a != DashboardAction.availability && a != DashboardAction.bookings);
+    final tip = data.tip != null && shown(data.tip!.action) ? data.tip : null;
+    final trend = booking ? data.trend : null;
+    final promos = [
+      for (final p in data.promos)
+        if (shown(p.action)) p,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -261,28 +345,31 @@ class _Content extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         _QuickActions(onTap: onAction),
-        if (data.promos.isNotEmpty) ...[
+        if (promos.isNotEmpty) ...[
           const SizedBox(height: 22),
-          _PromoCarousel(promos: data.promos, onAction: onPromo),
+          _PromoCarousel(promos: promos, onAction: onPromo),
         ],
-        const SizedBox(height: 22),
-        _SectionHeader(
-          title: 'Upcoming Bookings',
-          action: bookings.isEmpty ? null : 'View All',
-          onAction: onViewAll,
-        ),
-        const SizedBox(height: 4),
-        if (bookings.isEmpty)
-          DesignerMessage(
-            text: 'No upcoming bookings yet.',
-            actionLabel: 'Set your availability',
-            onAction: () => context.push(AppRoutes.designerAvailability),
-          )
-        else
-          for (final b in bookings) ...[
-            _BookingTile(booking: b, onTap: () => onBooking(b)),
-            const SizedBox(height: 8),
-          ],
+        if (booking) ...[
+          const SizedBox(height: 22),
+          _SectionHeader(
+            title: 'Upcoming Bookings',
+            action: bookings.isEmpty ? null : 'View All',
+            onAction: onViewAll,
+          ),
+          const SizedBox(height: 4),
+          if (bookings.isEmpty)
+            DesignerMessage(
+              text: 'No upcoming bookings yet.',
+              actionLabel: 'Set your availability',
+              onAction: () => context.push(AppRoutes.designerAvailability),
+            )
+          else
+            for (final b in bookings) ...[
+              _BookingTile(booking: b, onTap: () => onBooking(b)),
+              const SizedBox(height: 8),
+            ],
+        ] else
+          const SizedBox(height: 10),
         if (trend != null) ...[
           const SizedBox(height: 6),
           _TotalBookings(trend: trend),
@@ -329,7 +416,7 @@ class _Greeting extends StatelessWidget {
         ),
       ],
     );
-    final status = _StoreStatus(isVerified: store.isVerified, onTap: onStore);
+    final status = _StoreStatus(onTap: onStore);
     // Side by side when there is room; stacked on small phones / big text.
     return LayoutBuilder(
       builder: (context, box) {
@@ -352,22 +439,26 @@ class _Greeting extends StatelessWidget {
   }
 }
 
+/// Store Status card. A designer only reaches the dashboard once the admin
+/// has approved them (the login refuses pending accounts), so there is no
+/// "Pending review" state here.
 class _StoreStatus extends StatelessWidget {
-  const _StoreStatus({required this.isVerified, required this.onTap});
+  const _StoreStatus({required this.onTap});
 
-  final bool isVerified;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final status = isVerified ? 'Verified' : 'Pending review';
+    const status = 'Verified';
     return Semantics(
       button: true,
       label: 'Store Status: $status. View store',
       excludeSemantics: true,
       child: Material(
-        color: AppColors.surfaceVariant,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
+        elevation: 2,
+        shadowColor: AppColors.cardShadow,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
@@ -384,8 +475,8 @@ class _StoreStatus extends StatelessWidget {
                     color: AppColors.secondaryLight,
                     shape: BoxShape.circle,
                   ),
-                  child: AppIcon(
-                    isVerified ? AppIcons.crown : AppIcons.clock,
+                  child: const AppIcon(
+                    AppIcons.crown,
                     size: 18,
                     color: AppColors.secondary,
                   ),
@@ -407,9 +498,7 @@ class _StoreStatus extends StatelessWidget {
                       style: AppText.body(
                         size: 14,
                         weight: FontWeight.w700,
-                        color: isVerified
-                            ? AppColors.primary
-                            : AppColors.warningText,
+                        color: AppColors.primary,
                       ),
                     ),
                   ],
@@ -509,98 +598,75 @@ class _StatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Posts and Reels open their pages; views / followers have no page yet.
     final tiles = [
-      (
-        AppIcons.image,
-        AppColors.primary,
-        AppColors.primaryLight,
-        stats.posts,
-        'Posts',
-      ),
-      (
-        AppIcons.circlePlay,
-        AppColors.warning,
-        AppColors.warningBg,
-        stats.reels,
-        'Reels',
-      ),
-      (
-        AppIcons.eye,
-        AppColors.accent,
-        AppColors.accentBg,
-        stats.totalViews,
-        'Total Views',
-      ),
-      (
-        AppIcons.users,
-        AppColors.like,
-        AppColors.errorBg,
-        stats.followers,
-        'Followers',
-      ),
+      (AppIcons.image, stats.posts, 'Posts', onPosts),
+      (AppIcons.circlePlay, stats.reels, 'Reels', onReels),
+      (AppIcons.eye, stats.totalViews, 'Views', null),
+      (AppIcons.users, stats.followers, 'Followers', null),
     ];
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < tiles.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(
-              child: Semantics(
-                button: i < 2,
-                child: GestureDetector(
-                  // Posts and Reels open their pages; views/followers have
-                  // no page yet.
-                  onTap: switch (i) {
-                    0 => onPosts,
-                    1 => onReels,
-                    _ => null,
-                  },
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 96),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 10,
-                      horizontal: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tiles[i].$3,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        AppIcon(tiles[i].$1, size: 24, color: tiles[i].$2),
-                        const SizedBox(height: 6),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            Formatters.compactCount(tiles[i].$4),
-                            maxLines: 1,
-                            style: AppText.heading(
-                              size: 20,
-                              weight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+    // One card, four columns split by hairlines.
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < tiles.length; i++) ...[
+              if (i > 0)
+                const VerticalDivider(width: 1, indent: 14, endIndent: 14),
+              Expanded(
+                child: Semantics(
+                  button: tiles[i].$4 != null,
+                  child: InkWell(
+                    onTap: tiles[i].$4,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 2,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AppIcon(
+                            tiles[i].$1,
+                            size: 20,
+                            color: AppColors.secondary,
+                          ),
+                          const SizedBox(height: 8),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              Formatters.compactCount(tiles[i].$2),
+                              maxLines: 1,
+                              style: AppText.heading(
+                                size: 20,
+                                weight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          tiles[i].$5,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.body(
-                            size: 11,
-                            color: AppColors.textSecondary,
+                          const SizedBox(height: 2),
+                          Text(
+                            tiles[i].$3,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body(
+                              size: 11,
+                              weight: FontWeight.w500,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -619,8 +685,8 @@ class _QuickActions extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final a in _QuickAction.values) ...[
-            if (a.index > 0) const SizedBox(width: 6),
+          for (final (i, a) in _QuickAction.shown.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
             Expanded(
               child: _ActionTile(action: a, onTap: () => onTap(a)),
             ),
@@ -646,36 +712,52 @@ class _ActionTile extends StatelessWidget {
       button: true,
       label: action.label,
       excludeSemantics: true,
-      child: Material(
-        color: primary ? AppColors.primary : AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        shadowColor: AppColors.shadow,
-        elevation: primary ? 0 : 1,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 92),
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AppIcon(action.icon, size: 24, color: fg),
-                const SizedBox(height: 6),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    action.tileLabel,
-                    textAlign: TextAlign.center,
-                    style: AppText.body(
-                      size: 11,
-                      weight: FontWeight.w500,
-                      color: fg,
-                      height: 1.3,
+      child: DecoratedBox(
+        decoration: primary
+            ? BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(16),
+              )
+            : AppDecor.card(),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 96),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: primary
+                          ? AppColors.onScrimLine
+                          : AppColors.primaryLight,
+                      shape: BoxShape.circle,
+                    ),
+                    child: AppIcon(action.icon, size: 18, color: fg),
+                  ),
+                  const SizedBox(height: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      action.tileLabel,
+                      textAlign: TextAlign.center,
+                      style: AppText.body(
+                        size: 11,
+                        weight: FontWeight.w600,
+                        color: primary ? fg : AppColors.textPrimary,
+                        height: 1.3,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -699,9 +781,41 @@ class _PromoCarousel extends StatefulWidget {
 class _PromoCarouselState extends State<_PromoCarousel> {
   final _controller = PageController();
   int _page = 0;
+  Timer? _timer;
+
+  /// Next slide every 5 s (like the customer Home slider), looping back to
+  /// the first; a swipe by hand restarts the wait.
+  static const autoPlayEvery = Duration(seconds: 5);
+
+  @override
+  void initState() {
+    super.initState();
+    _restartTimer();
+  }
+
+  @override
+  void didUpdateWidget(_PromoCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.promos.length != widget.promos.length) _restartTimer();
+  }
+
+  void _restartTimer() {
+    _timer?.cancel();
+    if (widget.promos.length < 2) return;
+    _timer = Timer.periodic(autoPlayEvery, (_) {
+      if (!mounted || !_controller.hasClients) return;
+      final next = (_page + 1) % widget.promos.length;
+      _controller.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -716,13 +830,20 @@ class _PromoCarouselState extends State<_PromoCarousel> {
         borderRadius: BorderRadius.circular(16),
         child: Stack(
           children: [
-            PageView.builder(
-              controller: _controller,
-              itemCount: promos.length,
-              onPageChanged: (i) => setState(() => _page = i),
-              itemBuilder: (context, i) => _PromoSlide(
-                promo: promos[i],
-                onTap: () => widget.onAction(promos[i].action),
+            // A swipe by hand (drag start) restarts the auto-play wait.
+            NotificationListener<ScrollStartNotification>(
+              onNotification: (n) {
+                if (n.dragDetails != null) _restartTimer();
+                return false;
+              },
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: promos.length,
+                onPageChanged: (i) => setState(() => _page = i),
+                itemBuilder: (context, i) => _PromoSlide(
+                  promo: promos[i],
+                  onTap: () => widget.onAction(promos[i].action),
+                ),
               ),
             ),
             if (promos.length > 1)
@@ -901,90 +1022,83 @@ class _BookingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final meta = AppText.body(size: 11, color: AppColors.textSecondary);
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: AppImage(booking.thumbnailUrl, width: 64, height: 64),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            booking.clientName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.heading(
-                              size: 15,
-                              weight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
+    return AppCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: AppImage(booking.thumbnailUrl, width: 64, height: 64),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          booking.clientName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.heading(
+                            size: 15,
+                            weight: FontWeight.w700,
+                            color: AppColors.textPrimary,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      booking.serviceName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.body(
-                        size: 12,
-                        color: AppColors.textSecondary,
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    booking.serviceName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body(
+                      size: 12,
+                      color: AppColors.textSecondary,
                     ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        _Meta(
-                          icon: AppIcons.calendar,
-                          text: Formatters.dateMedium(booking.startAt),
-                          style: meta,
-                        ),
-                        _Meta(
-                          icon: AppIcons.clock,
-                          text: Formatters.time(booking.startAt),
-                          style: meta,
-                        ),
-                        _Meta(
-                          icon: AppIcons.mapPin,
-                          text: booking.mode == BookingMode.online
-                              ? 'Online'
-                              : booking.mode.label,
-                          style: meta,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
+                      _Meta(
+                        icon: AppIcons.calendar,
+                        text: Formatters.dateMedium(booking.startAt),
+                        style: meta,
+                      ),
+                      _Meta(
+                        icon: AppIcons.clock,
+                        text: Formatters.time(booking.startAt),
+                        style: meta,
+                      ),
+                      _Meta(
+                        icon: AppIcons.mapPin,
+                        text: booking.mode == BookingMode.online
+                            ? 'Online'
+                            : booking.mode.label,
+                        style: meta,
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(width: 4),
-              const AppIcon(
-                AppIcons.chevronRight,
-                size: 18,
-                color: AppColors.textSecondary,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 4),
+            const AppIcon(
+              AppIcons.chevronRight,
+              size: 18,
+              color: AppColors.textSecondary,
+            ),
+          ],
         ),
       ),
     );

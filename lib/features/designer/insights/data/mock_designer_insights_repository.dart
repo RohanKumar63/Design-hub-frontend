@@ -9,19 +9,39 @@ import '../domain/insights.dart';
 /// bookings, so they agree with the dashboard. Deterministic (no random), so
 /// a screen shows the same numbers every time.
 class MockDesignerInsightsRepository implements DesignerInsightsRepository {
-  const MockDesignerInsightsRepository({this.simulateError = false});
+  const MockDesignerInsightsRepository({
+    this.simulateError = false,
+    this.simulateEmpty = false,
+  });
 
   final bool simulateError;
 
-  MockDesigner get _store =>
+  /// No analytics yet (production until the server has an endpoint):
+  /// zeros and no top content.
+  final bool simulateEmpty;
+
+  MockDesigner? get _store =>
       MockBackend.designer(MockBackend.currentDesignerId) ??
-      MockBackend.designers.first;
+      MockBackend.designers.firstOrNull;
 
   @override
   Future<StoreAnalytics> loadAnalytics(AnalyticsPeriod period) async {
     await fakeDelay(500);
     if (simulateError) throw Exception('Mock error');
     final d = _store;
+    if (simulateEmpty || d == null) {
+      return StoreAnalytics(
+        period: period,
+        profileViews: 0,
+        contentViews: 0,
+        newFollowers: 0,
+        bookings: 0,
+        directionRequests: 0,
+        dailyViews: List.filled(period.days.clamp(7, 30), 0),
+        topContent: const [],
+        changePercent: 0,
+      );
+    }
     final reelViews = d.reels.fold<int>(0, (s, r) => s + r.views);
     final postLikes = d.posts.fold<int>(0, (s, p) => s + p.likeCount);
     final share = period.days / 90;
@@ -80,6 +100,8 @@ class MockDesignerInsightsRepository implements DesignerInsightsRepository {
     await fakeDelay(400);
     if (simulateError) throw Exception('Mock error');
     final d = _store;
+    // No per-post insights without data (production).
+    if (simulateEmpty || d == null) return null;
     late final String title;
     late final int views;
     late final int likes;

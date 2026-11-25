@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -161,38 +162,41 @@ class _FilterSheetState extends State<_FilterSheet> {
                         ),
                     ],
                   ),
-                  const _Divider(),
-                  const _SectionTitle(
-                    title: 'Fashion Category',
-                    subtitle: 'Select one or more categories.',
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final c in _options.categories)
-                        _Pill(
-                          label: c.label,
-                          icon: filterCategoryIcon(c.iconKey),
-                          checked: true,
-                          selected: _categories.contains(c.id),
-                          onTap: () => setState(() {
-                            _categories.contains(c.id)
-                                ? _categories.remove(c.id)
-                                : _categories.add(c.id);
-                          }),
-                        ),
-                    ],
-                  ),
+                  // The admin's Search filters; hidden while there are none.
+                  if (_options.categories.isNotEmpty) ...[
+                    const _Divider(),
+                    const _SectionTitle(
+                      title: 'Fashion Category',
+                      subtitle: 'Select one or more categories.',
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final c in _options.categories)
+                          _Pill(
+                            label: c.label,
+                            icon: filterCategoryIcon(c.iconKey),
+                            checked: true,
+                            selected: _categories.contains(c.id),
+                            onTap: () => setState(() {
+                              _categories.contains(c.id)
+                                  ? _categories.remove(c.id)
+                                  : _categories.add(c.id);
+                            }),
+                          ),
+                      ],
+                    ),
+                  ],
                   const _Divider(),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Expanded(
                         child: _SectionTitle(
-                          title: 'Service Budget',
+                          title: 'New Arrival Budget',
                           subtitle:
-                              'Select your preferred service price range.',
+                              'Select your preferred new arrival price range.',
                           bottom: 4,
                         ),
                       ),
@@ -216,17 +220,23 @@ class _FilterSheetState extends State<_FilterSheet> {
                     values: _budget,
                     onChanged: (v) => setState(() => _budget = v),
                   ),
-                  const _Divider(),
-                  const _SectionTitle(title: 'Additional Filters', bottom: 12),
-                  _SwitchCard(
-                    icon: AppIcons.calendar,
-                    title: 'Has appointment availability',
-                    subtitle:
-                        'Show only designers who are currently accepting '
-                        'appointments.',
-                    value: _availableOnly,
-                    onChanged: (v) => setState(() => _availableOnly = v),
-                  ),
+                  // Appointment availability only matters with booking on.
+                  if (AppFeatures.instance.booking) ...[
+                    const _Divider(),
+                    const _SectionTitle(
+                      title: 'Additional Filters',
+                      bottom: 12,
+                    ),
+                    _SwitchCard(
+                      icon: AppIcons.calendar,
+                      title: 'Has appointment availability',
+                      subtitle:
+                          'Show only designers who are currently accepting '
+                          'appointments.',
+                      value: _availableOnly,
+                      onChanged: (v) => setState(() => _availableOnly = v),
+                    ),
+                  ],
                 ],
               ),
             ),

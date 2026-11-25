@@ -19,7 +19,8 @@ class StoreOverview {
   /// "Hi Aarna," — empty shows just "Hi,".
   final String ownerFirstName;
 
-  /// Store Status card: Verified, or Pending review.
+  /// Verified badge from the server (the dashboard's Store Status card
+  /// always says Verified: only approved designers get there).
   final bool isVerified;
 }
 
@@ -39,7 +40,17 @@ class StoreStats {
 }
 
 /// What a promo / tip button does. The app maps each to a screen.
-enum DashboardAction { createPost, createReel, availability, services, tips }
+/// Where a slide's / tip's button goes. `services` = New Arrivals tab,
+/// `portfolio` = Collection tab.
+enum DashboardAction {
+  createPost,
+  createReel,
+  availability,
+  services,
+  portfolio,
+  bookings,
+  tips,
+}
 
 /// One slide of the dashboard carousel, or the "Grow your brand" card.
 /// Admin content: the backend decides the text, picture and button.
@@ -111,6 +122,13 @@ class DesignerDashboard {
   final BookingTrend? trend;
 }
 
+/// The designer's store is not set up (or its publish failed): the app
+/// opens store setup instead of the dashboard.
+class StoreNotSetUpException implements Exception {
+  const StoreNotSetUpException();
+}
+
 abstract interface class DesignerDashboardRepository {
+  /// Throws [StoreNotSetUpException] while the store is not set up.
   Future<DesignerDashboard> loadDashboard();
 }

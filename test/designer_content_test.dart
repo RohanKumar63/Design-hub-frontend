@@ -38,14 +38,19 @@ final _png = base64Decode(
 );
 
 class _Picker implements MediaPicker {
+  _Picker({
+    this.video = const PickedVideo(name: 'reel.mp4', path: '/tmp/reel.mp4'),
+  });
+
+  final PickedVideo video;
+
   @override
   Future<List<PickedImage>> pickImages({required int limit}) async => [
     PickedImage(name: 'look.png', bytes: _png),
   ];
 
   @override
-  Future<PickedVideo?> pickVideo() async =>
-      const PickedVideo(name: 'reel.mp4', path: '/tmp/reel.mp4');
+  Future<PickedVideo?> pickVideo() async => video;
 }
 
 void _phone(WidgetTester tester) {
@@ -339,6 +344,35 @@ void main() {
       await tester.tap(find.text('Discard'));
       await tester.pumpAndSettle();
       expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('Create Reel: only an MP4 / WebM up to 10 MB', (tester) async {
+      for (final (video, message) in [
+        (
+          const PickedVideo(
+            name: 'big.mp4',
+            path: '/big.mp4',
+            bytes: 10 * 1024 * 1024 + 1,
+          ),
+          'This video is over 10 MB. Choose a shorter one.',
+        ),
+        (
+          const PickedVideo(name: 'clip.mov', path: '/clip.mov', bytes: 100),
+          'Choose an MP4 or WebM video.',
+        ),
+      ]) {
+        await _pumpEditor(
+          tester,
+          ReelEditorScreen(picker: _Picker(video: video)),
+        );
+        await tester.tap(find.bySemanticsLabel('Select a video'));
+        await tester.pump();
+        expect(find.text(message), findsOneWidget);
+        // Not taken: still asks for a video.
+        expect(find.bySemanticsLabel('Select a video'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 4));
+      }
     });
 
     testWidgets('Create Reel: needs a video, then posts', (tester) async {

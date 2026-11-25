@@ -8,13 +8,15 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/assistance_card.dart';
 import '../../../../../core/widgets/simple_page.dart';
 import '../../domain/booking.dart';
 import '../../domain/booking_repository.dart';
 
 /// USER: Bookings → View Details. Everything about one appointment, with
 /// Get Directions (Google Maps) and open the store (Book again once it is
-/// over). No call / email buttons, cancel or reschedule on the user side.
+/// over), and the store's optional assistant number to call. No cancel or
+/// reschedule on the user side.
 class UserBookingDetailsScreen extends StatefulWidget {
   const UserBookingDetailsScreen({
     super.key,
@@ -107,8 +109,8 @@ class _UserBookingDetailsScreenState extends State<UserBookingDetailsScreen> {
                           title: b.serviceTitle!,
                           detail: b.price == null
                               ? null
-                              : 'From ${Formatters.rupees(b.price!)} · paid '
-                                    'at the studio',
+                              : '${Formatters.priceRange(b.price!, b.priceMax)}'
+                                    ' · paid at the studio',
                         ),
                       InfoRow(
                         icon: AppIcons.calendar,
@@ -141,6 +143,12 @@ class _UserBookingDetailsScreenState extends State<UserBookingDetailsScreen> {
                     ],
                   ),
                 ),
+                // After the booking details: the store's optional assistant
+                // number to call for help with this appointment.
+                if (b.assistantPhone case final phone?) ...[
+                  AssistanceCard(phone: phone, storeName: b.designerName),
+                  const SizedBox(height: 16),
+                ],
                 if (upcoming) ...[
                   PageButton(
                     label: 'Get Directions',

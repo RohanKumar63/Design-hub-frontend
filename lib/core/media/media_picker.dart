@@ -16,10 +16,13 @@ class PickedImage {
 /// A video chosen by the user. Only the name and path are kept (videos are
 /// too large to hold in memory); the API layer uploads from [path].
 class PickedVideo {
-  const PickedVideo({required this.name, required this.path});
+  const PickedVideo({required this.name, required this.path, this.bytes});
 
   final String name;
   final String path;
+
+  /// File size; `null` when unknown.
+  final int? bytes;
 }
 
 /// Gallery access behind an interface so screens can be tested without a
@@ -36,9 +39,24 @@ abstract interface class MediaPicker {
 class GalleryMediaPicker implements MediaPicker {
   const GalleryMediaPicker();
 
+  /// Longest side of an uploaded photo, in pixels. Camera photos (4000 px,
+  /// 3–8 MB each) are scaled down on the phone so 5 photos upload in
+  /// seconds (~20 MB → under 1.5 MB); the server converts them to WebP.
+  static const maxPhotoSide = 1920.0;
+
+  /// JPEG quality (0–100) after scaling: no visible loss on a phone screen.
+  static const photoQuality = 80;
+
   @override
   Future<List<PickedImage>> pickImages({required int limit}) async {
-    final files = await ImagePicker().pickMultiImage(limit: limit);
+    // Scaled and re-compressed while picking (image_picker does it on the
+    // phone; smaller photos are left as they are).
+    final files = await ImagePicker().pickMultiImage(
+      limit: limit,
+      maxWidth: maxPhotoSide,
+      maxHeight: maxPhotoSide,
+      imageQuality: photoQuality,
+    );
     return [
       for (final f in files)
         PickedImage(name: f.name, bytes: await f.readAsBytes()),
@@ -48,6 +66,13 @@ class GalleryMediaPicker implements MediaPicker {
   @override
   Future<PickedVideo?> pickVideo() async {
     final file = await ImagePicker().pickVideo(source: ImageSource.gallery);
-    return file == null ? null : PickedVideo(name: file.name, path: file.path);
+    if (file == null) return null;
+    int? bytes;
+    try {
+      bytes = await file.length();
+    } catch (_) {
+      // Unknown: the server still checks it.
+    }
+    return PickedVideo(name: file.name, path: file.path, bytes: bytes);
   }
 }

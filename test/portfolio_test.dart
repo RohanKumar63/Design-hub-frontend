@@ -44,7 +44,7 @@ void main() {
   testWidgets('portfolio lists the collections', (tester) async {
     await _open(tester, AppRoutes.portfolio(_designer.id));
 
-    expect(find.text('Portfolio'), findsOneWidget);
+    expect(find.text('Collection'), findsOneWidget);
     expect(find.text(_designer.name), findsOneWidget);
     expect(find.text(_bridal.title), findsOneWidget);
     expect(find.text(_photos), findsOneWidget);
@@ -69,7 +69,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(find.text('${_bridal.title} Collection'), findsNothing);
-    expect(find.text('Portfolio'), findsOneWidget);
+    expect(find.text('Collection'), findsOneWidget);
   });
 
   testWidgets('store portfolio tile opens portfolio then the gallery', (
@@ -91,6 +91,6 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle(const Duration(seconds: 1));
-    expect(find.text('Portfolio'), findsOneWidget);
+    expect(find.text('Collection'), findsOneWidget);
   });
 }

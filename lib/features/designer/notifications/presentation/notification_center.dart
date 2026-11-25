@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/config/app_features.dart';
 import '../domain/designer_notification.dart';
 
 /// App-wide notification state for the designer side: the bell badge on
@@ -15,11 +16,17 @@ class NotificationCenter extends ChangeNotifier {
   bool _loading = false;
   Object? _error;
 
-  List<DesignerNotification> get items => _items;
+  /// Booking notifications only while booking is switched on.
+  List<DesignerNotification> get items => AppFeatures.instance.booking
+      ? _items
+      : [
+          for (final n in _items)
+            if (!NotificationFilter.bookings.matches(n.type)) n,
+        ];
   bool get isLoaded => _loaded;
   bool get isLoading => _loading;
   Object? get error => _error;
-  int get unreadCount => _items.where((n) => !n.read).length;
+  int get unreadCount => items.where((n) => !n.read).length;
 
   /// Loads once (safe to call from build; notifies after the load).
   Future<void> ensureLoaded() =>

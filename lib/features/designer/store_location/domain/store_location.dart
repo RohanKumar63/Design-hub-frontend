@@ -13,6 +13,7 @@ class StoreLocation {
     this.pincode = '',
     this.latitude,
     this.longitude,
+    this.placeName = '',
   });
 
   /// Shown as the place name in Maps (not editable here).
@@ -32,6 +33,11 @@ class StoreLocation {
   final double? longitude;
 
   bool get hasPin => latitude != null && longitude != null;
+
+  /// The phone's full place name for the pin, from "Use my current
+  /// location": "Bandra West, Mumbai, Maharashtra 400050, India". Sent as
+  /// `location` at designer sign-up; `''` when typed by hand.
+  final String placeName;
 
   /// The one-line address customers see.
   String get fullAddress => [
@@ -56,6 +62,7 @@ class StoreLocation {
     String? pincode,
     double? latitude,
     double? longitude,
+    String? placeName,
   }) => StoreLocation(
     storeName: storeName,
     addressLine: addressLine ?? this.addressLine,
@@ -65,6 +72,7 @@ class StoreLocation {
     pincode: pincode ?? this.pincode,
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
+    placeName: placeName ?? this.placeName,
   );
 }
 
@@ -88,4 +96,8 @@ abstract interface class StoreLocationRepository {
   /// The phone's GPS position with the address it points at, to fill the
   /// form ("Use my current location"). Throws [StoreLocationException].
   Future<StoreLocation> detect(StoreLocation current);
+
+  /// Coordinates of a typed place name (designer sign-up without GPS), so
+  /// the pin is never empty. `null` when the place cannot be found.
+  Future<({double latitude, double longitude})?> coordinatesOf(String place);
 }

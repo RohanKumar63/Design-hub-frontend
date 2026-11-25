@@ -40,12 +40,14 @@ class MockDesignerRepository implements DesignerRepository {
       id: s.id,
       title: s.title,
       price: s.price,
+      priceMax: s.priceMax,
       turnaroundDays: s.days,
       imageUrl: s.imageUrl,
       description: s.description,
       about: s.about,
       iconKey: s.iconKey,
       photoUrls: s.photoUrls,
+      badge: s.category.isEmpty ? null : s.category,
     );
   }
 
@@ -102,6 +104,7 @@ class MockDesignerRepository implements DesignerRepository {
               collectionId: c.id,
               title: c.title,
               imageUrl: c.photoUrls.first,
+              photoCount: c.photoUrls.length,
             ),
       ],
       // Pinned reels first.
@@ -125,8 +128,10 @@ class MockDesignerRepository implements DesignerRepository {
           languages: o.languages,
           skills: o.skills,
           specializations: o.specializations ?? d.categories,
+          highlights: o.highlights,
         );
       }(),
+      assistantPhone: MockBackend.assistantPhoneOf(d.id),
       // Exactly what the designer saved on Edit Profile, in form order.
       socialLinks: [
         for (final kind in SocialNetworkKind.values)

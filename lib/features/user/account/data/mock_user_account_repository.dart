@@ -13,15 +13,14 @@ class _Record {
     this.dateOfBirth,
     this.gender,
     required this.location,
-    List<SavedAddress>? addresses,
     this.password,
-  }) : addresses = addresses ?? [];
+  });
 
   String phone;
   DateTime? dateOfBirth;
   Gender? gender;
+  Set<FashionInterest> interests = const {};
   CurrentLocation location;
-  List<SavedAddress> addresses;
   NotificationPreferences notifications = const NotificationPreferences(
     allowAll: true,
     off: {},
@@ -56,7 +55,6 @@ class MockUserAccountRepository implements UserAccountRepository {
   final DeviceLocation? device;
 
   static final Map<String, _Record> _records = {};
-  static int _nextId = 1;
 
   /// Feedback sent in this session (read by tests / a future admin mock).
   static final List<String> feedback = [];
@@ -111,22 +109,6 @@ class MockUserAccountRepository implements UserAccountRepository {
         address: _deviceAddress,
         city: _deviceCity,
       ),
-      addresses: const [
-        SavedAddress(
-          id: 'addr-home',
-          kind: AddressKind.home,
-          address:
-              '12 Lake View Road, Indiranagar,\nBengaluru, Karnataka 560038',
-          isDefault: true,
-        ),
-        SavedAddress(
-          id: 'addr-work',
-          kind: AddressKind.work,
-          address:
-              '3rd Floor, Orion Business Park,\n'
-              'MG Road, Bengaluru, Karnataka 560001',
-        ),
-      ],
     );
   });
 
@@ -141,6 +123,7 @@ class MockUserAccountRepository implements UserAccountRepository {
       dateOfBirth: r.dateOfBirth,
       gender: r.gender,
       avatarUrl: u.avatarUrl,
+      interests: r.interests,
     );
   }
 
@@ -164,7 +147,8 @@ class MockUserAccountRepository implements UserAccountRepository {
     final r = _record
       ..phone = details.phone.trim()
       ..dateOfBirth = details.dateOfBirth
-      ..gender = details.gender;
+      ..gender = details.gender
+      ..interests = details.interests;
     // Name, email, city and photo are what the rest of the app shows.
     Session.update(
       fullName: details.fullName.trim(),
@@ -180,6 +164,19 @@ class MockUserAccountRepository implements UserAccountRepository {
   }
 
   @override
+  Future<void> saveSetup({
+    Gender? gender,
+    required String city,
+    required Set<FashionInterest> interests,
+  }) async {
+    await _guard();
+    _record
+      ..gender = gender ?? _record.gender
+      ..interests = interests;
+    Session.update(city: city);
+  }
+
+  @override
   Future<List<String>> loadCities() async {
     await _guard(150);
     return _cities;
@@ -189,10 +186,7 @@ class MockUserAccountRepository implements UserAccountRepository {
   Future<LocationPreferences> loadLocation() async {
     await _guard();
     final r = _record;
-    return LocationPreferences(
-      current: r.location,
-      addresses: List.unmodifiable(r.addresses),
-    );
+    return LocationPreferences(current: r.location);
   }
 
   @override
@@ -277,60 +271,13 @@ class MockUserAccountRepository implements UserAccountRepository {
   }
 
   @override
-  Future<List<SavedAddress>> saveAddress({
-    String? id,
-    required AddressKind kind,
-    required String address,
-    bool makeDefault = false,
-  }) async {
-    await _guard(500);
-    final text = address.trim();
-    if (text.isEmpty || text.length > maxAddressLength) {
-      throw const AccountException('Enter a valid address.');
-    }
-    final r = _record;
-    final list = [...r.addresses];
-    final index = id == null ? -1 : list.indexWhere((a) => a.id == id);
-    if (id != null && index < 0) {
-      throw const AccountException('This address no longer exists.');
-    }
-    // The first address is the default; there is always exactly one.
-    final isDefault =
-        makeDefault || list.isEmpty || (index >= 0 && list[index].isDefault);
-    final saved = SavedAddress(
-      id: id ?? 'addr-${_nextId++}',
-      kind: kind,
-      address: text,
-      isDefault: isDefault,
-    );
-    index < 0 ? list.add(saved) : list[index] = saved;
-    r.addresses = [
-      for (final a in list)
-        isDefault && a.id != saved.id && a.isDefault
-            ? SavedAddress(id: a.id, kind: a.kind, address: a.address)
-            : a,
-    ];
-    return List.unmodifiable(r.addresses);
-  }
-
-  @override
-  Future<List<SavedAddress>> deleteAddress(String id) async {
+  Future<CurrentLocation> browseCity(String city) async {
     await _guard(300);
-    final r = _record;
-    final removed = r.addresses.where((a) => a.id == id).firstOrNull;
-    final list = r.addresses.where((a) => a.id != id).toList();
-    // Deleting the default promotes the next one.
-    if (removed?.isDefault == true && list.isNotEmpty) {
-      final first = list.first;
-      list[0] = SavedAddress(
-        id: first.id,
-        kind: first.kind,
-        address: first.address,
-        isDefault: true,
-      );
-    }
-    r.addresses = list;
-    return List.unmodifiable(list);
+    final name = _appCity(city);
+    if (name.isEmpty) throw const AccountException('Choose a city.');
+    Session.clearPosition();
+    Session.update(city: name);
+    return _record.location = CurrentLocation(enabled: false, city: name);
   }
 
   @override
@@ -359,7 +306,7 @@ class MockUserAccountRepository implements UserAccountRepository {
           question: 'How do I book an appointment?',
           answer:
               "Open a designer's store and tap Book Appointment. Pick a "
-              'service, a date and one of the open time slots, then confirm. '
+              'collection, a date and one of the open time slots, then confirm. '
               'You will find the booking under the Bookings tab.',
         ),
         HelpFaq(
@@ -377,8 +324,8 @@ class MockUserAccountRepository implements UserAccountRepository {
           question: 'How is the designer’s location shown?',
           answer:
               'Each store page shows the studio address and how far it is '
-              'from your current location. Nearby designers on Home are '
-              'based on your current location, not your saved addresses.',
+              'from you. Nearby designers on Home follow your live location, '
+              'or the city you choose from the location at the top.',
         ),
         HelpFaq(
           id: 'save',
@@ -392,10 +339,11 @@ class MockUserAccountRepository implements UserAccountRepository {
         HelpFaq(
           id: 'profile',
           icon: 'profile',
-          question: 'How do I update my profile and saved addresses?',
+          question: 'How do I update my profile and location?',
           answer:
               'Go to Profile → Edit profile for your name, phone and city, '
-              'and Profile → My Addresses for your saved addresses.',
+              'and Profile → My Location to use your live location or '
+              'explore another city.',
         ),
         HelpFaq(
           id: 'payment',
@@ -403,7 +351,7 @@ class MockUserAccountRepository implements UserAccountRepository {
           question: 'How do I pay for a booking?',
           answer:
               'You pay the designer directly at or after your appointment. '
-              'The price shown on a service is the starting price.',
+              'The price shown on a collection is the starting price.',
         ),
         HelpFaq(
           id: 'account',

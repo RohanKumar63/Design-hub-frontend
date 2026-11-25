@@ -4,16 +4,39 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
-import '../../../../../core/config/designer_config.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/media/media_picker.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../../../../core/widgets/dashed_border.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
+import '../../../common/presentation/widgets/designer_field.dart';
+import '../../../content/domain/content_models.dart' show LocalMedia;
+import '../../../portfolio/domain/designer_portfolio.dart'
+    show maxPortfolioTitle;
+import '../../../portfolio/presentation/widgets/portfolio_dialogs.dart'
+    show pickPortfolioImages;
+import '../../../portfolio/presentation/widgets/portfolio_image_widgets.dart';
+import '../../data/store_setup_draft_store.dart';
 import '../../domain/store_setup_models.dart';
 import '../widgets/store_setup_widgets.dart';
 
-/// DESIGNER section: store setup, step 3 "Portfolio" (Figma 56:4).
+/// Form state for one portfolio category block.
+class _CategoryForm {
+  _CategoryForm(String title, [List<PickedImage> images = const []])
+    : name = TextEditingController(text: title),
+      images = List.of(images);
+
+  final TextEditingController name;
+  final List<PickedImage> images;
+  String? nameError;
+  String? imagesError;
+
+  void dispose() => name.dispose();
+}
+
+/// DESIGNER section: store setup, step 3 "Portfolio" (Figma 56:4). Works
+/// like Add New Portfolio: one or more categories, each with a name and
+/// its images. The portfolio shows the designer's dresses and designs
+/// only; it is not used for the profile or the banner.
 class StorePortfolioScreen extends StatefulWidget {
   const StorePortfolioScreen({
     super.key,
@@ -31,66 +54,103 @@ class StorePortfolioScreen extends StatefulWidget {
 
 class _StorePortfolioScreenState extends State<StorePortfolioScreen> {
   static const _look = StoreSetupLook.portfolio;
-  static const _max = DesignerConfig.maxPortfolioImages;
 
-  late final List<PickedImage> _images = List.of(widget.draft.portfolio);
-  bool _reordering = false;
-  String? _error;
+  /// What was typed before (Previous then Next, or the app was closed),
+  /// else one category named like the store.
+  late final List<_CategoryForm> _forms = () {
+    final saved = StoreSetupDraftStore.portfolio.isNotEmpty
+        ? StoreSetupDraftStore.portfolio
+        : widget.draft.portfolio;
+    return saved.isEmpty
+        ? [_CategoryForm(widget.draft.basicInfo?.category ?? '')]
+        : [for (final c in saved) _CategoryForm(c.title, c.images)];
+  }();
 
-  void _snack(String message) =>
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
-
-  Future<void> _chooseFiles() async {
-    final room = _max - _images.length;
-    if (room <= 0) {
-      _snack('You can upload up to $_max images.');
-      return;
-    }
-    try {
-      final picked = await widget.picker.pickImages(limit: room);
-      if (!mounted || picked.isEmpty) return;
-      var tooBig = 0;
-      final accepted = <PickedImage>[];
-      for (final image in picked) {
-        if (image.sizeInBytes > DesignerConfig.maxImageBytes) {
-          tooBig++;
-        } else if (accepted.length < room) {
-          accepted.add(image);
-        }
-      }
-      setState(() {
-        _images.addAll(accepted);
-        if (_images.isNotEmpty) _error = null;
-      });
-      if (tooBig > 0) {
-        _snack(
-          '$tooBig image${tooBig == 1 ? '' : 's'} skipped: '
-          'max ${DesignerConfig.maxImageBytes ~/ (1024 * 1024)}MB each.',
-        );
-      }
-    } catch (_) {
-      if (mounted) _snack('Could not open your gallery.');
-    }
+  @override
+  void initState() {
+    super.initState();
+    _forms.forEach(_listen);
   }
 
-  void _remove(int index) => setState(() {
-    _images.removeAt(index);
-    if (_images.length < 2) _reordering = false;
-  });
+  void _listen(_CategoryForm form) => form.name.addListener(_remember);
 
-  void _reorder(int oldIndex, int newIndex) => setState(() {
-    _images.insert(newIndex, _images.removeAt(oldIndex));
-  });
+  void _remember() {
+    StoreSetupDraftStore.portfolio = [
+      for (final f in _forms)
+        PortfolioDraft(title: f.name.text, images: List.of(f.images)),
+    ];
+    StoreSetupDraftStore.changed();
+  }
+
+  @override
+  void dispose() {
+    for (final f in _forms) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  void _addCategory() {
+    final form = _CategoryForm('');
+    _listen(form);
+    setState(() => _forms.add(form));
+    _remember();
+  }
+
+  void _removeCategory(_CategoryForm form) {
+    setState(() {
+      if (_forms.length == 1) {
+        form
+          ..name.clear()
+          ..images.clear()
+          ..nameError = null
+          ..imagesError = null;
+      } else {
+        _forms.remove(form);
+        form.dispose();
+      }
+    });
+    _remember();
+  }
+
+  Future<void> _addImages(_CategoryForm form) async {
+    final picked = await pickPortfolioImages(context, widget.picker);
+    if (picked.isEmpty || !mounted) return;
+    setState(() {
+      form.images.addAll(picked.map((m) => m.image));
+      form.imagesError = null;
+    });
+    _remember();
+  }
+
+  bool _validate() {
+    final seen = <String>{};
+    for (final f in _forms) {
+      final name = f.name.text.trim();
+      f.nameError = name.isEmpty
+          ? 'Enter a category name'
+          : !seen.add(name.toLowerCase())
+          ? 'You already have this category'
+          : null;
+      f.imagesError = f.images.isEmpty ? 'Add at least one image' : null;
+    }
+    setState(() {});
+    return _forms.every((f) => f.nameError == null && f.imagesError == null);
+  }
 
   void _next() {
-    if (_images.isEmpty) {
-      setState(() => _error = 'Add at least one image to continue');
-      return;
-    }
+    if (!_validate()) return;
     context.push(
       AppRoutes.storePreview,
-      extra: widget.draft.copyWith(portfolio: List.of(_images)),
+      extra: widget.draft.copyWith(
+        portfolio: [
+          for (final f in _forms)
+            PortfolioDraft(
+              title: f.name.text.trim(),
+              images: List.of(f.images),
+            ),
+        ],
+      ),
     );
   }
 
@@ -110,8 +170,6 @@ class _StorePortfolioScreenState extends State<StorePortfolioScreen> {
                 onBack: () => context.canPop()
                     ? context.pop()
                     : context.go(AppRoutes.storeBasicInfo),
-                // TODO(confirm): where skipping store setup should lead.
-                onSkip: () => context.go(AppRoutes.designerHome),
               ),
               Container(
                 width: double.infinity,
@@ -131,64 +189,19 @@ class _StorePortfolioScreenState extends State<StorePortfolioScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Add Portfolio',
-                      style: AppText.heading(
-                        size: 22,
-                        weight: FontWeight.w700,
-                        color: _look.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Upload your best designs, collections or past work.',
-                      style: AppText.body(
-                        size: 13,
-                        weight: FontWeight.w500,
-                        color: _look.muted,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    _Dropzone(onChoose: _chooseFiles, hasError: _error != null),
-                    if (_error != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8, left: 4),
-                        child: Text(
-                          _error!,
-                          style: AppText.body(
-                            size: 11.5,
-                            color: AppColors.error,
-                          ),
-                        ),
-                      ),
-                    if (_images.isNotEmpty) ...[
+                    _CardHeader(ink: _look.ink, onAdd: _addCategory),
+                    for (final form in _forms) ...[
                       const SizedBox(height: 20),
-                      _UploadedHeader(
-                        count: _images.length,
-                        max: _max,
-                        canReorder: _images.length > 1,
-                        reordering: _reordering,
-                        onToggleReorder: () =>
-                            setState(() => _reordering = !_reordering),
+                      _CategoryBlock(
+                        form: form,
+                        onChanged: () => setState(() {}),
+                        onAddImages: () => _addImages(form),
+                        onRemoveImage: (i) {
+                          setState(() => form.images.removeAt(i));
+                          _remember();
+                        },
+                        onRemove: () => _removeCategory(form),
                       ),
-                      const SizedBox(height: 12),
-                      if (_reordering)
-                        _ReorderRow(images: _images, onReorder: _reorder)
-                      else
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (var i = 0; i < _images.length; i++)
-                              _Thumbnail(
-                                image: _images[i],
-                                onRemove: () => _remove(i),
-                              ),
-                            if (_images.length < _max)
-                              _AddMoreSlot(onTap: _chooseFiles),
-                          ],
-                        ),
                     ],
                     const SizedBox(height: 20),
                     const _TipCard(),
@@ -233,151 +246,61 @@ class _StorePortfolioScreenState extends State<StorePortfolioScreen> {
   }
 }
 
-class _Dropzone extends StatelessWidget {
-  const _Dropzone({required this.onChoose, required this.hasError});
+class _CardHeader extends StatelessWidget {
+  const _CardHeader({required this.ink, required this.onAdd});
 
-  final VoidCallback onChoose;
-  final bool hasError;
-
-  @override
-  Widget build(BuildContext context) {
-    final maxMb = DesignerConfig.maxImageBytes ~/ (1024 * 1024);
-    return GestureDetector(
-      onTap: onChoose,
-      behavior: HitTestBehavior.opaque,
-      child: DashedBorder(
-        color: hasError ? AppColors.error : AppColors.borderStrong,
-        radius: 16,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          child: Column(
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: const BoxDecoration(
-                  color: AppColors.primaryLight,
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: AppIcon(
-                    AppIcons.imagePlus,
-                    size: 24,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Upload Portfolio Images',
-                textAlign: TextAlign.center,
-                style: AppText.body(
-                  size: 14,
-                  weight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Drag & drop your images here or tap to browse',
-                textAlign: TextAlign.center,
-                style: AppText.body(size: 12, color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 12),
-              Material(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(10),
-                child: InkWell(
-                  onTap: onChoose,
-                  borderRadius: BorderRadius.circular(10),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
-                    child: Text(
-                      'Choose Files',
-                      style: AppText.body(
-                        size: 13,
-                        weight: FontWeight.w600,
-                        color: AppColors.surface,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'JPG, PNG (Max ${maxMb}MB each) • '
-                'You can upload up to ${DesignerConfig.maxPortfolioImages} images',
-                textAlign: TextAlign.center,
-                style: AppText.body(
-                  size: 10,
-                  weight: FontWeight.w500,
-                  color: AppColors.textDisabled,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _UploadedHeader extends StatelessWidget {
-  const _UploadedHeader({
-    required this.count,
-    required this.max,
-    required this.canReorder,
-    required this.reordering,
-    required this.onToggleReorder,
-  });
-
-  final int count;
-  final int max;
-  final bool canReorder;
-  final bool reordering;
-  final VoidCallback onToggleReorder;
+  final Color ink;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text.rich(
-          TextSpan(
-            text: 'Uploaded Images ',
-            style: AppText.body(
-              size: 14,
-              weight: FontWeight.w700,
-              color: AppColors.primary,
-            ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextSpan(
-                text: '($count/$max)',
-                style: AppText.body(size: 14, color: AppColors.textSecondary),
+              Text(
+                'Add Collection',
+                style: AppText.heading(
+                  size: 22,
+                  weight: FontWeight.w700,
+                  color: ink,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Create categories and add their images.',
+                style: AppText.body(
+                  size: 13,
+                  weight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                  height: 1.4,
+                ),
               ),
             ],
           ),
         ),
-        if (canReorder)
-          InkWell(
-            onTap: onToggleReorder,
-            borderRadius: BorderRadius.circular(6),
+        const SizedBox(width: 8),
+        Material(
+          color: AppColors.primaryLight,
+          borderRadius: BorderRadius.circular(8),
+          child: InkWell(
+            onTap: onAdd,
+            borderRadius: BorderRadius.circular(8),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppIcon(
-                    reordering ? AppIcons.check : AppIcons.menu,
-                    size: 14,
+                  const AppIcon(
+                    AppIcons.plus,
+                    size: 12,
                     color: AppColors.primary,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 6),
                   Text(
-                    reordering ? 'Done' : 'Reorder',
+                    'Add Category',
                     style: AppText.body(
                       size: 12,
                       weight: FontWeight.w600,
@@ -388,156 +311,132 @@ class _UploadedHeader extends StatelessWidget {
               ),
             ),
           ),
+        ),
       ],
     );
   }
 }
 
-class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.image, this.onRemove});
+/// One category: name and images, as on Add New Portfolio.
+class _CategoryBlock extends StatelessWidget {
+  const _CategoryBlock({
+    required this.form,
+    required this.onChanged,
+    required this.onAddImages,
+    required this.onRemoveImage,
+    required this.onRemove,
+  });
 
-  final PickedImage image;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 76,
-      height: 100,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.memory(
-                image.bytes,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) =>
-                    const ColoredBox(color: AppColors.primaryLight),
-              ),
-            ),
-          ),
-          if (onRemove != null)
-            Positioned(
-              top: 0,
-              right: 0,
-              child: Semantics(
-                button: true,
-                label: 'Remove image',
-                child: GestureDetector(
-                  onTap: onRemove,
-                  behavior: HitTestBehavior.opaque,
-                  child: Padding(
-                    padding: const EdgeInsets.all(3),
-                    child: Container(
-                      width: 18,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.shadow,
-                            blurRadius: 2,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Center(
-                        child: AppIcon(
-                          AppIcons.circleX,
-                          size: 14,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AddMoreSlot extends StatelessWidget {
-  const _AddMoreSlot({required this.onTap});
-
-  final VoidCallback onTap;
+  final _CategoryForm form;
+  final VoidCallback onChanged;
+  final VoidCallback onAddImages;
+  final ValueChanged<int> onRemoveImage;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 76,
-        height: 100,
-        child: DashedBorder(
-          color: AppColors.borderStrong,
-          radius: 12,
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const AppIcon(
-                  AppIcons.plus,
-                  size: 16,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Add More',
-                  style: AppText.body(
-                    size: 10,
-                    weight: FontWeight.w600,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Drag to reorder; the first image becomes the store cover.
-class _ReorderRow extends StatelessWidget {
-  const _ReorderRow({required this.images, required this.onReorder});
-
-  final List<PickedImage> images;
-
-  /// `newIndex` is already adjusted for the removed item.
-  final void Function(int oldIndex, int newIndex) onReorder;
-
-  @override
-  Widget build(BuildContext context) {
+    final style = DesignerFieldStyle.portfolioForm;
+    final count = form.images.length;
+    final muted = AppText.body(size: 11, color: AppColors.textSecondary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 100,
-          child: ReorderableListView.builder(
-            scrollDirection: Axis.horizontal,
-            buildDefaultDragHandles: false,
-            itemCount: images.length,
-            onReorderItem: onReorder,
-            itemBuilder: (context, i) => Padding(
-              key: ObjectKey(images[i]),
-              padding: const EdgeInsets.only(right: 8),
-              child: ReorderableDragStartListener(
-                index: i,
-                child: _Thumbnail(image: images[i]),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DesignerField(
+                label: 'Category',
+                hint: 'e.g. Bridal Wear',
+                controller: form.name,
+                style: style,
+                isRequired: true,
+                iconAsset: AppIcons.layoutGrid,
+                maxLength: maxPortfolioTitle,
+                errorText: form.nameError,
+                onChanged: (_) {
+                  if (form.nameError == null) return;
+                  form.nameError = null;
+                  onChanged();
+                },
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: FieldLabel(
+                      'Images',
+                      style: style.labelStyle,
+                      isRequired: true,
+                      asteriskColor: style.asteriskColor,
+                    ),
+                  ),
+                  if (count > 0) Text('$count selected', style: muted),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Add as many as you like. JPG or PNG, max 5 MB each.',
+                style: muted,
+              ),
+              const SizedBox(height: 10),
+              PortfolioUploadZone(onTap: onAddImages),
+              if (form.imagesError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, left: 4),
+                  child: Text(
+                    form.imagesError!,
+                    style: AppText.body(size: 11.5, color: AppColors.error),
+                  ),
+                ),
+              if (count > 0) ...[
+                const SizedBox(height: 12),
+                PortfolioImageGrid(
+                  count: count,
+                  imageAt: (i) =>
+                      PortfolioThumb.draft(LocalMedia(form.images[i])),
+                  onRemove: onRemoveImage,
+                ),
+              ],
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: InkWell(
+              onTap: onRemove,
+              borderRadius: BorderRadius.circular(6),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const AppIcon(
+                      AppIcons.trash2,
+                      size: 16,
+                      color: AppColors.error,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Remove Category',
+                      style: AppText.body(
+                        size: 13,
+                        weight: FontWeight.w600,
+                        color: AppColors.error,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Drag to reorder. The first image is used as your store cover.',
-          style: AppText.body(size: 11, color: AppColors.textSecondary),
         ),
       ],
     );

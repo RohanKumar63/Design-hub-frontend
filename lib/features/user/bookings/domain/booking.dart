@@ -32,9 +32,11 @@ class Booking {
     this.longitude,
     this.designerPhone,
     this.designerEmail,
+    this.assistantPhone,
     this.note = '',
     this.bookedAt,
     this.price,
+    this.priceMax,
   });
 
   final String id;
@@ -63,12 +65,16 @@ class Booking {
   final String? designerPhone;
   final String? designerEmail;
 
+  /// The store's optional assistant number ("Store Assistance").
+  final String? assistantPhone;
+
   /// What the customer wrote when booking.
   final String note;
   final DateTime? bookedAt;
 
-  /// Quoted starting price in rupees.
+  /// Quoted price range in rupees (from [price] up to [priceMax]).
   final num? price;
+  final num? priceMax;
 
   /// Where Get Directions goes.
   MapPlace get place => MapPlace(
@@ -94,8 +100,10 @@ class Booking {
     longitude: longitude,
     designerPhone: designerPhone,
     designerEmail: designerEmail,
+    assistantPhone: assistantPhone,
     note: note,
     bookedAt: bookedAt,
     price: price,
+    priceMax: priceMax,
   );
 }
