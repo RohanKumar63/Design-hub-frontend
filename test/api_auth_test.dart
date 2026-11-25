@@ -136,7 +136,7 @@ void main() {
     expect(user.city, 'Mumbai');
     expect(Session.accessToken, 'access-1');
     expect(Session.refreshToken, 'refresh-1');
-    expect(server.calls.first.headers['ngrok-skip-browser-warning'], 'true');
+    expect(server.calls.first.headers['ngrok-skip-browser-warning'], isNull);
   });
 
   test('the server message is shown for a wrong password', () async {

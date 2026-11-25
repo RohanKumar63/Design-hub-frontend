@@ -3,17 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/mock/mock_accounts.dart';
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/features/user/account/data/api_user_account_repository.dart';
-import 'package:design_hub/features/user/account/data/mock_user_account_repository.dart';
-import 'package:design_hub/features/user/account/domain/user_account.dart';
-import 'package:design_hub/features/user/account/presentation/screens/user_edit_profile_screen.dart';
-import 'package:design_hub/features/user/discovery/presentation/widgets/location_picker_sheet.dart';
-import 'package:design_hub/core/media/media_picker.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/mock/mock_accounts.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/features/user/account/data/api_user_account_repository.dart';
+import 'package:flaunze/features/user/account/data/mock_user_account_repository.dart';
+import 'package:flaunze/features/user/account/domain/user_account.dart';
+import 'package:flaunze/features/user/account/presentation/screens/user_edit_profile_screen.dart';
+import 'package:flaunze/features/user/discovery/presentation/widgets/location_picker_sheet.dart';
+import 'package:flaunze/core/media/media_picker.dart';
 
 /// Like the live server: ~1,400 cities, found by name or alias; with no
 /// text only the popular few come back.

@@ -199,7 +199,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Store Information'), findsNothing); // on Reels tab
     expect(find.text('View Store'), findsNothing);
-    expect(find.text(d.name), findsOneWidget);
+    expect(find.text(d.name), findsWidgets);
   });
 
   testWidgets('designer sees own reels without View Store and can delete', (

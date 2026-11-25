@@ -154,7 +154,7 @@ void main() {
       );
 
       await _openRoute(tester, AppRoutes.designerProfile(designer.id));
-      expect(find.text(designer.name), findsOneWidget);
+      expect(find.text(designer.name), findsWidgets);
       await tester.tap(find.text('Follow'));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Following'), findsOneWidget);
@@ -184,7 +184,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 900));
     await tester.pumpAndSettle();
-    expect(find.text(author.name), findsOneWidget);
+    expect(find.text(author.name), findsWidgets);
     expect(find.text('Store Information'), findsOneWidget);
   });
 

@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../config/api_config.dart';
@@ -73,6 +74,9 @@ class AppImage extends StatelessWidget {
   static String _noSlash(String url) =>
       url.endsWith('/') ? url.substring(0, url.length - 1) : url;
 
+  /// Optional override for tests so widget tests avoid initializing sqflite.
+  static BaseCacheManager? cacheManagerOverride;
+
   /// Pictures from the Flaunze API need the login token (and the ngrok
   /// header); other hosts get no headers.
   static Map<String, String>? headersFor(String url) {
@@ -115,6 +119,7 @@ class AppImage extends StatelessWidget {
         listenable: network,
         builder: (context, _) => CachedNetworkImage(
           key: ValueKey('$src#${network.generation}'),
+          cacheManager: cacheManagerOverride,
           imageUrl: src,
           httpHeaders: headersFor(src),
           width: width,

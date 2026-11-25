@@ -17,10 +17,11 @@ abstract final class ApiConfig {
 
   /// Server address without `/api` (the paths include it).
   /// Reads from `--dart-define=API_BASE_URL=…`, falling back to the production
-  /// server address if not provided.
+  /// server address in release builds when not provided.
   static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
-  static String get baseUrl =>
-      _envBaseUrl.isNotEmpty ? _envBaseUrl : defaultServerUrl;
+  static String get baseUrl => _envBaseUrl.isNotEmpty
+      ? _envBaseUrl
+      : (kReleaseMode ? defaultServerUrl : '');
 
   /// In release mode (e.g. App Store / production APK builds), always connect
   /// to the real server unless `--dart-define=USE_MOCK=true` is explicitly requested.

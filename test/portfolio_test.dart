@@ -77,9 +77,11 @@ void main() {
   ) async {
     await _open(tester, AppRoutes.designerProfile(_designer.id));
 
-    // The specialities row also says "Bridal Wear": the portfolio tile is
-    // the last one.
-    final tile = find.bySemanticsLabel(_bridal.title).last;
+    // The specialities row also says "Bridal Wear": match the portfolio tile
+    // semantics label ("Bridal Wear, N photos").
+    final tile = find.bySemanticsLabel(
+      '${_bridal.title}, ${_bridal.photoUrls.length} photos',
+    );
     await tester.scrollUntilVisible(
       tile,
       200,

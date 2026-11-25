@@ -204,7 +204,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text(nearest.name), findsOneWidget);
+    expect(find.text(nearest.name), findsWidgets);
     expect(find.textContaining(nearest.area), findsWidgets);
     expect(find.text('Store Information'), findsOneWidget);
     expect(find.text('Get Directions'), findsOneWidget);

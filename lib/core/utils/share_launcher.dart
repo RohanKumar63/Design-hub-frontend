@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -15,11 +17,19 @@ abstract interface class ShareLauncher {
 class PlatformShareLauncher implements ShareLauncher {
   const PlatformShareLauncher();
 
+  // iOS/iPadOS requires a non-zero popover origin when sharing from an iPad
+  // (including iPhone apps running in iPad compatibility mode during review).
+  static const Rect _fallbackOrigin = Rect.fromLTWH(0, 0, 10, 10);
+
   @override
   Future<bool> shareText(String text, {String? subject}) async {
     try {
       final result = await SharePlus.instance.share(
-        ShareParams(text: text, subject: subject),
+        ShareParams(
+          text: text,
+          subject: subject,
+          sharePositionOrigin: _fallbackOrigin,
+        ),
       );
       return result.status != ShareResultStatus.unavailable;
     } catch (_) {
@@ -32,7 +42,11 @@ class PlatformShareLauncher implements ShareLauncher {
     try {
       final file = await DefaultCacheManager().getSingleFile(url);
       final result = await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path)], text: text),
+        ShareParams(
+          files: [XFile(file.path)],
+          text: text,
+          sharePositionOrigin: _fallbackOrigin,
+        ),
       );
       return result.status != ShareResultStatus.unavailable;
     } catch (_) {
