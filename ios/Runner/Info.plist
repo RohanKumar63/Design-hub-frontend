@@ -34,6 +34,8 @@
 	<string>Flaunze lets you choose photos and videos for your profile, posts, reels and portfolio.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Flaunze uses your location to show designers and stores near you.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Flaunze uses your location to show designers and stores near you.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
