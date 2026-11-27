@@ -51,7 +51,7 @@ class _WalletScreenState extends State<WalletScreen> {
   @override
   Widget build(BuildContext context) {
     return SimplePage(
-      title: 'My Wallet',
+      title: 'Coins & Rewards',
       subtitle: 'Coins you earn by liking designers’ posts and reels.',
       trailing: IconButton(
         tooltip: 'My coupons',
@@ -66,7 +66,7 @@ class _WalletScreenState extends State<WalletScreen> {
         AsyncView<WalletSummary>(
           future: _data,
           onRetry: _reload,
-          errorMessage: 'Could not load your wallet.',
+          errorMessage: 'Could not load your rewards.',
           builder: (context, w) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -78,9 +78,9 @@ class _WalletScreenState extends State<WalletScreen> {
               const SizedBox(height: 12),
               const _HowItWorks(
                 text:
-                    'Like a designer’s post or reel to earn 1 coin from them. '
-                    'Spend their coins on coupons and show the code at their '
-                    'store.',
+                    'Like a designer’s post or reel to earn 1 promotional coin '
+                    'from them. Redeem coins for store discount coupons (no '
+                    'cash value) and show the code at their store.',
               ),
               const SizedBox(height: 8),
               UnderlineTabs(
@@ -407,7 +407,7 @@ class _DesignerWalletScreenState extends State<DesignerWalletScreen> {
         AsyncView<DesignerWallet>(
           future: _data,
           onRetry: _reload,
-          errorMessage: 'Could not load this wallet.',
+          errorMessage: 'Could not load these rewards.',
           builder: (context, w) {
             final d = w.coins;
             return Column(

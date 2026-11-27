@@ -99,7 +99,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, AppRoutes.userCoins);
-    final context = tester.element(find.text('My Wallet'));
+    final context = tester.element(find.text('Coins & Rewards'));
     final before = MockWalletRepository.totalNow;
 
     // First coin after start: popup.
