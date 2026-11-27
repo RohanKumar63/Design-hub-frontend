@@ -90,6 +90,12 @@ const _menu = [
     route: AppRoutes.designerChangePassword,
   ),
   _MenuItem(
+    AppIcons.clock,
+    'Login Activity',
+    'Review your recent sign-ins and active devices',
+    route: AppRoutes.designerLoginActivity,
+  ),
+  _MenuItem(
     AppIcons.bell,
     'Notification Settings',
     'Manage your notification preferences',

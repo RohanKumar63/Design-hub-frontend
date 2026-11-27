@@ -2,6 +2,7 @@ import '../../../core/location/customer_position.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_json.dart';
 import '../../designer/content/data/api_store_posts.dart';
+import '../../user/rewards/data/api_wallet_repository.dart';
 import '../domain/reel.dart';
 import 'mock_reel_repository.dart';
 
@@ -166,7 +167,12 @@ class ApiReelRepository extends MockReelRepository {
     final owner = _owners[reelId];
     if (owner == null) return super.setLiked(reelId, liked: liked);
     final path = '/api/stores/$owner/posts/$reelId/like';
-    liked ? await _posts.api.put(path) : await _posts.api.delete(path);
+    if (liked) {
+      final json = await _posts.api.put(path);
+      ApiWalletRepository.recordLikeEarn(reelId, json);
+    } else {
+      await _posts.api.delete(path);
+    }
   }
 
   @override

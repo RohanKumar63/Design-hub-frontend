@@ -151,7 +151,9 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Could not update. Try again.')),
+          SnackBar(
+            content: Text(_follows.lastError ?? 'Could not update. Try again.'),
+          ),
         );
     }
   }
@@ -224,7 +226,14 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
   /// Also rebuilds the footer, which shows the distance once it is known.
   Future<DesignerProfile> _load() =>
       _repository.loadProfile(widget.designerId).then((p) {
-        if (mounted) setState(() => _loaded = p);
+        if (mounted) {
+          _follows.syncStoreState(
+            p.id,
+            followedByMe: p.followedByMe,
+            followerCount: p.followerCount,
+          );
+          setState(() => _loaded = p);
+        }
         return p;
       });
 
@@ -338,10 +347,17 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                         // Rebuilds only the page when the follow state changes.
                         return ListenableBuilder(
                           listenable: _follows,
-                          builder: (context, _) => _Body(
-                            profile: profile,
-                            tab: _tab,
-                            following: _follows.isFollowing(profile.id),
+                          builder: (context, _) {
+                            final liveCount = _follows.followerCount(profile.id);
+                            final shownProfile =
+                                liveCount == null ||
+                                    liveCount == profile.followerCount
+                                ? profile
+                                : profile.copyWith(followerCount: liveCount);
+                            return _Body(
+                              profile: shownProfile,
+                              tab: _tab,
+                              following: _follows.isFollowing(profile.id),
                             onTab: (t) => setState(() => _tab = t),
                             onFollow: _toggleFollow,
                             onReel: _openReel,
@@ -358,7 +374,8 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                                     onManageReel: _manageReel,
                                   )
                                 : null,
-                          ),
+                            );
+                          },
                         );
                       },
                     ),

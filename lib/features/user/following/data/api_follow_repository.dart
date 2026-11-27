@@ -46,15 +46,32 @@ class ApiFollowRepository implements FollowRepository {
   }
 
   @override
-  Future<void> setFollowing(String designerId, {required bool follow}) async {
+  Future<FollowResult?> setFollowing(
+    String designerId, {
+    required bool follow,
+  }) async {
     final path = '/api/stores/$designerId/follow';
-    follow ? await _api.put(path) : await _api.delete(path);
+    final json = follow ? await _api.put(path) : await _api.delete(path);
+    FollowResult? result;
+    if (json is Map<String, dynamic>) {
+      final m = ApiMap(json).unwrap('data');
+      final followed = m.any(['followedByMe', 'following']);
+      final count = m.any(['followerCount', 'followersCount', 'followers']);
+      if (followed is bool || count is num) {
+        result = FollowResult(
+          followedByMe: followed is bool ? followed : follow,
+          followerCount: count is num ? count.toInt() : null,
+        );
+      }
+    }
+    final actualFollow = result?.followedByMe ?? follow;
     final ids = await FollowedIdsStore.load(_userId);
     await FollowedIdsStore.save(_userId, [
-      if (follow) designerId,
+      if (actualFollow) designerId,
       for (final id in ids)
         if (id != designerId) id,
     ]);
+    return result;
   }
 
   /// `GET /api/profile/following` → `{ stores: [...] }` (or a list);

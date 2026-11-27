@@ -80,7 +80,7 @@ class ApiDesignerRepository implements DesignerRepository {
       const [],
     );
     final posts = await _postCount();
-    final followers = await _followers(id);
+    final social = await _social(id);
 
     final name = text(['businessName', 'storeName', 'name']);
     final category = text(['category']);
@@ -140,7 +140,7 @@ class ApiDesignerRepository implements DesignerRepository {
           ),
       ],
       postCount: posts ?? 0,
-      followerCount: followers ?? 0,
+      followerCount: social.count ?? 0,
       owner: me == null
           ? null
           : StoreOwner(
@@ -236,10 +236,10 @@ class ApiDesignerRepository implements DesignerRepository {
   /// A store the server doesn't know is "not found" (never sample data).
   Future<DesignerProfile> _publicStore(String id) async {
     try {
-      final (storeJson, rows, followers, here) = await (
+      final (storeJson, rows, social, here) = await (
         _api.get('/api/stores/$id'),
         _or<List<StorePostRow>?>(ApiStorePosts(store).load(id), null),
-        _followers(id),
+        _social(id),
         _or<LatLng?>(CustomerPosition.of(), null),
       ).wait;
       final m = ApiMap(storeJson as Map<String, dynamic>).unwrap('store');
@@ -349,7 +349,12 @@ class ApiDesignerRepository implements DesignerRepository {
             ? rows.where((r) => !r.isReel).length
             : m.number(['postsCount', 'postCount']).toInt(),
         followerCount:
-            followers ?? m.number(['followerCount', 'followersCount']).toInt(),
+            social.count ?? m.number(['followerCount', 'followersCount']).toInt(),
+        followedByMe:
+            social.followedByMe ??
+            (m.any(['followedByMe']) is bool
+                ? m.any(['followedByMe']) as bool
+                : null),
         // "About the Designer": an `owner` object, else `personalInfo`.
         owner: switch (m.any(['owner']) is Map<String, dynamic>
             ? m.unwrap('owner')
@@ -418,14 +423,17 @@ class ApiDesignerRepository implements DesignerRepository {
     }
   }
 
-  Future<int?> _followers(String id) async {
+  Future<({int? count, bool? followedByMe})> _social(String id) async {
     try {
       final json = await _api.get('/api/stores/$id/social');
-      return ApiMap(json as Map<String, dynamic>)
-          .number(['followerCount', 'followersCount', 'followers'])
-          .toInt();
+      final m = ApiMap(json as Map<String, dynamic>);
+      final followed = m.any(['followedByMe']);
+      return (
+        count: m.number(['followerCount', 'followersCount', 'followers']).toInt(),
+        followedByMe: followed is bool ? followed : null,
+      );
     } catch (_) {
-      return null;
+      return (count: null, followedByMe: null);
     }
   }
 

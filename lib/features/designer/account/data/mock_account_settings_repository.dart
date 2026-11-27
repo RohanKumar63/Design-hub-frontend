@@ -65,14 +65,31 @@ class MockAccountSettingsRepository implements AccountSettingsRepository {
   }
 
   @override
-  Future<void> deleteAccount() => _guard(900);
+  Future<String> deleteAccount({required String password}) async {
+    await _guard(900);
+    if (password.isEmpty) {
+      throw const AccountException(
+        'Password is required to delete your account',
+      );
+    }
+    if (password == wrongPassword) {
+      throw const AccountException('Invalid password');
+    }
+    return 'Your account has been scheduled for permanent deletion in 3 days and you have been logged out. Log in again within 3 days to cancel deletion and restore your account.';
+  }
 
   /// Reasons given when deactivating (read by tests).
   static final List<String> deactivations = [];
 
   @override
-  Future<void> deactivateAccount({required String reason}) async {
+  Future<void> deactivateAccount({
+    required String reason,
+    String password = '',
+  }) async {
     await _guard(700);
+    if (password.isNotEmpty && password == wrongPassword) {
+      throw const AccountException('Invalid password');
+    }
     deactivations.add(reason);
   }
 

@@ -77,12 +77,17 @@ abstract interface class AccountSettingsRepository {
     required bool signOutOtherDevices,
   });
 
-  /// Permanently deletes the account. Throws [AccountException] on failure.
-  Future<void> deleteAccount();
+  /// Schedules permanent deletion of the account (3-day grace period).
+  /// Returns the confirmation message from the server.
+  /// Throws [AccountException] on failure.
+  Future<String> deleteAccount({required String password});
 
   /// Hides the store and pauses new bookings until the designer logs back
   /// in. Throws [AccountException] on failure.
-  Future<void> deactivateAccount({required String reason});
+  Future<void> deactivateAccount({
+    required String reason,
+    String password = '',
+  });
 
   /// Asks for a copy of the account's data; returns the email it goes to.
   Future<String> requestDataExport();

@@ -36,9 +36,13 @@ class MockFollowRepository implements FollowRepository {
   }
 
   @override
-  Future<void> setFollowing(String designerId, {required bool follow}) async {
+  Future<FollowResult?> setFollowing(
+    String designerId, {
+    required bool follow,
+  }) async {
     await fakeDelay(250);
     if (simulateError) throw Exception('Mock error');
     follow ? _following.add(designerId) : _following.remove(designerId);
+    return FollowResult(followedByMe: follow);
   }
 }

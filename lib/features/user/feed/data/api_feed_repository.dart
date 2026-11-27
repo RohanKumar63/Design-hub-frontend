@@ -2,6 +2,7 @@ import '../../../../core/location/customer_position.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
 import '../../../designer/content/data/api_store_posts.dart';
+import '../../rewards/data/api_wallet_repository.dart';
 import '../domain/feed_models.dart';
 import 'mock_feed_repository.dart';
 
@@ -177,6 +178,11 @@ class ApiFeedRepository extends MockFeedRepository {
     final owner = _owners[postId];
     if (owner == null) return super.setLiked(postId, liked: liked);
     final path = '/api/stores/$owner/posts/$postId/like';
-    liked ? await _api.put(path) : await _api.delete(path);
+    if (liked) {
+      final json = await _api.put(path);
+      ApiWalletRepository.recordLikeEarn(postId, json);
+    } else {
+      await _api.delete(path);
+    }
   }
 }

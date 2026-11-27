@@ -82,6 +82,7 @@ abstract final class AppRoutes {
   static const String designerNotificationSettings =
       '/designer/profile/notifications';
   static const String designerChangePassword = '/designer/profile/password';
+  static const String designerLoginActivity = '/designer/profile/activity';
   static const String designerDeleteAccount = '/designer/profile/delete';
   static const String designerSupport = '/designer/profile/support';
 

@@ -10,6 +10,7 @@ import '../../../../../core/constants/app_images.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/session/user_role.dart';
 import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/app_messenger.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
 import '../../../../auth/domain/auth_repository.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
@@ -65,6 +66,12 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Session.signIn(user);
       context.go(AppRoutes.home);
+      if (user.deletionCancelled) {
+        showAppSnackBar(
+          'Welcome back! Your account deletion request has been cancelled.',
+          duration: const Duration(seconds: 5),
+        );
+      }
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {

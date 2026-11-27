@@ -444,6 +444,11 @@ final GoRouter appRouter = GoRouter(
                   builder: (_, _) => const ChangePasswordScreen(),
                 ),
                 GoRoute(
+                  path: 'activity',
+                  builder: (_, _) =>
+                      const LoginActivityScreen(inDesignerShell: true),
+                ),
+                GoRoute(
                   path: 'delete',
                   builder: (_, _) => const DeleteAccountScreen(),
                   routes: [

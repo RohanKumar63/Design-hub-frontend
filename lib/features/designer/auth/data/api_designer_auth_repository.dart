@@ -65,7 +65,13 @@ class ApiDesignerAuthRepository implements DesignerAuthRepository {
         }
       }
       final email = (json['email'] as String?) ?? r.email;
-      final entry = (form: r, token: json['registrationToken'] as String);
+      final token = json['registrationToken'];
+      if (token is! String || token.isEmpty) {
+        throw const AuthException(
+          'The server sent an unexpected answer. Please try again.',
+        );
+      }
+      final entry = (form: r, token: token);
       _pending[_key(r.email)] = entry;
       _pending[_key(email)] = entry;
       final minutes = (json['expiresInMinutes'] as num?)?.toInt() ?? 10;

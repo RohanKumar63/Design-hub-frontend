@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/services.dart';
@@ -104,7 +105,15 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
         extra: ResetPasswordArgs(email: widget.email, otp: _otp.text),
       );
     } on AuthException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) {
+        _otp.clear();
+        setState(() {
+          _error = e.message;
+          _busy = false;
+        });
+        _focus.requestFocus();
+        SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+      }
     } catch (_) {
       if (mounted) {
         setState(() => _error = 'Something went wrong. Please try again.');

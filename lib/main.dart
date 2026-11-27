@@ -16,6 +16,7 @@ import 'core/network/network_status.dart';
 import 'core/session/session.dart';
 import 'core/session/session_store.dart';
 import 'core/widgets/app_frame.dart';
+import 'core/widgets/app_messenger.dart';
 import 'features/designer/store_setup/data/store_setup_draft_store.dart';
 import 'features/user/rewards/data/mock_wallet_repository.dart';
 import 'core/widgets/offline_banner.dart';
@@ -131,6 +132,7 @@ class FlaunzeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Flaunze',
+      scaffoldMessengerKey: rootScaffoldMessengerKey,
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: appRouter,
