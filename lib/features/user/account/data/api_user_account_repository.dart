@@ -1,8 +1,12 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../core/config/app_features.dart';
 import '../../../../core/media/media_picker.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
 import '../../../../core/session/session.dart';
-import '../domain/account_security.dart';
 import '../domain/user_account.dart';
 import 'mock_user_account_repository.dart';
 import '../../../../core/utils/names.dart';
@@ -485,5 +489,114 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
       isCurrent: m['isCurrent'] == true,
       isPhone: (m['isPhone'] as bool?) ?? true,
     );
+  }
+
+  // ---- Help, notifications & privacy (persisted per user on device) ----
+
+  @override
+  Future<HelpContent> loadHelp() async {
+    final base = await super.loadHelp();
+    final booking = AppFeatures.instance.booking;
+    return HelpContent(
+      email: 'help@flaunze.com',
+      phone: '+91-9818645382',
+      hours: '10 AM - 7 PM',
+      faqs: booking
+          ? base.faqs
+          : [
+              for (final f in base.faqs)
+                if (f.id != 'book' && f.id != 'payment') f,
+            ],
+    );
+  }
+
+  static String? _prefsKey(String prefix) {
+    if (!Session.isSignedIn || Session.isGuest) return null;
+    final id = Session.user?.id.trim() ?? '';
+    return id.isEmpty ? null : '${prefix}_$id';
+  }
+
+  @override
+  Future<NotificationPreferences> loadNotifications() async {
+    final key = _prefsKey('notif_prefs_v1');
+    if (key == null) return super.loadNotifications();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(key);
+      if (raw != null && raw.isNotEmpty) {
+        final map = jsonDecode(raw);
+        if (map is Map<String, dynamic>) {
+          final allowAll = map['allowAll'] != false;
+          final offNames = (map['off'] as List?)?.whereType<String>().toSet() ?? const <String>{};
+          final off = {
+            for (final s in NotificationSetting.values)
+              if (offNames.contains(s.name)) s,
+          };
+          final value = NotificationPreferences(allowAll: allowAll, off: off);
+          await super.saveNotifications(value);
+          return value;
+        }
+      }
+    } catch (_) {}
+    return super.loadNotifications();
+  }
+
+  @override
+  Future<void> saveNotifications(NotificationPreferences value) async {
+    await super.saveNotifications(value);
+    final key = _prefsKey('notif_prefs_v1');
+    if (key == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        key,
+        jsonEncode({
+          'allowAll': value.allowAll,
+          'off': [for (final s in value.off) s.name],
+        }),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<PrivacySettings> loadPrivacy() async {
+    final key = _prefsKey('privacy_prefs_v1');
+    if (key == null) return super.loadPrivacy();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(key);
+      if (raw != null && raw.isNotEmpty) {
+        final map = jsonDecode(raw);
+        if (map is Map<String, dynamic>) {
+          final value = PrivacySettings(
+            personalizedRecommendations:
+                map['personalizedRecommendations'] != false,
+            shareUsageData: map['shareUsageData'] != false,
+            showProfileToDesigners: map['showProfileToDesigners'] != false,
+          );
+          await super.savePrivacy(value);
+          return value;
+        }
+      }
+    } catch (_) {}
+    return super.loadPrivacy();
+  }
+
+  @override
+  Future<void> savePrivacy(PrivacySettings value) async {
+    await super.savePrivacy(value);
+    final key = _prefsKey('privacy_prefs_v1');
+    if (key == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        key,
+        jsonEncode({
+          'personalizedRecommendations': value.personalizedRecommendations,
+          'shareUsageData': value.shareUsageData,
+          'showProfileToDesigners': value.showProfileToDesigners,
+        }),
+      );
+    } catch (_) {}
   }
 }

@@ -86,6 +86,25 @@ class FeedPost {
   final List<String> tags;
   final bool liked;
   final bool saved;
+
+  FeedPost copyWith({bool? saved}) => FeedPost(
+    id: id,
+    designerId: designerId,
+    handle: handle,
+    avatarUrl: avatarUrl,
+    createdAt: createdAt,
+    mediaUrls: mediaUrls,
+    mediaAspectRatio: mediaAspectRatio,
+    likeCount: likeCount,
+    title: title,
+    caption: caption,
+    tags: tags,
+    liked: liked,
+    saved: saved ?? this.saved,
+    isPinned: isPinned,
+    distanceText: distanceText,
+    category: category,
+  );
 }
 
 /// Everything the Feed page shows for one filter.

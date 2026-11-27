@@ -15,6 +15,8 @@ import '../../features/user/discovery/presentation/screens/designer_map_screen.d
 import '../../features/user/following/presentation/screens/following_screen.dart';
 import '../../features/user/bookings/presentation/screens/user_booking_details_screen.dart';
 import '../../features/user/account/presentation/screens/account_security_screens.dart';
+import '../../features/reporting/presentation/screens/blocked_stores_screen.dart';
+import '../../features/reporting/presentation/screens/my_reports_screen.dart';
 import '../theme/app_colors.dart';
 
 import 'package:flutter/material.dart';
@@ -752,6 +754,14 @@ final GoRouter appRouter = GoRouter(
                     GoRoute(
                       path: 'privacy',
                       builder: (_, _) => const DataPrivacyScreen(),
+                    ),
+                    GoRoute(
+                      path: 'reports',
+                      builder: (_, _) => const MyReportsScreen(),
+                    ),
+                    GoRoute(
+                      path: 'blocked',
+                      builder: (_, _) => const BlockedStoresScreen(),
                     ),
                   ],
                 ),

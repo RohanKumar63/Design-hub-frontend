@@ -148,6 +148,8 @@ abstract final class AppRoutes {
   static String userBooking(String id) => '/bookings/$id';
   static const String loginActivity = '/profile/account/activity';
   static const String dataPrivacy = '/profile/account/privacy';
+  static const String userReports = '/profile/account/reports';
+  static const String userBlockedStores = '/profile/account/blocked';
   static const String following = '/feed/following';
   static const String searchMap = '/home/search/results/map';
 

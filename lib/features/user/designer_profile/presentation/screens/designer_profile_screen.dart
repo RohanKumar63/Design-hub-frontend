@@ -30,6 +30,7 @@ import '../widgets/service_detail_dialog.dart';
 import '../widgets/store_tab.dart';
 import '../../../wishlist/presentation/wishlist_heart.dart';
 import '../../../auth/presentation/require_account.dart';
+import '../../../../reporting/presentation/block_store.dart';
 
 /// Designer store page with Store / Posts / Reels tabs: full-width banner
 /// with floating Back, Share and "..." buttons, header, tabs, tab content and
@@ -91,9 +92,11 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     return false;
   }
 
-  /// "More options" menu: the wishlist toggle.
+  /// "More options" menu: wishlist toggle and store blocking.
   Future<void> _more() async {
-    await showModalBottomSheet<void>(
+    final blocked = BlockedStoresStore.instance.isBlocked(widget.designerId);
+    final storeName = _loaded?.name ?? 'this store';
+    final action = await showModalBottomSheet<String>(
       context: context,
       builder: (sheet) => SafeArea(
         child: Padding(
@@ -115,16 +118,44 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                onTap: () {
-                  Navigator.of(sheet).pop();
-                  toggleWishlist(context, widget.designerId, announce: true);
-                },
+                onTap: () => Navigator.of(sheet).pop('wishlist'),
+              ),
+              ListTile(
+                leading: AppIcon(
+                  AppIcons.userX,
+                  size: 22,
+                  color: blocked ? AppColors.textPrimary : AppColors.error,
+                ),
+                title: Text(
+                  blocked ? 'Unblock store' : 'Block store',
+                  style: AppText.body(
+                    size: 15,
+                    weight: FontWeight.w500,
+                    color: blocked ? AppColors.textPrimary : AppColors.error,
+                  ),
+                ),
+                onTap: () => Navigator.of(sheet).pop('block'),
               ),
             ],
           ),
         ),
       ),
     );
+    if (!mounted || action == null) return;
+    if (action == 'wishlist') {
+      await toggleWishlist(context, widget.designerId, announce: true);
+    } else if (action == 'block') {
+      if (blocked) {
+        await BlockedStoresStore.instance.unblock(widget.designerId);
+        if (mounted) _toast('$storeName unblocked.');
+      } else {
+        await confirmAndBlockDesigner(
+          context,
+          designerId: widget.designerId,
+          designerName: storeName,
+        );
+      }
+    }
   }
 
   @override
@@ -258,8 +289,6 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     _profile = _load();
   });
 
-  void _comingSoon(String what) => _toast('$what coming soon');
-
   Future<void> _openLink(StoreSocialLink link) async {
     final ok = await Services.instance.links.open(link.url);
     if (!ok && mounted) _toast('Could not open ${link.network.label}.');
@@ -361,7 +390,6 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                             onTab: (t) => setState(() => _tab = t),
                             onFollow: _toggleFollow,
                             onReel: _openReel,
-                            onComingSoon: _comingSoon,
                             onSocial: _openLink,
                             onDirections: _directions,
                             owner: _isOwner
@@ -431,7 +459,6 @@ class _Body extends StatelessWidget {
     required this.onTab,
     required this.onFollow,
     required this.onReel,
-    required this.onComingSoon,
     required this.onSocial,
     required this.onDirections,
     this.owner,
@@ -443,7 +470,6 @@ class _Body extends StatelessWidget {
   final ValueChanged<DesignerTab> onTab;
   final VoidCallback onFollow;
   final ValueChanged<DesignerReel> onReel;
-  final ValueChanged<String> onComingSoon;
   final ValueChanged<StoreSocialLink> onSocial;
 
   /// "Map ↗" on Store Information.
@@ -494,12 +520,12 @@ class _Body extends StatelessWidget {
                     GoRouterState.of(context).uri.path,
                   ),
                 ),
-                _ => onComingSoon(section),
+                _ => null,
               },
               onService: (s) => showServiceDetail(
                 context,
                 service: s,
-                onBook: owner != null
+                onBook: owner != null || !AppFeatures.instance.booking
                     ? null
                     : () => context.push(
                         AppRoutes.bookAppointment(p.id, serviceId: s.id),
@@ -510,10 +536,10 @@ class _Body extends StatelessWidget {
               onSocial: onSocial,
               onPortfolio: (item) {
                 final collection = item.collectionId;
-                if (collection == null) return onComingSoon(item.title);
-                // Portfolio page first, so closing the gallery lands on it.
                 context.push(AppRoutes.portfolio(p.id));
-                context.push(AppRoutes.portfolioCollection(p.id, collection));
+                if (collection != null) {
+                  context.push(AppRoutes.portfolioCollection(p.id, collection));
+                }
               },
             ),
             // The designer's feed posts.

@@ -2,6 +2,8 @@ import '../../../core/location/customer_position.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_json.dart';
 import '../../designer/content/data/api_store_posts.dart';
+import '../../reporting/data/api_report_repository.dart';
+import '../../reporting/domain/content_report.dart';
 import '../../user/rewards/data/api_wallet_repository.dart';
 import '../domain/reel.dart';
 import 'mock_reel_repository.dart';
@@ -178,4 +180,16 @@ class ApiReelRepository extends MockReelRepository {
   @override
   Future<void> delete(String reelId) =>
       _posts.api.delete('/api/designer/store/posts/$reelId');
+
+  @override
+  Future<void> report(String reelId) async {
+    final owner = _owners[reelId];
+    if (owner == null) return super.report(reelId);
+    await ApiReportRepository(_posts.api).submitReport(
+      designerId: owner,
+      postId: reelId,
+      contentType: ReportContentType.reel,
+      request: const ReportRequest(reason: 'INAPPROPRIATE'),
+    );
+  }
 }

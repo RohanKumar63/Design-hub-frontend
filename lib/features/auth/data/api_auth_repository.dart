@@ -91,6 +91,7 @@ class ApiAuthRepository implements AuthRepository {
         user,
         fallbackRole: role,
         deletionCancelled: deletionCancelled,
+        
         reactivated: reactivated,
       ),
       access,

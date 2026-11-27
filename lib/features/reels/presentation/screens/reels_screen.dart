@@ -7,7 +7,11 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_icons.dart';
+import '../../../../core/utils/share_launcher.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../reporting/domain/content_report.dart';
+import '../../../reporting/presentation/block_store.dart';
+import '../../../reporting/presentation/report_sheet.dart';
 import '../../domain/reel.dart';
 import '../widgets/reel_view.dart';
 import '../../../user/rewards/presentation/like_rewards.dart';
@@ -93,9 +97,14 @@ class _ReelsScreenState extends State<ReelsScreen> {
       );
       if (!mounted || generation != _generation) return;
       setState(() {
+        final blocked = BlockedStoresStore.instance;
         _reels
           ..clear()
-          ..addAll(page.reels);
+          ..addAll(
+            widget.scope is AllReels
+                ? page.reels.where((r) => !blocked.isBlocked(r.designerId))
+                : page.reels,
+          );
         _cursor = page.nextCursor;
         _current = 0;
         _loading = false;
@@ -123,8 +132,15 @@ class _ReelsScreenState extends State<ReelsScreen> {
       );
       if (!mounted || generation != _generation) return;
       setState(() {
+        final blocked = BlockedStoresStore.instance;
         final known = {for (final r in _reels) r.id};
-        _reels.addAll(page.reels.where((r) => !known.contains(r.id)));
+        _reels.addAll(
+          page.reels.where(
+            (r) =>
+                !known.contains(r.id) &&
+                (widget.scope is! AllReels || !blocked.isBlocked(r.designerId)),
+          ),
+        );
         _cursor = page.nextCursor;
       });
     } catch (_) {
@@ -251,15 +267,26 @@ class _ReelsScreenState extends State<ReelsScreen> {
                 )
               else ...[
                 _SheetAction(
+                  icon: AppIcons.share,
+                  label: 'Share reel',
+                  onTap: () => Navigator.pop(context, 'share'),
+                ),
+                _SheetAction(
                   icon: AppIcons.store,
                   label: 'View store',
                   onTap: () => Navigator.pop(context, 'store'),
                 ),
                 _SheetAction(
-                  icon: AppIcons.shieldAlert,
+                  icon: AppIcons.flag,
                   label: 'Report reel',
                   color: AppColors.error,
                   onTap: () => Navigator.pop(context, 'report'),
+                ),
+                _SheetAction(
+                  icon: AppIcons.userX,
+                  label: 'Block store',
+                  color: AppColors.error,
+                  onTap: () => Navigator.pop(context, 'block'),
                 ),
               ],
             ],
@@ -269,23 +296,51 @@ class _ReelsScreenState extends State<ReelsScreen> {
     );
     if (!mounted) return;
     switch (action) {
+      case 'share':
+        await _share(reel);
       case 'store':
         _storeOpener(reel)?.call();
       case 'report':
         await _report(reel);
+      case 'block':
+        await _block(reel);
       case 'delete':
         await _delete(reel);
     }
   }
 
+  Future<void> _block(Reel reel) async {
+    final blocked = await confirmAndBlockDesigner(
+      context,
+      designerId: reel.designerId,
+      designerName: reel.designerName,
+    );
+    if (!blocked || !mounted) return;
+    setState(() {
+      _reels.removeWhere((r) => r.designerId == reel.designerId);
+      _current = _current.clamp(0, _reels.isEmpty ? 0 : _reels.length - 1);
+    });
+  }
+
+  Future<void> _share(Reel reel) async {
+    final title = reel.caption.trim().isEmpty
+        ? reel.designerName
+        : reel.caption.trim();
+    final handle = reel.designerHandle.isEmpty ? '' : ' by @${reel.designerHandle}';
+    final ok = await Services.instance.share.shareText(
+      '$title$handle on Flaunze\n${ShareLinks.reel(reel.id)}',
+      subject: reel.designerName,
+    );
+    if (!ok && mounted) _toast('Could not open the share sheet.');
+  }
+
   Future<void> _report(Reel reel) async {
-    if (!await requireAccount(context, reason: 'report reels')) return;
-    try {
-      await _repository.report(reel.id);
-      if (mounted) _toast('Thanks. Our team will review this reel.');
-    } catch (_) {
-      if (mounted) _toast('Could not report. Try again.');
-    }
+    await showReportContentSheet(
+      context,
+      designerId: reel.designerId,
+      postId: reel.id,
+      contentType: ReportContentType.reel,
+    );
   }
 
   Future<void> _delete(Reel reel) async {
@@ -404,6 +459,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
           heartTrigger: _hearts[reel.id] ?? 0,
           onDesigner: openStore,
           onViewStore: openStore,
+          onMore: _more,
         );
       },
     );

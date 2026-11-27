@@ -40,6 +40,7 @@ import '../../features/designer/shell/data/mock_designer_account_repository.dart
 import '../../features/designer/shell/domain/designer_account.dart';
 import '../../features/designer/store_setup/data/mock_store_setup_repository.dart';
 import '../../features/designer/store_setup/domain/store_setup_repository.dart';
+import '../../features/designer/support/data/live_support_repository.dart';
 import '../../features/designer/support/data/mock_support_repository.dart';
 import '../../features/designer/support/domain/support_content.dart';
 import '../../features/user/bookings/data/mock_booking_repository.dart';
@@ -66,6 +67,7 @@ import '../../features/user/notifications/presentation/user_notification_center.
 import '../../features/user/rewards/data/api_wallet_repository.dart';
 import '../../features/user/rewards/data/mock_wallet_repository.dart';
 import '../../features/user/rewards/domain/wallet.dart';
+import '../../features/user/wishlist/data/api_wishlist_repository.dart';
 import '../../features/user/wishlist/data/mock_wishlist_repository.dart';
 import '../../features/user/wishlist/domain/wishlist_repository.dart';
 import '../../features/user/wishlist/presentation/wishlist_store.dart';
@@ -99,6 +101,9 @@ import '../../features/designer/insights/data/mock_designer_insights_repository.
 import '../../features/designer/insights/domain/insights.dart';
 import '../../features/legal/data/mock_legal_repository.dart';
 import '../../features/legal/domain/legal.dart';
+import '../../features/reporting/data/api_report_repository.dart';
+import '../../features/reporting/data/mock_report_repository.dart';
+import '../../features/reporting/domain/content_report.dart';
 import '../../core/utils/share_launcher.dart';
 import '../../features/designer/store_location/data/api_store_location_repository.dart';
 import '../../features/designer/store_location/data/mock_store_location_repository.dart';
@@ -157,12 +162,14 @@ class Services {
     required FollowRepository follows,
     WishlistRepository? wishlist,
     UserNotificationRepository? userNotifications,
+    ReportRepository? reports,
     this.wallet = const MockWalletRepository(),
   }) : followStore = FollowStore(follows),
        wishlist = WishlistStore(wishlist ?? MockWishlistRepository()),
        userNotifications = UserNotificationCenter(
          userNotifications ?? MockUserNotificationRepository(),
        ),
+       reports = reports ?? MockReportRepository(),
        designerNotifications = NotificationCenter(notifications);
 
   /// Mock repositories, all reading the same `MockBackend` data so one
@@ -197,8 +204,11 @@ class Services {
     // A store's posts and reels from the server (store Post tab + reels).
     ApiStorePosts? storePosts,
     FollowRepository? follows,
+    WishlistRepository? wishlist,
+    SupportRepository? support,
     WalletRepository? wallet,
     ProfileRepository? profile,
+    ReportRepository? reports,
   }) {
     final s = scenario ?? MockScenario.current;
     final error = s == MockScenario.error;
@@ -227,11 +237,12 @@ class Services {
           ? ApiReelRepository(storePosts)
           : MockReelRepository(simulateError: error, simulateEmpty: empty),
       follows: followRepo,
-      wishlist: MockWishlistRepository(simulateError: error),
+      wishlist: wishlist ?? MockWishlistRepository(simulateError: error),
       userNotifications: MockUserNotificationRepository(
         simulateError: error,
         simulateEmpty: empty,
       ),
+      reports: reports ?? MockReportRepository(simulateError: error),
       wallet: wallet ?? MockWalletRepository(simulateError: error),
       content: content ?? MockContentRepository(simulateError: error),
       bookings: MockBookingRepository(
@@ -273,7 +284,7 @@ class Services {
       designerProfile:
           designerProfile ??
           MockDesignerProfileRepository(simulateError: error),
-      support: MockSupportRepository(simulateError: error),
+      support: support ?? MockSupportRepository(simulateError: error),
       storeLocation:
           storeLocation ?? MockStoreLocationRepository(simulateError: error),
       insights: MockDesignerInsightsRepository(
@@ -325,6 +336,13 @@ class Services {
     final content = ApiContentRepository(store);
     final userAccount = ApiUserAccountRepository(apiClient);
     final wallet = ApiWalletRepository(apiClient);
+    final designers = ApiDesignerRepository(
+      store: store,
+      profile: designerProfile,
+      services: designerServices,
+      portfolio: designerPortfolio,
+      content: content,
+    );
     if (ApiConfig.baseUrl.isEmpty) {
       debugPrint(
         'Services.api(): API_BASE_URL is empty; '
@@ -351,16 +369,14 @@ class Services {
       storePosts: ApiStorePosts(store),
       // Follow / unfollow and the followed stores (Profile → Following).
       follows: ApiFollowRepository(apiClient),
+      // Device-persisted wishlist resolved via live store profiles.
+      wishlist: ApiWishlistRepository(designers),
+      // Real support contacts and feature-gated FAQs.
+      support: const LiveSupportRepository(),
       // A store's Collection page and category galleries.
       portfolio: ApiPortfolioRepository(apiClient, designerPortfolio),
       // Store pages: the designer's own store from the server.
-      designers: ApiDesignerRepository(
-        store: store,
-        profile: designerProfile,
-        services: designerServices,
-        portfolio: designerPortfolio,
-        content: content,
-      ),
+      designers: designers,
       // Own store data only: no sample store, bookings or notifications.
       designerDashboard: ApiDesignerDashboardRepository(
         store: store,
@@ -378,6 +394,8 @@ class Services {
       designerCatalog: ApiDesignerCatalogRepository(apiClient),
       // Studio address + map pin: GET/PUT /api/designer/store/location.
       storeLocation: ApiStoreLocationRepository(store),
+      // Content reporting: reasons, submit post/reel report, /api/me/reports.
+      reports: ApiReportRepository(apiClient),
     );
   }
 
@@ -467,6 +485,9 @@ class Services {
 
   /// Customer notifications: every bell's dot and the Notifications page.
   final UserNotificationCenter userNotifications;
+
+  /// Content reporting (`GET /api/stores/report-reasons`, submit, `GET /api/me/reports`).
+  final ReportRepository reports;
 
   /// Coins earned by liking designers' posts / reels, and their coupons
   /// (Profile → Coins → My Wallet).
