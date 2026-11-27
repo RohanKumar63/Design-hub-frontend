@@ -1,5 +1,5 @@
-import 'package:design_hub/core/mock/mock_accounts.dart';
-import 'package:design_hub/core/session/session.dart';
+import 'package:flaunze/core/mock/mock_accounts.dart';
+import 'package:flaunze/core/session/session.dart';
 
 /// Signs in the test account that may open [location]: the designer for
 /// `/designer/...` pages, the customer for everything else. Pages are behind

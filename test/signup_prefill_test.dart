@@ -6,16 +6,16 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/designer/auth/data/signup_details_store.dart';
-import 'package:design_hub/features/designer/auth/presentation/screens/designer_signup_screen.dart';
-import 'package:design_hub/features/designer/store_location/data/mock_store_location_repository.dart';
-import 'package:design_hub/features/designer/store_setup/data/api_store_setup_repository.dart';
-import 'package:design_hub/features/designer/store_setup/data/store_setup_draft_store.dart';
-import 'package:design_hub/features/designer/store_setup/presentation/screens/store_basic_info_screen.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/designer/auth/data/signup_details_store.dart';
+import 'package:flaunze/features/designer/auth/presentation/screens/designer_signup_screen.dart';
+import 'package:flaunze/features/designer/store_location/data/mock_store_location_repository.dart';
+import 'package:flaunze/features/designer/store_setup/data/api_store_setup_repository.dart';
+import 'package:flaunze/features/designer/store_setup/data/store_setup_draft_store.dart';
+import 'package:flaunze/features/designer/store_setup/presentation/screens/store_basic_info_screen.dart';
 
 /// Designer sign-up → (approval) → store setup: "Use my current location"
 /// at sign-up, and Basic Info starting from the sign-up details.

@@ -8,7 +8,9 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/config/auth_config.dart';
 import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/app_messenger.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../common/presentation/widgets/designer_field.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
@@ -61,6 +63,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     if (_current.text.isEmpty) e['current'] = 'Enter your current password';
     if (_new.text.length < AuthConfig.minPasswordLength) {
       e['new'] = 'Use at least ${AuthConfig.minPasswordLength} characters';
+    } else if (_new.text.length > 128) {
+      e['new'] = 'Use at most 128 characters';
     } else if (_new.text == _current.text) {
       e['new'] = 'Choose a password different from the current one';
     }
@@ -86,8 +90,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       _done = true;
       _back();
     } on AccountException catch (e) {
+      if (!mounted) return;
+      if (!Session.isSignedIn) {
+        context.go(AppRoutes.welcome);
+        showAppSnackBar(e.message, isError: true);
+        return;
+      }
       // A wrong current password is shown on that field.
-      if (mounted) setState(() => _errors = {'current': e.message});
+      setState(() => _errors = {'current': e.message});
     } catch (_) {
       if (mounted) {
         setState(

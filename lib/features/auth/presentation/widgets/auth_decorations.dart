@@ -23,14 +23,15 @@ class AuthWaveFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    // Sits above the phone's navigation bar so the leaf is never hidden
-    // under it.
+    // Sits flush at the screen bottom so there is no gap on iOS, while
+    // extending the height by the navigation bar so the leaf/flower artwork
+    // is never hidden under it.
     final navBar = MediaQuery.paddingOf(context).bottom;
     return Positioned(
       left: 0,
       right: 0,
-      bottom: bottom + navBar,
-      height: math.max(height, width * _artHeightPerWidth),
+      bottom: bottom,
+      height: math.max(height, width * _artHeightPerWidth) + navBar,
       child: IgnorePointer(
         child: ClipRect(
           child: OverflowBox(

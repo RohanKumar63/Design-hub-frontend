@@ -2,13 +2,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/app/router/auth_guard.dart';
-import 'package:design_hub/core/mock/mock_accounts.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/session_store.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/auth/data/mock_auth_repository.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/app/router/auth_guard.dart';
+import 'package:flaunze/core/mock/mock_accounts.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/session_store.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/auth/data/mock_auth_repository.dart';
 
 const _tokens = AuthTokens(accessToken: 'acc-1', refreshToken: 'ref-1');
 

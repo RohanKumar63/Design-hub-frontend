@@ -1,15 +1,15 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/core/config/designer_config.dart';
-import 'package:design_hub/core/media/media_picker.dart';
-import 'package:design_hub/features/designer/auth/data/mock_designer_auth_repository.dart';
-import 'package:design_hub/features/designer/auth/domain/designer_auth_repository.dart';
-import 'package:design_hub/features/designer/auth/presentation/screens/designer_signup_screen.dart';
-import 'package:design_hub/features/designer/auth/presentation/screens/verification_screen.dart';
-import 'package:design_hub/features/designer/store_setup/presentation/screens/store_basic_info_screen.dart';
-import 'package:design_hub/features/designer/store_setup/presentation/screens/store_services_screen.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/core/config/designer_config.dart';
+import 'package:flaunze/core/media/media_picker.dart';
+import 'package:flaunze/features/designer/auth/data/mock_designer_auth_repository.dart';
+import 'package:flaunze/features/designer/auth/domain/designer_auth_repository.dart';
+import 'package:flaunze/features/designer/auth/presentation/screens/designer_signup_screen.dart';
+import 'package:flaunze/features/designer/auth/presentation/screens/verification_screen.dart';
+import 'package:flaunze/features/designer/store_setup/presentation/screens/store_basic_info_screen.dart';
+import 'package:flaunze/features/designer/store_setup/presentation/screens/store_services_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

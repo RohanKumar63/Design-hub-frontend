@@ -25,6 +25,7 @@ import '../../../following/presentation/follow_store.dart';
 import '../../../notifications/presentation/user_notification_bell.dart';
 import '../../../rewards/presentation/like_rewards.dart';
 import '../../../auth/presentation/require_account.dart';
+import '../../../../reporting/presentation/block_store.dart';
 
 /// Feed tab (Figma 515:1047): search, filter chips, followed designers and
 /// designer posts.
@@ -153,79 +154,93 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
                           return _ErrorState(onRetry: _reload);
                         }
                         final page = snapshot.requireData;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (page.followed.isNotEmpty) ...[
-                              _FollowedHeader(
-                                onSeeAll: () =>
-                                    context.push(AppRoutes.following),
-                              ),
-                              _FollowedRow(
-                                designers: page.followed,
-                                onTap: _openDesigner,
-                              ),
-                            ],
-                            if (page.isEmpty)
-                              const _EmptyState()
-                            else
-                              for (final post in page.posts)
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    8,
-                                    10,
-                                    8,
-                                    0,
+                        return ListenableBuilder(
+                          listenable: BlockedStoresStore.instance,
+                          builder: (context, _) {
+                            final blocked = BlockedStoresStore.instance;
+                            final visibleFollowed = [
+                              for (final d in page.followed)
+                                if (!blocked.isBlocked(d.id)) d,
+                            ];
+                            final visiblePosts = [
+                              for (final p in page.posts)
+                                if (!blocked.isBlocked(p.designerId)) p,
+                            ];
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (visibleFollowed.isNotEmpty) ...[
+                                  _FollowedHeader(
+                                    onSeeAll: () =>
+                                        context.push(AppRoutes.following),
                                   ),
-                                  child: FeedPostCard(
-                                    key: ValueKey(post.id),
-                                    post: post,
-                                    onAuthor: () =>
-                                        _openDesigner(post.designerId),
-                                    onLike: (liked) async {
-                                      if (!await requireAccount(
-                                        context,
-                                        reason: 'like posts and earn coins',
-                                      )) {
-                                        return false;
-                                      }
-                                      final ok = await _send(
-                                        () => _repository.setLiked(
-                                          post.id,
-                                          liked: liked,
-                                        ),
-                                      );
-                                      // 1 coin from the designer (once
-                                      // per post).
-                                      if (ok && liked && context.mounted) {
-                                        LikeRewards.onLiked(
-                                          context,
-                                          designerId: post.designerId,
-                                          contentId: post.id,
-                                          isReel: false,
-                                        );
-                                      }
-                                      return ok;
-                                    },
-                                    onSave: (saved) async {
-                                      if (!await requireAccount(
-                                        context,
-                                        reason: 'save posts',
-                                      )) {
-                                        return false;
-                                      }
-                                      return _send(
-                                        () => _repository.setSaved(
-                                          post.id,
-                                          saved: saved,
-                                        ),
-                                      );
-                                    },
-                                    onMore: () =>
-                                        showPostOptions(context, post),
+                                  _FollowedRow(
+                                    designers: visibleFollowed,
+                                    onTap: _openDesigner,
                                   ),
-                                ),
-                          ],
+                                ],
+                                if (visiblePosts.isEmpty)
+                                  const _EmptyState()
+                                else
+                                  for (final post in visiblePosts)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        8,
+                                        10,
+                                        8,
+                                        0,
+                                      ),
+                                      child: FeedPostCard(
+                                        key: ValueKey(post.id),
+                                        post: post,
+                                        onAuthor: () =>
+                                            _openDesigner(post.designerId),
+                                        onLike: (liked) async {
+                                          if (!await requireAccount(
+                                            context,
+                                            reason: 'like posts and earn coins',
+                                          )) {
+                                            return false;
+                                          }
+                                          final ok = await _send(
+                                            () => _repository.setLiked(
+                                              post.id,
+                                              liked: liked,
+                                            ),
+                                          );
+                                          // 1 coin from the designer (once
+                                          // per post).
+                                          if (ok && liked && context.mounted) {
+                                            LikeRewards.onLiked(
+                                              context,
+                                              designerId: post.designerId,
+                                              contentId: post.id,
+                                              isReel: false,
+                                            );
+                                          }
+                                          return ok;
+                                        },
+                                        onSave: (saved) async {
+                                          if (!await requireAccount(
+                                            context,
+                                            reason: 'save posts',
+                                          )) {
+                                            return false;
+                                          }
+                                          return _send(
+                                            () => _repository.setSaved(
+                                              post.id,
+                                              saved: saved,
+                                            ),
+                                          );
+                                        },
+                                        onMore: () =>
+                                            showPostOptions(context, post),
+                                      ),
+                                    ),
+                              ],
+                            );
+                          },
                         );
                       },
                     ),

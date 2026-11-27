@@ -9,7 +9,9 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/share_launcher.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/simple_page.dart';
-import '../../../auth/presentation/require_account.dart';
+import '../../../../reporting/domain/content_report.dart';
+import '../../../../reporting/presentation/block_store.dart';
+import '../../../../reporting/presentation/report_sheet.dart';
 import '../../domain/feed_models.dart';
 
 /// The "…" on a post (Feed and a store's posts): share it, open the store
@@ -44,6 +46,12 @@ Future<void> showPostOptions(
               danger: true,
               onTap: () => Navigator.of(sheet).pop('report'),
             ),
+            _Option(
+              icon: AppIcons.userX,
+              label: 'Block @${post.handle}',
+              danger: true,
+              onTap: () => Navigator.of(sheet).pop('block'),
+            ),
           ],
         ),
       ),
@@ -63,44 +71,18 @@ Future<void> showPostOptions(
     case 'store':
       context.push(AppRoutes.designerProfile(post.designerId));
     case 'report':
-      if (!await requireAccount(context, reason: 'report posts')) return;
-      if (!context.mounted) return;
-      await _report(context, post);
-  }
-}
-
-const _reasons = [
-  'Spam or misleading',
-  'Inappropriate content',
-  'Not their own work',
-  'Something else',
-];
-
-Future<void> _report(BuildContext context, FeedPost post) async {
-  final reason = await showDialog<String>(
-    context: context,
-    builder: (dialog) => SimpleDialog(
-      title: const Text('Why are you reporting this?'),
-      children: [
-        for (final r in _reasons)
-          SimpleDialogOption(
-            onPressed: () => Navigator.of(dialog).pop(r),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text(r),
-            ),
-          ),
-      ],
-    ),
-  );
-  if (reason == null || !context.mounted) return;
-  try {
-    await Services.instance.feed.reportPost(post.id, reason);
-    if (context.mounted) {
-      showPageToast(context, 'Thanks. Our team will review this post.');
-    }
-  } catch (_) {
-    if (context.mounted) showPageToast(context, 'Could not send. Try again.');
+      await showReportContentSheet(
+        context,
+        designerId: post.designerId,
+        postId: post.id,
+        contentType: ReportContentType.post,
+      );
+    case 'block':
+      await confirmAndBlockDesigner(
+        context,
+        designerId: post.designerId,
+        designerName: '@${post.handle}',
+      );
   }
 }
 

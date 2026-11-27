@@ -1,16 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/features/user/booking_flow/presentation/screens/book_appointment_screen.dart';
-import 'package:design_hub/features/user/booking_flow/presentation/screens/booking_confirmed_screen.dart';
-import 'package:design_hub/features/user/booking_flow/domain/booking_request.dart';
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/core/utils/calendar_launcher.dart';
-import 'package:design_hub/features/user/booking_flow/data/mock_availability_repository.dart';
-import 'package:design_hub/features/user/feed/data/mock_feed_repository.dart';
-import 'package:design_hub/features/user/following/data/mock_follow_repository.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/features/user/booking_flow/presentation/screens/book_appointment_screen.dart';
+import 'package:flaunze/features/user/booking_flow/presentation/screens/booking_confirmed_screen.dart';
+import 'package:flaunze/features/user/booking_flow/domain/booking_request.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/core/utils/calendar_launcher.dart';
+import 'package:flaunze/features/user/booking_flow/data/mock_availability_repository.dart';
+import 'package:flaunze/features/user/feed/data/mock_feed_repository.dart';
+import 'package:flaunze/features/user/following/data/mock_follow_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

@@ -8,6 +8,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/session/user_role.dart';
 import '../../../../../core/widgets/app_logo.dart';
+import '../../../../../core/widgets/app_messenger.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../auth/presentation/widgets/demo_login_hint.dart';
 import '../../../../auth/domain/auth_repository.dart';
@@ -72,6 +73,17 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
       final start = await designerStartRoute();
       if (!mounted) return;
       context.go(start);
+      if (user.deletionCancelled) {
+        showAppSnackBar(
+          'Welcome back! Your account deletion request has been cancelled.',
+          duration: const Duration(seconds: 5),
+        );
+      } else if (user.reactivated) {
+        showAppSnackBar(
+          'Welcome back! Your designer account and store have been reactivated.',
+          duration: const Duration(seconds: 5),
+        );
+      }
     } on AccountUnderReviewException {
       // Not approved yet: show where the review is, not an error.
       if (!mounted) return;
@@ -98,7 +110,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
       background: const _DesignerBackdrop(),
       onBack: () => context.go(AppRoutes.role),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -130,7 +142,7 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
             const SizedBox(height: 8),
             RecoveryField(
               controller: _email,
-              hint: 'you@designhub.com',
+              hint: 'you@flaunze.com',
               iconAsset: AppIcons.mail,
               iconInCircle: true,
               height: 40,

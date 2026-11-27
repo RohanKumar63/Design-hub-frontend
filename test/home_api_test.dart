@@ -5,19 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/content/api_banner_repository.dart';
-import 'package:design_hub/core/network/api_json.dart';
-import 'package:design_hub/features/designer/catalog/data/api_designer_catalog_repository.dart';
-import 'package:design_hub/features/designer/dashboard/data/api_designer_dashboard_repository.dart';
-import 'package:design_hub/features/designer/dashboard/domain/designer_dashboard.dart';
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/features/user/discovery/data/api_discovery_repository.dart';
-import 'package:design_hub/features/user/discovery/data/mock_discovery_repository.dart';
-import 'package:design_hub/features/user/discovery/presentation/screens/user_home_screen.dart';
-import 'package:design_hub/features/user/discovery/presentation/widgets/home_cards.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/content/api_banner_repository.dart';
+import 'package:flaunze/core/network/api_json.dart';
+import 'package:flaunze/features/designer/catalog/data/api_designer_catalog_repository.dart';
+import 'package:flaunze/features/designer/dashboard/data/api_designer_dashboard_repository.dart';
+import 'package:flaunze/features/designer/dashboard/domain/designer_dashboard.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/features/user/discovery/data/api_discovery_repository.dart';
+import 'package:flaunze/features/user/discovery/data/mock_discovery_repository.dart';
+import 'package:flaunze/features/user/discovery/presentation/screens/user_home_screen.dart';
+import 'package:flaunze/features/user/discovery/presentation/widgets/home_cards.dart';
 
 import 'support/test_session.dart';
 

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/core/widgets/photo_viewer.dart';
-import 'package:design_hub/features/user/designer_profile/domain/designer_profile.dart';
-import 'package:design_hub/features/user/designer_profile/presentation/widgets/service_detail_dialog.dart';
+import 'package:flaunze/core/widgets/photo_viewer.dart';
+import 'package:flaunze/features/user/designer_profile/domain/designer_profile.dart';
+import 'package:flaunze/features/user/designer_profile/presentation/widgets/service_detail_dialog.dart';
 
 void main() {
   const photos = ['assets/a.png', 'assets/b.png', 'assets/c.png'];

@@ -1,4 +1,4 @@
-package com.example.design_hub
+package com.flaunze.app
 
 import io.flutter.embedding.android.FlutterActivity
 

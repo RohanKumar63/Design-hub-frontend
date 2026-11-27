@@ -12,6 +12,7 @@ import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
+import '../../../../reporting/presentation/block_store.dart';
 import '../widgets/location_picker_sheet.dart';
 import '../widgets/discovery_header.dart';
 import '../widgets/search_filter_sheet.dart';
@@ -175,27 +176,38 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     return const _LoadingState();
                   }
                   if (snapshot.hasError) return _ErrorState(onRetry: _reload);
-                  final results = snapshot.requireData;
-                  if (results.isEmpty) {
-                    return _EmptyState(
-                      query: _query.text.trim(),
-                      filtered: !_filters.isEmpty,
-                    );
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Column(
-                      children: [
-                        for (final (i, d) in results.indexed) ...[
-                          if (i > 0) const SizedBox(height: 10),
-                          SearchResultCard(
-                            designer: d,
-                            onTap: () =>
-                                context.push(AppRoutes.designerProfile(d.id)),
-                          ),
-                        ],
-                      ],
-                    ),
+                  final rawResults = snapshot.requireData;
+                  return ListenableBuilder(
+                    listenable: BlockedStoresStore.instance,
+                    builder: (context, _) {
+                      final blocked = BlockedStoresStore.instance;
+                      final results = [
+                        for (final d in rawResults)
+                          if (!blocked.isBlocked(d.id)) d,
+                      ];
+                      if (results.isEmpty) {
+                        return _EmptyState(
+                          query: _query.text.trim(),
+                          filtered: !_filters.isEmpty,
+                        );
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: Column(
+                          children: [
+                            for (final (i, d) in results.indexed) ...[
+                              if (i > 0) const SizedBox(height: 10),
+                              SearchResultCard(
+                                designer: d,
+                                onTap: () => context.push(
+                                  AppRoutes.designerProfile(d.id),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      );
+                    },
                   );
                 },
               ),

@@ -13,7 +13,7 @@ import '../content/app_banners.dart';
 /// [source] is whatever the data layer provides:
 /// - `https://…` / `http://…` → downloaded and cached on disk,
 /// - `/uploads/…` (no host)    → prefixed with `ApiConfig.mediaBaseUrl`,
-/// - `/api/…` (no host)        → the Design Hub API ([ApiConfig.baseUrl]);
+/// - `/api/…` (no host)        → the Flaunze API ([ApiConfig.baseUrl]);
 ///   sent with the login token, which the API needs for every picture,
 /// - `assets/…`                → bundled file (mock data, brand fallbacks),
 /// - `null` / empty / garbage  → [fallbackAsset] if given, else a neutral tile.
@@ -73,7 +73,7 @@ class AppImage extends StatelessWidget {
   static String _noSlash(String url) =>
       url.endsWith('/') ? url.substring(0, url.length - 1) : url;
 
-  /// Pictures from the Design Hub API need the login token (and the ngrok
+  /// Pictures from the Flaunze API need the login token (and the ngrok
   /// header); other hosts get no headers.
   static Map<String, String>? headersFor(String url) {
     final api = ApiConfig.baseUrl;

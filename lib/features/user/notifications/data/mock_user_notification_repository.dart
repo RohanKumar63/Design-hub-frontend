@@ -133,7 +133,7 @@ class MockUserNotificationRepository implements UserNotificationRepository {
         title: 'Earn coins with every like',
         body:
             'Like a designer’s posts and reels to earn coins, then unlock '
-            'their coupons in your wallet.',
+            'their promotional coupons in Coins & Rewards.',
         createdAt: now.subtract(const Duration(days: 40)),
       ),
       UserNotification(

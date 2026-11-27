@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/session_store.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/core/utils/names.dart';
-import 'package:design_hub/features/user/account/data/api_user_account_repository.dart';
-import 'package:design_hub/features/user/account/domain/user_account.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/session_store.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/core/utils/names.dart';
+import 'package:flaunze/features/user/account/data/api_user_account_repository.dart';
+import 'package:flaunze/features/user/account/domain/user_account.dart';
 
 void main() {
   late List<Map<String, dynamic>> puts;
@@ -172,6 +172,60 @@ void main() {
     expect(puts.single.containsKey('fullName'), isFalse);
     expect(puts.single['location'], 'Pune');
     expect(Session.fullName, 'Jane Rao');
+    expect((await repo.loadDetails()).fullName, 'Jane Rao');
+  });
+
+  test('server returning "Only gender, interests and location can be updated" keeps new name locally', () async {
+    final server = MockClient((r) async {
+      if (r.method == 'PUT') {
+        final body = jsonDecode(r.body) as Map<String, dynamic>;
+        if (body.containsKey('fullName')) {
+          return http.Response(
+            jsonEncode({
+              'message': 'Only gender, interests and location can be updated',
+            }),
+            400,
+          );
+        }
+        puts.add(body);
+      }
+      return http.Response(
+        jsonEncode({
+          'fullName': 'rohan Kumar',
+          'email': 'rohan@gmail.com',
+          'profile': profile,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    final customRepo = ApiUserAccountRepository(
+      ApiClient(baseUrl: 'https://api.test', client: server),
+    );
+    Session.signIn(
+      const SignedInUser(
+        id: 'api-15',
+        role: UserRole.user,
+        fullName: 'rohan Kumar',
+        email: 'rohan@gmail.com',
+        city: '',
+      ),
+      tokens: const AuthTokens(accessToken: 'token-1', refreshToken: 'r'),
+    );
+    final details = await customRepo.loadDetails();
+    await customRepo.saveDetails(
+      UserDetails(
+        fullName: 'Rohan Sharma',
+        email: details.email,
+        city: 'Delhi',
+        gender: Gender.male,
+        interests: details.interests,
+      ),
+    );
+    expect(puts.single.containsKey('fullName'), isFalse);
+    expect(puts.single['location'], 'Delhi');
+    expect(Session.fullName, 'Rohan Sharma');
+    expect((await customRepo.loadDetails()).fullName, 'Rohan Sharma');
   });
 
   test('a name stored as the email counts as no name', () async {

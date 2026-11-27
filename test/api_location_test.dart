@@ -4,19 +4,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/core/location/device_location.dart';
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/core/session/session_store.dart';
-import 'package:design_hub/core/session/user_role.dart';
-import 'package:design_hub/features/designer/store_location/data/api_store_location_repository.dart';
-import 'package:design_hub/features/designer/store_location/data/mock_store_location_repository.dart';
-import 'package:design_hub/features/designer/store_location/domain/store_location.dart';
-import 'package:design_hub/features/designer/store_setup/data/api_designer_store.dart';
-import 'package:design_hub/features/user/account/data/api_user_account_repository.dart';
-import 'package:design_hub/features/user/account/data/mock_user_account_repository.dart';
-import 'package:design_hub/features/user/discovery/data/api_discovery_repository.dart';
-import 'package:design_hub/features/user/discovery/domain/discovery_models.dart';
+import 'package:flaunze/core/location/device_location.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/session_store.dart';
+import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/features/designer/store_location/data/api_store_location_repository.dart';
+import 'package:flaunze/features/designer/store_location/data/mock_store_location_repository.dart';
+import 'package:flaunze/features/designer/store_location/domain/store_location.dart';
+import 'package:flaunze/features/designer/store_setup/data/api_designer_store.dart';
+import 'package:flaunze/features/user/account/data/api_user_account_repository.dart';
+import 'package:flaunze/features/user/account/data/mock_user_account_repository.dart';
+import 'package:flaunze/features/user/discovery/data/api_discovery_repository.dart';
+import 'package:flaunze/features/user/discovery/domain/discovery_models.dart';
 
 /// Every request the fake server saw, and a server answering [routes]
 /// (`'METHOD /path'` → JSON); anything else is 404.
@@ -141,8 +141,43 @@ void main() {
       final prefs = await ApiUserAccountRepository(server.client)
           .loadLocation();
       expect(prefs.current.isSet, isTrue);
+      expect(prefs.current.enabled, isFalse);
       expect(prefs.current.city, 'Chennai');
       expect(Session.city, 'Chennai');
+    });
+
+    test('after a restart a saved live location restores coordinates and address', () async {
+      _signIn(UserRole.user);
+      final server = _Server({
+        'GET /api/me/location': {
+          'mode': 'live',
+          'city': 'Noida',
+          'latitude': 28.5355,
+          'longitude': 77.3910,
+          'address': 'Sector 62, Noida',
+        },
+      });
+      final prefs = await ApiUserAccountRepository(server.client)
+          .loadLocation();
+      expect(prefs.current.isSet, isTrue);
+      expect(prefs.current.enabled, isTrue);
+      expect(prefs.current.city, 'Noida');
+      expect(prefs.current.address, 'Sector 62, Noida');
+      expect(Session.city, 'Noida');
+      expect(Session.user?.latitude, closeTo(28.5355, 1e-6));
+      expect(Session.user?.longitude, closeTo(77.3910, 1e-6));
+    });
+
+    test('null location on /api/me/location falls back to /api/profile', () async {
+      _signIn(UserRole.user);
+      final server = _Server({
+        'GET /api/me/location': {'mode': null, 'city': null},
+        'GET /api/profile': profile,
+      });
+      final prefs = await ApiUserAccountRepository(server.client)
+          .loadLocation();
+      expect(prefs.current.city, 'Mumbai');
+      expect(prefs.current.enabled, isFalse);
     });
 
     test('cities come only from /api/cities (no built-in list)', () async {

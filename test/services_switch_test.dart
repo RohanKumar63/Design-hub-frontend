@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/core/mock/mock_accounts.dart';
-import 'package:design_hub/core/session/session.dart';
-import 'package:design_hub/features/designer/bookings/data/mock_designer_booking_repository.dart';
-import 'package:design_hub/features/designer/bookings/presentation/screens/booking_history_screen.dart';
-import 'package:design_hub/features/designer/dashboard/data/mock_designer_dashboard_repository.dart';
-import 'package:design_hub/features/designer/dashboard/presentation/screens/designer_dashboard_screen.dart';
-import 'package:design_hub/features/designer/services/data/mock_designer_service_repository.dart';
-import 'package:design_hub/features/designer/services/presentation/screens/manage_services_screen.dart';
-import 'package:design_hub/features/user/bookings/data/mock_booking_repository.dart';
-import 'package:design_hub/features/user/following/data/mock_follow_repository.dart';
-import 'package:design_hub/features/user/bookings/presentation/screens/bookings_screen.dart';
-import 'package:design_hub/features/user/profile/data/mock_profile_repository.dart';
-import 'package:design_hub/features/user/profile/presentation/screens/profile_screen.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/core/mock/mock_accounts.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/features/designer/bookings/data/mock_designer_booking_repository.dart';
+import 'package:flaunze/features/designer/bookings/presentation/screens/booking_history_screen.dart';
+import 'package:flaunze/features/designer/dashboard/data/mock_designer_dashboard_repository.dart';
+import 'package:flaunze/features/designer/dashboard/presentation/screens/designer_dashboard_screen.dart';
+import 'package:flaunze/features/designer/services/data/mock_designer_service_repository.dart';
+import 'package:flaunze/features/designer/services/presentation/screens/manage_services_screen.dart';
+import 'package:flaunze/features/user/bookings/data/mock_booking_repository.dart';
+import 'package:flaunze/features/user/following/data/mock_follow_repository.dart';
+import 'package:flaunze/features/user/bookings/presentation/screens/bookings_screen.dart';
+import 'package:flaunze/features/user/profile/data/mock_profile_repository.dart';
+import 'package:flaunze/features/user/profile/presentation/screens/profile_screen.dart';
 
 /// Screens take their data from [Services], so replacing the repositories
 /// there (what `Services.api()` does) changes what every screen shows

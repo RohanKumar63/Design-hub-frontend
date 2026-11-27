@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/theme/app_colors.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
+import 'package:flaunze/app/theme/app_colors.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
 
 /// The theme takes every colour from the role tokens, and a field that draws
 /// its own box (`border: InputBorder.none`) gets no extra outline from it.

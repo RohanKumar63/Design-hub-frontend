@@ -43,13 +43,13 @@ flutter run
 
 # Real backend
 flutter run --dart-define=USE_MOCK=false \
-            --dart-define=API_BASE_URL=https://api.designhub.app/v1 \
-            --dart-define=MEDIA_BASE_URL=https://cdn.designhub.app
+            --dart-define=API_BASE_URL=https://api.flaunze.app/v1 \
+            --dart-define=MEDIA_BASE_URL=https://cdn.flaunze.app
 ```
 
 **Current state:** see §2.1 below. The mock-only "Test account (tap to fill)" box on the login screens disappears automatically when `USE_MOCK=false`.
 
-### 2.1 The Design Hub API (Node / Express, `/api/...`)
+### 2.1 The Flaunze API (Node / Express, `/api/...`)
 
 ```bash
 flutter run --dart-define=USE_MOCK=false             --dart-define=API_BASE_URL=https://darkened-sagging-bristle.ngrok-free.dev
@@ -111,7 +111,7 @@ flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=https://desi
 | `DesignerProfileRepository` (My Profile / Edit Profile) | `GET` / `PUT /api/designer/profile`, `PUT /photo`, `PUT /banner` (field `image`) | Facebook, Pinterest, "Other" and website map to `facebookUrl`, `pinterestUrl`, `otherUrl`, `website`. The server's `instagramUrl` has no app field and is sent back unchanged. The photo and banner are shown from `/api/designer/profile/photo` / `banner` unless the answer has a URL. Assistant number, YouTube and expertise are still mock. |
 | `ContentRepository` (Create / Edit Post, Create Reel, My Reels) | `/api/designer/store/posts` (`POST /images`, `POST /videos`, `POST`, `PUT`, `DELETE`, `GET`) | The cover photo is sent first (no cover setting). A reel is a post with one video. Pinning, audience, tagged collections and reel covers are still mock. The editor's location and collection choices come from `GET /api/designer/store` (`basicInfo.studioAddress` / city, the store's collections); before 2026-11-13 they read the sample store, which is off in production, so Create Post / Create Reel could not open. A failed save shows the server's message. |
 | Store Post tab + store reels (`FeedRepository.loadDesignerPosts`, `ReelRepository` for `DesignerReels` / `MyReels`) | Own store: `GET /api/designer/store/posts`; other stores: `GET /api/stores/{designerId}/posts` (needs a login token) | `ApiStorePosts` → `ApiFeedRepository` / `ApiReelRepository` (2026-11-13; before, both read the mock, so new posts never showed on the store). Picture posts go to the Post tab, video posts are reels. Reel videos play from the `/api/...` URL with the login token. Like: `PUT` / `DELETE /api/stores/{id}/posts/{postId}/like`; delete: `DELETE /api/designer/store/posts/{id}`. The store header's post count counts picture posts only. Reels have no cover picture on the server yet (the grid shows a placeholder until one is added). |
-| Customer location popup (`useCurrentLocation`, `browseCity`, `setLocationEnabled`, `syncLocation`, `loadLocation`, `loadCities`) | `PUT` / `GET /api/me/location`, `GET /api/cities` (**not built yet**), plus `PUT /api/profile` `location` (live) | `ApiUserAccountRepository`. Body: `{ mode: "live", latitude, longitude, city, address }` or `{ mode: "city", city }` (§9). The city also goes to `/api/profile` so it survives a restart today. A 404 on `/api/me/location` keeps the location on the phone. `GET /api/me/location` → `{ mode, city, … }` (or inside `data`); `GET /api/cities` → `["Pune", …]`, `{ cities: […] }`, `{ data: […] }` or `[{ name }]`. **The app has no city list of its own:** customers can only pick a city from this answer (the search box filters it), so this route must exist and list every city served. |
+| Customer location popup (`useCurrentLocation`, `browseCity`, `setLocationEnabled`, `syncLocation`, `loadLocation`, `loadCities`) | `PUT` / `GET /api/me/location`, `GET /api/cities` (**not built yet**), plus `PUT /api/profile` `location` (live) | `ApiUserAccountRepository`. Body: `{ mode: "live", latitude, longitude, city, address }` or `{ mode: "city", city }` (§9). The city also goes to `/api/profile` so it survives a restart today. A 404 on `/api/me/location` keeps the location on the phone. `GET /api/me/location` → `{ mode, city, … }` (or inside `data`); `GET /api/cities` → `["Pune", …]`, `{ cities: […] }`, `{ data: […] }` or `[{ name }]`. **Search (2026-11-19, live):** the app sends `GET /api/cities?q=<typed text>&limit=50` as the customer types (300 ms after they stop), and `?limit=50` with no `q` for the popular list; it shows the server's matches as they come (names and aliases, e.g. "royal city" → Patiala) and reads `name` from each item. **The app has no city list of its own:** customers can only pick a city from this answer (the search box filters it), so this route must exist and list every city served. |
 | Home + search distances | `GET /api/home?city=&lat=&lng=`, `GET /api/designers?q=&city=&lat=&lng=&sort=nearby\|rating&maxDistanceKm=&categories=a,b&minBudget=&maxBudget=&availableOnly=true`, `GET /api/search/suggestions?q=&city=` (**not built yet**) | `lat` / `lng` are sent only on live location; without them measure from the centre of `city`. Each designer needs `distanceKm` (and `latitude` / `longitude` for the map). `/api/designers` answers `[designer]` or `{ designers: […] }` with the same fields as Home's designers, already filtered and sorted. 404 → the app's fallback. |
 | `StoreLocationRepository` (designer Store Location) | `GET` / `PUT /api/designer/store/location` (**not built yet**) | `ApiStoreLocationRepository`. Body `{ addressLine, landmark, area, city, pincode, latitude, longitude }` (pin may be `null`); answer the same, top level or in `location` / `data`, `storeName` optional. The pin is what customer distances and Get Directions use: please also return `latitude` / `longitude` (top level, `location` or `basicInfo`) and `distanceKm` / `driveMinutes` from `GET /api/stores/{id}`. While 404 the app keeps the location on the phone and starts the form from `basicInfo.studioAddress`. |
 | `loadDetails` / `saveDetails` (Edit Profile) | `GET` / `PUT /api/profile` | Gender and city go to the server, and the current interests are sent back because PUT replaces the profile. The app's "Other" gender is sent as `PREFER_NOT_TO_SAY`. Name or email changes are refused with a message (no endpoint). Phone, date of birth and photo stay on the phone. `ApiUserAccountRepository` extends the mock, so every other account call is still mock. |
@@ -464,8 +464,8 @@ For anything else, such as no internet or a server error, just throw. Every list
   "reviewCount": 120,
   "postCount": 9,
   "followerCount": 12500,
-  "logoUrl": "https://cdn.designhub.app/stores/aarna/logo.jpg",
-  "bannerUrl": "https://cdn.designhub.app/stores/aarna/banner.jpg",
+  "logoUrl": "https://cdn.flaunze.app/stores/aarna/logo.jpg",
+  "bannerUrl": "https://cdn.flaunze.app/stores/aarna/banner.jpg",
   "categories": ["Bridal Wear", "Custom Design"],
   "area": "Indiranagar, Bangalore",
   "address": "12th Main Road, Indiranagar, Bangalore - 560038",
@@ -478,7 +478,7 @@ For anything else, such as no internet or a server error, just throw. Every list
   "owner": {
     "name": "Aarna Singh",
     "role": "Founder & Designer",
-    "photoUrl": "https://cdn.designhub.app/stores/aarna/owner.jpg",
+    "photoUrl": "https://cdn.flaunze.app/stores/aarna/owner.jpg",
     "about": "Aarna Couture is led by Aarna, a passionate fashion designer…",
     "experienceYears": 8,
     "languages": ["English", "Hindi", "Kannada"],

@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import 'package:design_hub/app/di/services.dart';
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/features/user/rewards/data/mock_wallet_repository.dart';
-import 'package:design_hub/features/user/rewards/domain/wallet.dart';
-import 'package:design_hub/features/user/rewards/presentation/like_rewards.dart';
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/features/user/rewards/data/mock_wallet_repository.dart';
+import 'package:flaunze/features/user/rewards/domain/wallet.dart';
+import 'package:flaunze/features/user/rewards/presentation/like_rewards.dart';
 
 import 'support/test_session.dart';
 
@@ -99,7 +99,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, AppRoutes.userCoins);
-    final context = tester.element(find.text('My Wallet'));
+    final context = tester.element(find.text('Coins & Rewards'));
     final before = MockWalletRepository.totalNow;
 
     // First coin after start: popup.

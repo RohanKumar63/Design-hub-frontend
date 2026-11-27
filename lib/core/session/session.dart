@@ -17,6 +17,8 @@ class SignedInUser {
     this.avatarUrl,
     this.phone,
     this.designerId,
+    this.deletionCancelled = false,
+    this.reactivated = false,
   });
 
   final String id;
@@ -35,6 +37,12 @@ class SignedInUser {
   /// Designers only: their store (designer) id.
   final String? designerId;
 
+  /// Set to `true` when logging in during the 3-day deletion grace period.
+  final bool deletionCancelled;
+
+  /// Set to `true` when a deactivated designer logs back in.
+  final bool reactivated;
+
   String get firstName => fullName.trim().split(RegExp(r'\s+')).first;
 
   SignedInUser copyWith({
@@ -45,6 +53,8 @@ class SignedInUser {
     String? avatarUrl,
     double? latitude,
     double? longitude,
+    bool? deletionCancelled,
+    bool? reactivated,
   }) => SignedInUser(
     id: id,
     role: role,
@@ -57,6 +67,8 @@ class SignedInUser {
     avatarUrl: avatarUrl ?? this.avatarUrl,
     phone: phone,
     designerId: designerId,
+    deletionCancelled: deletionCancelled ?? this.deletionCancelled,
+    reactivated: reactivated ?? this.reactivated,
   );
 
   /// Same account with the device position forgotten.

@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/constants/app_icons.dart';
-import 'package:design_hub/core/utils/contact_launcher.dart';
-import 'package:design_hub/features/designer/support/data/mock_support_repository.dart';
-import 'package:design_hub/features/designer/support/domain/support_content.dart';
-import 'package:design_hub/features/designer/support/presentation/screens/contact_support_screen.dart';
-import 'package:design_hub/features/designer/support/presentation/widgets/support_widgets.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/constants/app_icons.dart';
+import 'package:flaunze/core/utils/contact_launcher.dart';
+import 'package:flaunze/features/designer/support/data/mock_support_repository.dart';
+import 'package:flaunze/features/designer/support/domain/support_content.dart';
+import 'package:flaunze/features/designer/support/presentation/screens/contact_support_screen.dart';
+import 'package:flaunze/features/designer/support/presentation/widgets/support_widgets.dart';
 
 import 'support/test_session.dart';
 

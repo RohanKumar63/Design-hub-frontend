@@ -6,15 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:go_router/go_router.dart';
 
-import 'package:design_hub/app/router/app_router.dart';
-import 'package:design_hub/app/router/app_routes.dart';
-import 'package:design_hub/app/theme/app_theme.dart';
-import 'package:design_hub/core/utils/formatters.dart';
-import 'package:design_hub/features/designer/account/data/mock_account_settings_repository.dart';
-import 'package:design_hub/features/designer/account/domain/account_settings.dart';
-import 'package:design_hub/features/designer/account/presentation/screens/change_password_screen.dart';
-import 'package:design_hub/features/designer/account/presentation/screens/delete_account_screen.dart';
-import 'package:design_hub/features/designer/account/presentation/screens/notification_settings_screen.dart';
+import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/router/app_routes.dart';
+import 'package:flaunze/app/theme/app_theme.dart';
+import 'package:flaunze/core/utils/formatters.dart';
+import 'package:flaunze/features/designer/account/data/mock_account_settings_repository.dart';
+import 'package:flaunze/features/designer/account/domain/account_settings.dart';
+import 'package:flaunze/features/designer/account/presentation/screens/change_password_screen.dart';
+import 'package:flaunze/features/designer/account/presentation/screens/delete_account_screen.dart';
+import 'package:flaunze/features/designer/account/presentation/screens/notification_settings_screen.dart';
 
 import 'support/test_session.dart';
 
@@ -90,7 +90,10 @@ class _SpyRepo extends MockAccountSettingsRepository {
   ) async => saved = settings;
 
   @override
-  Future<void> deleteAccount() async => deleted = true;
+  Future<String> deleteAccount({required String password}) async {
+    deleted = true;
+    return 'Your account has been scheduled for permanent deletion in 3 days.';
+  }
 }
 
 void main() {
@@ -213,15 +216,16 @@ void main() {
     final repo = _SpyRepo();
     _phone(tester);
     final router = GoRouter(
+      initialLocation: '/delete',
       routes: [
         GoRoute(
-          path: '/',
+          path: '/delete',
           builder: (_, _) =>
               Scaffold(body: DeleteAccountScreen(repository: repo)),
         ),
         GoRoute(
-          path: AppRoutes.designerAccountDeleted,
-          builder: (_, _) => const Text('deleted page'),
+          path: AppRoutes.welcome,
+          builder: (_, _) => const Text('welcome page'),
         ),
       ],
     );
@@ -231,12 +235,14 @@ void main() {
     await tester.pumpAndSettle();
     final button = find.text('Delete My Account');
     await _scrollTo(tester, button);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+    await tester.pumpAndSettle();
 
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(repo.deleted, isFalse);
 
-    await tester.enterText(find.byType(TextField), 'DELETE');
+    await tester.enterText(find.byType(TextField), 'MyPassword@123');
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(repo.deleted, isFalse, reason: 'checkbox not ticked yet');
@@ -246,6 +252,6 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(repo.deleted, isTrue);
-    expect(find.text('deleted page'), findsOneWidget);
+    expect(find.text('welcome page'), findsOneWidget);
   });
 }

@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:design_hub/core/network/api_client.dart';
-import 'package:design_hub/features/designer/catalog/data/api_designer_catalog_repository.dart';
+import 'package:flaunze/core/network/api_client.dart';
+import 'package:flaunze/features/designer/catalog/data/api_designer_catalog_repository.dart';
 
 ApiDesignerCatalogRepository _repo(Object answer, [int status = 200]) =>
     ApiDesignerCatalogRepository(

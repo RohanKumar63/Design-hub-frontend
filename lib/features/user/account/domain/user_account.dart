@@ -225,8 +225,10 @@ abstract interface class UserAccountRepository {
     PickedImage? newAvatar,
   });
 
-  /// Cities the app serves.
-  Future<List<String>> loadCities();
+  /// Cities the customer can pick. Empty [query]: the popular ones;
+  /// otherwise every city whose name (or alias) matches what was typed,
+  /// searched on the server (it knows ~1,400 cities).
+  Future<List<String>> loadCities({String query = ''});
 
   /// Profile Setup (after sign-up): gender, city and the styles they like.
   /// Throws [AccountException] when the backend refuses.
@@ -264,9 +266,10 @@ abstract interface class UserAccountRepository {
   /// Throws [AccountException] when [current] is wrong.
   Future<void> changePassword({required String current, required String next});
 
-  /// Permanently deletes the account. Throws [AccountException] when
-  /// [password] is wrong.
-  Future<void> deleteAccount({required String password});
+  /// Schedules permanent deletion of the account (3-day grace period).
+  /// Returns the confirmation message from the server.
+  /// Throws [AccountException] when [password] is missing/wrong or on error.
+  Future<String> deleteAccount({required String password});
 
   // ---- Security ----
 

@@ -73,7 +73,7 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Every call to the Design Hub API goes through here (see
+/// Every call to the Flaunze API goes through here (see
 /// BACKEND_GUIDE.md):
 /// - JSON in and out; errors become [ApiException] with the server's
 ///   message;
@@ -143,6 +143,7 @@ class ApiClient {
     String path,
     Object body, {
     String? cookie,
+    Map<String, String>? headers,
   }) async {
     final r = await _send(
       'POST',
@@ -150,6 +151,7 @@ class ApiClient {
       body: body,
       token: null,
       cookie: cookie,
+      headers: headers,
     );
     final json = _decode(r);
     if (json is! Map<String, dynamic>) {
@@ -202,10 +204,26 @@ class ApiClient {
       body: body,
       token: auth ? (token ?? Session.accessToken) : null,
     );
-    if (auth && token == null && r.statusCode == 401 && await _refresh()) {
+    if (auth &&
+        token == null &&
+        r.statusCode == 401 &&
+        !_isPasswordError(r) &&
+        await _refresh()) {
       r = await _send(method, u, body: body, token: Session.accessToken);
     }
     return _decode(r);
+  }
+
+  static bool _isPasswordError(http.Response r) {
+    if (r.body.isEmpty) return false;
+    try {
+      final json = jsonDecode(utf8.decode(r.bodyBytes));
+      if (json is Map<String, dynamic>) {
+        final msg = (json['message'] as String? ?? '').toLowerCase();
+        return msg.contains('password');
+      }
+    } catch (_) {}
+    return false;
   }
 
   Future<http.Response> _send(
@@ -214,11 +232,13 @@ class ApiClient {
     Object? body,
     String? token,
     String? cookie,
+    Map<String, String>? headers,
   }) {
     final req = http.Request(method, u)
       ..headers.addAll({
         'Accept': 'application/json',
         'ngrok-skip-browser-warning': 'true',
+        if (headers != null) ...headers,
         'Authorization': ?(token == null ? null : 'Bearer $token'),
         'Cookie': ?(cookie == null ? null : 'refreshToken=$cookie'),
       });

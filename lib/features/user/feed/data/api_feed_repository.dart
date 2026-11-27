@@ -1,7 +1,13 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../../core/location/customer_position.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
+import '../../../../core/session/session.dart';
 import '../../../designer/content/data/api_store_posts.dart';
+import '../../../reporting/data/api_report_repository.dart';
+import '../../../reporting/domain/content_report.dart';
+import '../../rewards/data/api_wallet_repository.dart';
 import '../domain/feed_models.dart';
 import 'mock_feed_repository.dart';
 
@@ -26,19 +32,60 @@ class ApiFeedRepository extends MockFeedRepository {
 
   /// Who owns each loaded post (the like route needs it).
   final _owners = <String, String>{};
+  final Map<String, Set<String>> _savedByUser = {};
 
   /// Posts asked per load (server max 50).
   static const feedLimit = 50;
 
+  static String? _savedKey() {
+    if (!Session.isSignedIn || Session.isGuest) return null;
+    final id = Session.user?.id.trim() ?? '';
+    return id.isEmpty ? null : 'saved_posts_v1_$id';
+  }
+
+  Future<Set<String>> _savedIds() async {
+    final key = _savedKey();
+    if (key == null) return const {};
+    final cached = _savedByUser[key];
+    if (cached != null) return cached;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final loaded = (prefs.getStringList(key) ?? const <String>[]).toSet();
+      return _savedByUser[key] = loaded;
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  @override
+  Future<void> setSaved(String postId, {required bool saved}) async {
+    final key = _savedKey();
+    if (key == null) return super.setSaved(postId, saved: saved);
+    final set = {...await _savedIds()};
+    saved ? set.add(postId) : set.remove(postId);
+    _savedByUser[key] = set;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(key, set.toList(growable: false));
+    } catch (_) {
+      // Kept in memory for the current run.
+    }
+  }
+
   @override
   Future<FeedPage> loadFeed(FeedFilter filter) async {
     // The followed row never blocks the posts.
-    final (followed, all) = await (
+    final (followed, rawAll, savedIds) = await (
       follows.loadFollowedStores().catchError(
         (Object _) => const <FollowedDesigner>[],
       ),
       _feed(),
+      _savedIds(),
     ).wait;
+    final all = [
+      for (final p in rawAll)
+        savedIds.contains(p.id) ? p.copyWith(saved: true) : p,
+    ];
     final followingIds = {for (final d in followed) d.id};
     bool about(FeedPost p, String word) {
       final w = word.toLowerCase();
@@ -144,7 +191,7 @@ class ApiFeedRepository extends MockFeedRepository {
 
   @override
   Future<List<FeedPost>> loadDesignerPosts(String designerId) async {
-    final rows = await _posts.load(designerId);
+    final (rows, savedIds) = await (_posts.load(designerId), _savedIds()).wait;
     final name = ApiStorePosts.isOwn(designerId)
         ? await _posts.ownStoreName()
         : '';
@@ -167,6 +214,7 @@ class ApiFeedRepository extends MockFeedRepository {
               caption: r.caption,
               tags: r.hashtags,
               liked: r.liked,
+              saved: savedIds.contains(r.id),
             );
           }(),
     ];
@@ -177,6 +225,23 @@ class ApiFeedRepository extends MockFeedRepository {
     final owner = _owners[postId];
     if (owner == null) return super.setLiked(postId, liked: liked);
     final path = '/api/stores/$owner/posts/$postId/like';
-    liked ? await _api.put(path) : await _api.delete(path);
+    if (liked) {
+      final json = await _api.put(path);
+      ApiWalletRepository.recordLikeEarn(postId, json);
+    } else {
+      await _api.delete(path);
+    }
+  }
+
+  @override
+  Future<void> reportPost(String postId, String reason) async {
+    final owner = _owners[postId];
+    if (owner == null) return super.reportPost(postId, reason);
+    await ApiReportRepository(_api).submitReport(
+      designerId: owner,
+      postId: postId,
+      contentType: ReportContentType.post,
+      request: ReportRequest(reason: reason),
+    );
   }
 }

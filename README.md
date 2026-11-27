@@ -1,6 +1,6 @@
-# design_hub
+# flaunze
 
-A new Flutter project.
+Flaunze: discover and book fashion designers.
 
 ## Getting Started
 

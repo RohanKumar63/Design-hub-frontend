@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/core/mock/mock_backend.dart';
-import 'package:design_hub/core/mock/mock_scenario.dart';
-import 'package:design_hub/features/designer/services/data/mock_designer_service_repository.dart';
-import 'package:design_hub/features/designer/services/domain/designer_service.dart';
+import 'package:flaunze/core/mock/mock_backend.dart';
+import 'package:flaunze/core/mock/mock_scenario.dart';
+import 'package:flaunze/features/designer/services/data/mock_designer_service_repository.dart';
+import 'package:flaunze/features/designer/services/domain/designer_service.dart';
 
 /// A store holds at most [maxStoreServices] New Arrivals (drafts and
 /// switched-off ones count too); the 11th is refused.

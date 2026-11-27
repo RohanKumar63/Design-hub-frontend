@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:design_hub/features/user/discovery/data/mock_discovery_repository.dart';
-import 'package:design_hub/features/user/discovery/domain/discovery_models.dart';
-import 'package:design_hub/features/user/discovery/presentation/widgets/home_cards.dart';
+import 'package:flaunze/features/user/discovery/data/mock_discovery_repository.dart';
+import 'package:flaunze/features/user/discovery/domain/discovery_models.dart';
+import 'package:flaunze/features/user/discovery/presentation/widgets/home_cards.dart';
 
 void main() {
   test('the home slides come from the home feed (admin content)', () async {

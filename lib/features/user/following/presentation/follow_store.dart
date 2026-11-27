@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/network/api_client.dart';
 import '../../feed/domain/feed_models.dart';
 import '../domain/follow_repository.dart';
 
@@ -15,9 +16,11 @@ class FollowStore extends ChangeNotifier {
   final FollowRepository _repository;
 
   Set<String> _ids = {};
+  final Map<String, int> _followerCounts = {};
   final Set<String> _pending = {};
   bool _loaded = false;
   Future<void>? _loading;
+  String? lastError;
 
   bool get isLoaded => _loaded;
 
@@ -26,8 +29,31 @@ class FollowStore extends ChangeNotifier {
 
   bool isFollowing(String designerId) => _ids.contains(designerId);
 
+  /// Latest follower count observed for [designerId], if loaded or updated.
+  int? followerCount(String designerId) => _followerCounts[designerId];
+
   /// True while a follow / unfollow for [designerId] is in flight.
   bool isBusy(String designerId) => _pending.contains(designerId);
+
+  /// Syncs state read from `GET /api/stores/{id}` or `/social`.
+  void syncStoreState(
+    String designerId, {
+    bool? followedByMe,
+    int? followerCount,
+  }) {
+    if (_pending.contains(designerId)) return;
+    var changed = false;
+    if (followedByMe != null && _ids.contains(designerId) != followedByMe) {
+      _ids = {..._ids};
+      followedByMe ? _ids.add(designerId) : _ids.remove(designerId);
+      changed = true;
+    }
+    if (followerCount != null && _followerCounts[designerId] != followerCount) {
+      _followerCounts[designerId] = followerCount;
+      changed = true;
+    }
+    if (changed) notifyListeners();
+  }
 
   /// The followed stores (name, photo, category), newest follow first.
   /// Also refreshes [followingIds] so every Follow button agrees.
@@ -63,14 +89,28 @@ class FollowStore extends ChangeNotifier {
   /// the server refuses, so the caller can show a message.
   Future<bool> toggle(String designerId) async {
     if (_pending.contains(designerId)) return true;
+    lastError = null;
     final follow = !_ids.contains(designerId);
+    final prevCount = _followerCounts[designerId];
     _pending.add(designerId);
-    _apply(designerId, follow);
+    _apply(
+      designerId,
+      follow,
+      count: prevCount == null ? null : (prevCount + (follow ? 1 : -1)).clamp(0, 1 << 30),
+    );
     try {
-      await _repository.setFollowing(designerId, follow: follow);
+      final result = await _repository.setFollowing(designerId, follow: follow);
+      if (result != null) {
+        _apply(
+          designerId,
+          result.followedByMe,
+          count: result.followerCount,
+        );
+      }
       return true;
-    } catch (_) {
-      _apply(designerId, !follow);
+    } catch (e) {
+      lastError = e is ApiException ? e.message : null;
+      _apply(designerId, !follow, count: prevCount);
       return false;
     } finally {
       _pending.remove(designerId);
@@ -78,9 +118,10 @@ class FollowStore extends ChangeNotifier {
     }
   }
 
-  void _apply(String id, bool follow) {
+  void _apply(String id, bool follow, {int? count}) {
     _ids = {..._ids};
     follow ? _ids.add(id) : _ids.remove(id);
+    if (count != null) _followerCounts[id] = count;
     notifyListeners();
   }
 }

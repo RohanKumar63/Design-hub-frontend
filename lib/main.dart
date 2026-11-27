@@ -16,11 +16,13 @@ import 'core/network/network_status.dart';
 import 'core/session/session.dart';
 import 'core/session/session_store.dart';
 import 'core/widgets/app_frame.dart';
+import 'core/widgets/app_messenger.dart';
 import 'features/designer/store_setup/data/store_setup_draft_store.dart';
 import 'features/user/rewards/data/mock_wallet_repository.dart';
 import 'core/widgets/offline_banner.dart';
 import 'core/widgets/splash_gate.dart';
 import 'features/reels/presentation/widgets/reel_video.dart';
+import 'features/reporting/presentation/block_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,7 +51,7 @@ Future<void> main() async {
   // Reels play their videos in the app (tests keep the poster only).
   ReelVideo.enabled = true;
   if (kDebugMode) _labelErrors();
-  runApp(const DesignHubApp());
+  runApp(const FlaunzeApp());
   unawaited(_confirmLogin());
 }
 
@@ -66,12 +68,14 @@ Future<void> _restoreLogin() async {
     () => DefaultCacheManager().emptyCache(),
     () async => PaintingBinding.instance.imageCache.clear(),
     () async => MockWalletRepository.reset(),
+    () async => BlockedStoresStore.instance.clearMemory(),
     StoreSetupDraftStore.clear,
     () async => Services.instance = ApiConfig.useMockData
         ? Services.mock()
         : Services.api(),
   ]);
   await Session.restore();
+  await BlockedStoresStore.instance.ensureLoaded();
 }
 
 /// After the first frame: asks the server whether the saved login is still
@@ -97,7 +101,7 @@ Future<void> _confirmLogin() async {
 }
 
 /// Debug only: after Flutter's normal report, prints every error again as a
-/// short block starting with "### DESIGNHUB ERROR", with the app's own stack
+/// short block starting with "### FLAUNZE ERROR", with the app's own stack
 /// lines. Follow-on errors are otherwise cut to one line ("Another exception
 /// was thrown"), which hides where the first one came from.
 void _labelErrors() {
@@ -108,11 +112,11 @@ void _labelErrors() {
     final frames = details.stack
         .toString()
         .split('\n')
-        .where((line) => line.contains('package:design_hub/'))
+        .where((line) => line.contains('package:flaunze/'))
         .take(8)
         .join('\n');
     debugPrint(
-      '### DESIGNHUB ERROR ${++count}: ${details.exceptionAsString()}\n'
+      '### FLAUNZE ERROR ${++count}: ${details.exceptionAsString()}\n'
       '### while: ${details.context?.toDescription() ?? '-'}\n'
       '### in: ${details.library ?? '-'}\n'
       '${frames.isEmpty ? '### (no app frames)' : frames}\n'
@@ -121,8 +125,8 @@ void _labelErrors() {
   };
 }
 
-class DesignHubApp extends StatelessWidget {
-  const DesignHubApp({super.key, this.showSplash = true});
+class FlaunzeApp extends StatelessWidget {
+  const FlaunzeApp({super.key, this.showSplash = true});
 
   /// The opening logo animation (`false` in tests).
   final bool showSplash;
@@ -131,6 +135,7 @@ class DesignHubApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Flaunze',
+      scaffoldMessengerKey: rootScaffoldMessengerKey,
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: appRouter,
