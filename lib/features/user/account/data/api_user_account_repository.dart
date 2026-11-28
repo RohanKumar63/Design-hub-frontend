@@ -401,21 +401,6 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
   static FashionInterest? _interest(Object? code) =>
       {for (final i in FashionInterest.values) _interestCode(i): i}[code];
 
-  @override
-  Future<void> deleteAccount({required String password}) async {
-    await _guard(() async {
-      try {
-        await _api.delete('/api/profile', body: {'password': password});
-      } on ApiException catch (e) {
-        if (e.status == 404 || e.status == 405) {
-          await _api.delete('/api/me', body: {'password': password});
-        } else {
-          rethrow;
-        }
-      }
-    });
-  }
-
   static Future<T> _guard<T>(Future<T> Function() call) async {
     try {
       return await call();
