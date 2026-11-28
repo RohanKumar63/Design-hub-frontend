@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+
 import '../../../core/network/api_client.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_store.dart';
@@ -27,6 +30,29 @@ class ApiAuthRepository implements AuthRepository {
 
   static String _key(String email) => email.trim().toLowerCase();
 
+  static String _deviceName() {
+    if (kIsWeb) return 'Web Browser';
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => 'iPhone',
+      TargetPlatform.android => 'Android Phone',
+      TargetPlatform.windows => 'Windows PC',
+      TargetPlatform.macOS => 'Mac',
+      TargetPlatform.linux => 'Linux PC',
+      TargetPlatform.fuchsia => 'Mobile App',
+    };
+  }
+
+  /// HTTP header values must be ASCII; drop anything outside printable ASCII.
+  static String? _asciiHeader(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return null;
+    for (var i = 0; i < trimmed.length; i++) {
+      final c = trimmed.codeUnitAt(i);
+      if (c < 0x20 || c > 0x7E) return null;
+    }
+    return trimmed;
+  }
+
   @override
   Future<SignedInUser> login({
     required String email,
@@ -36,21 +62,40 @@ class ApiAuthRepository implements AuthRepository {
     final path = role == UserRole.designer
         ? '/api/auth/designer/login'
         : '/api/auth/login';
+    final deviceLocation = _asciiHeader(Session.city);
     final (json, refresh) = await _call(
-      () => _api.postForSession(path, {
-        'email': email.trim(),
-        'password': password,
-      }),
+      () => _api.postForSession(
+        path,
+        {
+          'email': email.trim(),
+          'password': password,
+        },
+        headers: {
+          'X-Device-Name': _deviceName(),
+          if (deviceLocation != null) 'X-Device-Location': deviceLocation,
+        },
+      ),
       underReview: role == UserRole.designer,
     );
     final access = json['accessToken'];
     final user = json['user'];
+    final deletionCancelled = json['deletionCancelled'] == true;
+    final reactivated = json['reactivated'] == true;
     if (access is! String || access.isEmpty || user is! Map<String, dynamic>) {
       throw const AuthException(
         'The server sent an unexpected answer. Please try again.',
       );
     }
-    final signedIn = await _withCity(_user(user, fallbackRole: role), access);
+    final signedIn = await _withCity(
+      _user(
+        user,
+        fallbackRole: role,
+        deletionCancelled: deletionCancelled,
+        
+        reactivated: reactivated,
+      ),
+      access,
+    );
     if (signedIn.role != role) {
       throw AuthException(
         role == UserRole.designer
@@ -138,14 +183,30 @@ class ApiAuthRepository implements AuthRepository {
       if (e.status == 400 || e.status == 401 || e.status == 409) {
         throw OtpException(
           e.message,
-          mustRestart: RegExp(
-            'restart|expired|sign ?up again',
-            caseSensitive: false,
-          ).hasMatch(e.message),
+          mustRestart: _mustRestartOtp(e.message),
         );
       }
       throw AuthException(e.message);
     }
+  }
+
+  /// Only lock the OTP screen and force restarting sign-up when the pending
+  /// registration is truly gone (e.g. max attempts exceeded or sign-up again).
+  /// A wrong-code message such as "Invalid or expired OTP" must let the user
+  /// keep retrying.
+  static bool _mustRestartOtp(String message) {
+    final m = message.toLowerCase();
+    if (m.contains('restart') ||
+        m.contains('sign up again') ||
+        m.contains('signup again') ||
+        m.contains('too many') ||
+        m.contains('exceeded') ||
+        m.contains('no pending') ||
+        m.contains('locked')) {
+      return true;
+    }
+    if (m.contains('invalid')) return false;
+    return m.contains('expired session');
   }
 
   @override
@@ -232,6 +293,8 @@ class ApiAuthRepository implements AuthRepository {
   static SignedInUser _user(
     Map<String, dynamic> json, {
     required UserRole fallbackRole,
+    bool deletionCancelled = false,
+    bool reactivated = false,
   }) {
     final role = switch (json['role']) {
       'DESIGNER' => UserRole.designer,
@@ -248,6 +311,8 @@ class ApiAuthRepository implements AuthRepository {
       email: (json['email'] as String?) ?? '',
       city: '',
       designerId: role == UserRole.designer ? id : null,
+      deletionCancelled: deletionCancelled,
+      reactivated: reactivated,
     );
   }
 

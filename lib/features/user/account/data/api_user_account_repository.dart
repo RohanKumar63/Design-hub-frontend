@@ -1,3 +1,8 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../core/config/app_features.dart';
 import '../../../../core/media/media_picker.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
@@ -22,11 +27,17 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
   /// The last `profile` the server returned (its interests are sent back
   /// on every save: `PUT /api/profile` replaces the whole profile).
   Map<String, dynamic>? _profile;
+  String? _serverFullName;
+  String? _localNameOverride;
 
   Future<Map<String, dynamic>> _load() async {
     final json = await _guard(() => _api.get('/api/profile'));
     final map = json as Map<String, dynamic>;
     _profile = map['profile'] as Map<String, dynamic>?;
+    _serverFullName = realName(
+      map['fullName'] as String?,
+      map['email'] as String?,
+    );
     return map;
   }
 
@@ -66,15 +77,28 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
         interests: details.interests,
         fullName: rename ? name : null,
       );
+      if (rename) {
+        _localNameOverride = null;
+        _serverFullName = name;
+      }
     } on AccountException catch (e) {
       // A server that does not take `fullName` on /api/profile yet: save
       // the rest; the new name stays on this phone (BACKEND_GUIDE).
       if (rename && _rejectsName(e.message)) {
-        await _put(
-          gender: details.gender,
-          city: details.city,
-          interests: details.interests,
-        );
+        try {
+          await _put(
+            gender: details.gender,
+            city: details.city,
+            interests: details.interests,
+          );
+        } on AccountException catch (e2) {
+          if (details.interests.isEmpty &&
+              e2.message.toLowerCase().contains('interest')) {
+            throw const AccountException(interestsNeededMessage);
+          }
+          rethrow;
+        }
+        _localNameOverride = name;
         return super.saveDetails(details, newAvatar: newAvatar);
       }
       // The server requires 1–6 interests on every save (BACKEND_GUIDE).
@@ -117,7 +141,8 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     return m.contains('fullname') ||
         m.contains('not allowed') ||
         m.contains('unknown field') ||
-        m.contains('unrecognized');
+        m.contains('unrecognized') ||
+        (m.contains('only ') && m.contains('can be updated'));
   }
 
   /// `PUT /api/profile`. Fields the customer has not given are left out.
@@ -194,19 +219,29 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
   Future<LocationPreferences> loadLocation() async {
     final local = await super.loadLocation();
     if (local.current.isSet) return local;
-    final city = await _serverCity();
-    if (city == null || city.isEmpty) return local;
-    return LocationPreferences(current: await super.browseCity(city));
-  }
-
-  /// The city the server last saved for this customer, or `null`.
-  Future<String?> _serverCity() async {
     if (!_noLocationRoute) {
       try {
         final json = await _api.get(_locationPath);
         if (json is Map<String, dynamic>) {
-          final city = ApiMap(json).unwrap('data').str(['city']).trim();
-          if (city.isNotEmpty) return city;
+          final data = ApiMap(json).unwrap('data');
+          final mode = data.str(['mode']).trim().toLowerCase();
+          final city = data.str(['city']).trim();
+          final lat = (data.any(['latitude']) as num?)?.toDouble();
+          final lng = (data.any(['longitude']) as num?)?.toDouble();
+          final address = data.str(['address']).trim();
+          if (mode == 'live' && city.isNotEmpty && lat != null && lng != null) {
+            return LocationPreferences(
+              current: restoreLiveLocation(
+                city: city,
+                latitude: lat,
+                longitude: lng,
+                address: address,
+              ),
+            );
+          }
+          if (city.isNotEmpty) {
+            return LocationPreferences(current: await super.browseCity(city));
+          }
         }
       } on ApiException catch (e) {
         if (e.status == 404) _noLocationRoute = true;
@@ -216,9 +251,11 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     }
     try {
       final profile = (await _load())['profile'] as Map<String, dynamic>?;
-      return (profile?['location'] as String?)?.trim();
+      final city = (profile?['location'] as String?)?.trim();
+      if (city == null || city.isEmpty) return local;
+      return LocationPreferences(current: await super.browseCity(city));
     } catch (_) {
-      return null;
+      return local;
     }
   }
 
@@ -280,7 +317,7 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
                   'latitude': user.latitude,
                   'longitude': user.longitude,
                   'city': l.city,
-                  'address': l.address,
+                  if (l.address.trim().isNotEmpty) 'address': l.address.trim(),
                 }
               : {'mode': 'city', 'city': l.city},
         );
@@ -304,15 +341,25 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     }
   }
 
-  static UserDetails _merge(UserDetails local, Map<String, dynamic> json) {
+  UserDetails _merge(UserDetails local, Map<String, dynamic> json) {
     final profile = json['profile'] as Map<String, dynamic>?;
     final city = profile?['location'] as String?;
     if (city != null && city.isNotEmpty) Session.update(city: city);
+    final serverName = realName(
+      json['fullName'] as String?,
+      json['email'] as String?,
+    );
+    final fullName =
+        _localNameOverride != null &&
+            _localNameOverride!.isNotEmpty &&
+            serverName == _serverFullName
+        ? _localNameOverride!
+        : serverName.ifEmpty(local.fullName);
+    if (fullName.isNotEmpty && fullName != Session.fullName) {
+      Session.update(fullName: fullName);
+    }
     return UserDetails(
-      fullName: realName(
-        json['fullName'] as String?,
-        json['email'] as String?,
-      ).ifEmpty(local.fullName),
+      fullName: fullName,
       email: (json['email'] as String?) ?? local.email,
       city: city ?? local.city,
       phone: local.phone,
@@ -375,5 +422,196 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     } on ApiException catch (e) {
       throw AccountException(e.message);
     }
+  }
+
+  @override
+  Future<String> deleteAccount({required String password}) async {
+    if (password.isEmpty) {
+      throw const AccountException(
+        'Password is required to delete your account',
+      );
+    }
+    final json = await _guard(
+      () => _api.post('/api/auth/delete-account', body: {'password': password}),
+    );
+    final map = json is Map<String, dynamic> ? json : const <String, dynamic>{};
+    return (map['message'] as String?) ??
+        'Your account has been scheduled for permanent deletion in 3 days and you have been logged out. Log in again within 3 days to cancel deletion and restore your account.';
+  }
+
+  @override
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) => _guard(
+    () => _api.put(
+      '/api/me/password',
+      body: {
+        'currentPassword': current,
+        'newPassword': next,
+        'confirmPassword': next,
+      },
+    ),
+  );
+
+  // ---- Active device sessions (Login Activity) ----
+
+  @override
+  Future<List<LoginSession>> loadSessions() async {
+    final json = await _guard(() => _api.get('/api/me/sessions'));
+    return _parseSessions(json);
+  }
+
+  @override
+  Future<List<LoginSession>> signOutSession(String id) async {
+    final json = await _guard(
+      () => _api.delete('/api/me/sessions/${Uri.encodeComponent(id)}'),
+    );
+    return _parseSessions(json);
+  }
+
+  @override
+  Future<List<LoginSession>> signOutOtherSessions() async {
+    final json = await _guard(() => _api.delete('/api/me/sessions/others'));
+    return _parseSessions(json);
+  }
+
+  static List<LoginSession> _parseSessions(dynamic json) {
+    final map =
+        json is Map<String, dynamic> ? json : const <String, dynamic>{};
+    final raw = map['sessions'];
+    if (raw is! List) return const [];
+    return [
+      for (final item in raw)
+        if (item is Map<String, dynamic>) _sessionFromJson(item),
+    ];
+  }
+
+  static LoginSession _sessionFromJson(Map<String, dynamic> m) {
+    final rawDate = m['lastActive'] as String?;
+    final lastActive =
+        (rawDate == null ? null : DateTime.tryParse(rawDate)?.toLocal()) ??
+        DateTime.now();
+    return LoginSession(
+      id: '${m['id'] ?? ''}',
+      device:
+          (m['device'] as String?)?.trim().ifEmpty('Unknown device') ??
+          'Unknown device',
+      place:
+          (m['place'] as String?)?.trim().ifEmpty('Unknown location') ??
+          'Unknown location',
+      lastActive: lastActive,
+      isCurrent: m['isCurrent'] == true,
+      isPhone: (m['isPhone'] as bool?) ?? true,
+    );
+  }
+
+  // ---- Help, notifications & privacy (persisted per user on device) ----
+
+  @override
+  Future<HelpContent> loadHelp() async {
+    final base = await super.loadHelp();
+    final booking = AppFeatures.instance.booking;
+    return HelpContent(
+      email: 'help@flaunze.com',
+      phone: '+91-9818645382',
+      hours: '10 AM - 7 PM',
+      faqs: booking
+          ? base.faqs
+          : [
+              for (final f in base.faqs)
+                if (f.id != 'book' && f.id != 'payment') f,
+            ],
+    );
+  }
+
+  static String? _prefsKey(String prefix) {
+    if (!Session.isSignedIn || Session.isGuest) return null;
+    final id = Session.user?.id.trim() ?? '';
+    return id.isEmpty ? null : '${prefix}_$id';
+  }
+
+  @override
+  Future<NotificationPreferences> loadNotifications() async {
+    final key = _prefsKey('notif_prefs_v1');
+    if (key == null) return super.loadNotifications();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(key);
+      if (raw != null && raw.isNotEmpty) {
+        final map = jsonDecode(raw);
+        if (map is Map<String, dynamic>) {
+          final allowAll = map['allowAll'] != false;
+          final offNames = (map['off'] as List?)?.whereType<String>().toSet() ?? const <String>{};
+          final off = {
+            for (final s in NotificationSetting.values)
+              if (offNames.contains(s.name)) s,
+          };
+          final value = NotificationPreferences(allowAll: allowAll, off: off);
+          await super.saveNotifications(value);
+          return value;
+        }
+      }
+    } catch (_) {}
+    return super.loadNotifications();
+  }
+
+  @override
+  Future<void> saveNotifications(NotificationPreferences value) async {
+    await super.saveNotifications(value);
+    final key = _prefsKey('notif_prefs_v1');
+    if (key == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        key,
+        jsonEncode({
+          'allowAll': value.allowAll,
+          'off': [for (final s in value.off) s.name],
+        }),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<PrivacySettings> loadPrivacy() async {
+    final key = _prefsKey('privacy_prefs_v1');
+    if (key == null) return super.loadPrivacy();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(key);
+      if (raw != null && raw.isNotEmpty) {
+        final map = jsonDecode(raw);
+        if (map is Map<String, dynamic>) {
+          final value = PrivacySettings(
+            personalizedRecommendations:
+                map['personalizedRecommendations'] != false,
+            shareUsageData: map['shareUsageData'] != false,
+            showProfileToDesigners: map['showProfileToDesigners'] != false,
+          );
+          await super.savePrivacy(value);
+          return value;
+        }
+      }
+    } catch (_) {}
+    return super.loadPrivacy();
+  }
+
+  @override
+  Future<void> savePrivacy(PrivacySettings value) async {
+    await super.savePrivacy(value);
+    final key = _prefsKey('privacy_prefs_v1');
+    if (key == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        key,
+        jsonEncode({
+          'personalizedRecommendations': value.personalizedRecommendations,
+          'shareUsageData': value.shareUsageData,
+          'showProfileToDesigners': value.showProfileToDesigners,
+        }),
+      );
+    } catch (_) {}
   }
 }

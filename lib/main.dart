@@ -16,11 +16,13 @@ import 'core/network/network_status.dart';
 import 'core/session/session.dart';
 import 'core/session/session_store.dart';
 import 'core/widgets/app_frame.dart';
+import 'core/widgets/app_messenger.dart';
 import 'features/designer/store_setup/data/store_setup_draft_store.dart';
 import 'features/user/rewards/data/mock_wallet_repository.dart';
 import 'core/widgets/offline_banner.dart';
 import 'core/widgets/splash_gate.dart';
 import 'features/reels/presentation/widgets/reel_video.dart';
+import 'features/reporting/presentation/block_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -66,12 +68,14 @@ Future<void> _restoreLogin() async {
     () => DefaultCacheManager().emptyCache(),
     () async => PaintingBinding.instance.imageCache.clear(),
     () async => MockWalletRepository.reset(),
+    () async => BlockedStoresStore.instance.clearMemory(),
     StoreSetupDraftStore.clear,
     () async => Services.instance = ApiConfig.useMockData
         ? Services.mock()
         : Services.api(),
   ]);
   await Session.restore();
+  await BlockedStoresStore.instance.ensureLoaded();
 }
 
 /// After the first frame: asks the server whether the saved login is still
@@ -131,6 +135,7 @@ class FlaunzeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Flaunze',
+      scaffoldMessengerKey: rootScaffoldMessengerKey,
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: appRouter,

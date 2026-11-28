@@ -136,8 +136,12 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
       setState(() {
         _error = e.message;
         _locked = e.mustRestart;
+        _busy = false;
       });
-      if (!_locked) _focus.requestFocus();
+      if (!_locked) {
+        _focus.requestFocus();
+        SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+      }
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {

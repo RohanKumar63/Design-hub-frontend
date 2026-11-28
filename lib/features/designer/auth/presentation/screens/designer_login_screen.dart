@@ -8,6 +8,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/session/user_role.dart';
 import '../../../../../core/widgets/app_logo.dart';
+import '../../../../../core/widgets/app_messenger.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../auth/presentation/widgets/demo_login_hint.dart';
 import '../../../../auth/domain/auth_repository.dart';
@@ -72,6 +73,17 @@ class _DesignerLoginScreenState extends State<DesignerLoginScreen> {
       final start = await designerStartRoute();
       if (!mounted) return;
       context.go(start);
+      if (user.deletionCancelled) {
+        showAppSnackBar(
+          'Welcome back! Your account deletion request has been cancelled.',
+          duration: const Duration(seconds: 5),
+        );
+      } else if (user.reactivated) {
+        showAppSnackBar(
+          'Welcome back! Your designer account and store have been reactivated.',
+          duration: const Duration(seconds: 5),
+        );
+      }
     } on AccountUnderReviewException {
       // Not approved yet: show where the review is, not an error.
       if (!mounted) return;

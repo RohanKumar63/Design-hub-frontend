@@ -1,3 +1,6 @@
+import 'is_flutter_test_stub.dart'
+    if (dart.library.io) 'is_flutter_test_io.dart';
+
 /// Backend settings, read from `--dart-define` so each build (dev / staging /
 /// prod) points at its own server without code changes:
 ///
@@ -26,17 +29,18 @@ abstract final class ApiConfig {
     return _envBaseUrl.isNotEmpty ? _envBaseUrl : defaultServerUrl;
   }
 
-  /// App builds always connect to the real server (`false`) unless explicitly
-  /// overridden with `--dart-define=USE_MOCK=true` (or in tests).
+  /// Connect to the real server by default unless `--dart-define=USE_MOCK=true`
+  /// or `--dart-define=USE_MOCK_DATA=true` is explicitly passed.
   static const bool _hasMockOverride =
       bool.hasEnvironment('USE_MOCK') || bool.hasEnvironment('USE_MOCK_DATA');
 
   static bool get useMockData {
     if (testUseMockDataOverride != null) return testUseMockDataOverride!;
     if (_hasMockOverride) {
-      return bool.fromEnvironment('USE_MOCK_DATA', defaultValue: false) &&
+      return bool.fromEnvironment('USE_MOCK_DATA', defaultValue: false) ||
           bool.fromEnvironment('USE_MOCK', defaultValue: false);
     }
+    if (isFlutterTest) return true;
     return false;
   }
 

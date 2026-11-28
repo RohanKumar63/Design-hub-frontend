@@ -28,11 +28,46 @@ class DesignerProfile {
     this.featuredCollections = const [],
     this.postCount = 0,
     this.followerCount = 0,
+    this.followedByMe,
     this.owner,
     this.socialLinks = const [],
     this.tagline = '',
     this.assistantPhone,
   });
+
+  DesignerProfile copyWith({int? followerCount, bool? followedByMe}) =>
+      DesignerProfile(
+        id: id,
+        name: name,
+        isVerified: isVerified,
+        rating: rating,
+        reviewCount: reviewCount,
+        distanceKm: distanceKm,
+        area: area,
+        bio: bio,
+        bannerUrl: bannerUrl,
+        categories: categories,
+        opensAt: opensAt,
+        closesAt: closesAt,
+        address: address,
+        driveMinutes: driveMinutes,
+        promoUrl: promoUrl,
+        services: services,
+        portfolio: portfolio,
+        reels: reels,
+        logoUrl: logoUrl,
+        handle: handle,
+        latitude: latitude,
+        longitude: longitude,
+        featuredCollections: featuredCollections,
+        postCount: postCount,
+        followerCount: followerCount ?? this.followerCount,
+        followedByMe: followedByMe ?? this.followedByMe,
+        owner: owner,
+        socialLinks: socialLinks,
+        tagline: tagline,
+        assistantPhone: assistantPhone,
+      );
 
   final String id;
   final String name;
@@ -79,6 +114,7 @@ class DesignerProfile {
 
   final int postCount;
   final int followerCount;
+  final bool? followedByMe;
 
   /// "About the Designer"; `null` hides the section.
   final StoreOwner? owner;

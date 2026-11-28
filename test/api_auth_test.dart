@@ -6,11 +6,18 @@ import 'package:http/testing.dart';
 
 import 'package:flaunze/core/network/api_client.dart';
 import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/session_store.dart';
 import 'package:flaunze/core/session/user_role.dart';
 import 'package:flaunze/features/auth/data/api_auth_repository.dart';
 import 'package:flaunze/features/auth/domain/auth_repository.dart';
+import 'package:flaunze/features/designer/account/data/api_account_settings_repository.dart';
+import 'package:flaunze/features/designer/account/domain/account_settings.dart'
+    as designer_account;
 import 'package:flaunze/features/designer/auth/data/api_designer_auth_repository.dart';
 import 'package:flaunze/features/designer/auth/domain/designer_auth_repository.dart';
+import 'package:flaunze/features/user/account/data/api_user_account_repository.dart';
+import 'package:flaunze/features/user/account/domain/user_account.dart'
+    as user_account;
 
 /// A fake Flaunze server that answers like the README describes.
 class _Server {
@@ -348,5 +355,111 @@ void main() {
     expect(sent['latitude'], 19.0596);
     expect(sent['longitude'], 72.8295);
     await designer.verifyEmail(email: challenge.email, otp: '123456');
+  });
+
+  test('account deletion handles 401 invalid password, 429, and 200 OK for customer and designer', () async {
+    final calls = <http.Request>[];
+    final deleteServer = MockClient((r) async {
+      calls.add(r);
+      if (r.url.path == '/api/auth/delete-account') {
+        expect(r.method, 'POST');
+        expect(r.headers['Authorization'], 'Bearer access-1');
+        final body = jsonDecode(r.body) as Map<String, dynamic>;
+        if (body['password'] == 'wrong') {
+          return http.Response(
+            jsonEncode({'message': 'Invalid password'}),
+            401,
+          );
+        }
+        if (body['password'] == 'ratelimit') {
+          return http.Response(
+            jsonEncode({'message': 'Too many requests. Please try again later.'}),
+            429,
+          );
+        }
+        return http.Response(
+          jsonEncode({
+            'message':
+                'Your account has been scheduled for permanent deletion in 3 days and you have been logged out.',
+            'gracePeriodDays': 3,
+          }),
+          200,
+        );
+      }
+      if (r.url.path == '/api/auth/login') {
+        return http.Response(
+          jsonEncode({
+            'accessToken': 'access-2',
+            'deletionCancelled': true,
+            'user': {
+              'id': 14,
+              'fullName': 'Jane Doe',
+              'email': 'janedoe@gmail.com',
+              'role': 'USER',
+            },
+          }),
+          200,
+        );
+      }
+      if (r.url.path == '/api/profile') {
+        return http.Response(jsonEncode({'profile': {'location': 'Mumbai'}}), 200);
+      }
+      return http.Response('{}', 404);
+    });
+    final deleteApi = ApiClient(baseUrl: 'https://api.test', client: deleteServer);
+    Session.signIn(
+      const SignedInUser(
+        id: '14',
+        role: UserRole.user,
+        fullName: 'Jane Doe',
+        email: 'janedoe@gmail.com',
+        city: 'Mumbai',
+      ),
+      tokens: const AuthTokens(accessToken: 'access-1', refreshToken: ''),
+    );
+
+    final userRepo = ApiUserAccountRepository(deleteApi);
+    final designerRepo = ApiAccountSettingsRepository(deleteApi);
+
+    // 401 "Invalid password" should NOT trigger refresh/signOut, and keeps session signed in.
+    await expectLater(
+      userRepo.deleteAccount(password: 'wrong'),
+      throwsA(
+        isA<user_account.AccountException>().having(
+          (e) => e.message,
+          'message',
+          'Invalid password',
+        ),
+      ),
+    );
+    expect(Session.isSignedIn, isTrue);
+    expect(calls.where((c) => c.url.path == '/api/auth/refresh'), isEmpty);
+
+    // 429 Too Many Requests surfaces rate-limit message.
+    await expectLater(
+      designerRepo.deleteAccount(password: 'ratelimit'),
+      throwsA(
+        isA<designer_account.AccountException>().having(
+          (e) => e.message,
+          'message',
+          'Too many requests. Please try again later.',
+        ),
+      ),
+    );
+
+    // 200 OK returns the backend message for both customer and designer.
+    final userMsg = await userRepo.deleteAccount(password: 'CorrectPass@1');
+    expect(userMsg, contains('scheduled for permanent deletion in 3 days'));
+    final designerMsg = await designerRepo.deleteAccount(password: 'CorrectPass@1');
+    expect(designerMsg, contains('scheduled for permanent deletion in 3 days'));
+
+    // Re-login within 3 days detects deletionCancelled: true.
+    final deleteAuth = ApiAuthRepository(deleteApi);
+    final relogged = await deleteAuth.login(
+      email: 'janedoe@gmail.com',
+      password: 'CorrectPass@1',
+      role: UserRole.user,
+    );
+    expect(relogged.deletionCancelled, isTrue);
   });
 }

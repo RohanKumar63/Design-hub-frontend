@@ -11,6 +11,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/constants/app_images.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/app_messenger.dart';
 import '../../domain/user_account.dart';
 import '../widgets/account_widgets.dart';
 
@@ -23,7 +24,7 @@ class UserAccountSettingsScreen extends StatelessWidget {
   final UserAccountRepository? repository;
 
   Future<void> _deleteAccount(BuildContext context) async {
-    final deleted = await showModalBottomSheet<bool>(
+    final message = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.background,
@@ -34,10 +35,11 @@ class UserAccountSettingsScreen extends StatelessWidget {
         repository: repository ?? Services.instance.userAccount,
       ),
     );
-    if (deleted != true || !context.mounted) return;
-    // The account is gone: end the session and leave the app area.
+    if (message == null || !context.mounted) return;
+    // The deletion is scheduled: clear local tokens/session and return to Welcome.
     Session.signOut();
     context.go(AppRoutes.welcome);
+    showAppSnackBar(message, duration: const Duration(seconds: 6));
   }
 
   @override
@@ -138,17 +140,28 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
 
   Future<void> _delete() async {
     if (_password.text.isEmpty) {
-      return setState(() => _error = 'Enter your password to confirm');
+      return setState(
+        () => _error = 'Password is required to delete your account',
+      );
     }
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await widget.repository.deleteAccount(password: _password.text);
-      if (mounted) Navigator.pop(context, true);
+      final message = await widget.repository.deleteAccount(
+        password: _password.text,
+      );
+      if (mounted) Navigator.pop(context, message);
     } on AccountException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (!mounted) return;
+      if (!Session.isSignedIn) {
+        Navigator.pop(context);
+        context.go(AppRoutes.welcome);
+        showAppSnackBar(e.message, isError: true);
+        return;
+      }
+      setState(() => _error = e.message);
     } catch (_) {
       if (mounted) setState(() => _error = 'Could not delete. Try again.');
     } finally {
@@ -180,8 +193,9 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Your profile, bookings, location and wishlist will be '
-              'removed permanently. This cannot be undone.',
+              'Your account and all data will be permanently deleted after '
+              '3 days. Logging back in within 3 days will cancel the deletion '
+              'and restore your account.',
               style: AppText.body(
                 size: 13,
                 color: AppColors.textBody,
@@ -193,11 +207,15 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
               controller: _password,
               obscureText: _hidden,
               autofillHints: const [AutofillHints.password],
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
               onSubmitted: (_) => _delete(),
               style: AppText.body(size: 13.5, color: AppColors.textPrimary),
               decoration: InputDecoration(
-                labelText: 'Password',
+                labelText: 'Current password',
                 errorText: _error,
+                errorMaxLines: 2,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -275,6 +293,8 @@ class _UserChangePasswordScreenState extends State<UserChangePasswordScreen> {
       _current.text.isEmpty ? 'Enter your current password' : null;
   String? get _nextError => _next.text.length < minPasswordLength
       ? 'Use at least $minPasswordLength characters'
+      : _next.text.length > 128
+      ? 'Use at most 128 characters'
       : _next.text == _current.text
       ? 'Choose a different password'
       : null;
@@ -301,7 +321,13 @@ class _UserChangePasswordScreenState extends State<UserChangePasswordScreen> {
       _done = true;
       accountBack(context);
     } on AccountException catch (e) {
-      if (mounted) setState(() => _serverError = e.message);
+      if (!mounted) return;
+      if (!Session.isSignedIn) {
+        context.go(AppRoutes.welcome);
+        showAppSnackBar(e.message, isError: true);
+        return;
+      }
+      setState(() => _serverError = e.message);
     } catch (_) {
       if (mounted) {
         setState(() => _serverError = 'Could not update. Try again.');

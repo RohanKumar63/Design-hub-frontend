@@ -19,6 +19,7 @@ import '../../../../../core/widgets/state_views.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
+import '../../../../reporting/presentation/block_store.dart';
 import '../widgets/location_picker_sheet.dart';
 import '../widgets/home_cards.dart';
 import '../../../notifications/presentation/user_notification_bell.dart';
@@ -102,7 +103,35 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                     // No designers yet still shows the slider, styles and
                     // the fixed sections; only "Designers Near You" says
                     // so (Top Designers and Stores hide while empty).
-                    return _Sections(feed: snapshot.requireData);
+                    return ListenableBuilder(
+                      listenable: BlockedStoresStore.instance,
+                      builder: (context, _) {
+                        final raw = snapshot.requireData;
+                        final blocked = BlockedStoresStore.instance;
+                        return _Sections(
+                          feed: HomeFeed(
+                            reels: [
+                              for (final r in raw.reels)
+                                if (!blocked.isBlocked(r.designerId)) r,
+                            ],
+                            topDesigners: [
+                              for (final d in raw.topDesigners)
+                                if (!blocked.isBlocked(d.id)) d,
+                            ],
+                            nearbyDesigners: [
+                              for (final d in raw.nearbyDesigners)
+                                if (!blocked.isBlocked(d.id)) d,
+                            ],
+                            styleCategories: raw.styleCategories,
+                            stores: [
+                              for (final s in raw.stores)
+                                if (!blocked.isBlocked(s.id)) s,
+                            ],
+                            heroSlides: raw.heroSlides,
+                          ),
+                        );
+                      },
+                    );
                   },
                 ),
               ],

@@ -90,7 +90,10 @@ class _SpyRepo extends MockAccountSettingsRepository {
   ) async => saved = settings;
 
   @override
-  Future<void> deleteAccount() async => deleted = true;
+  Future<String> deleteAccount({required String password}) async {
+    deleted = true;
+    return 'Your account has been scheduled for permanent deletion in 3 days.';
+  }
 }
 
 void main() {
@@ -213,15 +216,16 @@ void main() {
     final repo = _SpyRepo();
     _phone(tester);
     final router = GoRouter(
+      initialLocation: '/delete',
       routes: [
         GoRoute(
-          path: '/',
+          path: '/delete',
           builder: (_, _) =>
               Scaffold(body: DeleteAccountScreen(repository: repo)),
         ),
         GoRoute(
-          path: AppRoutes.designerAccountDeleted,
-          builder: (_, _) => const Text('deleted page'),
+          path: AppRoutes.welcome,
+          builder: (_, _) => const Text('welcome page'),
         ),
       ],
     );
@@ -231,12 +235,14 @@ void main() {
     await tester.pumpAndSettle();
     final button = find.text('Delete My Account');
     await _scrollTo(tester, button);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+    await tester.pumpAndSettle();
 
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(repo.deleted, isFalse);
 
-    await tester.enterText(find.byType(TextField), 'DELETE');
+    await tester.enterText(find.byType(TextField), 'MyPassword@123');
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(repo.deleted, isFalse, reason: 'checkbox not ticked yet');
@@ -246,6 +252,6 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(repo.deleted, isTrue);
-    expect(find.text('deleted page'), findsOneWidget);
+    expect(find.text('welcome page'), findsOneWidget);
   });
 }

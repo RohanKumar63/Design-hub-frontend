@@ -287,6 +287,22 @@ class MockUserAccountRepository implements UserAccountRepository {
     return _record.location = CurrentLocation(enabled: false, city: name);
   }
 
+  /// Restores a previously saved live GPS location from the server on restart.
+  CurrentLocation restoreLiveLocation({
+    required String city,
+    required double latitude,
+    required double longitude,
+    String address = '',
+  }) {
+    final name = _appCity(city);
+    Session.update(city: name, latitude: latitude, longitude: longitude);
+    return _record.location = CurrentLocation(
+      enabled: true,
+      city: name,
+      address: address.trim().isEmpty ? name : address.trim(),
+    );
+  }
+
   @override
   Future<NotificationPreferences> loadNotifications() async {
     await _guard();
@@ -471,12 +487,18 @@ class MockUserAccountRepository implements UserAccountRepository {
   }
 
   @override
-  Future<void> deleteAccount({required String password}) async {
+  Future<String> deleteAccount({required String password}) async {
     await _guard(700);
+    if (password.isEmpty) {
+      throw const AccountException(
+        'Password is required to delete your account',
+      );
+    }
     final r = _record;
     if (r.password != null && r.password != password) {
       throw const AccountException('That password is incorrect.');
     }
     _records.remove(_user.id);
+    return 'Your account has been scheduled for permanent deletion in 3 days and you have been logged out. Log in again within 3 days to cancel deletion and restore your account.';
   }
 }

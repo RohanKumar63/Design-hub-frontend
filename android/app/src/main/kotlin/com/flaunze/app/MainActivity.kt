@@ -1,6 +1,5 @@
-package com.example.flaunze
+package com.flaunze.app
 
 import io.flutter.embedding.android.FlutterActivity
 
 class MainActivity : FlutterActivity()
-

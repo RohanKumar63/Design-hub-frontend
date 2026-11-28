@@ -12,6 +12,7 @@ import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/app_messenger.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
 import '../../domain/account_settings.dart';
@@ -54,7 +55,7 @@ class DeleteAccountScreen extends StatefulWidget {
   /// `null` = the app-wide one from [Services] (mock or API).
   final AccountSettingsRepository? repository;
 
-  /// The word the designer must type to unlock the button.
+  /// The word the designer must type to unlock the button (kept for reference).
   static const confirmWord = 'DELETE';
 
   @override
@@ -65,40 +66,57 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   AccountSettingsRepository get _repository =>
       widget.repository ?? Services.instance.accountSettings;
 
-  final _confirm = TextEditingController();
+  final _password = TextEditingController();
   bool _understood = false;
+  bool _hidePassword = true;
   bool _deleting = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _confirm.addListener(() => setState(() {}));
+    _password.addListener(() => setState(() {}));
   }
 
   @override
   void dispose() {
-    _confirm.dispose();
+    _password.dispose();
     super.dispose();
   }
 
-  bool get _canDelete =>
-      _understood && _confirm.text.trim() == DeleteAccountScreen.confirmWord;
+  bool get _canDelete => _understood && _password.text.isNotEmpty;
 
   Future<void> _delete() async {
-    if (!_canDelete || _deleting) return;
+    if (!_understood || _deleting) return;
+    if (_password.text.isEmpty) {
+      setState(() => _error = 'Password is required to delete your account');
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() {
       _deleting = true;
       _error = null;
     });
     try {
-      await _repository.deleteAccount();
+      final message = await _repository.deleteAccount(
+        password: _password.text,
+      );
       if (!mounted) return;
       Session.signOut();
-      context.go(AppRoutes.designerAccountDeleted);
+      context.go(AppRoutes.welcome);
+      showAppSnackBar(message, duration: const Duration(seconds: 6));
     } catch (e) {
       if (!mounted) return;
+      if (!Session.isSignedIn) {
+        context.go(AppRoutes.welcome);
+        showAppSnackBar(
+          e is AccountException
+              ? e.message
+              : 'Your session has expired. Please log in again.',
+          isError: true,
+        );
+        return;
+      }
       setState(() {
         _deleting = false;
         _error = e is AccountException
@@ -183,8 +201,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                           child: Text.rich(
                             TextSpan(
                               text:
-                                  'I understand that this action is permanent '
-                                  'and cannot be undone. ',
+                                  'I understand that my account and all data '
+                                  'will be permanently deleted after 3 days '
+                                  'unless I log back in. ',
                               style: AppText.body(
                                 size: 11,
                                 weight: FontWeight.w500,
@@ -210,7 +229,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   const SizedBox(height: 12),
                   Container(
                     height: 44,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.only(left: 12, right: 4),
                     alignment: Alignment.centerLeft,
                     decoration: BoxDecoration(
                       color: AppColors.surface,
@@ -218,10 +237,14 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       boxShadow: AppDecor.cardShadows,
                     ),
                     child: TextField(
-                      controller: _confirm,
-                      textCapitalization: TextCapitalization.characters,
+                      controller: _password,
+                      obscureText: _hidePassword,
+                      autofillHints: const [AutofillHints.password],
                       autocorrect: false,
                       enableSuggestions: false,
+                      onChanged: (_) {
+                        if (_error != null) setState(() => _error = null);
+                      },
                       onSubmitted: (_) => _delete(),
                       style: AppText.body(
                         size: 12,
@@ -231,13 +254,23 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       decoration: InputDecoration(
                         isDense: true,
                         border: InputBorder.none,
-                        hintText:
-                            'Please type "${DeleteAccountScreen.confirmWord}" '
-                            'to confirm',
+                        hintText: 'Enter your current password to confirm',
                         hintStyle: AppText.body(
                           size: 12,
                           weight: FontWeight.w500,
                           color: AppColors.textSecondary,
+                        ),
+                        suffixIcon: IconButton(
+                          tooltip: _hidePassword
+                              ? 'Show password'
+                              : 'Hide password',
+                          onPressed: () =>
+                              setState(() => _hidePassword = !_hidePassword),
+                          icon: AppIcon(
+                            _hidePassword ? AppIcons.eye : AppIcons.eyeOff,
+                            size: 16,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
                     ),
@@ -298,7 +331,7 @@ class _Warning extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'This action cannot be undone',
+                  'Permanent deletion in 3 days',
                   style: AppText.body(
                     size: 12,
                     weight: FontWeight.w700,
@@ -307,9 +340,9 @@ class _Warning extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Once you delete your account, all your data will be '
-                  'permanently removed from our system and cannot be '
-                  'recovered.',
+                  'Your account and all data will be permanently deleted after '
+                  '3 days. Logging back in within 3 days will cancel the '
+                  'deletion and restore your account.',
                   style: AppText.body(
                     size: 11,
                     weight: FontWeight.w500,

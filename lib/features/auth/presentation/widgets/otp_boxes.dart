@@ -48,6 +48,14 @@ class _OtpBoxesState extends State<OtpBoxes> {
 
   void _refresh() => setState(() {});
 
+  void _focusAndShowKeyboard() {
+    if (!widget.enabled) return;
+    if (!widget.focusNode.hasFocus) {
+      widget.focusNode.requestFocus();
+    }
+    SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = widget.controller.text;
@@ -57,7 +65,7 @@ class _OtpBoxesState extends State<OtpBoxes> {
       label: 'One-time password, ${AuthConfig.otpLength} digits',
       textField: true,
       child: GestureDetector(
-        onTap: widget.enabled ? widget.focusNode.requestFocus : null,
+        onTap: widget.enabled ? _focusAndShowKeyboard : null,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -98,6 +106,7 @@ class _OtpBoxesState extends State<OtpBoxes> {
                   maxLength: AuthConfig.otpLength,
                   showCursor: false,
                   enableInteractiveSelection: false,
+                  onTap: _focusAndShowKeyboard,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: const InputDecoration(
                     counterText: '',

@@ -1,5 +1,13 @@
 import '../../feed/domain/feed_models.dart';
 
+/// Server result after following or unfollowing a store.
+class FollowResult {
+  const FollowResult({required this.followedByMe, this.followerCount});
+
+  final bool followedByMe;
+  final int? followerCount;
+}
+
 /// Which designers the signed-in user follows. The mock is swapped for the
 /// real API without touching the screens.
 abstract interface class FollowRepository {
@@ -11,5 +19,5 @@ abstract interface class FollowRepository {
   Future<List<FollowedDesigner>> loadFollowedStores();
 
   /// Follows or unfollows; throws when the server refuses.
-  Future<void> setFollowing(String designerId, {required bool follow});
+  Future<FollowResult?> setFollowing(String designerId, {required bool follow});
 }

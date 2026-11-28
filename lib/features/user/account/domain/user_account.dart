@@ -266,9 +266,10 @@ abstract interface class UserAccountRepository {
   /// Throws [AccountException] when [current] is wrong.
   Future<void> changePassword({required String current, required String next});
 
-  /// Permanently deletes the account. Throws [AccountException] when
-  /// [password] is wrong.
-  Future<void> deleteAccount({required String password});
+  /// Schedules permanent deletion of the account (3-day grace period).
+  /// Returns the confirmation message from the server.
+  /// Throws [AccountException] when [password] is missing/wrong or on error.
+  Future<String> deleteAccount({required String password});
 
   // ---- Security ----
 

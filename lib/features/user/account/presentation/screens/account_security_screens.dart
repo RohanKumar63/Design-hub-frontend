@@ -12,10 +12,12 @@ import '../../domain/user_account.dart';
 
 UserAccountRepository get _repo => Services.instance.userAccount;
 
-/// USER: Account Settings → Login Activity: devices signed in to the
-/// account; sign one or all others out.
+/// Account Settings → Login Activity: devices signed in to the
+/// account; sign one or all others out. Shared by Customers and Designers.
 class LoginActivityScreen extends StatefulWidget {
-  const LoginActivityScreen({super.key});
+  const LoginActivityScreen({super.key, this.inDesignerShell = false});
+
+  final bool inDesignerShell;
 
   @override
   State<LoginActivityScreen> createState() => _LoginActivityScreenState();
@@ -26,6 +28,7 @@ class _LoginActivityScreenState extends State<LoginActivityScreen> {
   bool _busy = false;
 
   Future<void> _update(Future<List<LoginSession>> Function() action) async {
+    if (_busy) return;
     setState(() => _busy = true);
     try {
       final list = await action();
@@ -33,7 +36,9 @@ class _LoginActivityScreenState extends State<LoginActivityScreen> {
       setState(() => _sessions = Future.value(list));
       showPageToast(context, 'Signed out.');
     } on AccountException catch (e) {
-      if (mounted) showPageToast(context, e.message);
+      if (!mounted) return;
+      showPageToast(context, e.message);
+      setState(() => _sessions = _repo.loadSessions());
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -43,6 +48,7 @@ class _LoginActivityScreenState extends State<LoginActivityScreen> {
   Widget build(BuildContext context) {
     return SimplePage(
       title: 'Login Activity',
+      inDesignerShell: widget.inDesignerShell,
       subtitle:
           'Devices signed in to your account. Sign out any you do not '
           'recognise.',
@@ -53,6 +59,17 @@ class _LoginActivityScreenState extends State<LoginActivityScreen> {
           builder: (context, list) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (list.isEmpty)
+                PageCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    'No active sessions found.',
+                    style: AppText.body(
+                      size: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
               for (final s in list)
                 PageCard(
                   padding: const EdgeInsets.symmetric(
@@ -198,6 +215,20 @@ class _DataPrivacyScreenState extends State<DataPrivacyScreen> {
                         icon: AppIcons.fileText,
                         title: 'Terms & Conditions',
                         onTap: () => context.push(AppRoutes.legal('terms')),
+                      ),
+                      const Divider(),
+                      InfoRow(
+                        icon: AppIcons.flag,
+                        title: 'Submitted Reports',
+                        detail: 'Review posts and reels you have reported.',
+                        onTap: () => context.push(AppRoutes.userReports),
+                      ),
+                      const Divider(),
+                      InfoRow(
+                        icon: AppIcons.userX,
+                        title: 'Blocked Stores',
+                        detail: 'Manage stores you have blocked.',
+                        onTap: () => context.push(AppRoutes.userBlockedStores),
                       ),
                     ],
                   ),
