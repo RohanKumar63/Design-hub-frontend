@@ -70,6 +70,10 @@ void main() {
     await settle(tester);
     expect(repo.saves, 0);
 
+    // Unselected chips must have dark readable text (not white on white).
+    final unselectedLabel = tester.widget<Text>(find.text('Bridal Wear'));
+    expect(unselectedLabel.style?.color, isNot(Colors.white));
+
     await tester.tap(find.text('Bridal Wear'));
     await tester.pump();
     // The picked chip is readable: white text on the green.

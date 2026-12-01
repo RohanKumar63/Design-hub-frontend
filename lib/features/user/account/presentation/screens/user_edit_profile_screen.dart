@@ -626,7 +626,10 @@ class _TextBox extends StatelessWidget {
           isCollapsed: true,
           border: InputBorder.none,
           hintText: hint ?? label,
-          hintStyle: AppText.body(size: 13.5, color: AppColors.textSecondary),
+          hintStyle: AppText.body(
+            size: 13.5,
+            color: AppColors.textHint.withValues(alpha: 0.55),
+          ),
           // The box's own label names the field for screen readers.
           semanticCounterText: '',
         ),
@@ -735,7 +738,24 @@ class _InterestsSheetState extends State<_InterestsSheet> {
               children: [
                 for (final i in FashionInterest.values)
                   FilterChip(
-                    label: Text(i.label),
+                    label: Text(
+                      i.label,
+                      style: AppText.body(
+                        size: 13,
+                        weight: FontWeight.w500,
+                        color: _picked.contains(i)
+                            ? AppColors.onPrimary
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                    backgroundColor: AppColors.surface,
+                    selectedColor: AppColors.primary,
+                    checkmarkColor: AppColors.onPrimary,
+                    side: BorderSide(
+                      color: _picked.contains(i)
+                          ? AppColors.primary
+                          : AppColors.border,
+                    ),
                     selected: _picked.contains(i),
                     onSelected: (on) =>
                         setState(() => on ? _picked.add(i) : _picked.remove(i)),
