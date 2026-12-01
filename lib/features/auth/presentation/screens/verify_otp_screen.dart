@@ -92,7 +92,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   }
 
   Future<void> _verify() async {
-    if (!_complete) return;
+    if (!_complete || _busy) return;
     setState(() {
       _busy = true;
       _error = null;

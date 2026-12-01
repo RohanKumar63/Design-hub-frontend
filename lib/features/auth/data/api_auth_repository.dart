@@ -17,9 +17,10 @@ import '../../../core/utils/names.dart';
 ///   until the code is verified.
 /// - There is no "resend code" endpoint: a resend registers again with the
 ///   same details (a new code and `registrationToken`).
-/// - Password reset has no separate "check the code" call: [verifyOtp]
-///   only checks the format; the server checks the code in
-///   [resetPassword].
+/// - Password reset: [verifyOtp] calls `POST /api/auth/forgot-password/verify-otp`
+///   before advancing to [ResetPasswordScreen] (falling back to format-only
+///   check while that route returns 404, in which case [resetPassword] checks
+///   the code).
 class ApiAuthRepository implements AuthRepository {
   ApiAuthRepository(this._api);
 
@@ -256,6 +257,18 @@ class ApiAuthRepository implements AuthRepository {
   Future<void> verifyOtp({required String email, required String otp}) async {
     if (!RegExp(r'^\d{6}$').hasMatch(otp)) {
       throw const AuthException('Enter the 6-digit code from your email.');
+    }
+    try {
+      await _api.post(
+        '/api/auth/forgot-password/verify-otp',
+        auth: false,
+        body: {'email': email.trim(), 'otp': otp},
+      );
+    } on ApiException catch (e) {
+      // Backend compatibility: if the separate verify-otp route is not
+      // deployed yet (404), the server verifies the code in resetPassword.
+      if (e.status == 404) return;
+      throw AuthException(e.message);
     }
   }
 

@@ -95,6 +95,11 @@ class _Server {
           return _json({'message': 'Invalid verification code'}, 400);
         }
         return _json({'message': 'ok'}, 201);
+      case 'POST /api/auth/forgot-password/verify-otp':
+        if (body['otp'] != '123456') {
+          return _json({'message': 'Invalid or expired OTP'}, 400);
+        }
+        return _json({'message': 'OTP verified'}, 200);
       case 'POST /api/auth/refresh':
         if (!refreshAllowed || r.headers['Cookie'] != 'refreshToken=$refresh') {
           return _json({'message': 'Missing or invalid refresh token'}, 401);
@@ -461,5 +466,35 @@ void main() {
       role: UserRole.user,
     );
     expect(relogged.deletionCancelled, isTrue);
+  });
+
+  test('verifyOtp validates OTP against /api/auth/forgot-password/verify-otp',
+      () async {
+    await expectLater(
+      auth.verifyOtp(email: 'janedoe@gmail.com', otp: '000000'),
+      throwsA(
+        isA<AuthException>().having(
+          (e) => e.message,
+          'message',
+          'Invalid or expired OTP',
+        ),
+      ),
+    );
+    await expectLater(
+      auth.verifyOtp(email: 'janedoe@gmail.com', otp: '123456'),
+      completes,
+    );
+
+    // 404 compatibility fallback when server only checks OTP in resetPassword.
+    final legacyAuth = ApiAuthRepository(
+      ApiClient(
+        baseUrl: 'https://api.test/',
+        client: MockClient((_) async => http.Response('{"message":"Not found"}', 404)),
+      ),
+    );
+    await expectLater(
+      legacyAuth.verifyOtp(email: 'janedoe@gmail.com', otp: '111111'),
+      completes,
+    );
   });
 }
