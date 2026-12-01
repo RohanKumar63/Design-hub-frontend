@@ -15,6 +15,7 @@ import '../../../../../core/session/session.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_logo.dart';
+import '../../../../../core/widgets/responsive.dart';
 import '../../../../../core/widgets/state_views.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../domain/discovery_models.dart';
@@ -86,55 +87,58 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.only(bottom: bottomInset + 96),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const _Header(),
-                const _SearchAndFilterRow(),
-                FutureBuilder<HomeFeed>(
-                  future: _feed,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState != ConnectionState.done) {
-                      return const _LoadingState();
-                    }
-                    if (snapshot.hasError) {
-                      return _ErrorState(onRetry: _retry);
-                    }
-                    // No designers yet still shows the slider, styles and
-                    // the fixed sections; only "Designers Near You" says
-                    // so (Top Designers and Stores hide while empty).
-                    return ListenableBuilder(
-                      listenable: BlockedStoresStore.instance,
-                      builder: (context, _) {
-                        final raw = snapshot.requireData;
-                        final blocked = BlockedStoresStore.instance;
-                        return _Sections(
-                          feed: HomeFeed(
-                            reels: [
-                              for (final r in raw.reels)
-                                if (!blocked.isBlocked(r.designerId)) r,
-                            ],
-                            topDesigners: [
-                              for (final d in raw.topDesigners)
-                                if (!blocked.isBlocked(d.id)) d,
-                            ],
-                            nearbyDesigners: [
-                              for (final d in raw.nearbyDesigners)
-                                if (!blocked.isBlocked(d.id)) d,
-                            ],
-                            styleCategories: raw.styleCategories,
-                            stores: [
-                              for (final s in raw.stores)
-                                if (!blocked.isBlocked(s.id)) s,
-                            ],
-                            heroSlides: raw.heroSlides,
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-              ],
+            child: ResponsiveCenter(
+              maxWidth: 960,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _Header(),
+                  const _SearchAndFilterRow(),
+                  FutureBuilder<HomeFeed>(
+                    future: _feed,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState != ConnectionState.done) {
+                        return const _LoadingState();
+                      }
+                      if (snapshot.hasError) {
+                        return _ErrorState(onRetry: _retry);
+                      }
+                      // No designers yet still shows the slider, styles and
+                      // the fixed sections; only "Designers Near You" says
+                      // so (Top Designers and Stores hide while empty).
+                      return ListenableBuilder(
+                        listenable: BlockedStoresStore.instance,
+                        builder: (context, _) {
+                          final raw = snapshot.requireData;
+                          final blocked = BlockedStoresStore.instance;
+                          return _Sections(
+                            feed: HomeFeed(
+                              reels: [
+                                for (final r in raw.reels)
+                                  if (!blocked.isBlocked(r.designerId)) r,
+                              ],
+                              topDesigners: [
+                                for (final d in raw.topDesigners)
+                                  if (!blocked.isBlocked(d.id)) d,
+                              ],
+                              nearbyDesigners: [
+                                for (final d in raw.nearbyDesigners)
+                                  if (!blocked.isBlocked(d.id)) d,
+                              ],
+                              styleCategories: raw.styleCategories,
+                              stores: [
+                                for (final s in raw.stores)
+                                  if (!blocked.isBlocked(s.id)) s,
+                              ],
+                              heroSlides: raw.heroSlides,
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),

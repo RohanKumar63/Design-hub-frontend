@@ -10,6 +10,7 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/fit_scroll.dart';
+import '../../../../core/widgets/responsive.dart';
 import '../../../../core/constants/app_images.dart';
 
 /// Shared frame for the three password-recovery screens: back link, soft
@@ -99,7 +100,11 @@ class RecoveryScaffold extends StatelessWidget {
                     child: _BackLink(onTap: onBack ?? () => context.pop()),
                   ),
                 ),
-                Expanded(child: FitScroll(child: child)),
+                Expanded(
+                  child: FitScroll(
+                    child: ResponsiveCenter(maxWidth: 520, child: child),
+                  ),
+                ),
               ],
             ),
           ),

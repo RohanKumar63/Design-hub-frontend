@@ -3,6 +3,7 @@ import '../../../../../core/widgets/state_views.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/utils/text_scale.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
+import '../../../../../core/widgets/responsive.dart';
 import '../../../../../app/di/services.dart';
 
 import 'package:flutter/foundation.dart';
@@ -129,14 +130,16 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
           children: [
             const HideOnScrollHeader(child: _Header()),
             Expanded(
-              child: RefreshIndicator(
-                color: AppColors.primary,
-                onRefresh: () async {
-                  _reload();
-                  await _feed.catchError(
-                    (_) => const FeedPage(followed: [], posts: []),
-                  );
-                },
+              child: ResponsiveCenter(
+                maxWidth: 760,
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () async {
+                    _reload();
+                    await _feed.catchError(
+                      (_) => const FeedPage(followed: [], posts: []),
+                    );
+                  },
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   // Room for the floating bottom nav.
@@ -246,6 +249,7 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
                     ),
                   ],
                 ),
+              ),
               ),
             ),
           ],

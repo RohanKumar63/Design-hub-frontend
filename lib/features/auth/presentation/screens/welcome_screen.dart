@@ -7,6 +7,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/responsive.dart';
 
 /// Welcome / Get Started screen: dark editorial photo with "Designed Just
 /// for You", three promises and the Get Started button.
@@ -87,7 +88,8 @@ class WelcomeScreen extends StatelessWidget {
           ),
           // "Fashion Lives Here" editorial label.
           Positioned(
-            left: size.width * 0.813,
+            left: size.width > 600 ? null : size.width * 0.813,
+            right: size.width > 600 ? 48 : null,
             top: height * 0.184,
             child: const _FashionLabel(),
           ),
@@ -100,43 +102,46 @@ class WelcomeScreen extends StatelessWidget {
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: Align(
                     alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'YOUR PERFECT LOOK',
-                            style: AppText.body(
-                              size: 12,
-                              weight: FontWeight.w300,
-                              color: _cream.withValues(alpha: 0.85),
-                            ).copyWith(letterSpacing: 3.4),
-                          ),
-                          const SizedBox(height: 8),
-                          const _Headline(),
-                          const SizedBox(height: 14),
-                          Container(width: 69, height: 1, color: _gold),
-                          const SizedBox(height: 16),
-                          Text(
-                            'From traditional to modern,\n'
-                            'find the outfit that matches your story.',
-                            textAlign: TextAlign.center,
-                            style: AppText.body(
-                              size: 14,
-                              color: Colors.white.withValues(alpha: 0.92),
-                              height: 1.45,
+                    child: ResponsiveCenter(
+                      maxWidth: 520,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'YOUR PERFECT LOOK',
+                              style: AppText.body(
+                                size: 12,
+                                weight: FontWeight.w300,
+                                color: _cream.withValues(alpha: 0.85),
+                              ).copyWith(letterSpacing: 3.4),
                             ),
-                          ),
-                          const SizedBox(height: 22),
-                          const _Promises(),
-                          const SizedBox(height: 24),
-                          _GetStartedButton(
-                            onTap: () => context.go(AppRoutes.role),
-                          ),
-                          const SizedBox(height: 18),
-                          const _Tagline(),
-                        ],
+                            const SizedBox(height: 8),
+                            const _Headline(),
+                            const SizedBox(height: 14),
+                            Container(width: 69, height: 1, color: _gold),
+                            const SizedBox(height: 16),
+                            Text(
+                              'From traditional to modern,\n'
+                              'find the outfit that matches your story.',
+                              textAlign: TextAlign.center,
+                              style: AppText.body(
+                                size: 14,
+                                color: Colors.white.withValues(alpha: 0.92),
+                                height: 1.45,
+                              ),
+                            ),
+                            const SizedBox(height: 22),
+                            const _Promises(),
+                            const SizedBox(height: 24),
+                            _GetStartedButton(
+                              onTap: () => context.go(AppRoutes.role),
+                            ),
+                            const SizedBox(height: 18),
+                            const _Tagline(),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -281,7 +286,6 @@ class _GetStartedButton extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: Ink(
-          width: 200,
           height: 46,
           decoration: const ShapeDecoration(
             shape: shape,
@@ -292,24 +296,31 @@ class _GetStartedButton extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             customBorder: shape,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Get Started',
-                  style: AppText.heading(
-                    size: 16,
-                    weight: FontWeight.w500,
-                    color: AppColors.primaryDark,
-                  ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 200),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Get Started',
+                      style: AppText.heading(
+                        size: 16,
+                        weight: FontWeight.w500,
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    AppIcon(
+                      AppIcons.arrowRight,
+                      size: 16,
+                      color: AppColors.primaryDark,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                AppIcon(
-                  AppIcons.arrowRight,
-                  size: 16,
-                  color: AppColors.primaryDark,
-                ),
-              ],
+              ),
             ),
           ),
         ),

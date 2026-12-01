@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/fit_scroll.dart';
+import '../../../../core/widgets/responsive.dart';
 import '../widgets/auth_decorations.dart';
 import '../widgets/auth_form_widgets.dart';
 
@@ -28,6 +29,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tablet = Responsive.isTablet(context);
     return Scaffold(
       backgroundColor: AppColors.authBackground,
       body: Stack(
@@ -38,79 +40,87 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               children: [
                 Expanded(
                   child: FitScroll(
-                    padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
-                    child: Column(
-                      children: [
-                        const StepLabel('Step 1 of 4', size: 12),
-                        const SizedBox(height: 20),
-                        Text(
-                          'Continue as a\nUser or Designer',
-                          textAlign: TextAlign.center,
-                          style: AppText.heading(
-                            size: 35,
-                            weight: FontWeight.w600,
-                            color: AppColors.primaryDark,
-                            height: 1.05,
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      tablet ? 48 : 32,
+                      20,
+                      24,
+                    ),
+                    child: ResponsiveCenter(
+                      maxWidth: 680,
+                      child: Column(
+                        children: [
+                          const StepLabel('Step 1 of 4', size: 12),
+                          const SizedBox(height: 20),
+                          Text(
+                            'Continue as a\nUser or Designer',
+                            textAlign: TextAlign.center,
+                            style: AppText.heading(
+                              size: 35,
+                              weight: FontWeight.w600,
+                              color: AppColors.primaryDark,
+                              height: 1.05,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                        Text(
-                          'Choose how you want to be a part of Flaunze',
-                          textAlign: TextAlign.center,
-                          style: AppText.body(
-                            size: 14,
-                            color: AppColors.textSecondary,
-                            height: 1.4,
+                          const SizedBox(height: 20),
+                          Text(
+                            'Choose how you want to be a part of Flaunze',
+                            textAlign: TextAlign.center,
+                            style: AppText.body(
+                              size: 14,
+                              color: AppColors.textSecondary,
+                              height: 1.4,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(
-                                child: _RoleCard(
-                                  title: 'User',
-                                  description: 'Discover amazing designers and their new arrivals',
-                                  image: AppImages.roleUser,
-                                  iconAsset: AppIcons.user,
-                                  selected: _role == UserRole.user,
-                                  onTap: () =>
-                                      setState(() => _role = UserRole.user),
+                          SizedBox(height: tablet ? 24 : 16),
+                          IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: _RoleCard(
+                                    title: 'User',
+                                    description: 'Discover amazing designers and their new arrivals',
+                                    image: AppImages.roleUser,
+                                    iconAsset: AppIcons.user,
+                                    selected: _role == UserRole.user,
+                                    onTap: () =>
+                                        setState(() => _role = UserRole.user),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: _RoleCard(
-                                  title: 'Designer',
-                                  description: 'Showcase your work and grow your business',
-                                  image: AppImages.roleDesigner,
-                                  iconAsset: AppIcons.store,
-                                  selected: _role == UserRole.designer,
-                                  onTap: () =>
-                                      setState(() => _role = UserRole.designer),
+                                SizedBox(width: tablet ? 20 : 12),
+                                Expanded(
+                                  child: _RoleCard(
+                                    title: 'Designer',
+                                    description: 'Showcase your work and grow your business',
+                                    image: AppImages.roleDesigner,
+                                    iconAsset: AppIcons.store,
+                                    selected: _role == UserRole.designer,
+                                    onTap: () =>
+                                        setState(() => _role = UserRole.designer),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        AppButton(
-                          label: 'Continue',
-                          iconAsset: AppIcons.arrowRight,
-                          height: 52,
-                          radius: 26,
-                          labelStyle: AppText.body(
-                            size: 16,
-                            weight: FontWeight.w600,
-                            color: AppColors.surface,
+                          SizedBox(height: tablet ? 24 : 16),
+                          AppButton(
+                            label: 'Continue',
+                            iconAsset: AppIcons.arrowRight,
+                            height: 52,
+                            radius: 26,
+                            labelStyle: AppText.body(
+                              size: 16,
+                              weight: FontWeight.w600,
+                              color: AppColors.surface,
+                            ),
+                            onPressed: () {
+                              Session.role = _role;
+                              context.go(AppRoutes.loginFor(_role));
+                            },
                           ),
-                          onPressed: () {
-                            Session.role = _role;
-                            context.go(AppRoutes.loginFor(_role));
-                          },
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -144,6 +154,7 @@ class _RoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tablet = Responsive.isTablet(context);
     return Semantics(
       button: true,
       selected: selected,
@@ -153,7 +164,12 @@ class _RoleCard extends StatelessWidget {
         child: Opacity(
           opacity: selected ? 1 : 0.9,
           child: Container(
-            padding: const EdgeInsets.fromLTRB(6, 6, 6, 20),
+            padding: EdgeInsets.fromLTRB(
+              tablet ? 10 : 6,
+              tablet ? 10 : 6,
+              tablet ? 10 : 6,
+              tablet ? 28 : 20,
+            ),
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(24),
@@ -165,7 +181,7 @@ class _RoleCard extends StatelessWidget {
             child: Column(
               children: [
                 SizedBox(
-                  height: 181,
+                  height: tablet ? 260 : 181,
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [

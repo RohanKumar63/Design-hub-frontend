@@ -5,6 +5,7 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
+import '../../../../../core/widgets/responsive.dart';
 
 /// Tabs of the designer section, in display order. Branch order in
 /// `app_router.dart` must match.
@@ -38,7 +39,9 @@ class DesignerBottomNav extends StatelessWidget {
     // would no longer fit five tabs.
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
-      child: Container(
+      child: ResponsiveCenter(
+        maxWidth: 560,
+        child: Container(
         height: 72,
         margin: const EdgeInsets.symmetric(horizontal: 6),
         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -69,6 +72,7 @@ class DesignerBottomNav extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
