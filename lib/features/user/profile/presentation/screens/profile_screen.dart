@@ -13,6 +13,7 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_surfaces.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
+import '../../../../../core/widgets/responsive.dart';
 import '../../../following/presentation/widgets/following_section.dart';
 import '../../../auth/presentation/require_account.dart';
 import '../../domain/profile_repository.dart';
@@ -98,7 +99,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (Session.isGuest) return const _GuestProfile();
     return ColoredBox(
       color: AppColors.background,
-      child: FutureBuilder<UserProfile>(
+      child: ResponsiveCenter(
+        maxWidth: 840,
+        child: FutureBuilder<UserProfile>(
         future: _profile,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
@@ -201,6 +204,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           );
         },
+      ),
       ),
     );
   }

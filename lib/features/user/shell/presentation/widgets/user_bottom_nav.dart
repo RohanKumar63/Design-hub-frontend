@@ -6,6 +6,7 @@ import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/responsive.dart';
 import '../../../../../core/content/app_banners.dart';
 
 /// Tabs of the user section, in display order. [reels] is the raised centre
@@ -44,9 +45,11 @@ class UserBottomNav extends StatelessWidget {
     // would no longer fit its tabs.
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 11),
-        child: SizedBox(
+      child: ResponsiveCenter(
+        maxWidth: 520,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          child: SizedBox(
           height: 96,
           child: Stack(
             clipBehavior: Clip.none,
@@ -128,6 +131,7 @@ class UserBottomNav extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

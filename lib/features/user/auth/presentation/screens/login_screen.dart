@@ -12,6 +12,7 @@ import '../../../../../core/session/user_role.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/app_messenger.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
+import '../../../../../core/widgets/responsive.dart';
 import '../../../../auth/domain/auth_repository.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
@@ -103,7 +104,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 Expanded(
                   child: FitScroll(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                    child: Column(
+                    child: ResponsiveCenter(
+                      maxWidth: 520,
+                      child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
@@ -237,6 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
+              ),
               ],
             ),
           ),

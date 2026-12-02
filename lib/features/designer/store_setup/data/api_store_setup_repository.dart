@@ -79,8 +79,8 @@ class ApiStoreSetupRepository implements StoreSetupRepository {
         services.add({
           'title': s.title,
           'description': s.description,
-          // One price on the server: the lowest of the app's range.
           'price': '${s.priceInr}.00',
+          if (s.priceMaxInr case final max?) 'priceMax': '$max.00',
           'deliveryTime': '${s.deliveryDays} days',
           'images': [
             for (final id in ids) {'imageId': id},
@@ -101,7 +101,10 @@ class ApiStoreSetupRepository implements StoreSetupRepository {
           ],
         });
       }
-      Future<void> complete({required bool withPhone}) => _api.post(
+      Future<void> complete({
+        required bool withPhone,
+        required bool withPriceMax,
+      }) => _api.post(
         '$_base/complete',
         body: {
           'basicInfo': {
@@ -113,18 +116,26 @@ class ApiStoreSetupRepository implements StoreSetupRepository {
             // For the admin's review only; the store never shows it.
             if (withPhone) 'phoneNumber': '+91${info.mobile}',
           },
-          ApiNames.collectionsKey: services,
+          ApiNames.collectionsKey: withPriceMax
+              ? services
+              : [
+                  for (final s in services)
+                    Map<String, dynamic>.from(s)..remove('priceMax'),
+                ],
           'portfolio': portfolio,
         },
       );
       try {
-        await complete(withPhone: true);
+        await complete(withPhone: true, withPriceMax: true);
       } on ApiException catch (e) {
-        // A server that does not take the phone in basicInfo yet refuses
-        // the whole body (e.g. "only these basic info fields are allowed");
-        // the photos are already uploaded, so send it again without it.
-        if (!rejectsPhone(e)) rethrow;
-        await complete(withPhone: false);
+        final msg = e.message.toLowerCase();
+        if ((e.status == 400 || e.status == 422) && msg.contains('pricemax')) {
+          await complete(withPhone: true, withPriceMax: false);
+        } else if (rejectsPhone(e)) {
+          await complete(withPhone: false, withPriceMax: true);
+        } else {
+          rethrow;
+        }
       }
     } on ApiException catch (e) {
       throw StoreSetupException(e.message);

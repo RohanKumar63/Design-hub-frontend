@@ -3,10 +3,12 @@ import '../../../../../core/widgets/state_views.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../core/utils/text_scale.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
+import '../../../../../core/widgets/responsive.dart';
 import '../../../../../app/di/services.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/app_routes.dart';
@@ -16,6 +18,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/constants/app_images.dart';
 import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/session/session.dart';
+import '../../../../../core/state/data_refresh.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../domain/feed_models.dart';
@@ -61,13 +64,27 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
   void initState() {
     super.initState();
     _follows.addListener(_onFollowsChanged);
+    DataRefresh.instance.addListener(_silentRefresh);
     _follows.ensureLoaded().ignore();
   }
 
   @override
   void dispose() {
+    DataRefresh.instance.removeListener(_silentRefresh);
     _follows.removeListener(_onFollowsChanged);
     super.dispose();
+  }
+
+  void _silentRefresh() {
+    if (!mounted) return;
+    final filter = _filter;
+    _load()
+        .then((page) {
+          if (mounted && filter == _filter) {
+            setState(() => _feed = Future.value(page));
+          }
+        })
+        .catchError((_) {});
   }
 
   /// Someone was followed / unfollowed (e.g. on a store page): refresh the
@@ -129,14 +146,18 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
           children: [
             const HideOnScrollHeader(child: _Header()),
             Expanded(
-              child: RefreshIndicator(
-                color: AppColors.primary,
-                onRefresh: () async {
-                  _reload();
-                  await _feed.catchError(
-                    (_) => const FeedPage(followed: [], posts: []),
-                  );
-                },
+              child: ResponsiveCenter(
+                maxWidth: 760,
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () async {
+                    PaintingBinding.instance.imageCache.clear();
+                    await DefaultCacheManager().emptyCache();
+                    _reload();
+                    await _feed.catchError(
+                      (_) => const FeedPage(followed: [], posts: []),
+                    );
+                  },
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   // Room for the floating bottom nav.
@@ -246,6 +267,7 @@ class _UserFeedScreenState extends State<UserFeedScreen> {
                     ),
                   ],
                 ),
+              ),
               ),
             ),
           ],

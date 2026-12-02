@@ -20,6 +20,8 @@ import 'mock_discovery_repository.dart';
 ///   (`{ id, label, iconKey }`, Admin → Categories → Search filters).
 ///
 /// - `GET /api/home-slides`: the home slider when `/api/home` has none.
+/// - `GET /api/styles`: Explore by Style (`styleCategories` / `styles` /
+///   `categories`) when `/api/home` has none.
 /// - `GET /api/stores/nearby?latitude=&longitude=&radiusKm=`: Designers
 ///   Near You (5 / 10 / 15 km chips) when `/api/home` sends none, and
 ///   search while `/api/designers` does not exist.
@@ -40,23 +42,28 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
   @override
   Future<HomeFeed> loadHomeFeed({required String city}) async {
     final feed = homeFeedFromJson(await _home(city) ?? ApiMap(const {}));
-    if (feed.heroSlides.isNotEmpty && feed.nearbyDesigners.isNotEmpty) {
+    if (feed.heroSlides.isNotEmpty &&
+        feed.nearbyDesigners.isNotEmpty &&
+        feed.styleCategories.isNotEmpty) {
       return feed;
     }
-    // The admin slider and the nearby stores have their own routes.
-    final (slides, nearby) = await (
+    // The admin slider, Explore by Style, and nearby stores have their own routes.
+    final (slides, nearby, styles) = await (
       feed.heroSlides.isNotEmpty
           ? Future.value(feed.heroSlides)
           : _homeSlides(),
       feed.nearbyDesigners.isNotEmpty
           ? Future.value(feed.nearbyDesigners)
           : _nearbyOrEmpty(city, defaultRadiusKm),
+      feed.styleCategories.isNotEmpty
+          ? Future.value(feed.styleCategories)
+          : _styles(),
     ).wait;
     return HomeFeed(
       reels: feed.reels,
       topDesigners: feed.topDesigners,
       nearbyDesigners: nearby,
-      styleCategories: feed.styleCategories,
+      styleCategories: styles,
       stores: feed.stores,
       heroSlides: slides,
     );
@@ -184,6 +191,32 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
     return [for (final s in shown) ?_slide(s)];
   }
 
+  /// Admin → Categories → Explore by Style: `GET /api/styles` →
+  /// `{ categories: [{ id, label, name, searchTag, slug, imageUrl }] }`.
+  /// Never fails Home: hides the Explore by Style row instead.
+  Future<List<StyleCategory>> _styles() async {
+    try {
+      return stylesFromJson(await _api.get('/api/styles'));
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Reads the `/api/styles` answer (public for tests).
+  static List<StyleCategory> stylesFromJson(Object? json) {
+    final list = switch (json) {
+      final List<dynamic> l || {'data': final List<dynamic> l} => [
+        for (final c in l)
+          if (c is Map<String, dynamic>) ApiMap(c),
+      ],
+      final Map<String, dynamic> m => ApiMap(
+        m,
+      ).unwrap('data').list(['styleCategories', 'styles', 'categories', 'items']),
+      _ => const <ApiMap>[],
+    };
+    return [for (final c in list) ?_style(c)];
+  }
+
   /// Home → Explore by Style → See all: the same admin style list.
   @override
   Future<List<StyleCategory>> loadStyleCategories({
@@ -247,6 +280,7 @@ class ApiDiscoveryRepository implements DiscoveryRepository {
   }
 
   static StyleCategory? _style(ApiMap c) {
+    if (c.any(['isActive']) == false) return null;
     final name = c.str(['name', 'title', 'label']).trim();
     if (name.isEmpty) return null;
     return StyleCategory(

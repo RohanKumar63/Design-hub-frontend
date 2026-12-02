@@ -430,7 +430,11 @@ class _Facts extends StatelessWidget {
             fact(
               AppIcons.indianRupee,
               'Price Range',
-              Formatters.priceRange(service.price, service.priceMax),
+              Formatters.priceRange(
+                service.price,
+                service.priceMax,
+                compact: true,
+              ),
             ),
             Container(width: 1, color: AppColors.imagePlaceholder),
             fact(

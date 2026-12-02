@@ -17,6 +17,7 @@ import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/widgets/app_surfaces.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
+import '../../../../../core/widgets/responsive.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../bookings/domain/designer_booking.dart';
 import '../../../common/presentation/widgets/designer_load_states.dart';
@@ -202,7 +203,9 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
               ),
             ),
             Expanded(
-              child: RefreshIndicator(
+              child: ResponsiveCenter(
+                maxWidth: 960,
+                child: RefreshIndicator(
                 color: AppColors.primary,
                 onRefresh: () async {
                   _retry();
@@ -258,6 +261,7 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
                     );
                   },
                 ),
+              ),
               ),
             ),
           ],

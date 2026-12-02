@@ -22,26 +22,66 @@ class AuthWaveFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
+    final size = MediaQuery.sizeOf(context);
+    final width = size.width;
     // Sits flush at the screen bottom so there is no gap on iOS, while
     // extending the height by the navigation bar so the leaf/flower artwork
     // is never hidden under it.
     final navBar = MediaQuery.paddingOf(context).bottom;
+    if (width <= 600) {
+      return Positioned(
+        left: 0,
+        right: 0,
+        bottom: bottom,
+        height: math.max(height, width * _artHeightPerWidth) + navBar,
+        child: IgnorePointer(
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.bottomCenter,
+              minHeight: 0,
+              maxHeight: double.infinity,
+              child: Image.asset(
+                AppImages.authWave,
+                width: double.infinity,
+                fit: BoxFit.fitWidth,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // On tablets, allow the full leaf height up to 44% of screen height and
+    // fade the top edge so there is never a hard horizontal cut line.
+    final waveHeight = math.max(
+      height,
+      math.min(width * _artHeightPerWidth, size.height * 0.44),
+    );
     return Positioned(
       left: 0,
       right: 0,
       bottom: bottom,
-      height: math.max(height, width * _artHeightPerWidth) + navBar,
+      height: waveHeight + navBar,
       child: IgnorePointer(
-        child: ClipRect(
-          child: OverflowBox(
-            alignment: Alignment.bottomCenter,
-            minHeight: 0,
-            maxHeight: double.infinity,
-            child: Image.asset(
-              AppImages.authWave,
-              width: double.infinity,
-              fit: BoxFit.fitWidth,
+        child: ShaderMask(
+          shaderCallback: (bounds) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: [0.0, 0.14],
+            colors: [Colors.transparent, Colors.white],
+          ).createShader(bounds),
+          blendMode: BlendMode.dstIn,
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.bottomCenter,
+              minHeight: 0,
+              maxHeight: double.infinity,
+              child: Image.asset(
+                AppImages.authWave,
+                width: double.infinity,
+                fit: BoxFit.fitWidth,
+                alignment: Alignment.bottomCenter,
+              ),
             ),
           ),
         ),

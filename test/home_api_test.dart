@@ -150,6 +150,44 @@ void main() {
       expect(slides.last.buttonLabel, 'Shop sarees');
     });
 
+    test('Explore by Style reads /api/styles when /api/home returns 404', () async {
+      final repo = ApiDiscoveryRepository(
+        _client({
+          '/api/styles': {
+            'categories': [
+              {
+                'id': '5',
+                'label': 'Bridal Wear',
+                'name': 'Bridal Wear',
+                'searchTag': 'bridal-wear',
+                'slug': 'bridal-wear',
+                'imageUrl': 'https://x.test/api/styles/images/bridal.webp',
+                'iconKey': 'other',
+              },
+              {
+                'id': '6',
+                'name': 'Inactive Style',
+                'isActive': false,
+              },
+            ],
+          },
+        }),
+      );
+      final feed = await repo.loadHomeFeed(city: 'Bangalore');
+      expect(feed.styleCategories.map((c) => c.name), ['Bridal Wear']);
+      expect(feed.styleCategories.single.id, '5');
+      expect(
+        feed.styleCategories.single.imageUrl,
+        'https://x.test/api/styles/images/bridal.webp',
+      );
+      expect(feed.styleCategories.single.tag, 'Bridal Wear');
+      expect(
+        (await repo.loadStyleCategories(city: 'Bangalore'))
+            .map((c) => c.name),
+        ['Bridal Wear'],
+      );
+    });
+
     test('no /api/home yet: no designers and no style row', () async {
       final feed = await _server(categories: _adminCategories)
           .loadHomeFeed(city: 'Bangalore');

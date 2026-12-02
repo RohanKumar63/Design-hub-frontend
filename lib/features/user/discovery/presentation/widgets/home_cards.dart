@@ -1,6 +1,7 @@
 import '../../../../../core/utils/text_scale.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -11,6 +12,7 @@ import '../../../../../core/mock/mock_media.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/responsive.dart';
 import '../../../../../core/widgets/tap_target.dart';
 import '../../../../../app/di/services.dart';
 import '../../../wishlist/presentation/wishlist_heart.dart';
@@ -167,56 +169,73 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: SizedBox(
-        height: 200 + 90 * (textGrowth(context) - 1),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: PageView.builder(
-            controller: _controller,
-            itemCount: _slides.length,
-            onPageChanged: (i) => setState(() => _currentPage = i),
-            itemBuilder: (context, index) {
-              final s = _slides[index];
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Dark gradient background
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppColors.primaryDark,
-                          AppColors.mediaBackground,
-                        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final tablet = Responsive.isTablet(context);
+          final bannerHeight = (tablet ? 270.0 : 200.0) +
+              90 * (textGrowth(context) - 1);
+          final imageWidth = tablet
+              ? math.min(constraints.maxWidth * 0.36, bannerHeight)
+              : 175.0;
+          final textRightPadding = tablet ? imageWidth * 0.72 : 120.0;
+          return SizedBox(
+            height: bannerHeight,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: _slides.length,
+                onPageChanged: (i) => setState(() => _currentPage = i),
+                itemBuilder: (context, index) {
+                  final s = _slides[index];
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Dark gradient background
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              AppColors.primaryDark,
+                              AppColors.mediaBackground,
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  // Right-side Indian fashion photo
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: 175,
-                    child: ShaderMask(
-                      shaderCallback: (bounds) => const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [Colors.transparent, AppColors.primaryDark],
-                        stops: [0.0, 0.35],
-                      ).createShader(bounds),
-                      blendMode: BlendMode.dstIn,
-                      child: AppImage(
-                        s.imageUrl,
-                        fit: BoxFit.cover,
-                        semanticLabel: s.title,
+                      // Right-side Indian fashion photo
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: imageWidth,
+                        child: ShaderMask(
+                          shaderCallback: (bounds) => const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [Colors.transparent, AppColors.primaryDark],
+                            stops: [0.0, 0.35],
+                          ).createShader(bounds),
+                          blendMode: BlendMode.dstIn,
+                          child: AppImage(
+                            s.imageUrl,
+                            fit: BoxFit.cover,
+                            alignment: tablet
+                                ? Alignment.topCenter
+                                : Alignment.center,
+                            semanticLabel: s.title,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  // Left content column
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 120, 16),
+                      // Left content column
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          18,
+                          16,
+                          textRightPadding,
+                          16,
+                        ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -340,6 +359,8 @@ class _HeroCarouselBannerState extends State<HeroCarouselBanner> {
             },
           ),
         ),
+          );
+        },
       ),
     );
   }

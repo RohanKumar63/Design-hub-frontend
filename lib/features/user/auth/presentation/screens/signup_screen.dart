@@ -7,6 +7,7 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/fit_scroll.dart';
+import '../../../../../core/widgets/responsive.dart';
 import '../../../../auth/presentation/widgets/auth_decorations.dart';
 import '../../../../auth/presentation/widgets/auth_form_widgets.dart';
 import '../../../../../app/di/services.dart';
@@ -32,7 +33,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final _confirm = TextEditingController();
   bool _hidePassword = true;
   bool _hideConfirm = true;
-  bool _agreed = true;
+  bool _agreed = false;
 
   // The customer Terms & Conditions / Privacy Policy links.
   late final _termsTap = TapGestureRecognizer()
@@ -132,7 +133,9 @@ class _SignupScreenState extends State<SignupScreen> {
                 Expanded(
                   child: FitScroll(
                     padding: const EdgeInsets.fromLTRB(24, 0, 20, 24),
-                    child: Column(
+                    child: ResponsiveCenter(
+                      maxWidth: 520,
+                      child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         AuthBackButton(
@@ -250,6 +253,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                   ),
                 ),
+              ),
               ],
             ),
           ),

@@ -9,6 +9,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/utils/text_scale.dart';
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/responsive.dart';
 import '../../../../../core/widgets/simple_page.dart';
 import '../../../../../core/widgets/state_views.dart';
 import '../../domain/discovery_models.dart';
@@ -61,9 +62,14 @@ class _AllStylesScreenState extends State<AllStylesScreen> {
             }
             return LayoutBuilder(
               builder: (context, box) {
-                // Two columns; taller tiles when the text is large.
                 const gap = 12.0;
-                final w = (box.maxWidth - gap) / 2;
+                final cols = Responsive.gridColumns(
+                  box.maxWidth,
+                  mobile: 2,
+                  tablet: 3,
+                  largeTablet: 4,
+                );
+                final w = (box.maxWidth - gap * (cols - 1)) / cols;
                 final h = w * 1.25 + 24 * (textGrowth(context) - 1);
                 return Wrap(
                   spacing: gap,

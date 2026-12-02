@@ -9,9 +9,10 @@ import 'mock_designer_profile_repository.dart';
 /// The designer's own profile against `/api/designer/profile` (details,
 /// `PUT /photo` and `PUT /banner`, multipart field `image`).
 ///
-/// Not on the server yet, so still from the mock: the assistant number,
-/// YouTube link, expertise / skills. The server's Instagram link has no
-/// field in the app; it is kept as it is when saving.
+/// Sends `assistantPhone` in `PUT /api/designer/profile` (and retries without
+/// it if an older server rejects the field). Not on the server yet: YouTube
+/// link and expertise / skills. The server's Instagram link has no field in
+/// the app; it is kept as it is when saving.
 class ApiDesignerProfileRepository extends MockDesignerProfileRepository {
   ApiDesignerProfileRepository(this._api);
 
@@ -39,29 +40,42 @@ class ApiDesignerProfileRepository extends MockDesignerProfileRepository {
     PickedImage? newBanner,
   }) async {
     try {
-      final json = await _api.put(
-        _path,
-        body: {
-          'fullName': profile.fullName,
-          'displayName': profile.displayName,
-          'profession': profile.profession,
-          'location': profile.location,
-          'phoneNumber': profile.phone,
-          'bio': profile.bio,
-          'website': profile.website ?? '',
-          'instagramUrl': _last?.str(['instagramUrl']) ?? '',
-          'facebookUrl': profile.socialLinks[SocialNetwork.facebook] ?? '',
-          'pinterestUrl': profile.socialLinks[SocialNetwork.pinterest] ?? '',
-          'otherUrl': profile.socialLinks[SocialNetwork.other] ?? '',
-        },
-      );
+      final body = <String, Object>{
+        'fullName': profile.fullName,
+        'displayName': profile.displayName,
+        'profession': profile.profession,
+        'location': profile.location,
+        'phoneNumber': profile.phone,
+        'assistantPhone': profile.assistantPhone,
+        'bio': profile.bio,
+        'website': profile.website ?? '',
+        'instagramUrl': _last?.str(['instagramUrl']) ?? '',
+        'facebookUrl': profile.socialLinks[SocialNetwork.facebook] ?? '',
+        'pinterestUrl': profile.socialLinks[SocialNetwork.pinterest] ?? '',
+        'otherUrl': profile.socialLinks[SocialNetwork.other] ?? '',
+      };
+      Object? json;
+      try {
+        json = await _api.put(_path, body: body);
+      } on ApiException catch (e) {
+        // Older servers reject unknown fields like assistantPhone: retry
+        // without it so the rest of the profile still saves.
+        final msg = e.message.toLowerCase();
+        if ((e.status == 400 || e.status == 422) &&
+            msg.contains('assistantphone')) {
+          body.remove('assistantPhone');
+          json = await _api.put(_path, body: body);
+        } else {
+          rethrow;
+        }
+      }
       if (newAvatar != null) await _image('$_path/photo', newAvatar);
       if (newBanner != null) await _image('$_path/banner', newBanner);
       if (json is Map<String, dynamic>) _last = ApiMap(json).unwrap('profile');
     } on ApiException catch (e) {
       throw ProfileException(e.message);
     }
-    // Assistant number and YouTube: kept by the mock (no endpoint yet).
+    // Assistant number (fallback when server lacks field) and YouTube: kept locally.
     await super.saveProfile(profile);
     Session.update(fullName: profile.fullName);
     return loadProfile();
@@ -94,6 +108,7 @@ class ApiDesignerProfileRepository extends MockDesignerProfileRepository {
       location: m.str(['location'], local.location),
       email: m.str(['email'], local.email),
       phone: m.str(['phoneNumber', 'phone'], local.phone),
+      assistantPhone: m.str(['assistantPhone', 'storePhone'], local.assistantPhone),
       bio: m.str(['bio'], local.bio),
       website: link('website') ?? '',
       socialLinks: {

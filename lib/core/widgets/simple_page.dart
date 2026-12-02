@@ -5,6 +5,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../constants/app_icons.dart';
 import 'app_icon.dart';
+import 'responsive.dart';
 import 'state_views.dart';
 
 /// Frame shared by the smaller pages of both sides (gift cards, login
@@ -76,22 +77,28 @@ class SimplePage extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: padding.copyWith(
-                  top: 0,
-                  bottom: bottom == null ? clear : 16,
+              child: ResponsiveCenter(
+                maxWidth: 840,
+                child: ListView(
+                  padding: padding.copyWith(
+                    top: 0,
+                    bottom: bottom == null ? clear : 16,
+                  ),
+                  children: [
+                    PageTitle(title: title, subtitle: subtitle),
+                    const SizedBox(height: 20),
+                    ...children,
+                  ],
                 ),
-                children: [
-                  PageTitle(title: title, subtitle: subtitle),
-                  const SizedBox(height: 20),
-                  ...children,
-                ],
               ),
             ),
             if (bottom != null)
-              Padding(
-                padding: EdgeInsets.fromLTRB(20, 8, 20, inset + 12),
-                child: bottom,
+              ResponsiveCenter(
+                maxWidth: 840,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(20, 8, 20, inset + 12),
+                  child: bottom,
+                ),
               ),
           ],
         ),

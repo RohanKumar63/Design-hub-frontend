@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../core/config/app_features.dart';
+import '../../../../../core/state/data_refresh.dart';
 import '../../../../../core/widgets/hide_on_scroll.dart';
 import '../widgets/user_bottom_nav.dart';
 
@@ -80,6 +81,7 @@ class _UserShellState extends State<UserShell> {
                   },
                   onSelected: (t) {
                     _chrome.show();
+                    DataRefresh.instance.trigger();
                     shell.goBranch(
                       t.index,
                       initialLocation: t.index == shell.currentIndex,

@@ -31,7 +31,6 @@ class ReelView extends StatefulWidget {
     this.onLike,
     this.onDesigner,
     this.onViewStore,
-    this.onMore,
     this.heartTrigger = 0,
   });
 
@@ -49,7 +48,6 @@ class ReelView extends StatefulWidget {
   final VoidCallback? onLike;
   final VoidCallback? onDesigner;
   final VoidCallback? onViewStore;
-  final VoidCallback? onMore;
 
   @override
   State<ReelView> createState() => _ReelViewState();
@@ -77,7 +75,6 @@ class _ReelViewState extends State<ReelView> {
     final onLike = widget.onLike;
     final onDesigner = widget.onDesigner;
     final onViewStore = widget.onViewStore;
-    final onMore = widget.onMore;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -126,10 +123,6 @@ class _ReelViewState extends State<ReelView> {
                     if (reel.videoUrl != null) ...[
                       const SizedBox(height: 14),
                       const ReelMuteButton(),
-                    ],
-                    if (onMore != null) ...[
-                      const SizedBox(height: 10),
-                      _ReelMoreButton(onTap: onMore),
                     ],
                   ],
                 ),
@@ -560,45 +553,6 @@ class _Tab extends StatelessWidget {
               color: selected ? AppColors.surface : Colors.transparent,
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ReelMoreButton extends StatelessWidget {
-  const _ReelMoreButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'More options',
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: const SizedBox(
-          width: 48,
-          height: 48,
-          child: Center(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.scrim,
-                shape: BoxShape.circle,
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(8),
-                child: AppIcon(
-                  AppIcons.ellipsis,
-                  size: 20,
-                  color: AppColors.onPrimary,
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );
