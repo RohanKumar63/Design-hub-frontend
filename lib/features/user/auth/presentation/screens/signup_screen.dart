@@ -33,7 +33,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final _confirm = TextEditingController();
   bool _hidePassword = true;
   bool _hideConfirm = true;
-  bool _agreed = true;
+  bool _agreed = false;
 
   // The customer Terms & Conditions / Privacy Policy links.
   late final _termsTap = TapGestureRecognizer()

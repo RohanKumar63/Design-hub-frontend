@@ -70,23 +70,55 @@ class ApiDesignerServiceRepository extends MockDesignerServiceRepository {
 
   @override
   Future<DesignerService> createService(ServiceDraft draft) async {
-    final json = await _store.api.post(_path, body: await _body(draft));
+    final body = await _body(draft);
+    final json = await _sendWithPriceFallback(
+      (b) => _store.api.post(_path, body: b),
+      body,
+    );
     return _saved(json, draft.title);
   }
 
   @override
   Future<DesignerService> updateService(String id, ServiceDraft draft) async {
+    final body = await _body(draft);
     final json = await _call(
       id,
-      () async => _store.api.put('$_path/$id', body: await _body(draft)),
+      () => _sendWithPriceFallback(
+        (b) => _store.api.put('$_path/$id', body: b),
+        body,
+      ),
     );
     return _saved(json, draft.title, id: id);
+  }
+
+  Future<Object?> _sendWithPriceFallback(
+    Future<Object?> Function(Map<String, dynamic> body) send,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      return await send(body);
+    } on ApiException catch (e) {
+      final m = e.message.toLowerCase();
+      final rejectedField =
+          m.contains('pricemax') ||
+          m.contains('not allowed') ||
+          m.contains('unknown field') ||
+          (m.contains('allowed') && m.contains('field'));
+      if ((e.status == 400 || e.status == 422) &&
+          rejectedField &&
+          body.containsKey('priceMax')) {
+        final fallback = Map<String, dynamic>.from(body)..remove('priceMax');
+        return await send(fallback);
+      }
+      rethrow;
+    }
   }
 
   Future<Map<String, dynamic>> _body(ServiceDraft d) async => {
     'title': d.title,
     'description': d.description,
     'price': d.price.toStringAsFixed(2),
+    if (d.priceMax case final max?) 'priceMax': max.toStringAsFixed(2),
     'deliveryTime': '${d.deliveryDays} days',
     'images': [
       for (final id in await _store.imageIds(
@@ -131,12 +163,13 @@ class ApiDesignerServiceRepository extends MockDesignerServiceRepository {
       for (final i in m.list(['images'])) imageOf(i).url,
     ];
     final price = m.number(['price', 'priceInr']);
+    final rawMax = m.number(['priceMax', 'priceTo', 'maxPrice', 'price_max']);
     return DesignerService(
       id: m.str(ApiNames.idKeys),
       title: m.str(['title', 'name']),
       description: m.str(['description']),
       price: price,
-      priceMax: price,
+      priceMax: rawMax > price ? rawMax : price,
       deliveryDays:
           int.tryParse(
             RegExp(r'\d+').firstMatch(m.str(['deliveryTime']))?.group(0) ?? '',

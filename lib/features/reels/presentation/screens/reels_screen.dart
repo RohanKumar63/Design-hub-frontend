@@ -459,7 +459,6 @@ class _ReelsScreenState extends State<ReelsScreen> {
           heartTrigger: _hearts[reel.id] ?? 0,
           onDesigner: openStore,
           onViewStore: openStore,
-          onMore: _more,
         );
       },
     );

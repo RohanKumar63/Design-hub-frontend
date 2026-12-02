@@ -1,6 +1,7 @@
 import '../../../../../core/utils/text_scale.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/di/services.dart';
@@ -12,6 +13,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/mock/mock_backend.dart';
 import '../../../../../core/mock/mock_media.dart';
 import '../../../../../core/session/session.dart';
+import '../../../../../core/state/data_refresh.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_logo.dart';
@@ -53,6 +55,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
   void initState() {
     super.initState();
     Session.changes.addListener(_onSessionChanged);
+    DataRefresh.instance.addListener(_silentRefresh);
     Services.instance.userAccount.syncLocation();
     // A new account is asked once where to look (live location or a city).
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -62,12 +65,22 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
 
   @override
   void dispose() {
+    DataRefresh.instance.removeListener(_silentRefresh);
     Session.changes.removeListener(_onSessionChanged);
     super.dispose();
   }
 
   void _onSessionChanged() {
     if (mounted && Session.isSignedIn) _retry();
+  }
+
+  void _silentRefresh() {
+    if (!mounted) return;
+    _load()
+        .then((feed) {
+          if (mounted) setState(() => _feed = Future.value(feed));
+        })
+        .catchError((_) {});
   }
 
   @override
@@ -81,12 +94,14 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
           color: AppColors.primary,
           backgroundColor: AppColors.surface,
           onRefresh: () async {
+            PaintingBinding.instance.imageCache.clear();
+            await DefaultCacheManager().emptyCache();
             _retry();
             await _feed;
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(bottom: bottomInset + 96),
+            padding: EdgeInsets.only(bottom: bottomInset + 80),
             child: ResponsiveCenter(
               maxWidth: 960,
               child: Column(
@@ -462,10 +477,10 @@ class _Sections extends StatelessWidget {
 
         // 7. Become a Designer on Flaunze Banner
         BecomeDesignerBanner(onJoin: () => context.push(AppRoutes.role)),
-        const SizedBox(height: 24),
 
         // 8. Stores list
         if (feed.stores.isNotEmpty) ...[
+          const SizedBox(height: 24),
           HomeSectionHeader(
             title: 'Stores',
             iconAsset: AppIcons.store,

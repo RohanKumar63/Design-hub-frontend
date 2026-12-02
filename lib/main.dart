@@ -15,6 +15,7 @@ import 'core/location/device_location.dart';
 import 'core/network/network_status.dart';
 import 'core/session/session.dart';
 import 'core/session/session_store.dart';
+import 'core/state/data_refresh.dart';
 import 'core/widgets/app_frame.dart';
 import 'core/widgets/app_messenger.dart';
 import 'features/designer/store_setup/data/store_setup_draft_store.dart';
@@ -46,6 +47,7 @@ Future<void> main() async {
     onResume: () {
       NetworkStatus.instance.checkNow();
       unawaited(AppFeatures.instance.refresh(Services.instance.appConfig));
+      DataRefresh.instance.trigger();
     },
   );
   // Reels play their videos in the app (tests keep the poster only).

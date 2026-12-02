@@ -62,7 +62,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final Set<String> _selected = {'Ethnic Wear'};
   // The city the account already has; the list comes from the backend.
   String _city = Session.city;
-  bool _agreed = true;
+  bool _agreed = false;
   bool _busy = false;
 
   @override

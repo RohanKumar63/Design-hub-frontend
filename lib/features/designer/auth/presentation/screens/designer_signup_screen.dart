@@ -113,7 +113,7 @@ class _DesignerSignupScreenState extends State<DesignerSignupScreen> {
 
   bool _hidePassword = true;
   bool _hideConfirm = true;
-  bool _agreed = true;
+  bool _agreed = false;
   bool _busy = false;
   final Map<String, String> _errors = {};
   String? _formError;

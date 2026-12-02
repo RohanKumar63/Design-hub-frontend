@@ -251,4 +251,37 @@ void main() {
     expect(AppImage.headersFor('https://images.unsplash.com/x.jpg'), isNull);
     expect(AppImage.resolve('$_img/a.webp'), isNull);
   });
+
+  test('saveProfile sends and reads assistantPhone on /api/designer/profile',
+      () async {
+    String? storedAssistant;
+    final profileServer = MockClient((r) async {
+      if (r.method == 'PUT' && r.url.path == '/api/designer/profile') {
+        final body = jsonDecode(r.body) as Map<String, dynamic>;
+        storedAssistant = body['assistantPhone'] as String?;
+        return http.Response(jsonEncode({'ok': true}), 200);
+      }
+      if (r.method == 'GET' && r.url.path == '/api/designer/profile') {
+        return http.Response(
+          jsonEncode({
+            'fullName': 'Rohit Verma',
+            'displayName': 'Rohit Couture',
+            'phoneNumber': '+919820012345',
+            'assistantPhone': storedAssistant ?? '',
+          }),
+          200,
+        );
+      }
+      return http.Response('{}', 404);
+    });
+    final repo = ApiDesignerProfileRepository(
+      ApiClient(baseUrl: 'https://api.test', client: profileServer),
+    );
+    final loaded = await repo.loadProfile();
+    final updated = await repo.saveProfile(
+      loaded.copyWith(assistantPhone: '+91 90000 12345'),
+    );
+    expect(storedAssistant, '+91 90000 12345');
+    expect(updated.assistantPhone, '+91 90000 12345');
+  });
 }

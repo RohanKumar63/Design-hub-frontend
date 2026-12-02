@@ -302,7 +302,12 @@ class ApiDesignerRepository implements DesignerRepository {
               id: c.str(['id', 'serviceId', 'collectionId']),
               title: c.str(['title', 'name']),
               price: c.number(['price', 'priceFrom']),
-              priceMax: switch (c.number(['priceMax', 'priceTo'])) {
+              priceMax: switch (c.number([
+                'priceMax',
+                'priceTo',
+                'maxPrice',
+                'price_max',
+              ])) {
                 0 => null,
                 final n => n,
               },
@@ -393,7 +398,9 @@ class ApiDesignerRepository implements DesignerRepository {
             if (link(key) case final url?)
               StoreSocialLink(network: kind, url: url),
         ],
-        assistantPhone: m.strOrNull(['assistantPhone', 'storePhone']),
+        assistantPhone:
+            m.strOrNull(['assistantPhone', 'storePhone']) ??
+            person.strOrNull(['assistantPhone', 'storePhone']),
       );
     } on DesignerNotFoundException {
       rethrow;
