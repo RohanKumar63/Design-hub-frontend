@@ -65,7 +65,23 @@ class _DesignerShellState extends State<DesignerShell> {
 
   Future<void> _loadAccount() async {
     try {
-      final account = await _accountRepository.loadAccount();
+      var account = await _accountRepository.loadAccount();
+      if ((account.avatarUrl == null || account.avatarUrl!.isEmpty) &&
+          widget.accountRepository == null) {
+        try {
+          final p = await Services.instance.designerProfile.loadProfile();
+          if (p.avatarUrl case final url? when url.isNotEmpty) {
+            account = DesignerAccount(
+              storeId: account.storeId,
+              name: account.name,
+              avatarUrl: url,
+              unreadNotifications: account.unreadNotifications,
+            );
+          }
+        } catch (_) {
+          // Keep account without avatar if profile fetch fails.
+        }
+      }
       if (mounted) setState(() => _account = account);
     } catch (_) {
       // Headers fall back to a neutral avatar and no badge.

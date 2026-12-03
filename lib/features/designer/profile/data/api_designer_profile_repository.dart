@@ -30,7 +30,11 @@ class ApiDesignerProfileRepository extends MockDesignerProfileRepository {
     final m = ApiMap(await _api.get(_path) as Map<String, dynamic>)
         .unwrap('profile');
     _last = m;
-    return _profile(m, local);
+    final loaded = _profile(m, local);
+    if (loaded.avatarUrl case final url? when url.isNotEmpty) {
+      Session.update(avatarUrl: url);
+    }
+    return loaded;
   }
 
   @override

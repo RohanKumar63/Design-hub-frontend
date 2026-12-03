@@ -62,6 +62,7 @@ import '../../features/user/discovery/domain/discovery_repository.dart';
 import '../../features/user/feed/data/api_feed_repository.dart';
 import '../../features/user/feed/data/mock_feed_repository.dart';
 import '../../features/user/feed/domain/feed_repository.dart';
+import '../../features/user/notifications/data/api_user_notification_repository.dart';
 import '../../features/user/notifications/data/mock_user_notification_repository.dart';
 import '../../features/user/notifications/domain/user_notification.dart';
 import '../../features/user/notifications/presentation/user_notification_center.dart';
@@ -82,6 +83,7 @@ import '../../features/user/portfolio/domain/portfolio_repository.dart';
 import '../../features/designer/availability/data/mock_designer_availability_repository.dart';
 import '../../features/designer/availability/domain/availability.dart';
 import '../../features/designer/content/data/mock_content_repository.dart';
+import '../../features/designer/notifications/data/api_designer_notification_repository.dart';
 import '../../features/designer/notifications/data/mock_designer_notification_repository.dart';
 import '../../features/designer/notifications/domain/designer_notification.dart';
 import '../../features/designer/notifications/presentation/notification_center.dart';
@@ -206,6 +208,7 @@ class Services {
     ApiStorePosts? storePosts,
     FollowRepository? follows,
     WishlistRepository? wishlist,
+    UserNotificationRepository? userNotifications,
     SupportRepository? support,
     WalletRepository? wallet,
     ProfileRepository? profile,
@@ -239,10 +242,12 @@ class Services {
           : MockReelRepository(simulateError: error, simulateEmpty: empty),
       follows: followRepo,
       wishlist: wishlist ?? MockWishlistRepository(simulateError: error),
-      userNotifications: MockUserNotificationRepository(
-        simulateError: error,
-        simulateEmpty: empty,
-      ),
+      userNotifications:
+          userNotifications ??
+          MockUserNotificationRepository(
+            simulateError: error,
+            simulateEmpty: empty,
+          ),
       reports: reports ?? MockReportRepository(simulateError: error),
       wallet: wallet ?? MockWalletRepository(simulateError: error),
       content: content ?? MockContentRepository(simulateError: error),
@@ -384,9 +389,8 @@ class Services {
         setup: ApiStoreSetupRepository(apiClient),
         content: content,
       ),
-      designerNotifications: const MockDesignerNotificationRepository(
-        simulateEmpty: true,
-      ),
+      userNotifications: ApiUserNotificationRepository(apiClient),
+      designerNotifications: ApiDesignerNotificationRepository(apiClient),
       // Home slider (admin banners) and home sections: GET /api/home.
       discovery: ApiDiscoveryRepository(apiClient),
       // Banner pictures the admin replaced: GET /api/banners.
