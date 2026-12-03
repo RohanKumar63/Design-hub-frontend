@@ -99,17 +99,24 @@ class DesignerTopBar extends StatelessWidget {
             button: true,
             label: 'My profile',
             excludeSemantics: true,
-            child: GestureDetector(
-              onTap: () => context.go(AppRoutes.designerAccount),
-              child: ClipOval(
-                child: AppImage(
-                  // Outside the shell (full-screen forms) use the session.
-                  account?.avatarUrl ?? Session.avatarUrl,
-                  width: avatarSize,
-                  height: avatarSize,
-                  semanticLabel: account?.name ?? Session.fullName,
-                ),
-              ),
+            child: ListenableBuilder(
+              listenable: Session.changes,
+              builder: (context, _) {
+                final avatar = (Session.avatarUrl?.isNotEmpty ?? false)
+                    ? Session.avatarUrl
+                    : account?.avatarUrl;
+                return GestureDetector(
+                  onTap: () => context.go(AppRoutes.designerAccount),
+                  child: ClipOval(
+                    child: AppImage(
+                      avatar,
+                      width: avatarSize,
+                      height: avatarSize,
+                      semanticLabel: account?.name ?? Session.fullName,
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ],
