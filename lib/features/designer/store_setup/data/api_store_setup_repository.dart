@@ -125,15 +125,21 @@ class ApiStoreSetupRepository implements StoreSetupRepository {
           'portfolio': portfolio,
         },
       );
-      try {
-        await complete(withPhone: true, withPriceMax: true);
-      } on ApiException catch (e) {
-        final msg = e.message.toLowerCase();
-        if ((e.status == 400 || e.status == 422) && msg.contains('pricemax')) {
-          await complete(withPhone: true, withPriceMax: false);
-        } else if (rejectsPhone(e)) {
-          await complete(withPhone: false, withPriceMax: true);
-        } else {
+      var withPhone = true;
+      var withPriceMax = true;
+      while (true) {
+        try {
+          await complete(withPhone: withPhone, withPriceMax: withPriceMax);
+          break;
+        } on ApiException catch (e) {
+          if (withPriceMax && rejectsServiceField(e)) {
+            withPriceMax = false;
+            continue;
+          }
+          if (withPhone && rejectsPhone(e)) {
+            withPhone = false;
+            continue;
+          }
           rethrow;
         }
       }
@@ -146,8 +152,18 @@ class ApiStoreSetupRepository implements StoreSetupRepository {
   static bool rejectsPhone(ApiException e) {
     if (e.status != 400 && e.status != 422) return false;
     final m = e.message.toLowerCase();
+    if (m.contains('service')) return false;
     return m.contains('phone') ||
         (m.contains('allowed') && (m.contains('basic') || m.contains('field')));
+  }
+
+  /// A 400 / 422 about an unexpected field in `services` (e.g. `priceMax`).
+  static bool rejectsServiceField(ApiException e) {
+    if (e.status != 400 && e.status != 422) return false;
+    final m = e.message.toLowerCase();
+    return m.contains('pricemax') ||
+        (m.contains('service') &&
+            (m.contains('allowed') || m.contains('field')));
   }
 
   /// Uploads [images] 5 at a time; returns the server's image ids in order.

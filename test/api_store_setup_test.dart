@@ -179,4 +179,14 @@ void main() {
     expect(ApiStoreSetupRepository.yearsOf('3–5 years'), 3);
     expect(ApiStoreSetupRepository.yearsOf('10+ years'), 10);
   });
+
+  test('rejectsServiceField handles Only service fields are allowed', () {
+    const serviceErr = ApiException(400, 'Only service fields are allowed');
+    expect(ApiStoreSetupRepository.rejectsServiceField(serviceErr), isTrue);
+    expect(ApiStoreSetupRepository.rejectsPhone(serviceErr), isFalse);
+
+    const phoneErr = ApiException(400, 'only these basic info fields are allowed');
+    expect(ApiStoreSetupRepository.rejectsPhone(phoneErr), isTrue);
+    expect(ApiStoreSetupRepository.rejectsServiceField(phoneErr), isFalse);
+  });
 }
