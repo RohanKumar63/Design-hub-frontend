@@ -13,6 +13,7 @@ import 'core/config/api_config.dart';
 import 'core/config/app_features.dart';
 import 'core/location/device_location.dart';
 import 'core/network/network_status.dart';
+import 'core/notifications/push_notifications.dart';
 import 'core/session/session.dart';
 import 'core/session/session_store.dart';
 import 'core/state/data_refresh.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
   // Which data this build uses (tool/build_apk.ps1 mock | real).
   debugPrint('Flaunze: ${ApiConfig.dataModeLabel}');
   await _restoreLogin();
+  await PushNotifications.instance.init();
   // Feature switches (booking on / off): last saved answer first, then ask
   // the backend now and every time the app comes back to the foreground,
   // so a feature can be turned on without an app update.
@@ -61,8 +63,9 @@ Future<void> main() async {
 /// is put back before the first screen, so a signed-in user opens on Home.
 Future<void> _restoreLogin() async {
   Session.store = SecureSessionStore();
-  // Backend: logout also ends the session on the server.
+  // Backend: logout also ends the session on the server and detaches push token.
   if (!ApiConfig.useMockData) {
+    Session.revokeHooks.add(PushNotifications.instance.unregisterToken);
     Session.revokeHooks.add(Services.apiClient.logout);
   }
   Session.signOutHooks.addAll([
