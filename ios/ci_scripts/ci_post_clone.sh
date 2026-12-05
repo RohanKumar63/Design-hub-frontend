@@ -34,7 +34,6 @@ flutter build ios --config-only --release --no-codesign \
 xcodebuild -resolvePackageDependencies \
   -workspace ios/Runner.xcworkspace \
   -scheme Runner \
-  -configuration Release \
-  -disableAutomaticPackageResolution NO
+  -destination "generic/platform=iOS"
 
 exit 0
