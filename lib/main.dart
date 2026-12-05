@@ -65,7 +65,7 @@ Future<void> _restoreLogin() async {
   Session.store = SecureSessionStore();
   // Backend: logout also ends the session on the server and detaches push token.
   if (!ApiConfig.useMockData) {
-    Session.revokeHooks.add(PushNotifications.instance.unregisterToken);
+    Session.revokeHooks.add((_) => PushNotifications.instance.unregisterToken());
     Session.revokeHooks.add(Services.apiClient.logout);
   }
   Session.signOutHooks.addAll([
