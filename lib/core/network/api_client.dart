@@ -135,8 +135,8 @@ class ApiClient {
   Future<dynamic> patch(String path, {Object? body}) =>
       _json('PATCH', path, body: body ?? const {});
 
-  Future<dynamic> delete(String path, {Object? body}) =>
-      _json('DELETE', path, body: body);
+  Future<dynamic> delete(String path, {Object? body, String? token}) =>
+      _json('DELETE', path, body: body, token: token);
 
   /// [post] for the login calls: also returns the refresh token from the
   /// `Set-Cookie` header.
