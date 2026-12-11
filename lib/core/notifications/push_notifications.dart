@@ -336,6 +336,8 @@ class PushNotifications {
     }
     DataRefresh.instance.trigger();
 
+    if (!shouldShowForegroundLocalBanner(message)) return;
+
     unawaited(
       _local
           .show(
@@ -349,6 +351,25 @@ class PushNotifications {
             debugPrint('PushNotifications: foreground banner failed ($e)');
           }),
     );
+  }
+
+  /// Whether [_local.show] should present a foreground banner for [message].
+  ///
+  /// On Apple platforms, `setForegroundNotificationPresentationOptions` already
+  /// displays messages that carry a `notification` payload, so calling
+  /// `_local.show` as well causes a duplicate push notification on iOS/macOS.
+  @visibleForTesting
+  static bool shouldShowForegroundLocalBanner(
+    RemoteMessage message, {
+    TargetPlatform? platform,
+  }) {
+    final target = platform ?? defaultTargetPlatform;
+    final isApple =
+        target == TargetPlatform.iOS || target == TargetPlatform.macOS;
+    if (isApple && message.notification != null) {
+      return false;
+    }
+    return true;
   }
 
   static (String, String) _extractText(RemoteMessage message) {
