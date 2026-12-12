@@ -6,6 +6,7 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -189,34 +190,40 @@ class _NotificationSettingsScreenState
                       subtitle: 'Choose the types of notifications you want to receive.',
                     ),
                     const SizedBox(height: 8),
-                    _Group(
-                      rows: [
-                        _ToggleRow(
-                          icon: AppIcons.circleCheck,
-                          title: 'Booking Confirmations',
-                          subtitle:
-                              'Get notified when a client confirms a booking.',
-                          value: s.bookingConfirmations,
-                          onChanged: (v) =>
-                              _update(s.copyWith(bookingConfirmations: v)),
-                        ),
-                        _ToggleRow(
-                          icon: AppIcons.star,
-                          title: 'Reviews & Ratings',
-                          subtitle: 'Get notified when you receive a new review or rating.',
-                          value: s.reviews,
-                          onChanged: (v) => _update(s.copyWith(reviews: v)),
-                        ),
-                        _ToggleRow(
-                          icon: AppIcons.megaphone,
-                          title: 'Promotions & Updates',
-                          subtitle:
-                              'Receive updates about new features, offers and '
-                              'platform news.',
-                          value: s.promotions,
-                          onChanged: (v) => _update(s.copyWith(promotions: v)),
-                        ),
-                      ],
+                    ListenableBuilder(
+                      listenable: AppFeatures.instance,
+                      builder: (context, _) => _Group(
+                        rows: [
+                          if (AppFeatures.instance.booking)
+                            _ToggleRow(
+                              icon: AppIcons.circleCheck,
+                              title: 'Booking Confirmations',
+                              subtitle:
+                                  'Get notified when a client confirms a booking.',
+                              value: s.bookingConfirmations,
+                              onChanged: (v) =>
+                                  _update(s.copyWith(bookingConfirmations: v)),
+                            ),
+                          _ToggleRow(
+                            icon: AppIcons.star,
+                            title: 'Reviews & Ratings',
+                            subtitle:
+                                'Get notified when you receive a new review or rating.',
+                            value: s.reviews,
+                            onChanged: (v) => _update(s.copyWith(reviews: v)),
+                          ),
+                          _ToggleRow(
+                            icon: AppIcons.megaphone,
+                            title: 'Promotions & Updates',
+                            subtitle:
+                                'Receive updates about new features, offers and '
+                                'platform news.',
+                            value: s.promotions,
+                            onChanged: (v) =>
+                                _update(s.copyWith(promotions: v)),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 24),
                     _QuietHours(

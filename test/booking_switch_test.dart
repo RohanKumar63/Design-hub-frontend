@@ -114,4 +114,31 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'booking off: single-line filters, settings gear redirects cleanly, '
+    'booking settings hidden',
+    (tester) async {
+      await _open(tester, AppRoutes.userNotifications);
+      final allCenter = tester.getCenter(find.text('All'));
+      final designersCenter = tester.getCenter(find.text('Designers'));
+      final rewardsCenter = tester.getCenter(find.text('Rewards'));
+      expect(designersCenter.dy, closeTo(allCenter.dy, 1.0));
+      expect(rewardsCenter.dy, closeTo(allCenter.dy, 1.0));
+
+      await tester.tap(find.byTooltip('Notification settings'));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(tester.takeException(), isNull);
+      expect(find.text('Notification Settings'), findsOneWidget);
+      expect(find.text('Booking Notifications'), findsNothing);
+      expect(find.text('Designer & New Arrival Updates'), findsOneWidget);
+
+      await _open(tester, AppRoutes.designerNotificationSettings);
+      expect(find.text('Notification Settings'), findsOneWidget);
+      expect(find.text('Booking Confirmations'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

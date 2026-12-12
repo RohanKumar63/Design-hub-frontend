@@ -83,46 +83,49 @@ class _UserNotificationsScreenState extends State<UserNotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SimplePage(
-      title: 'Notifications',
-      subtitle: 'Your bookings, designers you follow and rewards.',
-      trailing: IconButton(
-        tooltip: 'Notification settings',
-        onPressed: () => context.push(AppRoutes.userNotificationSettings),
-        icon: const AppIcon(
-          AppIcons.settings,
-          size: 22,
-          color: AppColors.primary,
-        ),
-      ),
-      children: [
-        ListenableBuilder(
-          listenable: _center,
-          builder: (context, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _Filters(
-                      current: _filter,
-                      onChanged: (f) => setState(() => _filter = f),
-                    ),
-                  ),
-                ],
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: _MarkAll(
-                  enabled: _center.unreadCount > 0,
-                  onTap: _markAll,
-                ),
-              ),
-              ..._body(),
-            ],
+    return ListenableBuilder(
+      listenable: Listenable.merge([_center, AppFeatures.instance]),
+      builder: (context, _) {
+        final bookingOn = AppFeatures.instance.booking;
+        if (!bookingOn && _filter == UserNotificationFilter.bookings) {
+          _filter = UserNotificationFilter.all;
+        }
+        return SimplePage(
+          title: 'Notifications',
+          subtitle: bookingOn
+              ? 'Your bookings, designers you follow and rewards.'
+              : 'Updates from designers you follow and rewards.',
+          trailing: IconButton(
+            tooltip: 'Notification settings',
+            onPressed: () => context.go(AppRoutes.userNotificationSettings),
+            icon: const AppIcon(
+              AppIcons.settings,
+              size: 22,
+              color: AppColors.primary,
+            ),
           ),
-        ),
-      ],
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Filters(
+                  current: _filter,
+                  onChanged: (f) => setState(() => _filter = f),
+                ),
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: _MarkAll(
+                    enabled: _center.unreadCount > 0,
+                    onTap: _markAll,
+                  ),
+                ),
+                ..._body(),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -235,8 +238,8 @@ class _MarkAll extends StatelessWidget {
   }
 }
 
-/// All four chips always visible: they wrap onto a second line on narrow
-/// phones instead of scrolling off the edge.
+/// Single-line segmented filter bar so All / Designers / Rewards stay aligned
+/// on one row without wrapping onto separate lines.
 class _Filters extends StatelessWidget {
   const _Filters({required this.current, required this.onChanged});
 
@@ -245,36 +248,44 @@ class _Filters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      children: [
-        for (final f in UserNotificationFilter.shown(
-          booking: AppFeatures.instance.booking,
-        ))
-          Semantics(
-            button: true,
-            selected: f == current,
-            label: f.label,
-            excludeSemantics: true,
-            child: GestureDetector(
-              onTap: () => onChanged(f),
-              behavior: HitTestBehavior.opaque,
-              // 36 px chip in a 48 px tap area.
-              child: SizedBox(
-                height: 48,
-                child: Center(
-                  child: Container(
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+    final filters = UserNotificationFilter.shown(
+      booking: AppFeatures.instance.booking,
+    );
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariant,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          for (final f in filters)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: f == current,
+                label: f.label,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: () => onChanged(f),
+                  behavior: HitTestBehavior.opaque,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
+                    height: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: f == current
                           ? AppColors.primary
-                          : AppColors.surfaceVariant,
+                          : Colors.transparent,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Text(
                       f.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppText.body(
                         size: 13,
                         weight: f == current
@@ -289,8 +300,8 @@ class _Filters extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

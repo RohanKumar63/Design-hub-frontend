@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../app/di/services.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/constants/app_images.dart';
 import '../../domain/user_account.dart';
 import '../widgets/account_widgets.dart';
 
@@ -104,75 +103,82 @@ class _UserNotificationSettingsScreenState
   @override
   Widget build(BuildContext context) {
     final prefs = _prefs;
-    return AccountPage(
-      art: Positioned(
-        top: 8,
-        right: 10,
-        child: SvgPicture.asset(AppImages.notificationArt, width: 92),
-      ),
-      children: [
-        const AccountTitle(
-          title: 'Notification Settings',
-          subtitle: 'Choose what notifications you want to receive.',
-          rightInset: 86,
-        ),
-        const SizedBox(height: 22),
-        if (prefs == null)
-          AccountLoad(failed: _failed, onRetry: _load)
-        else ...[
-          AccountCard(
-            color: AppColors.surfaceVariant,
-            children: [
-              AccountRow(
-                icon: AppIcons.bell,
-                title: 'Allow Notifications',
-                subtitle: 'Turn on/off all notifications from Flaunze.',
-                headingTitle: true,
-                trailing: AccountSwitch(
-                  value: prefs.allowAll,
-                  onChanged: (v) => _apply(prefs.copyWith(allowAll: v)),
-                  label: 'Allow Notifications',
-                ),
-              ),
-            ],
-          ),
-          for (final (title, subtitle, settings) in _groups) ...[
-            const SizedBox(height: 20),
-            Text(
-              title,
-              style: AppText.heading(
-                size: 16.5,
-                weight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
+    return ListenableBuilder(
+      listenable: AppFeatures.instance,
+      builder: (context, _) {
+        final groups = [
+          for (final g in _groups)
+            if (AppFeatures.instance.booking || g.$1 != 'Booking Notifications')
+              g,
+        ];
+        return AccountPage(
+          children: [
+            const AccountTitle(
+              title: 'Notification Settings',
+              subtitle: 'Choose what notifications you want to receive.',
             ),
-            const SizedBox(height: 3),
-            Text(
-              subtitle,
-              style: AppText.body(size: 11.5, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 10),
-            AccountCard(
-              children: [
-                for (final (setting, icon) in settings)
+            const SizedBox(height: 22),
+            if (prefs == null)
+              AccountLoad(failed: _failed, onRetry: _load)
+            else ...[
+              AccountCard(
+                color: AppColors.surfaceVariant,
+                children: [
                   AccountRow(
-                    icon: icon,
-                    title: setting.title,
-                    subtitle: setting.subtitle,
+                    icon: AppIcons.bell,
+                    title: 'Allow Notifications',
+                    subtitle: 'Turn on/off all notifications from Flaunze.',
+                    headingTitle: true,
                     trailing: AccountSwitch(
-                      // Shown off while everything is off; the choice is kept.
-                      value: prefs.allowAll && prefs.isOn(setting),
-                      onChanged: prefs.allowAll
-                          ? (v) => _toggle(setting, v)
-                          : null,
-                      label: setting.title,
+                      value: prefs.allowAll,
+                      onChanged: (v) => _apply(prefs.copyWith(allowAll: v)),
+                      label: 'Allow Notifications',
                     ),
                   ),
+                ],
+              ),
+              for (final (title, subtitle, settings) in groups) ...[
+                const SizedBox(height: 20),
+                Text(
+                  title,
+                  style: AppText.heading(
+                    size: 16.5,
+                    weight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: AppText.body(
+                    size: 11.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                AccountCard(
+                  children: [
+                    for (final (setting, icon) in settings)
+                      AccountRow(
+                        icon: icon,
+                        title: setting.title,
+                        subtitle: setting.subtitle,
+                        trailing: AccountSwitch(
+                          // Shown off while everything is off; the choice is kept.
+                          value: prefs.allowAll && prefs.isOn(setting),
+                          onChanged: prefs.allowAll
+                              ? (v) => _toggle(setting, v)
+                              : null,
+                          label: setting.title,
+                        ),
+                      ),
+                  ],
+                ),
               ],
-            ),
+            ],
           ],
-        ],
-      ],
+        );
+      },
     );
   }
 }
