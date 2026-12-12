@@ -15,6 +15,7 @@ import 'package:flaunze/features/designer/account/domain/account_settings.dart';
 import 'package:flaunze/features/designer/account/presentation/screens/change_password_screen.dart';
 import 'package:flaunze/features/designer/account/presentation/screens/delete_account_screen.dart';
 import 'package:flaunze/features/designer/account/presentation/screens/notification_settings_screen.dart';
+import 'package:flaunze/features/designer/profile/presentation/screens/edit_profile_screen.dart';
 
 import 'support/test_session.dart';
 
@@ -147,6 +148,25 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.text('Manage Notifications'), findsOneWidget);
+  });
+
+  testWidgets('designer store Edit Profile opens without navigator key error', (
+    tester,
+  ) async {
+    await _openRoute(tester, AppRoutes.designerAccount);
+    await tester.tap(find.text('View Store'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await tester.pumpAndSettle();
+    final edit = find.text('Edit Profile');
+    await tester.tap(edit);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(EditProfileScreen), findsOneWidget);
   });
 
   testWidgets('notification toggles are saved', (tester) async {

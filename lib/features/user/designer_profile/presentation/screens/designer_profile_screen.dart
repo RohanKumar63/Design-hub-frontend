@@ -395,7 +395,7 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                             owner: _isOwner
                                 ? _OwnerTools(
                                     postsRevision: _postsRevision,
-                                    onEditProfile: () => context.push(
+                                    onEditProfile: () => context.go(
                                       AppRoutes.designerProfileEdit,
                                     ),
                                     onManagePost: _managePost,

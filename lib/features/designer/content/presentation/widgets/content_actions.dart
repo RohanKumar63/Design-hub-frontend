@@ -97,7 +97,7 @@ Future<bool> manageContent(
         if (context.mounted) toast('Could not delete. Try again.');
       }
     case _Action.insights:
-      context.push(AppRoutes.designerContentInsights(kind.word, item.id));
+      context.go(AppRoutes.designerContentInsights(kind.word, item.id));
     case _Action.save:
       // The share sheet's "Save image" keeps it in the phone's gallery.
       final cover = item.coverUrl;
