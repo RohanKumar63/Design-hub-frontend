@@ -82,6 +82,8 @@ Future<void> showPostOptions(
         context,
         designerId: post.designerId,
         designerName: '@${post.handle}',
+        postId: post.id,
+        contentType: ReportContentType.post,
       );
   }
 }

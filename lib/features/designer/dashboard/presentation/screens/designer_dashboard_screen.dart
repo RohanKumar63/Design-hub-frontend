@@ -8,6 +8,7 @@ import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/api_config.dart';
 import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
@@ -105,7 +106,12 @@ class _DesignerDashboardScreenState extends State<DesignerDashboardScreen> {
           'Manage Bookings',
           () => context.go(AppRoutes.designerBookings),
         ),
-      (AppIcons.star, 'Reviews', () => context.push(AppRoutes.designerReviews)),
+      if (ApiConfig.useMockData)
+        (
+          AppIcons.star,
+          'Reviews',
+          () => context.push(AppRoutes.designerReviews),
+        ),
       (
         AppIcons.badgePercent,
         'Store Coupons',
@@ -284,10 +290,13 @@ enum _QuickAction {
   final String label;
   final String icon;
 
-  /// The actions to show: My Availability only while booking is on.
+  /// The actions to show: My Availability requires booking; View Analytics
+  /// is hidden in production until its backend endpoint is connected.
   static List<_QuickAction> get shown => [
     for (final a in values)
-      if (a != myAvailability || AppFeatures.instance.booking) a,
+      if ((a != myAvailability || AppFeatures.instance.booking) &&
+          (a != viewAnalytics || ApiConfig.useMockData))
+        a,
   ];
 }
 

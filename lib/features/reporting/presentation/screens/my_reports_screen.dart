@@ -78,9 +78,11 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: AppIcon(
-                              report.contentType == ReportContentType.reel
-                                  ? AppIcons.circlePlay
-                                  : AppIcons.image,
+                              switch (report.contentType) {
+                                ReportContentType.reel => AppIcons.circlePlay,
+                                ReportContentType.post => AppIcons.image,
+                                ReportContentType.store => AppIcons.store,
+                              },
                               size: 18,
                               color: AppColors.primary,
                             ),
@@ -101,9 +103,11 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   [
-                                    report.contentType == ReportContentType.reel
-                                        ? 'Reel'
-                                        : 'Post',
+                                    switch (report.contentType) {
+                                      ReportContentType.reel => 'Reel',
+                                      ReportContentType.post => 'Post',
+                                      ReportContentType.store => 'Store',
+                                    },
                                     if (report.designerName != null &&
                                         report.designerName!.isNotEmpty)
                                       report.designerName!,

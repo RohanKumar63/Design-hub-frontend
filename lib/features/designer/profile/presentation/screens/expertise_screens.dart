@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/moderation/content_filter.dart';
 import '../../../../../core/widgets/discard_guard.dart';
 import '../../../../../core/widgets/simple_page.dart';
 import '../../domain/designer_profile_repository.dart';
@@ -64,12 +65,23 @@ abstract class _ExpertiseState<T extends StatefulWidget> extends State<T> {
   }
 
   Future<void> save() async {
+    final draft = read();
+    final filterError = ContentFilter.validateAll([
+      ('About section', draft.about),
+      ('Awards', draft.awards),
+      ('Skills', draft.skills.join(' ')),
+      ('Specializations', draft.specializations.join(' ')),
+    ]);
+    if (filterError != null) {
+      setState(() => error = filterError);
+      return;
+    }
     setState(() {
       saving = true;
       error = null;
     });
     try {
-      final saved = await _repo.saveExpertise(read());
+      final saved = await _repo.saveExpertise(draft);
       if (!mounted) return;
       original = saved;
       done = true;

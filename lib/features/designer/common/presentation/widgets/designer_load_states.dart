@@ -53,11 +53,3 @@ class DesignerMessage extends StatelessWidget {
 /// (adding the bar again left a large empty space under every page).
 double designerNavClearance(BuildContext context) =>
     MediaQuery.paddingOf(context).bottom + 16;
-
-/// Placeholder for actions whose screen is not designed yet.
-void showDesignerComingSoon(BuildContext context, String what) {
-  // TODO(confirm): wire to the real flow once its screen exists.
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text('$what is coming soon')));
-}

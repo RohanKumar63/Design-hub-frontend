@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../app/di/services.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../core/config/app_links.dart';
+import '../../../core/constants/app_icons.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/simple_page.dart';
 import '../domain/legal.dart';
@@ -60,10 +62,40 @@ class _LegalScreenState extends State<LegalScreen> {
                 ),
                 const SizedBox(height: 18),
               ],
+              PageCard(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Column(
+                  children: [
+                    InfoRow(
+                      icon: AppIcons.externalLink,
+                      title: 'View Online',
+                      detail: AppLinks.legalUrl(widget.doc),
+                      onTap: () => _openUrl(
+                        context,
+                        AppLinks.legalUrl(widget.doc),
+                      ),
+                    ),
+                    const Divider(),
+                    InfoRow(
+                      icon: AppIcons.circleHelp,
+                      title: 'Help & Support',
+                      detail: AppLinks.supportUrl,
+                      onTap: () => _openUrl(context, AppLinks.supportUrl),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       ],
     );
+  }
+
+  Future<void> _openUrl(BuildContext context, String url) async {
+    final opened = await Services.instance.links.open(url);
+    if (!opened && context.mounted) {
+      showPageToast(context, 'Could not open $url');
+    }
   }
 }

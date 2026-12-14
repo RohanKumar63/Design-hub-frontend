@@ -24,7 +24,10 @@ abstract final class LegalTexts {
       'Email: help@flaunze.com\n'
       'Phone: +91-9818645382\n'
       'Address: F 462 Lado Sarai, New Delhi 110030, India\n'
-      'Website: flaunze.com';
+      'Website: https://flaunze.com\n'
+      'Privacy Policy: https://flaunze.com/privacy-policy/\n'
+      'Terms & Conditions: https://flaunze.com/terms-and-conditions/\n'
+      'Support: https://flaunze.com/support';
 
   // ---------------------------------------------------------------------
   // Customers: Terms & Conditions
@@ -253,7 +256,7 @@ abstract final class LegalTexts {
           '"data fiduciary". This simply means we decide how and why your '
           'data is used, so we are responsible for looking after it.\n\n'
           'If you have any questions at any point please email us at '
-          'help@flaunze.com or visit flaunze.com.',
+          'help@flaunze.com or visit https://flaunze.com/support.',
     ),
     (
       heading: '2. Information Collected',

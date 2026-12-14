@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/api_config.dart';
+import '../../../../../core/config/app_features.dart';
+import '../../../../../core/config/app_links.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/content/app_photos.dart';
 import '../../../../../core/utils/contact_launcher.dart';
@@ -147,6 +150,13 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
     await Clipboard.setData(ClipboardData(text: value));
     if (mounted) {
       accountToast(context, '${phone ? 'Number' : 'Email'} copied: $value');
+    }
+  }
+
+  Future<void> _openSupportWeb() async {
+    final opened = await Services.instance.links.open(AppLinks.supportUrl);
+    if (!opened && mounted) {
+      accountToast(context, 'Could not open ${AppLinks.supportUrl}');
     }
   }
 
@@ -335,27 +345,41 @@ class _UserHelpScreenState extends State<UserHelpScreen> {
           ],
         ),
       ),
-      const SizedBox(height: 20),
-      Text(
-        'Send Feedback',
-        style: AppText.heading(
-          size: 17,
-          weight: FontWeight.w600,
-          color: AppColors.textPrimary,
-        ),
-      ),
       const SizedBox(height: 10),
       AccountCard(
         children: [
           AccountRow(
-            icon: AppIcons.fileText,
-            title: 'Share Your Feedback',
-            subtitle: 'Help us improve your experience',
+            icon: AppIcons.externalLink,
+            title: 'Support Website',
+            subtitle: AppLinks.supportUrl,
             headingTitle: true,
-            onTap: _feedback,
+            onTap: () => _openSupportWeb(),
           ),
         ],
       ),
+      if (ApiConfig.useMockData || widget.repository != null) ...[
+        const SizedBox(height: 20),
+        Text(
+          'Send Feedback',
+          style: AppText.heading(
+            size: 17,
+            weight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 10),
+        AccountCard(
+          children: [
+            AccountRow(
+              icon: AppIcons.fileText,
+              title: 'Share Your Feedback',
+              subtitle: 'Help us improve your experience',
+              headingTitle: true,
+              onTap: _feedback,
+            ),
+          ],
+        ),
+      ],
     ];
   }
 }
@@ -392,7 +416,9 @@ class _SearchBox extends StatelessWidget {
                 decoration: InputDecoration(
                   isCollapsed: true,
                   border: InputBorder.none,
-                  hintText: 'Search for help (e.g. booking, payment, account)',
+                  hintText: AppFeatures.instance.booking
+                      ? 'Search for help (e.g. booking, designers, account)'
+                      : 'Search for help (e.g. designers, coins, account)',
                   hintStyle: AppText.body(
                     size: 11.5,
                     color: AppColors.textSecondary,

@@ -6,6 +6,7 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/media/media_picker.dart';
+import '../../../../../core/moderation/content_filter.dart';
 import '../../../../../core/network/api_json.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/option_picker.dart';
@@ -178,6 +179,11 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
         _media.isEmpty ? 'Add at least one photo' : 'Write a caption',
       );
     }
+    final filterError = ContentFilter.validateAll([
+      ('Caption', _caption.text),
+      ('Hashtags', _hashtags.join(' ')),
+    ]);
+    if (filterError != null) return _toast(filterError);
     setState(() => _busy = true);
     final draft = PostDraft(
       media: _media,

@@ -6,6 +6,7 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/config/app_links.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/contact_launcher.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -223,7 +224,23 @@ class _Content extends StatelessWidget {
           const SizedBox(height: 4),
         ],
         if (c.email.trim().isNotEmpty)
-          _StillNeedHelp(onContact: () => onEmail(c.email)),
+          _StillNeedHelp(
+            onContact: () => onEmail(c.email),
+            onWebsite: () async {
+              final ok = await Services.instance.links.open(
+                AppLinks.supportUrl,
+              );
+              if (!ok && context.mounted) {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    const SnackBar(
+                      content: Text('Could not open ${AppLinks.supportUrl}'),
+                    ),
+                  );
+              }
+            },
+          ),
       ],
     );
   }
@@ -608,9 +625,10 @@ class _TopicRow extends StatelessWidget {
 }
 
 class _StillNeedHelp extends StatelessWidget {
-  const _StillNeedHelp({required this.onContact});
+  const _StillNeedHelp({required this.onContact, required this.onWebsite});
 
   final VoidCallback onContact;
+  final VoidCallback onWebsite;
 
   @override
   Widget build(BuildContext context) {
@@ -654,6 +672,18 @@ class _StillNeedHelp extends StatelessWidget {
                 Text(
                   'Our support team is here for you.',
                   style: AppText.body(size: 11, color: AppColors.textBody),
+                ),
+                const SizedBox(height: 4),
+                GestureDetector(
+                  onTap: onWebsite,
+                  child: Text(
+                    AppLinks.supportUrl,
+                    style: AppText.body(
+                      size: 11,
+                      weight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ).copyWith(decoration: TextDecoration.underline),
+                  ),
                 ),
               ],
             ),

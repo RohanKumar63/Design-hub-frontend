@@ -10,6 +10,7 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/config/designer_config.dart';
 import '../../../../../core/media/media_picker.dart';
+import '../../../../../core/moderation/content_filter.dart';
 import '../../../../../core/network/api_json.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -38,11 +39,10 @@ class ReelEditorScreen extends StatefulWidget {
   State<ReelEditorScreen> createState() => _ReelEditorScreenState();
 }
 
-/// Editor tools. Trim, Filters and Text were removed (2026-11-16): they
+/// Editor tools. Trim, Filters, Text and Music were omitted: they
 /// change the video file and need a video-processing SDK.
 enum _Tool {
-  cover('Cover', AppIcons.image),
-  music('Music', AppIcons.music);
+  cover('Cover', AppIcons.image);
 
   const _Tool(this.label, this.icon);
 
@@ -158,11 +158,7 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
   void _tool(_Tool tool) {
     if (tool == _Tool.cover) {
       _pickCover();
-      return;
     }
-    // Music changes the video file itself, which needs a video-processing
-    // SDK (e.g. ffmpeg). Not part of this release.
-    _toast('${tool.label} will come with the video editor.');
   }
 
   Future<void> _pickLocation() async {
@@ -192,6 +188,11 @@ class _ReelEditorScreenState extends State<ReelEditorScreen> {
     if (!_canSave) {
       return _toast(!_hasVideo ? 'Select a video' : 'Write a caption');
     }
+    final filterError = ContentFilter.validateAll([
+      ('Caption', _caption.text),
+      ('Hashtags', _hashtags.join(' ')),
+    ]);
+    if (filterError != null) return _toast(filterError);
     setState(() => _busy = true);
     final draft = ReelDraft(
       video: _video,

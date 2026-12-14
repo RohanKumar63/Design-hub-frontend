@@ -5,6 +5,7 @@ import '../../../app/di/services.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../core/moderation/content_filter.dart';
 import '../../../core/session/session.dart';
 import '../../../core/widgets/app_messenger.dart';
 import '../../user/auth/presentation/require_account.dart';
@@ -23,9 +24,11 @@ Future<bool> showReportContentSheet(
 }) async {
   if (!await requireAccount(
     context,
-    reason: contentType == ReportContentType.reel
-        ? 'report reels'
-        : 'report posts',
+    reason: switch (contentType) {
+      ReportContentType.reel => 'report reels',
+      ReportContentType.post => 'report posts',
+      ReportContentType.store => 'report stores',
+    },
   )) {
     return false;
   }
@@ -184,6 +187,14 @@ class _ReportContentSheetState extends State<_ReportContentSheet> {
       setState(
         () => _inlineError = 'Details must be 500 characters or fewer.',
       );
+      return;
+    }
+    final filterError = ContentFilter.validate(
+      details,
+      fieldName: 'Report details',
+    );
+    if (filterError != null) {
+      setState(() => _inlineError = filterError);
       return;
     }
 

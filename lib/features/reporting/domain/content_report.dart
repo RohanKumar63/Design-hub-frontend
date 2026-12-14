@@ -2,7 +2,8 @@
 /// `/api/stores/:designerId/{posts|reels}/:postId/report`, `/api/me/reports`).
 enum ReportContentType {
   post('post'),
-  reel('reel');
+  reel('reel'),
+  store('store');
 
   const ReportContentType(this.label);
 

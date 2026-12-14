@@ -9,6 +9,7 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/config/designer_config.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/media/media_picker.dart';
+import '../../../../../core/moderation/content_filter.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/option_picker.dart';
@@ -197,7 +198,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (_name.text.trim().isEmpty) {
       e['name'] = 'Enter your full name';
     }
-    if (_display.text.trim().isEmpty) e['display'] = 'Enter a display name';
+    if (_display.text.trim().isEmpty) {
+      e['display'] = 'Enter a display name';
+    } else if (ContentFilter.validate(
+          _display.text,
+          fieldName: 'Display name',
+        )
+        case final err?) {
+      e['display'] = err;
+    }
     if (_profession.text.trim().isEmpty) {
       e['profession'] = 'Choose a profession';
     }
@@ -218,7 +227,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_email.text.trim())) {
       e['email'] = 'Enter a valid email';
     }
-    if (_bio.text.trim().isEmpty) e['bio'] = 'Tell clients about yourself';
+    if (_bio.text.trim().isEmpty) {
+      e['bio'] = 'Tell clients about yourself';
+    } else if (ContentFilter.validate(_bio.text, fieldName: 'Bio')
+        case final err?) {
+      e['bio'] = err;
+    }
     final web = _website.text.trim();
     if (web.isNotEmpty && !_validLink(web)) e['website'] = 'Enter a valid link';
     for (final n in SocialNetwork.values) {

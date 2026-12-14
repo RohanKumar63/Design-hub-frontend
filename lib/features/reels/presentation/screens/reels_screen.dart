@@ -314,6 +314,8 @@ class _ReelsScreenState extends State<ReelsScreen> {
       context,
       designerId: reel.designerId,
       designerName: reel.designerName,
+      postId: reel.id,
+      contentType: ReportContentType.reel,
     );
     if (!blocked || !mounted) return;
     setState(() {

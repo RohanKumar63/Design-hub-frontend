@@ -30,7 +30,9 @@ import '../widgets/service_detail_dialog.dart';
 import '../widgets/store_tab.dart';
 import '../../../wishlist/presentation/wishlist_heart.dart';
 import '../../../auth/presentation/require_account.dart';
+import '../../../../reporting/domain/content_report.dart';
 import '../../../../reporting/presentation/block_store.dart';
+import '../../../../reporting/presentation/report_sheet.dart';
 
 /// Designer store page with Store / Posts / Reels tabs: full-width banner
 /// with floating Back, Share and "..." buttons, header, tabs, tab content and
@@ -121,6 +123,22 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
                 onTap: () => Navigator.of(sheet).pop('wishlist'),
               ),
               ListTile(
+                leading: const AppIcon(
+                  AppIcons.flag,
+                  size: 22,
+                  color: AppColors.error,
+                ),
+                title: Text(
+                  'Report store',
+                  style: AppText.body(
+                    size: 15,
+                    weight: FontWeight.w500,
+                    color: AppColors.error,
+                  ),
+                ),
+                onTap: () => Navigator.of(sheet).pop('report'),
+              ),
+              ListTile(
                 leading: AppIcon(
                   AppIcons.userX,
                   size: 22,
@@ -144,6 +162,13 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     if (!mounted || action == null) return;
     if (action == 'wishlist') {
       await toggleWishlist(context, widget.designerId, announce: true);
+    } else if (action == 'report') {
+      await showReportContentSheet(
+        context,
+        designerId: widget.designerId,
+        postId: widget.designerId,
+        contentType: ReportContentType.store,
+      );
     } else if (action == 'block') {
       if (blocked) {
         await BlockedStoresStore.instance.unblock(widget.designerId);

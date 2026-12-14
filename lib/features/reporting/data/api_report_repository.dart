@@ -28,9 +28,11 @@ class ApiReportRepository implements ReportRepository {
     required ReportContentType contentType,
     required ReportRequest request,
   }) async {
-    final path = contentType == ReportContentType.reel
-        ? '/api/stores/$designerId/reels/$postId/report'
-        : '/api/stores/$designerId/posts/$postId/report';
+    final path = switch (contentType) {
+      ReportContentType.reel => '/api/stores/$designerId/reels/$postId/report',
+      ReportContentType.post => '/api/stores/$designerId/posts/$postId/report',
+      ReportContentType.store => '/api/stores/$designerId/report',
+    };
     try {
       final json = await _api.post(path, body: request.toJson());
       final root = ApiMap(
@@ -86,6 +88,7 @@ class ApiReportRepository implements ReportRepository {
     final contentType = switch (typeStr) {
       'reel' => ReportContentType.reel,
       'post' => ReportContentType.post,
+      'store' => ReportContentType.store,
       _ => fallbackType,
     };
     final designer = r.unwrap('designer');

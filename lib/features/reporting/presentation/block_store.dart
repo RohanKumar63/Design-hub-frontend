@@ -1,13 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../app/di/services.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/session/session.dart';
 import '../../../core/widgets/app_messenger.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../user/auth/presentation/require_account.dart';
+import '../domain/content_report.dart';
 
 class BlockedStoreEntry {
   const BlockedStoreEntry({
@@ -144,12 +147,16 @@ class BlockedStoresStore extends ChangeNotifier {
   }
 }
 
-/// Prompts for login if guest, confirms with the user, then hides all content
-/// from [designerId]. Returns `true` when blocked.
+/// Prompts for login if guest, confirms with the user, hides all content
+/// from [designerId], and notifies the moderation backend best-effort.
+/// Returns `true` when blocked.
 Future<bool> confirmAndBlockDesigner(
   BuildContext context, {
   required String designerId,
   required String designerName,
+  String? postId,
+  ReportContentType contentType = ReportContentType.store,
+  ReportRepository? reportRepository,
 }) async {
   if (!await requireAccount(context, reason: 'block stores')) return false;
   if (!context.mounted) return false;
@@ -166,6 +173,24 @@ Future<bool> confirmAndBlockDesigner(
   );
   if (!sure) return false;
   await BlockedStoresStore.instance.block(designerId, name: label);
+  // Best-effort moderation alert so blocked abusive stores are flagged for review.
+  final repo = reportRepository ?? Services.instance.reports;
+  final targetId = (postId != null && postId.trim().isNotEmpty)
+      ? postId.trim()
+      : designerId;
+  unawaited(
+    repo
+        .submitReport(
+          designerId: designerId,
+          postId: targetId,
+          contentType: contentType,
+          request: ReportRequest(
+            reason: 'HARASSMENT',
+            details: 'User blocked store $label.',
+          ),
+        )
+        .then<void>((_) {}, onError: (_) {}),
+  );
   if (context.mounted) {
     final messenger =
         ScaffoldMessenger.maybeOf(context) ??

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/di/services.dart';
+import '../../../../../core/config/api_config.dart';
 import '../../../../../core/session/session.dart';
 
 import '../../../../../app/router/app_routes.dart';
@@ -179,7 +180,10 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   _Alternatives(
                     onDeactivate: () =>
                         context.push(AppRoutes.designerDeactivate),
-                    onDownload: () => requestDesignerDataExport(context),
+                    onDownload:
+                        ApiConfig.useMockData || widget.repository != null
+                        ? () => requestDesignerDataExport(context)
+                        : null,
                   ),
                   const SizedBox(height: 20),
                   GestureDetector(
@@ -422,10 +426,10 @@ class _DeletedList extends StatelessWidget {
 }
 
 class _Alternatives extends StatelessWidget {
-  const _Alternatives({required this.onDeactivate, required this.onDownload});
+  const _Alternatives({required this.onDeactivate, this.onDownload});
 
   final VoidCallback onDeactivate;
-  final VoidCallback onDownload;
+  final VoidCallback? onDownload;
 
   @override
   Widget build(BuildContext context) {
@@ -463,13 +467,16 @@ class _Alternatives extends StatelessWidget {
                 'Temporarily hide your profile. You can reactivate it anytime.',
             onTap: onDeactivate,
           ),
-          const SizedBox(height: 12),
-          _AltRow(
-            icon: AppIcons.download,
-            title: 'Download Your Data',
-            subtitle: 'Get a copy of your data before deleting your account.',
-            onTap: onDownload,
-          ),
+          if (onDownload != null) ...[
+            const SizedBox(height: 12),
+            _AltRow(
+              icon: AppIcons.download,
+              title: 'Download Your Data',
+              subtitle:
+                  'Get a copy of your data before deleting your account.',
+              onTap: onDownload!,
+            ),
+          ],
         ],
       ),
     );

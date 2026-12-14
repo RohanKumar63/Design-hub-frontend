@@ -9,6 +9,7 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/network/api_json.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/media/media_picker.dart';
+import '../../../../../core/moderation/content_filter.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/dashed_border.dart';
@@ -110,12 +111,14 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
 
   // ---- Validation (shown after the first Save tap) ----
 
-  String? get _titleError =>
-      _title.text.trim().isEmpty ? 'Enter a new arrival title' : null;
+  String? get _titleError => _title.text.trim().isEmpty
+      ? 'Enter a new arrival title'
+      : ContentFilter.validate(_title.text, fieldName: 'Title');
   String? get _categoryError =>
       _category.text.isEmpty ? 'Choose a category' : null;
-  String? get _descriptionError =>
-      _description.text.trim().isEmpty ? 'Describe your new arrival' : null;
+  String? get _descriptionError => _description.text.trim().isEmpty
+      ? 'Describe your new arrival'
+      : ContentFilter.validate(_description.text, fieldName: 'Description');
   int? get _priceValue => int.tryParse(_price.text);
   String? get _priceError {
     final v = _priceValue;

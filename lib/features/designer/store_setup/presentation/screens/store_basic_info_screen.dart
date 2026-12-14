@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../core/config/designer_config.dart';
+import '../../../../../core/moderation/content_filter.dart';
 import '../../../../../app/di/services.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -180,7 +181,10 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
   void _next() {
     final errors = <String, String>{
       if (_brand.text.trim().isEmpty)
-        'brand': 'Enter your brand or studio name',
+        'brand': 'Enter your brand or studio name'
+      else
+        'brand': ?ContentFilter.validate(_brand.text, fieldName: 'Brand name'),
+      'tagline': ?ContentFilter.validate(_tagline.text, fieldName: 'Tagline'),
       if (_category.text.isEmpty) 'category': 'Select your design category',
       if (_experience.text.isEmpty)
         'experience': 'Select your years of experience',
@@ -275,6 +279,8 @@ class _StoreBasicInfoScreenState extends State<StoreBasicInfoScreen> {
                       controller: _tagline,
                       style: style,
                       textInputAction: TextInputAction.next,
+                      errorText: _errors['tagline'],
+                      onChanged: (_) => _clearError('tagline'),
                     ),
                     const SizedBox(height: 16),
                     DesignerField(
