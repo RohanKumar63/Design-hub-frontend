@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/app/router/app_router.dart';
 import 'package:flaunze/app/theme/app_theme.dart';
 import 'package:flaunze/core/config/api_config.dart';
 import 'package:flaunze/core/config/app_features.dart';
@@ -25,6 +26,8 @@ import 'package:flaunze/features/reporting/data/api_report_repository.dart';
 import 'package:flaunze/features/reporting/data/mock_report_repository.dart';
 import 'package:flaunze/features/reporting/domain/content_report.dart';
 import 'package:flaunze/features/reporting/presentation/block_store.dart';
+import 'package:flaunze/features/reporting/presentation/screens/blocked_stores_screen.dart';
+import 'package:flaunze/features/user/account/presentation/screens/user_account_settings_screen.dart';
 import 'package:flaunze/features/user/account/presentation/screens/user_help_screen.dart';
 
 class _SpyLinkLauncher implements LinkLauncher {
@@ -139,6 +142,39 @@ void main() {
       expect(repo.submittedReports, hasLength(1));
       expect(repo.submittedReports.single.designerId, '9');
       expect(repo.submittedReports.single.contentType, ReportContentType.store);
+    });
+
+    testWidgets('UserAccountSettingsScreen opens Blocked Designers list', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        await BlockedStoresStore.instance.block('19', name: 'Aarna Couture');
+      });
+      appRouter.go('/profile/account');
+      await tester.pumpWidget(
+        MaterialApp.router(theme: buildAppTheme(), routerConfig: appRouter),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(UserAccountSettingsScreen), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Blocked Designers'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Blocked Designers'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BlockedStoresScreen), findsOneWidget);
+      expect(find.text('Aarna Couture'), findsOneWidget);
+      await tester.tap(find.text('Unblock'));
+      await tester.pumpAndSettle();
+      expect(BlockedStoresStore.instance.isBlocked('19'), isFalse);
+      expect(find.text('You have not blocked any stores.'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
     });
   });
 

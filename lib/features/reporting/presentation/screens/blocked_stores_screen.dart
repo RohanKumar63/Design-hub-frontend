@@ -31,8 +31,10 @@ class _BlockedStoresScreenState extends State<BlockedStoresScreen> {
   @override
   Widget build(BuildContext context) {
     return SimplePage(
-      title: 'Blocked Stores',
-      subtitle: 'Posts and reels from blocked stores stay hidden from your feed.',
+      title: 'Blocked Designers',
+      subtitle:
+          'Posts and reels from blocked designers stay hidden. Tap Unblock to '
+          'restore them.',
       children: [
         if (!_loaded)
           const Padding(
@@ -79,7 +81,7 @@ class _BlockedStoresScreenState extends State<BlockedStoresScreen> {
                         icon: AppIcons.store,
                         title: entry.name,
                         detail: 'Blocked ${Formatters.timeAgo(entry.blockedAt)}',
-                        trailing: TextButton(
+                        trailing: OutlinedButton(
                           onPressed: () async {
                             await _store.unblock(entry.id);
                             if (context.mounted) {
@@ -89,6 +91,17 @@ class _BlockedStoresScreenState extends State<BlockedStoresScreen> {
                               );
                             }
                           },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.primary),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
                           child: const Text('Unblock'),
                         ),
                       ),

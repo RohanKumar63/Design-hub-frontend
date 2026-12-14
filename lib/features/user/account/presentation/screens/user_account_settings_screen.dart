@@ -93,6 +93,12 @@ class UserAccountSettingsScreen extends StatelessWidget {
               // Location is the permission the app uses today.
               onTap: () => context.push(AppRoutes.userLocation),
             ),
+            AccountRow(
+              icon: AppIcons.userX,
+              title: 'Blocked Designers',
+              subtitle: 'View and unblock designers you have blocked.',
+              onTap: () => context.push(AppRoutes.userBlockedStores),
+            ),
           ],
         ),
         const SizedBox(height: 18),
