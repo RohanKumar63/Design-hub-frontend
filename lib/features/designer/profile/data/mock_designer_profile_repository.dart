@@ -121,7 +121,15 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
     if (simulateError) throw const ProfileException('Could not load.');
     final id = MockBackend.currentDesignerId;
     final d = MockBackend.designer(id);
-    if (d == null) throw const ProfileException('Could not load.');
+    if (d == null) {
+      return const DesignerExpertise(
+        about: '',
+        experienceYears: 0,
+        languages: [],
+        skills: [],
+        specializations: [],
+      );
+    }
     final o = MockBackend.ownerOf(d);
     return DesignerExpertise(
       about: o.about ?? d.bio,
@@ -137,11 +145,6 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
     await fakeDelay(500);
     if (simulateError) {
       throw const ProfileException('Could not save. Please try again.');
-    }
-    if (value.about.trim().length < 30) {
-      throw const ProfileException(
-        'Write at least 30 characters about your work.',
-      );
     }
     if (value.experienceYears < 0 || value.experienceYears > 60) {
       throw const ProfileException('Enter your years of experience (0–60).');

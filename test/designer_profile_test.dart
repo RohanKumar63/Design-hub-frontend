@@ -1,19 +1,27 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flaunze/app/di/services.dart';
+import 'package:flaunze/core/network/api_client.dart';
 import 'package:flaunze/core/session/session.dart';
 import 'package:flaunze/core/mock/mock_backend.dart';
 import 'package:flaunze/core/mock/mock_accounts.dart';
 import 'package:flaunze/app/router/app_router.dart';
 import 'package:flaunze/app/theme/app_theme.dart';
 import 'package:flaunze/core/media/media_picker.dart';
+import 'package:flaunze/features/designer/profile/data/api_designer_profile_repository.dart';
 import 'package:flaunze/features/designer/profile/data/mock_designer_profile_repository.dart';
 import 'package:flaunze/features/designer/profile/domain/designer_profile.dart';
 import 'package:flaunze/features/designer/profile/domain/designer_profile_repository.dart';
 import 'package:flaunze/features/designer/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:flaunze/features/designer/profile/presentation/screens/expertise_screens.dart';
 
 import 'support/test_session.dart';
 
@@ -197,5 +205,91 @@ void main() {
     await tester.tap(find.text('Change Photo'));
     await tester.pumpAndSettle();
     expect(find.textContaining('over 5 MB'), findsOneWidget);
+  });
+
+  group('About Me & Skills/Specializations in production mode', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+    });
+
+    tearDown(() {
+      MockBackend.sampleData = true;
+      Services.instance = Services.mock();
+    });
+
+    test('ApiDesignerProfileRepository falls back cleanly on 404 and persists locally', () async {
+      final api = ApiClient(
+        baseUrl: 'https://api.example.com',
+        client: MockClient((req) async {
+          if (req.url.path == '/api/designer/profile') {
+            return http.Response(
+              jsonEncode({
+                'profile': {
+                  'fullName': 'Aarna Singh',
+                  'bio': 'Custom bridal studio',
+                  'yearsOfExperience': 6,
+                },
+              }),
+              200,
+            );
+          }
+          return http.Response('Not found', 404);
+        }),
+      );
+      final repo = ApiDesignerProfileRepository(api);
+
+      final initial = await repo.loadExpertise();
+      expect(initial.about, 'Custom bridal studio');
+      expect(initial.experienceYears, 6);
+
+      await repo.saveExpertise(
+        initial.copyWith(
+          skills: ['Zardozi'],
+          specializations: ['Bridal lehengas'],
+        ),
+      );
+      final reloaded = await repo.loadExpertise();
+      expect(reloaded.skills, ['Zardozi']);
+      expect(reloaded.specializations, ['Bridal lehengas']);
+
+      final options = await repo.loadSkillOptions();
+      expect(options, contains('Zardozi'));
+    });
+
+    testWidgets('AboutMeScreen and SkillsScreen open and save without Could not load error', (
+      tester,
+    ) async {
+      MockBackend.sampleData = false;
+      Services.instance = Services.mock();
+
+      await _openRoute(tester, '/designer/profile/skills');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SkillsScreen), findsOneWidget);
+      expect(find.text('Could not load. Tap to retry.'), findsNothing);
+      expect(find.text('Zardozi'), findsOneWidget);
+
+      await tester.tap(find.text('Zardozi'));
+      await tester.tap(find.text('Save'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Write at least 30 characters about your work.'),
+        findsNothing,
+      );
+
+      await _openRoute(tester, '/designer/profile/about');
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.byType(AboutMeScreen), findsOneWidget);
+      expect(find.text('Could not load. Tap to retry.'), findsNothing);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Write at least 30 characters about your work.'),
+        findsOneWidget,
+      );
+    });
   });
 }

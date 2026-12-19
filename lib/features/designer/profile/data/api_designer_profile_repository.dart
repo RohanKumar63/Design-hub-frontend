@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../../core/media/media_picker.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
@@ -10,15 +14,18 @@ import 'mock_designer_profile_repository.dart';
 /// `PUT /photo` and `PUT /banner`, multipart field `image`).
 ///
 /// Sends `assistantPhone` in `PUT /api/designer/profile` (and retries without
-/// it if an older server rejects the field). Not on the server yet: YouTube
-/// link and expertise / skills. The server's Instagram link has no field in
-/// the app; it is kept as it is when saving.
+/// it if an older server rejects the field). Also connects About Me and
+/// Skills & Specializations to `/api/designer/expertise` and
+/// `/api/catalog/skills`, falling back to device-scoped local storage when
+/// those routes return 404.
 class ApiDesignerProfileRepository extends MockDesignerProfileRepository {
   ApiDesignerProfileRepository(this._api);
 
   final ApiClient _api;
 
   static const _path = '/api/designer/profile';
+  static const _expertisePath = '/api/designer/expertise';
+  static const _skillsCatalogPath = '/api/catalog/skills';
 
   /// The last profile the server returned (keeps fields the app does not
   /// edit, e.g. the Instagram link).
@@ -83,6 +90,142 @@ class ApiDesignerProfileRepository extends MockDesignerProfileRepository {
     await super.saveProfile(profile);
     Session.update(fullName: profile.fullName);
     return loadProfile();
+  }
+
+  @override
+  Future<DesignerExpertise> loadExpertise() async {
+    try {
+      final json = await _api.get(_expertisePath);
+      if (json is Map<String, dynamic>) {
+        final root = ApiMap(json).unwrap('data').unwrap('expertise');
+        final loaded = _expertiseFromMap(root);
+        await _saveLocalExpertise(loaded);
+        return loaded;
+      }
+    } on ApiException catch (e) {
+      if (e.status != 404) {
+        throw ProfileException(e.message);
+      }
+    } catch (_) {
+      // Fall through to local/profile fallback when expertise endpoint is absent.
+    }
+
+    final local = await _loadLocalExpertise();
+    if (local != null) return local;
+
+    var about = _last?.str(['bio']) ?? '';
+    var years = _last?.number(['yearsOfExperience', 'experienceYears']).toInt() ?? 0;
+    if (about.isEmpty) {
+      try {
+        final profile = await loadProfile();
+        about = profile.bio;
+        years = _last?.number(['yearsOfExperience', 'experienceYears']).toInt() ?? years;
+      } catch (_) {}
+    }
+    return DesignerExpertise(
+      about: about,
+      experienceYears: years,
+      languages: const [],
+      skills: const [],
+      specializations: const [],
+    );
+  }
+
+  @override
+  Future<DesignerExpertise> saveExpertise(DesignerExpertise value) async {
+    final body = _expertiseToJson(value);
+    try {
+      final json = await _api.put(_expertisePath, body: body);
+      final saved = json is Map<String, dynamic>
+          ? _expertiseFromMap(ApiMap(json).unwrap('data').unwrap('expertise'))
+          : value;
+      await _saveLocalExpertise(saved);
+      return saved;
+    } on ApiException catch (e) {
+      if (e.status != 404) {
+        throw ProfileException(e.message);
+      }
+    }
+    await _saveLocalExpertise(value);
+    return value;
+  }
+
+  @override
+  Future<List<String>> loadSkillOptions() async {
+    try {
+      final json = await _api.get(_skillsCatalogPath, auth: false);
+      final list = switch (json) {
+        final List l => l,
+        final Map<String, dynamic> m =>
+          (m['skills'] ?? m['data']) as List? ?? const [],
+        _ => const [],
+      };
+      final names = [
+        for (final item in list)
+          if (item is String && item.trim().isNotEmpty)
+            item.trim()
+          else if (item is Map<String, dynamic>)
+            ApiMap(item).str(['name', 'title', 'label']).trim(),
+      ].where((s) => s.isNotEmpty).toList();
+      if (names.isNotEmpty) return names;
+    } catch (_) {
+      // Fallback to built-in tailoring & embroidery skills list.
+    }
+    return super.loadSkillOptions();
+  }
+
+  static String? get _expertisePrefsKey {
+    final id = Session.user?.designerId ?? Session.user?.id;
+    if (id == null || id.trim().isEmpty) return null;
+    return 'designer_expertise_v1_${id.trim()}';
+  }
+
+  Future<DesignerExpertise?> _loadLocalExpertise() async {
+    final key = _expertisePrefsKey;
+    if (key == null) return null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(key);
+      if (raw == null || raw.isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return _expertiseFromMap(ApiMap(decoded));
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> _saveLocalExpertise(DesignerExpertise value) async {
+    final key = _expertisePrefsKey;
+    if (key == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(key, jsonEncode(_expertiseToJson(value)));
+    } catch (_) {}
+  }
+
+  static Map<String, Object> _expertiseToJson(DesignerExpertise value) => {
+    'about': value.about,
+    'experienceYears': value.experienceYears,
+    'languages': value.languages,
+    'skills': value.skills,
+    'specializations': value.specializations,
+    'awards': value.awards,
+  };
+
+  static DesignerExpertise _expertiseFromMap(ApiMap m) {
+    List<String> strList(String key) => [
+      for (final item in (m.any([key]) as List?) ?? const [])
+        if (item is String && item.trim().isNotEmpty) item.trim(),
+    ];
+    return DesignerExpertise(
+      about: m.str(['about', 'bio']),
+      experienceYears: m.number(['experienceYears', 'yearsOfExperience']).toInt(),
+      languages: strList('languages'),
+      skills: strList('skills'),
+      specializations: strList('specializations'),
+      awards: m.str(['awards']),
+    );
   }
 
   Future<void> _image(String path, PickedImage image) => _api.upload(

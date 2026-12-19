@@ -61,11 +61,24 @@ abstract class _ExpertiseState<T extends StatefulWidget> extends State<T> {
   }
 
   void leave() {
-    if (context.canPop()) context.pop();
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      if (router.canPop()) router.pop();
+    } else {
+      Navigator.of(context).maybePop();
+    }
   }
+
+  /// Screen-specific validation before saving.
+  String? validateDraft(DesignerExpertise draft) => null;
 
   Future<void> save() async {
     final draft = read();
+    final validationError = validateDraft(draft);
+    if (validationError != null) {
+      setState(() => error = validationError);
+      return;
+    }
     final filterError = ContentFilter.validateAll([
       ('About section', draft.about),
       ('Awards', draft.awards),
@@ -163,6 +176,17 @@ class _AboutMeScreenState extends _ExpertiseState<AboutMeScreen> {
     _years.text = '${e.experienceYears}';
     _languages.text = e.languages.join(', ');
     _awards.text = e.awards;
+  }
+
+  @override
+  String? validateDraft(DesignerExpertise draft) {
+    if (draft.about.trim().length < 30) {
+      return 'Write at least 30 characters about your work.';
+    }
+    if (draft.experienceYears < 0 || draft.experienceYears > 60) {
+      return 'Enter your years of experience (0–60).';
+    }
+    return null;
   }
 
   @override
