@@ -14,6 +14,7 @@ import 'package:flaunze/core/session/session.dart';
 import 'package:flaunze/core/mock/mock_backend.dart';
 import 'package:flaunze/core/mock/mock_accounts.dart';
 import 'package:flaunze/app/router/app_router.dart';
+import 'package:flaunze/app/theme/app_colors.dart';
 import 'package:flaunze/app/theme/app_theme.dart';
 import 'package:flaunze/core/media/media_picker.dart';
 import 'package:flaunze/features/designer/profile/data/api_designer_profile_repository.dart';
@@ -260,6 +261,7 @@ void main() {
       tester,
     ) async {
       MockBackend.sampleData = false;
+      MockDesignerProfileRepository.reset();
       Services.instance = Services.mock();
 
       await _openRoute(tester, '/designer/profile/skills');
@@ -268,9 +270,29 @@ void main() {
 
       expect(find.byType(SkillsScreen), findsOneWidget);
       expect(find.text('Could not load. Tap to retry.'), findsNothing);
-      expect(find.text('Zardozi'), findsOneWidget);
+      // No predefined skill chips; strictly user-entered input.
+      expect(find.text('Zardozi'), findsNothing);
+      expect(find.byType(FilterChip), findsNothing);
 
-      await tester.tap(find.text('Zardozi'));
+      final skillField = find.byWidgetPredicate(
+        (w) => w is TextField && w.decoration?.labelText == 'Add a skill',
+      );
+      await tester.enterText(skillField, 'Chikankari');
+      await tester.tap(find.text('Add').first);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(InputChip, 'Chikankari'), findsOneWidget);
+      final chipStyle = DefaultTextStyle.of(
+        tester.element(find.text('Chikankari')),
+      ).style;
+      expect(chipStyle.color, AppColors.textPrimary);
+
+      final specField = find.byWidgetPredicate(
+        (w) =>
+            w is TextField &&
+            w.decoration?.labelText == 'Add a specialization',
+      );
+      await tester.enterText(specField, 'Festive kurta');
+
       await tester.tap(find.text('Save'));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
@@ -278,6 +300,12 @@ void main() {
         find.text('Write at least 30 characters about your work.'),
         findsNothing,
       );
+
+      final reloaded = await tester.runAsync(
+        () => Services.instance.designerProfile.loadExpertise(),
+      );
+      expect(reloaded!.skills, ['Chikankari']);
+      expect(reloaded.specializations, ['Festive kurta']);
 
       await _openRoute(tester, '/designer/profile/about');
       await tester.pump(const Duration(seconds: 5));

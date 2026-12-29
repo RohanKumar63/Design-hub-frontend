@@ -337,7 +337,10 @@ class Services {
     final store = ApiDesignerStore(apiClient);
     final designerServices = ApiDesignerServiceRepository(store);
     final designerPortfolio = ApiDesignerPortfolioRepository(store);
-    final designerProfile = ApiDesignerProfileRepository(apiClient);
+    final designerProfile = ApiDesignerProfileRepository(
+      apiClient,
+      store: store,
+    );
     final content = ApiContentRepository(store);
     final userAccount = ApiUserAccountRepository(apiClient);
     final wallet = ApiWalletRepository(apiClient);

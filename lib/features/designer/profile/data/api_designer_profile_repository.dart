@@ -6,6 +6,7 @@ import '../../../../core/media/media_picker.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
 import '../../../../core/session/session.dart';
+import '../../store_setup/data/api_designer_store.dart';
 import '../domain/designer_profile.dart';
 import '../domain/designer_profile_repository.dart';
 import 'mock_designer_profile_repository.dart';
@@ -19,9 +20,10 @@ import 'mock_designer_profile_repository.dart';
 /// `/api/catalog/skills`, falling back to device-scoped local storage when
 /// those routes return 404.
 class ApiDesignerProfileRepository extends MockDesignerProfileRepository {
-  ApiDesignerProfileRepository(this._api);
+  ApiDesignerProfileRepository(this._api, {this.store});
 
   final ApiClient _api;
+  final ApiDesignerStore? store;
 
   static const _path = '/api/designer/profile';
   static const _expertisePath = '/api/designer/expertise';
@@ -94,13 +96,13 @@ class ApiDesignerProfileRepository extends MockDesignerProfileRepository {
 
   @override
   Future<DesignerExpertise> loadExpertise() async {
+    DesignerExpertise? loaded;
     try {
       final json = await _api.get(_expertisePath);
       if (json is Map<String, dynamic>) {
         final root = ApiMap(json).unwrap('data').unwrap('expertise');
-        final loaded = _expertiseFromMap(root);
+        loaded = _expertiseFromMap(root);
         await _saveLocalExpertise(loaded);
-        return loaded;
       }
     } on ApiException catch (e) {
       if (e.status != 404) {
@@ -110,18 +112,36 @@ class ApiDesignerProfileRepository extends MockDesignerProfileRepository {
       // Fall through to local/profile fallback when expertise endpoint is absent.
     }
 
-    final local = await _loadLocalExpertise();
-    if (local != null) return local;
+    loaded ??= await _loadLocalExpertise();
 
-    var about = _last?.str(['bio']) ?? '';
-    var years = _last?.number(['yearsOfExperience', 'experienceYears']).toInt() ?? 0;
-    if (about.isEmpty) {
-      try {
-        final profile = await loadProfile();
-        about = profile.bio;
-        years = _last?.number(['yearsOfExperience', 'experienceYears']).toInt() ?? years;
-      } catch (_) {}
+    var about = loaded?.about ?? '';
+    var years = loaded?.experienceYears ?? 0;
+    if (about.trim().isEmpty) {
+      final cachedBio = _last?.str(['bio']) ?? '';
+      if (cachedBio.isNotEmpty) {
+        about = cachedBio;
+      } else {
+        try {
+          final profile = await loadProfile();
+          if (profile.bio.trim().isNotEmpty) about = profile.bio;
+        } catch (_) {}
+      }
     }
+    if (years <= 0) {
+      years = await _initialStoreExperience();
+    }
+
+    if (loaded != null) {
+      return DesignerExpertise(
+        about: about,
+        experienceYears: years,
+        languages: loaded.languages,
+        skills: loaded.skills,
+        specializations: loaded.specializations,
+        awards: loaded.awards,
+      );
+    }
+
     return DesignerExpertise(
       about: about,
       experienceYears: years,
@@ -129,6 +149,25 @@ class ApiDesignerProfileRepository extends MockDesignerProfileRepository {
       skills: const [],
       specializations: const [],
     );
+  }
+
+  Future<int> _initialStoreExperience() async {
+    final cached =
+        _last?.number(['yearsOfExperience', 'experienceYears']).toInt() ?? 0;
+    if (cached > 0) return cached;
+    final storeRepo = store;
+    if (storeRepo == null) return 0;
+    try {
+      final s = await storeRepo.load();
+      final info = s.unwrap('basicInfo');
+      final fromInfo = info
+          .number(['yearsOfExperience', 'experienceYears'])
+          .toInt();
+      if (fromInfo > 0) return fromInfo;
+      return s.number(['yearsOfExperience', 'experienceYears']).toInt();
+    } catch (_) {
+      return 0;
+    }
   }
 
   @override

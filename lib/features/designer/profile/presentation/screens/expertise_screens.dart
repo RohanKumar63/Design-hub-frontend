@@ -6,6 +6,7 @@ import '../../../../../app/di/services.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/moderation/content_filter.dart';
+import '../../../../../core/state/data_refresh.dart';
 import '../../../../../core/widgets/discard_guard.dart';
 import '../../../../../core/widgets/simple_page.dart';
 import '../../domain/designer_profile_repository.dart';
@@ -98,6 +99,7 @@ abstract class _ExpertiseState<T extends StatefulWidget> extends State<T> {
       if (!mounted) return;
       original = saved;
       done = true;
+      DataRefresh.instance.trigger();
       showPageToast(context, 'Saved. Clients see it on your store.');
       leave();
     } on ProfileException catch (e) {
@@ -266,8 +268,8 @@ class _AboutMeScreenState extends _ExpertiseState<AboutMeScreen> {
   }
 }
 
-/// DESIGNER: My Profile → Skills & Specializations. Pick techniques from
-/// the admin list (or add your own) and list what you make.
+/// DESIGNER: My Profile → Skills & Specializations. List the skills and
+/// specializations clients search for.
 class SkillsScreen extends StatefulWidget {
   const SkillsScreen({super.key});
 
@@ -276,7 +278,6 @@ class SkillsScreen extends StatefulWidget {
 }
 
 class _SkillsScreenState extends _ExpertiseState<SkillsScreen> {
-  late final Future<List<String>> _options = _repo.loadSkillOptions();
   final _custom = TextEditingController();
   final _special = TextEditingController();
   List<String> _skills = [];
@@ -289,11 +290,25 @@ class _SkillsScreenState extends _ExpertiseState<SkillsScreen> {
   }
 
   @override
-  DesignerExpertise read() =>
-      current!.copyWith(skills: _skills, specializations: _specializations);
+  bool dirty() =>
+      super.dirty() ||
+      _custom.text.trim().isNotEmpty ||
+      _special.text.trim().isNotEmpty;
 
-  void _toggle(String s) =>
-      setState(() => _skills.contains(s) ? _skills.remove(s) : _skills.add(s));
+  @override
+  DesignerExpertise read() {
+    final skills = List.of(_skills);
+    final pendingSkill = _custom.text.trim();
+    if (pendingSkill.isNotEmpty && !skills.contains(pendingSkill)) {
+      skills.add(pendingSkill);
+    }
+    final specs = List.of(_specializations);
+    final pendingSpec = _special.text.trim();
+    if (pendingSpec.isNotEmpty && !specs.contains(pendingSpec)) {
+      specs.add(pendingSpec);
+    }
+    return current!.copyWith(skills: skills, specializations: specs);
+  }
 
   void _addCustom() {
     final s = _custom.text.trim();
@@ -323,34 +338,20 @@ class _SkillsScreenState extends _ExpertiseState<SkillsScreen> {
       subtitle: 'Clients search by these, so add everything you are great at.',
       form: (_) => [
         const PageSection('Skills'),
-        FutureBuilder<List<String>>(
-          future: _options,
-          builder: (context, snap) {
-            final all = {...?snap.data, ..._skills}.toList();
-            return Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final s in all)
-                  FilterChip(
-                    label: Text(
-                      s,
-                      style: AppText.body(
-                        size: 13,
-                        weight: FontWeight.w500,
-                        color: _skills.contains(s)
-                            ? AppColors.onPrimary
-                            : AppColors.textPrimary,
-                      ),
-                    ),
-                    selected: _skills.contains(s),
-                    onSelected: (_) => _toggle(s),
-                  ),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 12),
+        if (_skills.isNotEmpty) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in _skills)
+                InputChip(
+                  label: Text(s),
+                  onDeleted: () => setState(() => _skills.remove(s)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
         Row(
           children: [
             Expanded(
@@ -358,9 +359,11 @@ class _SkillsScreenState extends _ExpertiseState<SkillsScreen> {
                 controller: _custom,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.done,
+                onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _addCustom(),
                 decoration: const InputDecoration(
-                  labelText: 'Add another skill',
+                  labelText: 'Add a skill',
+                  hintText: 'e.g. Zardozi, Hand embroidery',
                 ),
               ),
             ),
@@ -369,18 +372,20 @@ class _SkillsScreenState extends _ExpertiseState<SkillsScreen> {
           ],
         ),
         const PageSection('Specializations'),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final s in _specializations)
-              InputChip(
-                label: Text(s),
-                onDeleted: () => setState(() => _specializations.remove(s)),
-              ),
-          ],
-        ),
-        const SizedBox(height: 12),
+        if (_specializations.isNotEmpty) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in _specializations)
+                InputChip(
+                  label: Text(s),
+                  onDeleted: () => setState(() => _specializations.remove(s)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
         Row(
           children: [
             Expanded(
@@ -388,6 +393,7 @@ class _SkillsScreenState extends _ExpertiseState<SkillsScreen> {
                 controller: _special,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.done,
+                onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _addSpecial(),
                 decoration: const InputDecoration(
                   labelText: 'Add a specialization',

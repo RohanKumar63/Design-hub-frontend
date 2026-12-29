@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flaunze/core/network/api_client.dart';
 import 'package:flaunze/core/session/session.dart';
@@ -10,6 +11,7 @@ import 'package:flaunze/core/session/user_role.dart';
 import 'package:flaunze/features/designer/content/data/api_content_repository.dart';
 import 'package:flaunze/features/designer/portfolio/data/api_designer_portfolio_repository.dart';
 import 'package:flaunze/features/designer/profile/data/api_designer_profile_repository.dart';
+import 'package:flaunze/features/designer/profile/domain/designer_profile_repository.dart';
 import 'package:flaunze/features/designer/services/data/api_designer_service_repository.dart';
 import 'package:flaunze/features/designer/store_setup/data/api_designer_store.dart';
 import 'package:flaunze/features/user/designer_profile/data/api_designer_repository.dart';
@@ -88,7 +90,7 @@ ApiDesignerRepository _repo() {
   final store = ApiDesignerStore(api);
   return ApiDesignerRepository(
     store: store,
-    profile: ApiDesignerProfileRepository(api),
+    profile: ApiDesignerProfileRepository(api, store: store),
     services: ApiDesignerServiceRepository(store),
     portfolio: ApiDesignerPortfolioRepository(store),
     content: ApiContentRepository(store),
@@ -96,7 +98,10 @@ ApiDesignerRepository _repo() {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     Session.signIn(
       const SignedInUser(
         id: '15',
@@ -150,4 +155,54 @@ void main() {
       throwsA(isA<DesignerNotFoundException>()),
     );
   });
+
+  test(
+    'About Me maps initial store yearsOfExperience and saved expertise appears on own store',
+    () async {
+      final api = _server();
+      final store = ApiDesignerStore(api);
+      final profileRepo = ApiDesignerProfileRepository(api, store: store);
+      final storeRepo = ApiDesignerRepository(
+        store: store,
+        profile: profileRepo,
+        services: ApiDesignerServiceRepository(store),
+        portfolio: ApiDesignerPortfolioRepository(store),
+        content: ApiContentRepository(store),
+      );
+
+      // Initial stage filled yearsOfExperience: 8; About Me inherits it.
+      final initial = await profileRepo.loadExpertise();
+      expect(initial.experienceYears, 8);
+      expect(initial.about, 'Zardozi and silk.');
+
+      // Saving Skills alone still keeps initial store experienceYears until updated.
+      await profileRepo.saveExpertise(
+        initial.copyWith(experienceYears: 0, skills: ['Hand embroidery']),
+      );
+      final afterSkillsOnly = await profileRepo.loadExpertise();
+      expect(afterSkillsOnly.experienceYears, 8);
+      expect(afterSkillsOnly.skills, ['Hand embroidery']);
+
+      // Saving updated About Me & Skills surfaces directly on the designer store.
+      await profileRepo.saveExpertise(
+        const DesignerExpertise(
+          about: 'Updated studio story with two decades of bespoke work.',
+          experienceYears: 12,
+          languages: ['English', 'Hindi'],
+          skills: ['Zardozi', 'Aari work'],
+          specializations: ['Bridal Lehengas'],
+          awards: 'Vogue India, FDCI Showcase',
+        ),
+      );
+
+      final loadedStore = await storeRepo.loadProfile('15');
+      final owner = loadedStore.owner!;
+      expect(owner.about, 'Updated studio story with two decades of bespoke work.');
+      expect(owner.experienceYears, 12);
+      expect(owner.languages, ['English', 'Hindi']);
+      expect(owner.skills, ['Zardozi', 'Aari work']);
+      expect(owner.specializations, ['Bridal Lehengas']);
+      expect(owner.highlights, ['Vogue India', 'FDCI Showcase']);
+    },
+  );
 }

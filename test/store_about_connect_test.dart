@@ -91,6 +91,8 @@ void main() {
     expect(find.text('${owner.experienceYears}+ years'), findsOneWidget);
     expect(find.text(owner.languages.join(', ')), findsOneWidget);
 
+    expect(find.text(owner.skills.first), findsOneWidget);
+
     // Bring the link to mid-screen, clear of the floating top bar.
     await tester.ensureVisible(find.text('View Full Profile'));
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 300));
@@ -103,7 +105,13 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('Skills'), findsOneWidget);
-    expect(find.text(owner.skills.first), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text(owner.skills.first),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

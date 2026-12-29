@@ -67,6 +67,10 @@ class ApiDesignerRepository implements DesignerRepository {
         info.str(keys).isNotEmpty ? info.str(keys) : s.str(keys);
 
     final me = await _or<own.DesignerProfile?>(profile.loadProfile(), null);
+    final exp = await _or<DesignerExpertise?>(
+      profile.loadExpertise(),
+      null,
+    );
     final collections = await _or<List<own.DesignerService>>(
       services.loadServices(),
       const [],
@@ -87,6 +91,29 @@ class ApiDesignerRepository implements DesignerRepository {
     final address = text(['studioAddress', 'address']);
     final years = info.number(['yearsOfExperience']).toInt();
     final bio = me?.bio ?? '';
+    final expAbout = exp?.about.trim() ?? '';
+    final ownerAbout = expAbout.isNotEmpty ? expAbout : bio;
+    final expYears = exp?.experienceYears ?? 0;
+    final ownerYears = expYears > 0 ? expYears : years;
+    final ownerSpecializations =
+        (exp != null && exp.specializations.isNotEmpty)
+            ? exp.specializations
+            : [if (category.isNotEmpty) category];
+    final awardItems = (exp?.awards.trim().isNotEmpty ?? false)
+        ? exp!.awards
+              .split(RegExp(r'[\n,]+'))
+              .map((e) => e.trim())
+              .where((e) => e.isNotEmpty)
+              .toList()
+        : const <String>[];
+    final baseHighlights = _strings(
+      info.any(['highlights']) ?? s.any(['highlights']),
+    );
+    final ownerHighlights = [
+      ...baseHighlights,
+      for (final a in awardItems)
+        if (!baseHighlights.contains(a)) a,
+    ];
     final active = [
       for (final c in collections)
         if (c.status == own.ServiceStatus.active) c,
@@ -146,13 +173,13 @@ class ApiDesignerRepository implements DesignerRepository {
           : StoreOwner(
               name: me.fullName,
               role: me.profession,
-              about: bio,
+              about: ownerAbout,
               photoUrl: me.avatarUrl,
-              experienceYears: years,
-              specializations: [if (category.isNotEmpty) category],
-              highlights: _strings(
-                info.any(['highlights']) ?? s.any(['highlights']),
-              ),
+              experienceYears: ownerYears,
+              languages: exp?.languages ?? const [],
+              skills: exp?.skills ?? const [],
+              specializations: ownerSpecializations,
+              highlights: ownerHighlights,
             ),
       socialLinks: [
         if (me != null) ...[
@@ -364,28 +391,59 @@ class ApiDesignerRepository implements DesignerRepository {
         owner: switch (m.any(['owner']) is Map<String, dynamic>
             ? m.unwrap('owner')
             : null) {
-          final o? when o.str(['name', 'fullName']).isNotEmpty => StoreOwner(
-            name: o.str(['name', 'fullName']),
-            role: o.str(['role', 'profession']),
-            about: o.str(['about', 'bio']),
-            photoUrl: o.strOrNull(['photoUrl', 'avatarUrl']),
-            experienceYears: o.number([
+          final o? when o.str(['name', 'fullName']).isNotEmpty => () {
+            final oAbout = o.str(['about', 'bio']);
+            final oYears = o.number([
               'experienceYears',
               'yearsOfExperience',
-            ]).toInt(),
-            languages: _strings(o.any(['languages'])),
-            highlights: _strings(o.any(['highlights'])),
-          ),
-          _ when person.str(['displayName', 'fullName']).isNotEmpty =>
-            StoreOwner(
+            ]).toInt();
+            final oSpecs = _strings(
+              o.any(['specializations']) ?? m.any(['specializations']),
+            );
+            return StoreOwner(
+              name: o.str(['name', 'fullName']),
+              role: o.str(['role', 'profession']),
+              about: oAbout.isNotEmpty ? oAbout : bio,
+              photoUrl: o.strOrNull(['photoUrl', 'avatarUrl']),
+              experienceYears: oYears > 0 ? oYears : years,
+              languages: _strings(
+                o.any(['languages']) ?? m.any(['languages']),
+              ),
+              skills: _strings(o.any(['skills']) ?? m.any(['skills'])),
+              specializations: oSpecs.isNotEmpty
+                  ? oSpecs
+                  : [if (category.isNotEmpty) category],
+              highlights: _strings(
+                o.any(['highlights', 'awards']) ??
+                    m.any(['highlights', 'awards']),
+              ),
+            );
+          }(),
+          _ when person.str(['displayName', 'fullName']).isNotEmpty => () {
+            final pSpecs = _strings(
+              person.any(['specializations']) ?? m.any(['specializations']),
+            );
+            return StoreOwner(
               name: person.str(['displayName', 'fullName']),
               role: person.str(['profession']),
               about: bio,
               photoUrl: logo,
               experienceYears: years,
-              specializations: [if (category.isNotEmpty) category],
-              highlights: _strings(person.any(['highlights'])),
-            ),
+              languages: _strings(
+                person.any(['languages']) ?? m.any(['languages']),
+              ),
+              skills: _strings(
+                person.any(['skills']) ?? m.any(['skills']),
+              ),
+              specializations: pSpecs.isNotEmpty
+                  ? pSpecs
+                  : [if (category.isNotEmpty) category],
+              highlights: _strings(
+                person.any(['highlights', 'awards']) ??
+                    m.any(['highlights', 'awards']),
+              ),
+            );
+          }(),
           _ => null,
         },
         socialLinks: [

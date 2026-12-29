@@ -932,6 +932,47 @@ class _AboutDesigner extends StatelessWidget {
               ],
             ),
           ],
+          if (o.specializations.isNotEmpty || o.skills.isNotEmpty) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              child: Divider(height: 1, thickness: 1, color: AppColors.divider),
+            ),
+            Text(
+              'SKILLS & SPECIALIZATIONS',
+              style: AppText.body(
+                size: 11,
+                weight: FontWeight.w600,
+                color: AppColors.textSecondary,
+                letterSpacing: 0.7,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final tag in {...o.specializations, ...o.skills})
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceVariant,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      tag,
+                      style: AppText.body(
+                        size: 12,
+                        weight: FontWeight.w500,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );

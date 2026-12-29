@@ -10,6 +10,7 @@ import '../../../../../core/config/designer_config.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/media/media_picker.dart';
 import '../../../../../core/moderation/content_filter.dart';
+import '../../../../../core/state/data_refresh.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/option_picker.dart';
@@ -276,6 +277,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         newAvatar: _newAvatar,
         newBanner: _newBanner,
       );
+      DataRefresh.instance.trigger();
       if (!mounted) return;
       _snack('Profile updated');
       _done = true;

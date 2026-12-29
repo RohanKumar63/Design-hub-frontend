@@ -15,10 +15,12 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
   final bool simulateError;
 
   static DesignerProfile? _saved;
+  static DesignerExpertise? _savedExpertise;
 
   /// Puts the starting profile back (tests).
   static void reset() {
     _saved = null;
+    _savedExpertise = null;
     MockBackend.resetOwners();
   }
 
@@ -122,13 +124,14 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
     final id = MockBackend.currentDesignerId;
     final d = MockBackend.designer(id);
     if (d == null) {
-      return const DesignerExpertise(
-        about: '',
-        experienceYears: 0,
-        languages: [],
-        skills: [],
-        specializations: [],
-      );
+      return _savedExpertise ??
+          const DesignerExpertise(
+            about: '',
+            experienceYears: 0,
+            languages: [],
+            skills: [],
+            specializations: [],
+          );
     }
     final o = MockBackend.ownerOf(d);
     return DesignerExpertise(
@@ -162,6 +165,8 @@ class MockDesignerProfileRepository implements DesignerProfileRepository {
           specializations: value.specializations,
         ),
       );
+    } else {
+      _savedExpertise = value;
     }
     return value;
   }

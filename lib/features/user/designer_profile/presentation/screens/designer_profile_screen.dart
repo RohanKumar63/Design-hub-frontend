@@ -11,6 +11,7 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/config/app_features.dart';
 import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/state/data_refresh.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../designer/content/domain/content_models.dart';
@@ -183,11 +184,29 @@ class _DesignerProfileScreenState extends State<DesignerProfileScreen> {
     }
   }
 
+  bool _listeningRefresh = false;
+
   @override
   void initState() {
     super.initState();
     _follows.ensureLoaded().ignore();
     Services.instance.wishlist.ensureLoaded().ignore();
+    if (_isOwner) {
+      _listeningRefresh = true;
+      DataRefresh.instance.addListener(_onDataRefresh);
+    }
+  }
+
+  void _onDataRefresh() {
+    if (mounted) _refresh();
+  }
+
+  @override
+  void dispose() {
+    if (_listeningRefresh) {
+      DataRefresh.instance.removeListener(_onDataRefresh);
+    }
+    super.dispose();
   }
 
   @override

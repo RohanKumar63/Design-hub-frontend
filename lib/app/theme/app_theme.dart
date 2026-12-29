@@ -304,14 +304,17 @@ ThemeData buildAppTheme() {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       disabledColor: AppColors.surfaceVariant,
       checkmarkColor: AppColors.onPrimary,
+      deleteIconColor: AppColors.textSecondary,
       side: const BorderSide(color: AppColors.border),
       shape: const StadiumBorder(),
-      // Selected chips sit on the dark green: their text turns white.
-      labelStyle: WidgetStateTextStyle.resolveWith(
-        (states) => AppText.body(
-          size: 13,
-          weight: FontWeight.w500,
-          color: states.contains(WidgetState.selected)
+      // RawChip only resolves `WidgetStateColor` on `labelStyle.color`
+      // (a `WidgetStateTextStyle` resolves to an empty `TextStyle` with null
+      // color). Selected chips sit on dark green, unselected on surface.
+      labelStyle: AppText.body(
+        size: 13,
+        weight: FontWeight.w500,
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
               ? AppColors.onPrimary
               : AppColors.textPrimary,
         ),
