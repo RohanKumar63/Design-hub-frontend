@@ -152,34 +152,52 @@ abstract final class Formatters {
     return '${f.format(day.add(start))} – ${f.format(day.add(end))}';
   }
 
+  static final _isoTimestampPattern = RegExp(
+    r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})',
+  );
+
+  /// Replaces raw ISO-8601 UTC/offset timestamps embedded in backend text
+  /// with the device's local date and time (e.g. "31 Dec 2026, 12:47 AM").
+  static String localizeIsoDatesInText(String text) {
+    if (!text.contains('T')) return text;
+    return text.replaceAllMapped(_isoTimestampPattern, (m) {
+      final parsed = DateTime.tryParse(m.group(0)!);
+      if (parsed == null) return m.group(0)!;
+      return DateFormat('d MMM yyyy, h:mm a').format(parsed.toLocal());
+    });
+  }
+
   /// Notification time: "2 min ago" / "1 hour ago" today,
   /// "Yesterday, 6:30 PM", then "20 Sep 2025". [now] for tests.
   static String notificationTime(DateTime time, {DateTime? now}) {
-    final n = now ?? DateTime.now();
+    final local = time.toLocal();
+    final n = (now ?? DateTime.now()).toLocal();
     final today = DateTime(n.year, n.month, n.day);
-    final day = DateTime(time.year, time.month, time.day);
+    final day = DateTime(local.year, local.month, local.day);
     final days = today.difference(day).inDays;
-    if (days == 0) {
-      final diff = n.difference(time);
+    if (days <= 0) {
+      final diff = n.difference(local);
       if (diff.inMinutes < 1) return 'just now';
       if (diff.inHours < 1) return '${diff.inMinutes} min ago';
       final h = diff.inHours;
       return '$h ${h == 1 ? 'hour' : 'hours'} ago';
     }
-    if (days == 1) return 'Yesterday, ${DateFormat('h:mm a').format(time)}';
-    return dateMedium(time);
+    if (days == 1) return 'Yesterday, ${DateFormat('h:mm a').format(local)}';
+    return dateMedium(local);
   }
 
   /// "just now", "5 minutes ago", "2 hours ago", "3 days ago"; older posts
   /// fall back to "12 Sep 2025". [now] is injectable for tests.
   static String timeAgo(DateTime time, {DateTime? now}) {
-    final diff = (now ?? DateTime.now()).difference(time);
+    final local = time.toLocal();
+    final n = (now ?? DateTime.now()).toLocal();
+    final diff = n.difference(local);
     String unit(int n, String word) => '$n $word${n == 1 ? '' : 's'} ago';
     if (diff.inMinutes < 1) return 'just now';
     if (diff.inHours < 1) return unit(diff.inMinutes, 'minute');
     if (diff.inDays < 1) return unit(diff.inHours, 'hour');
     if (diff.inDays < 7) return unit(diff.inDays, 'day');
-    return DateFormat('d MMM yyyy').format(time);
+    return DateFormat('d MMM yyyy').format(local);
   }
 
   /// ₹1,250 (no decimals when the amount is whole).

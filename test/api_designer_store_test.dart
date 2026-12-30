@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flaunze/core/media/media_picker.dart';
 import 'package:flaunze/core/mock/mock_backend.dart';
@@ -97,10 +98,13 @@ class _Server {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late _Server server;
   late ApiDesignerStore store;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     server = _Server();
     store = ApiDesignerStore(
       ApiClient(baseUrl: 'https://api.test', client: server.client),
@@ -151,6 +155,7 @@ void main() {
         'title': 'New',
         'description': 'd',
         'price': '3000.00',
+        'priceMax': '5000.00',
         'deliveryTime': '10 days',
         'images': [
           {'imageId': 'a.webp'},
@@ -159,16 +164,55 @@ void main() {
       });
     });
 
-    test('hiding is refused with a message; a missing one is not found', () {
+    test('toggling active sends PATCH status and persists fallback; missing id is not found', () async {
       final repo = ApiDesignerServiceRepository(store);
-      expect(
-        () => repo.setActive('7', active: false),
-        throwsA(isA<ApiException>()),
-      );
-      expect(
-        () => repo.deleteService('99'),
+      final hidden = await repo.setActive('7', active: false);
+      expect(hidden.status, ServiceStatus.inactive);
+      expect(server.sent['PATCH /api/designer/store/services/7'], {
+        'isActive': false,
+        'status': 'inactive',
+      });
+      final reloaded = await repo.loadServices();
+      expect(reloaded.single.status, ServiceStatus.inactive);
+
+      final restored = await repo.setActive('7', active: true);
+      expect(restored.status, ServiceStatus.active);
+      expect((await repo.loadServices()).single.status, ServiceStatus.active);
+
+      await expectLater(
+        repo.setActive('99', active: false),
         throwsA(isA<ServiceNotFoundException>()),
       );
+      await expectLater(
+        repo.deleteService('99'),
+        throwsA(isA<ServiceNotFoundException>()),
+      );
+    });
+
+    test('falls back locally when backend PATCH status routes return 404', () async {
+      final api404 = ApiClient(
+        baseUrl: 'https://api.test',
+        client: MockClient((r) async {
+          if (r.method == 'GET' && r.url.path == '/api/designer/store') {
+            return http.Response(
+              jsonEncode(server.store),
+              200,
+              headers: {'content-type': 'application/json'},
+            );
+          }
+          return http.Response(
+            jsonEncode({'message': 'Route not found'}),
+            404,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      final repo = ApiDesignerServiceRepository(ApiDesignerStore(api404));
+      final hidden = await repo.setActive('7', active: false);
+      expect(hidden.status, ServiceStatus.inactive);
+      expect((await repo.loadServices()).single.status, ServiceStatus.inactive);
+      final activeAgain = await repo.setActive('7', active: true);
+      expect(activeAgain.status, ServiceStatus.active);
     });
   });
 

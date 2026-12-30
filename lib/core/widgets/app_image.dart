@@ -32,6 +32,7 @@ class AppImage extends StatelessWidget {
     this.alignment = Alignment.center,
     this.semanticLabel,
     this.fallbackAsset,
+    this.fallback,
   });
 
   final String? source;
@@ -43,6 +44,10 @@ class AppImage extends StatelessWidget {
 
   /// Bundled image shown when [source] is missing or fails to load.
   final String? fallbackAsset;
+
+  /// Custom widget shown when [source] is missing or fails to load. Takes
+  /// precedence over [fallbackAsset] and the default placeholder tile.
+  final Widget? fallback;
 
   /// Turns a backend value into something loadable, or `null` if unusable.
   /// Also used for reel videos (`/api/...` paths → absolute URLs).
@@ -148,7 +153,8 @@ class AppImage extends StatelessWidget {
       );
 
   Widget _fallback() =>
-      fallbackAsset == null ? _tile() : _asset(fallbackAsset!, onError: _tile);
+      fallback ??
+      (fallbackAsset == null ? _tile() : _asset(fallbackAsset!, onError: _tile));
 
   Widget _placeholder() => Container(
     width: width,

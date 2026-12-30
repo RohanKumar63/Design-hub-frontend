@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
 import '../../../../core/session/session.dart';
+import '../../../../core/utils/formatters.dart';
 import '../domain/designer_notification.dart';
 
 /// Designer notifications from `GET /api/designer/notifications` (welcome,
@@ -48,16 +49,15 @@ class ApiDesignerNotificationRepository
   static DesignerNotification? _parse(ApiMap r) {
     final id = r.str(['id', '_id']);
     final title = r.str(['title', 'heading', 'subject']);
-    final body = r.str(['body', 'message', 'description', 'content']);
-    if (id.isEmpty || (title.isEmpty && body.isEmpty)) return null;
+    final rawBody = r.str(['body', 'message', 'description', 'content']);
+    if (id.isEmpty || (title.isEmpty && rawBody.isEmpty)) return null;
     final created =
-        DateTime.tryParse(r.str(['createdAt', 'created_at', 'sentAt'])) ??
-        DateTime.now();
+        r.date(['createdAt', 'created_at', 'sentAt']) ?? DateTime.now();
     return DesignerNotification(
       id: id,
       type: _typeOf(r.str(['type', 'category', 'kind'])),
       title: title.isEmpty ? 'Notification' : title,
-      body: body,
+      body: Formatters.localizeIsoDatesInText(rawBody),
       createdAt: created,
       read: r.any(['read', 'isRead', 'is_read']) == true,
       bookingId: r.strOrNull(['bookingId', 'booking_id']),

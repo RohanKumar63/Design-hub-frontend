@@ -8,6 +8,7 @@ import 'package:flaunze/core/network/api_client.dart';
 import 'package:flaunze/core/session/session.dart';
 import 'package:flaunze/core/session/session_store.dart';
 import 'package:flaunze/core/session/user_role.dart';
+import 'package:flaunze/core/utils/formatters.dart';
 import 'package:flaunze/features/designer/notifications/data/api_designer_notification_repository.dart';
 import 'package:flaunze/features/designer/notifications/domain/designer_notification.dart';
 import 'package:flaunze/features/user/notifications/data/api_user_notification_repository.dart';
@@ -143,5 +144,46 @@ void main() {
       'PATCH /api/designer/notifications/read-all',
       'POST /api/designer/notifications/read-all',
     ]);
+  });
+
+  test('UTC createdAt and ISO timestamps in body are converted to local time', () {
+    const iso = '2026-12-30T19:17:32.205Z';
+    final expectedLocal = DateTime.parse(iso).toLocal();
+    final designerItems = ApiDesignerNotificationRepository.fromJson({
+      'notifications': [
+        {
+          'id': 's1',
+          'type': 'SIGN_IN_ALERT',
+          'title': 'New Sign-In Alert',
+          'body': 'New sign-in to your Flaunze account from iPhone at $iso.',
+          'createdAt': iso,
+        },
+      ],
+    });
+    expect(designerItems.single.createdAt.isUtc, isFalse);
+    expect(designerItems.single.createdAt, expectedLocal);
+    expect(designerItems.single.body, isNot(contains(iso)));
+
+    final userItems = ApiUserNotificationRepository.fromJson({
+      'notifications': [
+        {
+          'id': 's2',
+          'type': 'SIGN_IN_ALERT',
+          'title': 'New Sign-In Alert',
+          'body': 'New sign-in to your Flaunze account from Android at $iso.',
+          'createdAt': iso,
+        },
+      ],
+    });
+    expect(userItems.single.createdAt.isUtc, isFalse);
+    expect(userItems.single.createdAt, expectedLocal);
+    expect(userItems.single.body, isNot(contains(iso)));
+
+    final utcSample = DateTime.utc(2026, 12, 30, 19, 17);
+    final nowLocal = utcSample.toLocal().add(const Duration(minutes: 5));
+    expect(
+      Formatters.notificationTime(utcSample, now: nowLocal),
+      '5 min ago',
+    );
   });
 }

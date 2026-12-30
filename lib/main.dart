@@ -20,6 +20,7 @@ import 'core/state/data_refresh.dart';
 import 'core/widgets/app_frame.dart';
 import 'core/widgets/app_messenger.dart';
 import 'features/designer/store_setup/data/store_setup_draft_store.dart';
+import 'features/user/account/data/api_user_account_repository.dart';
 import 'features/user/rewards/data/mock_wallet_repository.dart';
 import 'core/widgets/offline_banner.dart';
 import 'core/widgets/splash_gate.dart';
@@ -84,6 +85,9 @@ Future<void> _restoreLogin() async {
         : Services.api(),
   ]);
   await Session.restore();
+  if (!ApiConfig.useMockData) {
+    await ApiUserAccountRepository.restoreLocalAvatar();
+  }
   await BlockedStoresStore.instance.ensureLoaded();
 }
 

@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/config/app_features.dart';
 import '../../../../core/media/media_picker.dart';
+import '../../../../core/media/memory_images.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
 import '../../../../core/session/session.dart';
@@ -111,6 +113,7 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
       }
       rethrow;
     }
+    await _saveLocalAvatar(newAvatar?.bytes);
     // Phone, date of birth and photo: kept on the phone (no endpoint yet).
     return super.saveDetails(details, newAvatar: newAvatar);
   }
@@ -341,7 +344,7 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     }
   }
 
-  UserDetails _merge(UserDetails local, Map<String, dynamic> json) {
+  Future<UserDetails> _merge(UserDetails local, Map<String, dynamic> json) async {
     final profile = json['profile'] as Map<String, dynamic>?;
     final city = profile?['location'] as String?;
     if (city != null && city.isNotEmpty) Session.update(city: city);
@@ -358,6 +361,12 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
     if (fullName.isNotEmpty && fullName != Session.fullName) {
       Session.update(fullName: fullName);
     }
+    final serverAvatar = _avatarFrom(profile) ?? _avatarFrom(json);
+    if (serverAvatar != null && serverAvatar != Session.avatarUrl) {
+      Session.update(avatarUrl: serverAvatar);
+    } else if (serverAvatar == null) {
+      await restoreLocalAvatar();
+    }
     return UserDetails(
       fullName: fullName,
       email: (json['email'] as String?) ?? local.email,
@@ -365,9 +374,59 @@ class ApiUserAccountRepository extends MockUserAccountRepository {
       phone: local.phone,
       dateOfBirth: local.dateOfBirth,
       gender: _gender(profile?['gender']) ?? local.gender,
-      avatarUrl: local.avatarUrl,
+      avatarUrl: serverAvatar ?? Session.avatarUrl ?? local.avatarUrl,
       interests: profile == null ? local.interests : _interestsOf(profile),
     );
+  }
+
+  static String? _avatarFrom(Map<String, dynamic>? map) {
+    if (map == null) return null;
+    for (final key in const ['avatarUrl', 'photoUrl', 'profilePhotoUrl']) {
+      final value = map[key];
+      if (value is String && value.trim().isNotEmpty && value.trim() != 'null') {
+        return value.trim();
+      }
+    }
+    return null;
+  }
+
+  static Future<void> _saveLocalAvatar(Uint8List? bytes) async {
+    if (bytes == null) return;
+    final key = _prefsKey('user_avatar_v1');
+    if (key == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(key, base64Encode(bytes));
+    } catch (_) {}
+  }
+
+  /// Restores a customer avatar photo previously picked on this device into
+  /// [MemoryImages] and updates [Session.avatarUrl]. Clears stale `memory://`
+  /// references left over from an earlier process if no saved bytes exist.
+  static Future<void> restoreLocalAvatar() async {
+    final current = Session.avatarUrl;
+    final hasLiveMemory =
+        current != null &&
+        current.startsWith(MemoryImages.scheme) &&
+        MemoryImages.get(current) != null;
+    if (hasLiveMemory) return;
+    final key = _prefsKey('user_avatar_v1');
+    if (key != null) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final raw = prefs.getString(key);
+        if (raw != null && raw.isNotEmpty) {
+          final bytes = base64Decode(raw);
+          if (bytes.isNotEmpty) {
+            Session.update(avatarUrl: MemoryImages.put(bytes));
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+    if (current != null && current.startsWith(MemoryImages.scheme)) {
+      Session.update(avatarUrl: '');
+    }
   }
 
   static Set<FashionInterest> _interestsOf(Map<String, dynamic>? profile) => {

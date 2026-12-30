@@ -149,11 +149,14 @@ class MockUserAccountRepository implements UserAccountRepository {
       ..dateOfBirth = details.dateOfBirth
       ..gender = details.gender
       ..interests = details.interests;
+    final cityChanged = details.city.trim().isNotEmpty &&
+        _user.city.trim().toLowerCase() != details.city.trim().toLowerCase();
     // Name, email, city and photo are what the rest of the app shows.
     Session.update(
       fullName: details.fullName.trim(),
       email: email,
       city: details.city,
+      country: cityChanged ? '' : null,
       avatarUrl: newAvatar == null ? null : MemoryImages.put(newAvatar.bytes),
     );
     // Browsing elsewhere is a choice: keep discovery on the chosen city.
@@ -282,8 +285,9 @@ class MockUserAccountRepository implements UserAccountRepository {
     await _guard(300);
     final name = _appCity(city);
     if (name.isEmpty) throw const AccountException('Choose a city.');
+    final cityChanged = _user.city.trim().toLowerCase() != name.toLowerCase();
     Session.clearPosition();
-    Session.update(city: name);
+    Session.update(city: name, country: cityChanged ? '' : null);
     return _record.location = CurrentLocation(enabled: false, city: name);
   }
 

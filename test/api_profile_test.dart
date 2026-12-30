@@ -3,7 +3,10 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flaunze/core/media/media_picker.dart';
+import 'package:flaunze/core/media/memory_images.dart';
 import 'package:flaunze/core/network/api_client.dart';
 import 'package:flaunze/core/session/session.dart';
 import 'package:flaunze/core/session/session_store.dart';
@@ -13,6 +16,8 @@ import 'package:flaunze/features/user/account/data/api_user_account_repository.d
 import 'package:flaunze/features/user/account/domain/user_account.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late List<Map<String, dynamic>> puts;
   late Map<String, dynamic> profile;
   late ApiUserAccountRepository repo;
@@ -20,6 +25,7 @@ void main() {
   late String serverName;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     puts = [];
     rejectName = false;
     serverName = 'Jane Doe';
@@ -300,6 +306,31 @@ void main() {
         'location': 'Gorakhpur',
         'interests': ['ETHNIC_WEAR'],
       });
+    });
+
+    test('saved customer avatar photo persists locally across restarts', () async {
+      final png = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      );
+      final details = await repo.loadDetails();
+      await repo.saveDetails(
+        UserDetails(
+          fullName: details.fullName,
+          email: details.email,
+          city: 'Gorakhpur',
+          gender: Gender.male,
+          interests: const {FashionInterest.ethnicWear},
+        ),
+        newAvatar: PickedImage(name: 'avatar.png', bytes: png),
+      );
+      expect(MemoryImages.get(Session.avatarUrl!), isNotNull);
+
+      // Simulate cold start before MemoryImages has anything in RAM.
+      Session.update(avatarUrl: '');
+      expect(Session.avatarUrl, isEmpty);
+      await ApiUserAccountRepository.restoreLocalAvatar();
+      expect(Session.avatarUrl, startsWith(MemoryImages.scheme));
+      expect(MemoryImages.get(Session.avatarUrl!), equals(png));
     });
   });
 }

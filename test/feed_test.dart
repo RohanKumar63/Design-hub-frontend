@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flaunze/core/session/session.dart';
+import 'package:flaunze/core/session/user_role.dart';
 import 'package:flaunze/features/user/feed/data/mock_feed_repository.dart';
 import 'package:flaunze/features/user/following/data/mock_follow_repository.dart';
 import 'package:flaunze/features/user/feed/presentation/screens/user_feed_screen.dart';
@@ -118,5 +120,24 @@ void main() {
       ),
     );
     expect(find.text('Something went wrong.'), findsOneWidget);
+  });
+
+  testWidgets('header profile avatar shows initials when no photo is set', (
+    tester,
+  ) async {
+    Session.signIn(
+      const SignedInUser(
+        id: 'u1',
+        role: UserRole.user,
+        fullName: 'Rohan Kumar',
+        email: 'rohan@example.com',
+        city: 'Gorakhpur',
+      ),
+    );
+    addTearDown(Session.signOut);
+
+    await _pump(tester);
+    expect(find.text('RK'), findsOneWidget);
+    expect(find.byIcon(Icons.image_not_supported_outlined), findsNothing);
   });
 }

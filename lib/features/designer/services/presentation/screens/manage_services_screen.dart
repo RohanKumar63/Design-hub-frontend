@@ -14,6 +14,7 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_decor.dart';
 import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/network/api_json.dart';
+import '../../../../../core/state/data_refresh.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
@@ -104,6 +105,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
     setState(() => _busy.add(s.id));
     try {
       _replace(await _repository.setActive(s.id, active: active));
+      DataRefresh.instance.trigger();
     } catch (e) {
       if (!mounted) return;
       _replace(before);
@@ -128,6 +130,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
       await _repository.deleteService(s.id);
       if (!mounted) return;
       setState(() => _services = _services.where((x) => x.id != s.id).toList());
+      DataRefresh.instance.trigger();
       _snack('"${s.title}" deleted');
     } catch (_) {
       if (mounted) _snack('Could not delete "${s.title}". Try again.');
@@ -204,6 +207,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
     );
     if (saved == null || !mounted) return;
     await _load();
+    DataRefresh.instance.trigger();
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()

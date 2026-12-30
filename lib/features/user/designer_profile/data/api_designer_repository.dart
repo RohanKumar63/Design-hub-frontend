@@ -325,7 +325,8 @@ class ApiDesignerRepository implements DesignerRepository {
         promoUrl: null,
         services: [
           for (final c in newArrivals)
-            DesignerService(
+            if (_isPublicServiceVisible(c))
+              DesignerService(
               id: c.str(['id', 'serviceId', 'collectionId']),
               title: c.str(['title', 'name']),
               price: c.number(['price', 'priceFrom']),
@@ -500,6 +501,13 @@ class ApiDesignerRepository implements DesignerRepository {
     } catch (_) {
       return (count: null, followedByMe: null);
     }
+  }
+
+  static bool _isPublicServiceVisible(ApiMap c) {
+    final activeFlag = c.any(['isActive', 'active']);
+    if (activeFlag is bool) return activeFlag;
+    final status = c.str(['status']).trim().toLowerCase();
+    return status != 'inactive' && status != 'hidden' && status != 'draft';
   }
 
   static Future<T> _or<T>(Future<T> call, T fallback) async {

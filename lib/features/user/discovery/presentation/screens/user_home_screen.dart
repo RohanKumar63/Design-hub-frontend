@@ -15,11 +15,11 @@ import '../../../../../core/mock/mock_media.dart';
 import '../../../../../core/session/session.dart';
 import '../../../../../core/state/data_refresh.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_logo.dart';
 import '../../../../../core/widgets/responsive.dart';
 import '../../../../../core/widgets/state_views.dart';
 import '../../../../../core/widgets/tap_target.dart';
+import '../../../../../core/widgets/user_avatar.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/discovery_repository.dart';
 import '../../../../reporting/presentation/block_store.dart';
@@ -663,41 +663,10 @@ class _HomeAvatar extends StatelessWidget {
   const _HomeAvatar();
 
   @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: Session.changes,
-      builder: (context, _) {
-        final url =
-            Session.avatarUrl ??
-            (MockBackend.sampleData ? MockMedia.customerAvatar : null);
-        if (url != null && url.isNotEmpty) {
-          return AppImage(url, fit: BoxFit.cover, semanticLabel: 'User avatar');
-        }
-        final words = Session.fullName.trim().split(RegExp(r'\s+'));
-        final initials = [
-          for (final w in words.take(2))
-            if (w.isNotEmpty) w[0].toUpperCase(),
-        ].join();
-        return ColoredBox(
-          color: AppColors.primaryLight,
-          child: Center(
-            child: initials.isEmpty
-                ? const AppIcon(
-                    AppIcons.user,
-                    size: 18,
-                    color: AppColors.primary,
-                  )
-                : Text(
-                    initials,
-                    style: AppText.heading(
-                      size: 15,
-                      weight: FontWeight.w700,
-                      color: AppColors.primary,
-                    ),
-                  ),
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => UserAvatar(
+    followSession: true,
+    size: 36,
+    sampleFallbackUrl: MockBackend.sampleData ? MockMedia.customerAvatar : null,
+    semanticLabel: 'User avatar',
+  );
 }

@@ -10,13 +10,12 @@ import '../../../../../core/network/api_client.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/constants/app_images.dart';
 import '../../../../../core/media/media_picker.dart';
-import '../../../../../core/session/session.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/utils/names.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../../../../core/widgets/option_picker.dart';
+import '../../../../../core/widgets/user_avatar.dart';
 import '../../domain/user_account.dart';
 import '../widgets/account_widgets.dart';
 import '../widgets/city_search.dart';
@@ -390,7 +389,7 @@ class _UserEditProfileScreenState extends State<UserEditProfileScreen> {
                   _PickerBox(
                     label: 'City',
                     icon: AppIcons.mapPin,
-                    value: _city.isEmpty ? null : '$_city, ${Session.country}',
+                    value: _city.isEmpty ? null : _city,
                     onTap: _pickCity,
                   ),
                   const InfoNote(
@@ -452,16 +451,23 @@ class _Avatar extends StatelessWidget {
           Positioned(
             left: 3,
             top: 0,
-            child: ClipOval(
-              child: picked != null
-                  ? Image.memory(
+            child: picked != null
+                ? ClipOval(
+                    child: Image.memory(
                       picked!.bytes,
                       width: 108,
                       height: 108,
                       fit: BoxFit.cover,
-                    )
-                  : AppImage(url, width: 108, height: 108, semanticLabel: name),
-            ),
+                    ),
+                  )
+                : UserAvatar(
+                    url: url,
+                    name: name,
+                    size: 108,
+                    fontSize: 34,
+                    iconSize: 36,
+                    semanticLabel: name,
+                  ),
           ),
           Positioned(
             right: 0,

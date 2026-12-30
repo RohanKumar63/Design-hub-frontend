@@ -17,10 +17,9 @@ import '../../../../../app/theme/app_text_styles.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/constants/app_images.dart';
 import '../../../../../core/widgets/app_logo.dart';
-import '../../../../../core/session/session.dart';
 import '../../../../../core/state/data_refresh.dart';
 import '../../../../../core/widgets/app_icon.dart';
-import '../../../../../core/widgets/app_image.dart';
+import '../../../../../core/widgets/user_avatar.dart';
 import '../../domain/feed_models.dart';
 import '../../domain/feed_repository.dart';
 import '../widgets/feed_post_card.dart';
@@ -307,14 +306,11 @@ class _Header extends StatelessWidget {
               label: 'Profile',
               child: GestureDetector(
                 onTap: () => context.go(AppRoutes.profile),
-                child: MinTapArea(
-                  child: ClipOval(
-                    child: AppImage(
-                      Session.avatarUrl,
-                      width: 32,
-                      height: 32,
-                      semanticLabel: 'Your profile picture',
-                    ),
+                child: const MinTapArea(
+                  child: UserAvatar(
+                    followSession: true,
+                    size: 32,
+                    semanticLabel: 'Your profile picture',
                   ),
                 ),
               ),
@@ -476,8 +472,11 @@ class _FollowedRow extends StatelessWidget {
                           width: 1.4,
                         ),
                       ),
-                      child: ClipOval(
-                        child: AppImage(d.avatarUrl, width: 48, height: 48),
+                      child: UserAvatar(
+                        url: d.avatarUrl,
+                        name: d.handle,
+                        size: 48,
+                        semanticLabel: d.handle,
                       ),
                     ),
                     const SizedBox(height: 5),

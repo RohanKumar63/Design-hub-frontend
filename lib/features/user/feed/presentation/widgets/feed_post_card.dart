@@ -11,6 +11,7 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/like_burst.dart';
+import '../../../../../core/widgets/user_avatar.dart';
 import '../../domain/feed_models.dart';
 
 /// One post in the feed: author row, photo carousel, likes / save, caption
@@ -214,13 +215,11 @@ class _Header extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Row(
                     children: [
-                      ClipOval(
-                        child: AppImage(
-                          post.avatarUrl,
-                          width: 34,
-                          height: 34,
-                          semanticLabel: post.handle,
-                        ),
+                      UserAvatar(
+                        url: post.avatarUrl,
+                        name: post.handle,
+                        size: 34,
+                        semanticLabel: post.handle,
                       ),
                       const SizedBox(width: 9),
                       Expanded(

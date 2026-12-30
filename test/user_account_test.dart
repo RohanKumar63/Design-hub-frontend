@@ -333,7 +333,7 @@ void main() {
       await _settle(tester);
       expect(find.byType(UserEditProfileScreen), findsOneWidget);
       expect(find.text('12 March 2001'), findsOneWidget);
-      expect(find.text('Bangalore, India'), findsOneWidget);
+      expect(find.text('Bangalore'), findsOneWidget);
 
       await tester.enterText(
         find.widgetWithText(TextField, _me.user.fullName),
@@ -364,11 +364,12 @@ void main() {
         '12345',
       );
       await _reveal(tester, find.text('City'));
-      await tester.tap(find.text('Bangalore, India'));
+      await tester.tap(find.text('Bangalore'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Mumbai').last);
       await tester.pumpAndSettle();
-      expect(find.text('Mumbai, India'), findsOneWidget);
+      expect(find.text('Mumbai'), findsOneWidget);
+      expect(find.text('Mumbai, India'), findsNothing);
 
       final save = find.text('Save Changes');
       await _reveal(tester, save);
@@ -379,6 +380,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Enter a 10-digit phone number'), findsOneWidget);
     });
+
+    testWidgets(
+      'shows only selected city without US country and renders initials when no avatar',
+      (tester) async {
+        Session.signIn(
+          _me.user.copyWith(city: 'Gorakhpur', country: 'United States', avatarUrl: ''),
+        );
+        await _pump(tester, UserEditProfileScreen(picker: _Picker()));
+        expect(find.text('Gorakhpur'), findsOneWidget);
+        expect(find.text('Gorakhpur, United States'), findsNothing);
+        expect(find.byIcon(Icons.image_not_supported_outlined), findsNothing);
+      },
+    );
   });
 
   group('Location Preferences', () {

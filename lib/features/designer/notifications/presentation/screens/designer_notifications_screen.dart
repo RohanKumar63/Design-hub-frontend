@@ -170,9 +170,12 @@ class _DesignerNotificationsScreenState
 
   /// Today / Yesterday / This Week / Earlier.
   static String _groupOf(DateTime t) {
+    final local = t.toLocal();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final days = today.difference(DateTime(t.year, t.month, t.day)).inDays;
+    final days = today
+        .difference(DateTime(local.year, local.month, local.day))
+        .inDays;
     if (days <= 0) return 'Today';
     if (days == 1) return 'Yesterday';
     if (days < 7) return 'This Week';

@@ -14,6 +14,7 @@ import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_surfaces.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
 import '../../../../../core/widgets/responsive.dart';
+import '../../../../../core/widgets/user_avatar.dart';
 import '../../../following/presentation/widgets/following_section.dart';
 import '../../../auth/presentation/require_account.dart';
 import '../../domain/profile_repository.dart';
@@ -328,13 +329,11 @@ class _Header extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.onPrimary, width: 2),
                     ),
-                    child: ClipOval(
-                      child: AppImage(
-                        profile.avatarUrl,
-                        width: 80,
-                        height: 80,
-                        semanticLabel: profile.fullName,
-                      ),
+                    child: UserAvatar(
+                      url: profile.avatarUrl,
+                      name: profile.fullName,
+                      size: 80,
+                      semanticLabel: profile.fullName,
                     ),
                   ),
                   Positioned(
@@ -421,7 +420,12 @@ class _Header extends StatelessWidget {
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            '${profile.city}, ${profile.country}',
+                            [
+                              if (profile.city.trim().isNotEmpty)
+                                profile.city.trim(),
+                              if (profile.country.trim().isNotEmpty)
+                                profile.country.trim(),
+                            ].join(', '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: subtle.copyWith(fontSize: 12),

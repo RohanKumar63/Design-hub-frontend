@@ -1,6 +1,12 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_json.dart';
 import '../../../../core/network/api_names.dart';
+import '../../../../core/session/session.dart';
+import '../../../../core/state/data_refresh.dart';
 import '../../catalog/data/api_designer_catalog_repository.dart';
 import '../../store_setup/data/api_designer_store.dart';
 import '../domain/designer_service.dart';
@@ -9,12 +15,13 @@ import 'mock_designer_service_repository.dart';
 /// The designer's collections ("services" in code and on the server)
 /// against `/api/designer/store/services`.
 ///
-/// The server keeps one price, a free-text delivery time and no category
-/// or status, so:
-/// - the price sent is the lowest of the range; the list shows that price;
+/// The server keeps one price, a free-text delivery time and optional status
+/// (`isActive` / `status`), so:
+/// - the price sent is the lowest of the range (plus `priceMax` when accepted);
 /// - delivery days are sent as "N days" and read back from the number;
-/// - every collection shows the store's category and is active: hiding one
-///   ([setActive] off) and drafts are not available yet;
+/// - every collection shows the store's category and reads `isActive`/`status`
+///   from the server, falling back to device-scoped visibility storage when the
+///   backend status route/field is not deployed yet;
 /// - the category picker offers the admin's designer categories
 ///   ([ApiDesignerCatalogRepository.adminCategories]), never a sample list.
 class ApiDesignerServiceRepository extends MockDesignerServiceRepository {
@@ -37,10 +44,14 @@ class ApiDesignerServiceRepository extends MockDesignerServiceRepository {
 
   @override
   Future<List<DesignerService>> loadServices() async {
-    final store = await _store.load();
+    final (store, hiddenIds) = await (
+      _store.load(),
+      _loadLocalHiddenIds(),
+    ).wait;
     final category = ApiDesignerStore.categoryOf(store);
     return [
-      for (final s in store.list(ApiNames.listKeys)) _service(s, category),
+      for (final s in store.list(ApiNames.listKeys))
+        _service(s, category, hiddenIds: hiddenIds),
     ];
   }
 
@@ -55,18 +66,50 @@ class ApiDesignerServiceRepository extends MockDesignerServiceRepository {
 
   @override
   Future<DesignerService> setActive(String id, {required bool active}) async {
-    if (!active) {
-      throw const ApiException(
-        400,
-        'Hiding a collection is not available yet.',
+    final existing = await loadService(id);
+    final payload = {'isActive': active, 'status': active ? 'active' : 'inactive'};
+    try {
+      Object? json;
+      try {
+        json = await _store.api.patch('$_path/$id', body: payload);
+      } on ApiException catch (e) {
+        if (e.status == 404 || e.status == 405) {
+          json = await _store.api.patch('$_path/$id/status', body: payload);
+        } else {
+          rethrow;
+        }
+      }
+      await _setLocalHidden(id, hidden: !active);
+      DataRefresh.instance.trigger();
+      if (json is Map<String, dynamic>) {
+        final m = ApiNames.wrapperKeys.fold(
+          ApiMap(json),
+          (m, k) => m.unwrap(k),
+        );
+        if (m.strOrNull(ApiNames.idKeys) != null &&
+            (m.any(['isActive', 'active', 'status']) != null)) {
+          return _service(m, existing.category);
+        }
+      }
+      return existing.copyWith(
+        status: active ? ServiceStatus.active : ServiceStatus.inactive,
+      );
+    } on ApiException catch (e) {
+      if (!_isMissingStatusSupport(e)) rethrow;
+      await _setLocalHidden(id, hidden: !active);
+      DataRefresh.instance.trigger();
+      return existing.copyWith(
+        status: active ? ServiceStatus.active : ServiceStatus.inactive,
       );
     }
-    return loadService(id);
   }
 
   @override
-  Future<void> deleteService(String id) =>
-      _call(id, () => _store.api.delete('$_path/$id'));
+  Future<void> deleteService(String id) async {
+    await _call(id, () => _store.api.delete('$_path/$id'));
+    await _setLocalHidden(id, hidden: false);
+    DataRefresh.instance.trigger();
+  }
 
   @override
   Future<DesignerService> createService(ServiceDraft draft) async {
@@ -158,14 +201,19 @@ class ApiDesignerServiceRepository extends MockDesignerServiceRepository {
     }
   }
 
-  static DesignerService _service(ApiMap m, String category) {
+  static DesignerService _service(
+    ApiMap m,
+    String category, {
+    Set<String> hiddenIds = const {},
+  }) {
+    final id = m.str(ApiNames.idKeys);
     final photos = [
       for (final i in m.list(['images'])) imageOf(i).url,
     ];
     final price = m.number(['price', 'priceInr']);
     final rawMax = m.number(['priceMax', 'priceTo', 'maxPrice', 'price_max']);
     return DesignerService(
-      id: m.str(ApiNames.idKeys),
+      id: id,
       title: m.str(['title', 'name']),
       description: m.str(['description']),
       price: price,
@@ -176,9 +224,75 @@ class ApiDesignerServiceRepository extends MockDesignerServiceRepository {
           ) ??
           0,
       category: m.str(['category'], category),
-      status: ServiceStatus.active,
+      status: _statusOf(m, id: id, hiddenIds: hiddenIds),
       imageUrl: photos.firstOrNull,
       photoUrls: photos,
     );
+  }
+
+  static ServiceStatus _statusOf(
+    ApiMap m, {
+    required String id,
+    required Set<String> hiddenIds,
+  }) {
+    final activeFlag = m.any(['isActive', 'active']);
+    if (activeFlag is bool) {
+      return activeFlag ? ServiceStatus.active : ServiceStatus.inactive;
+    }
+    final status = m.str(['status']).trim().toLowerCase();
+    return switch (status) {
+      'inactive' || 'hidden' => ServiceStatus.inactive,
+      'draft' => ServiceStatus.draft,
+      'active' || 'published' => ServiceStatus.active,
+      _ => hiddenIds.contains(id)
+          ? ServiceStatus.inactive
+          : ServiceStatus.active,
+    };
+  }
+
+  static bool _isMissingStatusSupport(ApiException e) {
+    if (e.status == 404 || e.status == 405) return true;
+    if (e.status != 400 && e.status != 422) return false;
+    final msg = e.message.toLowerCase();
+    return msg.contains('isactive') ||
+        msg.contains('status') ||
+        msg.contains('not allowed') ||
+        msg.contains('unknown field') ||
+        msg.contains('allowed');
+  }
+
+  static String? get _hiddenPrefsKey {
+    final id = (Session.user?.designerId ?? Session.user?.id)?.trim() ?? '';
+    return id.isEmpty ? null : 'designer_hidden_services_v1_$id';
+  }
+
+  static Future<Set<String>> _loadLocalHiddenIds() async {
+    final key = _hiddenPrefsKey;
+    if (key == null) return const {};
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(key);
+      if (raw == null || raw.isEmpty) return const {};
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return {for (final item in decoded) '$item'};
+      }
+    } catch (_) {}
+    return const {};
+  }
+
+  static Future<void> _setLocalHidden(String id, {required bool hidden}) async {
+    final key = _hiddenPrefsKey;
+    if (key == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final current = Set<String>.from(await _loadLocalHiddenIds());
+      if (hidden) {
+        current.add(id);
+      } else {
+        current.remove(id);
+      }
+      await prefs.setString(key, jsonEncode(current.toList()));
+    } catch (_) {}
   }
 }
